@@ -227,7 +227,6 @@ void main() {
         saved: HttpSavedFollowRepository(
           api,
           photographers: HttpPhotographerRepository(api),
-          channel: channel,
         ),
         viewer: viewer,
       );
@@ -434,8 +433,10 @@ void main() {
     reviewRepositoryContract(
       'HTTP',
       (world) async => ReviewHarness(
-        as: (uid) =>
-            HttpReviewRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+        as: (uid) => HttpReviewRepository(
+          api: _api(uid),
+          channel: FakeRealtimeChannel(),
+        ),
       ),
     );
     disputeRepositoryContract(
@@ -456,8 +457,10 @@ void main() {
           .ensureProfile(AuthUser(uid: uid, displayName: 'User Support'));
       return SupportHarness(
         freshUid: () => uid,
-        as: (uid) =>
-            HttpSupportRepository(api: _api(uid), channel: FakeRealtimeChannel()),
+        as: (uid) => HttpSupportRepository(
+          api: _api(uid),
+          channel: FakeRealtimeChannel(),
+        ),
       );
     });
 

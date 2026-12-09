@@ -50,10 +50,6 @@ abstract class SavedFollowRepository {
     int limit = 20,
   });
 
-  /// The first page of [savedSpots], again whenever [uid]'s saved markers
-  /// change (topic `user:<uid>:saved`).
-  Stream<MarkerPage<SavedSpot>> watchSavedSpots(String uid, {int limit = 20});
-
   Future<bool> isSpotSaved(String uid, String spotId);
 
   Future<void> setSpotSaved(String uid, String spotId, bool saved);

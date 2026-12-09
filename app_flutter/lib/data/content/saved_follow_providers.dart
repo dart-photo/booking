@@ -3,7 +3,6 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
-import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/firestore_saved_follow_repository.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
@@ -16,7 +15,6 @@ final savedFollowRepositoryProvider = Provider<SavedFollowRepository>(
       ? HttpSavedFollowRepository(
           ref.watch(apiClientProvider),
           photographers: ref.watch(photographerRepositoryProvider),
-          channel: ref.watch(realtimeChannelProvider),
         )
       : FirestoreSavedFollowRepository(
           posts: ref.watch(postRepositoryProvider),
@@ -49,13 +47,13 @@ final myFollowerCountProvider = FutureProvider<int?>((ref) async {
   return repo.followerCount(profile.uid);
 });
 
-/// The signed-in user's saved photo spots (be#63), first page, refreshed when
-/// a save changes (`user:<uid>:saved`). Spots are saved on the API only: the
-/// Firestore adapter errors.
-final savedSpotsProvider = StreamProvider<MarkerPage<SavedSpot>>((ref) {
+/// The signed-in user's saved photo spots (be#63), first page, read once.
+/// The screen that uses this (none yet) invalidates it after `setSpotSaved`.
+/// Spots are saved on the API only: the Firestore adapter errors.
+final savedSpotsProvider = FutureProvider<MarkerPage<SavedSpot>>((ref) async {
   final user = ref.watch(authRepositoryProvider).currentUser;
-  if (user == null) return Stream.value(const MarkerPage(items: []));
-  return ref.watch(savedFollowRepositoryProvider).watchSavedSpots(user.uid);
+  if (user == null) return const MarkerPage(items: []);
+  return ref.watch(savedFollowRepositoryProvider).savedSpots(user.uid);
 });
 
 /// Whether the signed-in user saved [spotId] (be#63); false when signed out.

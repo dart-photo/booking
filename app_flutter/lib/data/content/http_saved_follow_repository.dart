@@ -7,14 +7,8 @@ import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/content/wire_post.dart';
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/spots/spot.dart';
-
-/// The realtime topic booking-be emits on when [uid] saves or unsaves a spot,
-/// a photographer or a follow (`src/modules/content/http/saved_spots.ts`).
-String savedTopic(String uid) => 'user:$uid:saved';
 
 /// A `SavedSpotEntry` of the contract (be#63): a `RankingEntry` plus
 /// `savedAt` and `archived`. Null without a spot id, name or save time.
@@ -51,18 +45,11 @@ MarkerPage<SavedSpot> savedSpotPageFromJson(Object? json) {
 /// API, so the lists must be read there too. The server knows the caller from
 /// the token: [uid] is not sent. Photographer rows are completed into
 /// summaries through [photographers] (one batched lookup per page). Saved
-/// photo spots (be#63) are a page of their own, watched on [savedTopic].
+/// photo spots (be#63) are a page of their own.
 class HttpSavedFollowRepository implements SavedFollowRepository {
-  HttpSavedFollowRepository(
-    this._api, {
-    required this.photographers,
-    this.channel,
-  });
+  HttpSavedFollowRepository(this._api, {required this.photographers});
   final ApiClient _api;
   final PhotographerRepository photographers;
-
-  /// Defaults to `RealtimeChannelHolder.current` (see `watchQuery`).
-  final RealtimeChannel? channel;
 
   Map<String, String> _page(String? cursor, int limit) => {
     'after': ?cursor,
@@ -214,16 +201,6 @@ class HttpSavedFollowRepository implements SavedFollowRepository {
     int limit = 20,
   }) async => savedSpotPageFromJson(
     await _api.get(ApiPaths.savedSpots, query: _page(cursor, limit)),
-  );
-
-  @override
-  Stream<MarkerPage<SavedSpot>> watchSavedSpots(
-    String uid, {
-    int limit = 20,
-  }) => watchQuery(
-    topics: [savedTopic(uid)],
-    channel: channel,
-    fetch: () => savedSpots(uid, limit: limit),
   );
 
   /// `checkSavedSpots` for one spot.

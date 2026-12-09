@@ -1,8 +1,8 @@
 // test/data/content/saved_spots_test.dart
 //
 // Saved photo spots (be#63): the HTTP adapter over saveSpot / unsaveSpot /
-// listSavedSpots / checkSavedSpots and the `user:<uid>:saved` topic, the Fake
-// and the Firestore adapter (spots are saved on the API only).
+// listSavedSpots / checkSavedSpots, the Fake and the Firestore adapter
+// (spots are saved on the API only), and the one-shot providers.
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +13,6 @@ import 'package:photobooking/data/content/firestore_saved_follow_repository.dart
 import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_providers.dart';
-import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/spots/spot.dart';
 
 import '../http/mock_api.dart';
@@ -66,12 +65,10 @@ SpotEntry entry(String id) => SpotEntry(
 
 void main() {
   group('HttpSavedFollowRepository saved spots (be#63)', () {
-    HttpSavedFollowRepository repo(MockApi mock, {RealtimeChannel? channel}) =>
-        HttpSavedFollowRepository(
-          mock.api(),
-          photographers: FakePhotographerRepository(),
-          channel: channel,
-        );
+    HttpSavedFollowRepository repo(MockApi mock) => HttpSavedFollowRepository(
+      mock.api(),
+      photographers: FakePhotographerRepository(),
+    );
 
     test('setSpotSaved(true) is PUT …/save, false is DELETE', () async {
       final mock = MockApi({
@@ -156,41 +153,6 @@ void main() {
       expect(await r.isSpotSaved('u1', 'a/b'), isFalse);
       expect(mock.requests, hasLength(2));
     });
-
-    test(
-      'a change on user:<uid>:saved refetches the first page once',
-      () async {
-        var items = [wireSaved('s1')];
-        final mock = MockApi({
-          'GET /v1/me/saved-spots': (_) =>
-              (200, {'items': items, 'next': null}),
-        });
-        final channel = FakeRealtimeChannel();
-        final seen = <List<String>>[];
-        final sub = repo(mock, channel: channel)
-            .watchSavedSpots('u1')
-            .listen((p) => seen.add([for (final s in p.items) s.spotId]));
-        await pumpEventQueue();
-        expect(channel.listenersFor('user:u1:saved'), 1);
-        items = [wireSaved('s2'), ...items];
-        channel.emit(
-          const ChangeEvent(topic: 'user:u1:saved', kind: 'changed'),
-        );
-        // watchQuery refetches after 300 ms of quiet.
-        await Future<void>.delayed(const Duration(milliseconds: 400));
-        await pumpEventQueue();
-        await sub.cancel();
-        expect(seen, [
-          ['s1'],
-          ['s2', 's1'],
-        ]);
-        expect(mock.calls, [
-          'GET /v1/me/saved-spots',
-          'GET /v1/me/saved-spots',
-        ]);
-        expect(channel.hasAnyListeners, isFalse);
-      },
-    );
   });
 
   group('FakeSavedFollowRepository saved spots', () {
@@ -236,19 +198,6 @@ void main() {
       expect([for (final s in rest.items) s.spotId], ['a']);
       expect(rest.cursor, isNull);
     });
-
-    test('watchSavedSpots emits again after a save', () async {
-      final repo = FakeSavedFollowRepository()..spotEntries['s1'] = entry('s1');
-      final seen = <int>[];
-      final sub = repo
-          .watchSavedSpots('u1')
-          .listen((p) => seen.add(p.items.length));
-      await pumpEventQueue();
-      await repo.setSpotSaved('u1', 's1', true);
-      await pumpEventQueue();
-      await sub.cancel();
-      expect(seen, [0, 1]);
-    });
   });
 
   group('FirestoreSavedFollowRepository saved spots', () {
@@ -269,7 +218,6 @@ void main() {
       expect(() => repo.savedSpots('u1'), apiOnly);
       expect(() => repo.isSpotSaved('u1', 's1'), apiOnly);
       expect(() => repo.setSpotSaved('u1', 's1', true), apiOnly);
-      expect(repo.watchSavedSpots('u1'), emitsError(isA<UnsupportedError>()));
     });
   });
 
