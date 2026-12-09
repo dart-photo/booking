@@ -6892,6 +6892,36 @@ abstract class AppLocalizations {
   /// **'Chưa tải thêm được. Kéo xuống để thử lại.'**
   String get notifLoadMoreError;
 
+  /// be#63 S17: the spot of a saved-spot notice, and how many more spots it covers (booking-be notification_render.ts spotNames).
+  ///
+  /// In vi, this message translates to:
+  /// **'{more, plural, =0{{name}} other{{name} và {more} điểm khác}}'**
+  String notifSpotNames(String name, int more);
+
+  /// be#63 S17 spot_in_season title; spotNames is notifSpotNames.
+  ///
+  /// In vi, this message translates to:
+  /// **'{spotNames} vào mùa chụp đẹp'**
+  String notifSpotInSeasonTitle(String spotNames);
+
+  /// be#63 S17 spot_in_season body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm bạn đã lưu hoặc theo dõi vừa vào mùa. Xem điểm để lên kế hoạch.'**
+  String get notifSpotInSeasonBody;
+
+  /// be#63 S17 spot_weekend_providers title; spotNames is notifSpotNames.
+  ///
+  /// In vi, this message translates to:
+  /// **'{providers} thợ nhận chụp tại {spotNames} cuối tuần này'**
+  String notifSpotWeekendTitle(int providers, String spotNames);
+
+  /// be#63 S17 spot_weekend_providers body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch rảnh và đặt sớm để giữ chỗ.'**
+  String get notifSpotWeekendBody;
+
   /// No description provided for @settingsNotificationsBody.
   ///
   /// In vi, this message translates to:

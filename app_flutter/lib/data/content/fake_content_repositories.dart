@@ -6,6 +6,7 @@ import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/content/service_summary.dart';
+import 'package:photobooking/data/spots/spot.dart';
 
 class FakePostRepository implements PostRepository {
   FakePostRepository([List<PostSummary> posts = const []])
@@ -415,6 +416,26 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
   final followEntries =
       <({String userId, String photographerId, DateTime createdAt, String docId})>[];
 
+  /// (userId, spotId, createdAt, docId), be#63
+  final savedSpotEntries =
+      <({String userId, String spotId, DateTime createdAt, String docId})>[];
+
+  /// The card of each spot a saved row may name; a row whose spot is missing
+  /// here is left out of [savedSpots].
+  final spotEntries = <String, SpotEntry>{};
+
+  /// Spots listed with `archived: true` (still listed, not openable).
+  final archivedSpotIds = <String>{};
+
+  /// Open [watchSavedSpots] listeners, told after each save or unsave.
+  final _savedSpotListeners = <void Function()>{};
+
+  void _savedSpotsChanged() {
+    for (final listener in _savedSpotListeners.toList()) {
+      listener();
+    }
+  }
+
   /// Overrides for social counts per userId
   final seededCounts = <String, SocialCounts>{};
 
@@ -453,6 +474,16 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
       createdAt: createdAt,
       docId: '${uid}_$photographerId',
     ));
+  }
+
+  void addSavedSpot(String uid, String spotId, DateTime createdAt) {
+    savedSpotEntries.add((
+      userId: uid,
+      spotId: spotId,
+      createdAt: createdAt,
+      docId: '${uid}_$spotId',
+    ));
+    _savedSpotsChanged();
   }
 
   void addFollow(String uid, String photographerId, DateTime createdAt) {
@@ -760,5 +791,87 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     }
     return followEntries.where((e) => e.photographerId == photographerId).length;
   }
-}
 
+  @override
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  }) async {
+    _check();
+    readCalls++;
+    final n = clampPageSize(limit);
+    final rows = savedSpotEntries.where((e) => e.userId == uid).toList()
+      ..sort((a, b) {
+        final byTime = b.createdAt.compareTo(a.createdAt);
+        return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
+      });
+    var start = 0;
+    final parsed = parseMarkerCursor(cursor);
+    if (parsed != null) {
+      final (time, docId) = parsed;
+      final idx = rows.indexWhere(
+        (e) => e.createdAt == time && e.docId == docId,
+      );
+      if (idx < 0) return const MarkerPage(items: []);
+      start = idx + 1;
+    }
+    final rest = rows.skip(start).toList();
+    final chunk = rest.take(n).toList();
+    return MarkerPage(
+      items: [
+        for (final e in chunk)
+          if (spotEntries[e.spotId] case final spot?)
+            SavedSpot(
+              spot: spot,
+              savedAt: e.createdAt,
+              archived: archivedSpotIds.contains(e.spotId),
+            ),
+      ],
+      cursor: rest.length > n
+          ? markerCursor(chunk.last.createdAt, chunk.last.docId)
+          : null,
+    );
+  }
+
+  @override
+  Stream<MarkerPage<SavedSpot>> watchSavedSpots(
+    String uid, {
+    int limit = 20,
+  }) => Stream.multi((out) {
+    Future<void> emit() async {
+      try {
+        final page = await savedSpots(uid, limit: limit);
+        if (!out.isClosed) out.add(page);
+      } catch (e, st) {
+        if (!out.isClosed) out.addError(e, st);
+      }
+    }
+
+    _savedSpotListeners.add(emit);
+    out.onCancel = () => _savedSpotListeners.remove(emit);
+    emit();
+  });
+
+  @override
+  Future<bool> isSpotSaved(String uid, String spotId) async {
+    _check();
+    readCalls++;
+    return savedSpotEntries.any((e) => e.userId == uid && e.spotId == spotId);
+  }
+
+  @override
+  Future<void> setSpotSaved(String uid, String spotId, bool saved) async {
+    _check();
+    writeCalls++;
+    final had = savedSpotEntries.any(
+      (e) => e.userId == uid && e.spotId == spotId,
+    );
+    if (saved && !had) {
+      addSavedSpot(uid, spotId, DateTime.now().toUtc());
+    } else if (!saved && had) {
+      savedSpotEntries.removeWhere((e) => e.userId == uid && e.spotId == spotId);
+      _savedSpotsChanged();
+    }
+  }
+}

@@ -425,4 +425,29 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
     final count = d['followerCount'];
     return count is num ? count.toInt() : null;
   }
+
+  // be#63: saved photo spots exist only on the API (the Firebase backend is
+  // frozen until be#60), so the content=selfhosted adapter is the only one.
+  static const _apiOnly = 'spots are saved on the API only';
+
+  @override
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  }) => throw UnsupportedError(_apiOnly);
+
+  @override
+  Stream<MarkerPage<SavedSpot>> watchSavedSpots(
+    String uid, {
+    int limit = 20,
+  }) => Stream.error(UnsupportedError(_apiOnly));
+
+  @override
+  Future<bool> isSpotSaved(String uid, String spotId) =>
+      throw UnsupportedError(_apiOnly);
+
+  @override
+  Future<void> setSpotSaved(String uid, String spotId, bool saved) =>
+      throw UnsupportedError(_apiOnly);
 }

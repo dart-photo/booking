@@ -27,6 +27,7 @@ import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/checkins/checkin_wire.dart';
 import 'package:photobooking/data/checkins/http_checkin_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
+import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/content/wire_post.dart';
@@ -170,6 +171,9 @@ void main() {
         ApiPaths.spotDirectory,
         ApiPaths.spot('id1'),
         ApiPaths.spotPosts('id1'),
+        ApiPaths.spotSave('id1'),
+        ApiPaths.savedSpots,
+        ApiPaths.savedSpotsCheck,
         ApiPaths.exploreCatalog,
         ApiPaths.photographerSummaries,
         ApiPaths.freeThisWeek,
@@ -923,6 +927,21 @@ void main() {
       expect(() => partnerEarningsSummaryFromJson(sample(schemas['PartnerEarningsSummary'])), returnsNormally);
       expect(() => cancelPartnerLineResultFromJson(sample(schemas['CancelPartnerLineResponse'])), returnsNormally);
       expect(() => addPartnerLineResultFromJson(sample(schemas['AddPartnerLineResponse'])), returnsNormally);
+      // be#63: a saved spot is a ranking entry plus savedAt and archived.
+      final savedPart =
+          ((schemas['SavedSpotEntry'] as YamlMap)['allOf'] as YamlList)[1]
+              as YamlMap;
+      final saved = savedSpotFromJson({
+        ...sample(schemas['RankingEntry'])! as Map<String, Object?>,
+        for (final k in (savedPart['required'] as YamlList).cast<String>())
+          k: sample((savedPart['properties'] as YamlMap)[k]),
+      });
+      expect(saved, isNotNull);
+      expect(saved!.archived, isTrue);
+      expect(
+        () => savedSpotPageFromJson(sample(schemas['SavedSpotPage'])),
+        returnsNormally,
+      );
     },
   );
 
@@ -1086,6 +1105,30 @@ void main() {
       ((schemas['SpotRankings'] as YamlMap)['properties'] as YamlMap)
           .containsKey('algorithm'),
       isTrue,
+    );
+  });
+
+  test('snapshot has the saved-spot operations the adapter uses (be#63)', () {
+    const ops = <(String, String), String>{
+      ('PUT', '/v1/spots/{spotId}/save'): 'saveSpot',
+      ('DELETE', '/v1/spots/{spotId}/save'): 'unsaveSpot',
+      ('GET', '/v1/me/saved-spots'): 'listSavedSpots',
+      ('GET', '/v1/me/saved-spots/check'): 'checkSavedSpots',
+    };
+    ops.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    final check = (paths['/v1/me/saved-spots/check'] as YamlMap)['get'] as YamlMap;
+    expect(
+      [for (final p in check['parameters'] as YamlList) (p as YamlMap)['name']],
+      ['spotIds'],
+    );
+    expect(
+      ((schemas['SavedSpotPage'] as YamlMap)['required'] as YamlList).toSet(),
+      {'items', 'next'},
     );
   });
 
