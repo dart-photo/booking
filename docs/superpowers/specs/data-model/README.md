@@ -176,7 +176,7 @@ Quy tắc:
 | `dispute_evidence` (tệp) | người tải lên, P của khiếu nại, A | S tải lên dưới uid của mình trước khi khiếu nại tồn tại; xoá chỉ khi khiếu nại chưa tồn tại; sau đó giữ làm bằng chứng |
 | `support_threads`, `support_messages` | chủ luồng `help`; `participants` của luồng `dispute`; staff qua API `/v1/staff/support`: A và support xem cả hai loại, sales chỉ luồng `help` (`assignee_id` chỉ staff thấy, view của người dùng không có trường staff) | Svc (`send_support_message`; trả lời, nhận xử lý, đóng của staff qua `/v1/staff/support/threads/{id}/reply\|assign\|close`) |
 | `support_staff_notes` (be#42) | chỉ staff (`support.note`: A, support, sales); người dùng không bao giờ đọc được | staff thêm qua `POST /v1/staff/support/threads/{id}/notes` (id ULID của client, gửi lại không nhân đôi) |
-| chat booking của khiếu nại (`messages` của chat `kind = booking`) | staff `dispute.chat_view` (A, support), chỉ đọc, chỉ khi khiếu nại đang mở hoặc mới có kết quả trong 7 ngày; mỗi lần mở ghi `audit_log` `dispute.chat_view` | — |
+| chat của cặp khách–thợ của khiếu nại (`messages` của chat `<khách>_<thợ>`, một chat mỗi cặp, có thể gồm tin của booking khác của cặp) | staff `dispute.chat_view` (A, support), chỉ đọc, chỉ khi khiếu nại booking đang mở hoặc mới có kết quả trong 7 ngày (khiếu nại vé loại trừ); mỗi lần mở ghi `audit_log` `dispute.chat_view` | — |
 | `albums` | U (album rỗng: chủ) | S (chủ, qua API) |
 | `awards`, `award_proofs`, `award_audit` | U nếu `approved`, còn lại chủ và staff; bằng chứng: chủ, staff | S (chủ); duyệt: staff `award.review`; `award_audit`: Svc |
 | `spots`, `spot_access_fees` | U (`archived` không đọc được) | staff `spot.manage` (admin) |
