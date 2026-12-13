@@ -139,6 +139,7 @@ Nguồn: [`../2026-10-05-provider-types-portfolio-jobs-design.md`](../2026-10-05
 | `Photographer` (thêm trường) | `providerType: ProviderType = individual`, `artistSince?: Instant`, `studioDistrict?: string`, `studioCity?: string` (công khai, sao từ `StudioAddress`, chỉ server ghi), `approvedAwardCount` (dẫn xuất), `acceptingOrders: bool` (dẫn xuất = `verified` và `onboardingComplete`, công khai, chỉ server ghi; quy tắc `acceptsOrders` trong `packages/domain`), `businessVerified = false` (studio đã xác minh doanh nghiệp, công khai, chỉ server ghi; quyết định con dấu Studio, #135) | `artist` chỉ server ghi (mục 2.3 spec 10-05); `acceptingOrders` do trigger `onPhotographerWrite` giữ đồng bộ, cổng server đọc `verified` + `onboardingComplete` chứ không đọc cờ này (#133); khi staff duyệt hoặc thu hồi, `verified`, `verifiedAt`, `acceptingOrders` được ghi cùng giao dịch với `Verification` nên trigger thấy cờ đã bằng và không ghi lại (#135) |
 | `StudioAddress` 🔒 | `photographerId` PK/FK, `line`, `ward?`, `district`, `city`, `point?` | Chỉ khi `studio`; công khai tới mức quận, đầy đủ sau khi đã đặt |
 | `Award` | `id` PK, `photographerId` FK, `competition`, `year`, `category?`, `result: AwardResult`, `workPostId?` FK, `status: AwardStatus`, `reviewNote?`, `reviewedBy?`, `reviewedAt?`, `createdAt`, `updatedAt` | Chỉ `approved` công khai |
+| `TierState` (giá trị, chỉ server) | `providerType`, `artistSince?`, `approvedAwardCount`, `verified` | Đầu vào của `tierFor` khi tính lại hạng; `verified` = `photographers.verified` (xác minh danh tính S21 đã duyệt), và `ArtistTier.verified` trả ra cho S25.01 để hiện nút xác minh |
 | `AwardProof` 🔒 | `awardId` PK/FK, `files: List<FileRef>` (≤ 3), `links: List<Url>` (≤ 2, https), `purgeAfter?` | Chủ hồ sơ và staff đọc; xoá 30 ngày sau trạng thái cuối |
 | `Album` | `id` PK, `photographerId` FK, `title` (1–40), `description?` (≤ 300), `cover?: {postId, position}`, `position`, `postCount`, `mediaCount` (dẫn xuất), `createdAt`, `updatedAt` | Tối đa 30/người; trống thì không công khai |
 | `Post` (thêm trường) | `albumId?` FK, `albumPosition?` | Tối đa một album; `inPortfolio` thành dẫn xuất |
@@ -572,7 +573,7 @@ Chỉ một bên đưa lệnh hoàn từ `awaiting_account` sang `pending`: `cho
 ```
 Award: pending ─▶ approved | needs_info | rejected      needs_info ─(sửa)─▶ pending
        approved ─(chủ sửa)─▶ pending                    approved ─(staff thu hồi)─▶ revoked
-Photographer.providerType: individual ─(≥ 3 Award approved)─▶ artist ─(< 3)─▶ individual     (studio không đổi)
+Photographer.providerType: individual ─(≥ 3 Award approved và verified)─▶ artist ─(< 3 hoặc mất verified)─▶ individual     (studio không đổi)
 ```
 
 ### Booking theo hợp đồng (đề xuất, spec 10-05 mục 4.3)
@@ -666,7 +667,7 @@ CollabJob.payStatus:   none ─(mốc chụp nhả cho studio)─▶ due ─(stu
 13. `Event.hashtag` duy nhất và đổi được chỉ khi chưa có đăng ký lẫn `EventPost`.
 14. Mỗi `(userId, eventId)` chỉ có một `ChatMember` còn hiệu lực dù mua nhiều vé.
 15. `Payout.amount = Σ PayoutItem.amount`; `Payout.amountNet = amount − platformFee − taxWithheld`, mỗi tổng bằng tổng của các `PayoutItem`; một `Payment` chỉ nằm trong một lô trừ khi lô trước `failed`. Lệnh chuyển gửi `amountNet`; phí cổng và phí chi do nền tảng chịu, không bao giờ trừ vào thợ.
-16. `Photographer.providerType = artist` ⇔ trước đó là `individual` và số `Award` `approved` của người đó ≥ ngưỡng (3); `studio` không bao giờ thành `artist`.
+16. `Photographer.providerType = artist` ⇔ trước đó là `individual`, số `Award` `approved` của người đó ≥ ngưỡng (3) **và** `verified` (V1, be#41); `studio` không bao giờ thành `artist`. Quy tắc `tierFor(current, approvedCount, verified)` trong `packages/domain`: `studio` và `partner` giữ nguyên, còn lại là `artist` khi `approvedCount ≥ ARTIST_THRESHOLD` và `verified`, ngược lại `individual`. Thu hồi xác minh làm mất hạng nhưng các `Award` `approved` vẫn giữ; job `staff.reconcileTiers` (`0 4 * * *`) sửa các hàng lệch.
 17. Mỗi `Post` thuộc tối đa một `Album`, cùng `photographerId`; `albumPosition` liên tục từ 1 trong mỗi album; `Album.postCount` = số bài còn trong album; mỗi người ≤ 30 album, mỗi album ≤ 200 bài.
 18. (Đề xuất) `Σ Milestone.amount = Booking.terms.price`; mốc cuối nhận phần dư làm tròn; mốc `delivery` chỉ `released` khi `Booking.status = completed`.
 19. Mỗi `(jobId, photographerId)` tối đa một `Quote`; chỉ `Quote` của `JobPost.status = open` mới `submitted`/sửa được; `JobPost.awardedQuoteId` trỏ tới đúng một `Quote` `accepted`.

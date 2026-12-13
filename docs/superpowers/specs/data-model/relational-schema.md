@@ -1293,12 +1293,15 @@ create table awards (
   work_post_id    text references posts(id) on delete set null,
   status          text not null default 'pending' check (status in ('pending','needs_info','approved','rejected','revoked')),
   review_note     text,
-  reviewed_by     text references users(id),
+  reviewed_by     text,   -- không khoá ngoại tới users: nhân viên duyệt có thể không có hàng users (R4, be#41)
   reviewed_at     timestamptz,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
 create index ix_awards_photographer on awards (photographer_id, status);
+-- be#41 (`1797000000001_staff_awards_review`): hàng đợi S23.07 đọc theo trạng thái và thời điểm; `ix_awards_queue (status, created_at, id)` giữ nguyên.
+create index ix_awards_status_updated on awards (status, updated_at);
+create index ix_awards_status_reviewed on awards (status, reviewed_at);
 create table award_proofs (
   award_id    text primary key references awards(id) on delete cascade,
   links       text[] not null default '{}',
