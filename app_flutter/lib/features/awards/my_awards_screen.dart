@@ -314,12 +314,15 @@ class _TierCard extends StatelessWidget {
     final n = tier.approvedCount;
     final left = (kAwardTierThreshold - n).clamp(0, kAwardTierThreshold);
     final needsVerify = !artist && n >= kAwardTierThreshold && !tier.verified;
+    final pendingUpgrade = !artist && n >= kAwardTierThreshold && tier.verified;
     final sub = artist
         ? (since == null
               ? l.s2501IsArtistNoDate
               : l.s2501IsArtist(awardDate(since)))
         : needsVerify
         ? l.s2501EligibleVerify
+        : pendingUpgrade
+        ? l.s2501EligiblePending
         : l.s2501Remaining(left);
     return GlassCard(
       key: const Key('awards-tier-card'),

@@ -149,6 +149,13 @@ void main() {
       find.text('Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia'),
       findsNothing,
     );
+    expect(
+      find.text(
+        'Đủ 3 giải và đã xác minh · hạng Nhiếp ảnh gia sẽ được cập nhật trong vòng 1 ngày',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Còn 0'), findsNothing);
   });
 
   testWidgets('studio still shows no tier card', (tester) async {

@@ -68,7 +68,7 @@ approved ──(chủ hồ sơ sửa nội dung)──▶ pending      approved 
 
 - Điều kiện (đề xuất, câu hỏi mở 2): `providerType = individual` và **≥ 3 giải `approved`**. Server tự đặt `providerType = artist` và `artistSince`, gửi thông báo `artist_granted`. Không có đơn xin riêng.
 - Số giải đã duyệt tụt dưới ngưỡng (thu hồi, chủ hồ sơ xoá giải) → server đặt lại `individual`, gửi `artist_revoked`. Việc đăng "Chỉ Nhiếp ảnh gia" mà thợ ảnh đã báo giá trước đó vẫn giữ báo giá.
-- Hạng NAG đã gồm kiểm tra danh tính của S21.02 (V1, `screens/staff-verification-awards.md` §0): `providerType` chỉ lên `artist` khi có đủ 3 giải đã duyệt **và** `verified`; studio không bao giờ đổi. Thợ chưa xác minh đủ 3 giải thì chờ: giải vẫn được duyệt và đếm, hạng tự cấp khi S21 duyệt xác minh, và S23.07 không xác minh danh tính hộ. Thu hồi xác minh thì mất hạng NAG, các giải vẫn giữ. Vì vậy tích vàng thay tích xanh.
+- Hạng NAG đã gồm kiểm tra danh tính của S21.02 (V1, `screens/staff-verification-awards.md` §0): `providerType` chỉ lên `artist` khi có đủ 3 giải đã duyệt **và** `verified`; studio không bao giờ đổi. Thợ chưa xác minh đủ 3 giải thì chờ: giải vẫn được duyệt và đếm, hạng tự cấp khi S21 duyệt xác minh (cho đến khi be#68 xong, việc cấp xảy ra ở lần chạy hằng ngày của job `staff.reconcileTiers` lúc 04:00; be#68 sẽ tính lại hạng ngay trong giao dịch duyệt xác minh), và S23.07 không xác minh danh tính hộ. Thu hồi xác minh thì mất hạng NAG, các giải vẫn giữ. Vì vậy tích vàng thay tích xanh.
 
 ### 2.4 Màn
 
