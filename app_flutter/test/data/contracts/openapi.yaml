@@ -8201,6 +8201,78 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/awards:
+    get:
+      operationId: listStaffAwards
+      summary: The award review queue of one tab (staff, `award.view`)
+      description: |
+        Tabs and order (domain-model R3): `pending` (default) by `updatedAt` ascending, `needs_info` by
+        `reviewedAt` ascending, `approved` and `rejected` by `reviewedAt` descending. `wait` is counted in
+        business time (Monday to Friday, Vietnam time); `late` is set on a pending award waiting more than
+        three business days. One query per page, no per-row lookups.
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffAwardTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of awards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffAwardPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/awards/counts:
+    get:
+      operationId: countStaffAwards
+      summary: Badge counts of the pending and needs-info award tabs (staff, `award.view`)
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffAwardCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/awards/{awardId}:
+    parameters:
+      - name: awardId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffAward
+      summary: One award with its proof, links and review history (staff, `award.view`)
+      description: |
+        Proof files are listed by basename only (`files`, with the matching `fileIds`); a file is opened
+        through `POST /v1/staff/platform/file-urls` with kind `award_proof` and the award id. Only `http`
+        and `https` links are returned.
+      responses:
+        "200":
+          description: The award
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffAwardDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/awards/{awardId}/review:
     parameters:
       - name: awardId
@@ -11146,6 +11218,7 @@ components:
         - providerType
         - artistSince
         - approvedAwardCount
+        - verified
       properties:
         providerType:
           type: string
@@ -11160,6 +11233,8 @@ components:
         approvedAwardCount:
           type: integer
           minimum: 0
+        verified:
+          type: boolean
     AssignBookingRequest:
       type: object
       additionalProperties: false
@@ -22831,6 +22906,239 @@ components:
           description: Polygon ring as stored (closed by the server).
           items:
             $ref: "#/components/schemas/LatLng"
+    StaffAwardCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - pending
+        - needsInfo
+      properties:
+        pending:
+          type: integer
+        needsInfo:
+          type: integer
+    StaffAwardDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - photographerName
+        - providerType
+        - approvedCount
+        - competition
+        - year
+        - category
+        - result
+        - status
+        - submittedAt
+        - wait
+        - verified
+        - workPost
+        - files
+        - fileIds
+        - links
+        - reviewNote
+        - reviewedBy
+        - reviewedByName
+        - reviewedAt
+        - history
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        photographerName:
+          type: string
+          nullable: true
+        providerType:
+          type: string
+        approvedCount:
+          type: integer
+        competition:
+          type: string
+        year:
+          type: integer
+        category:
+          type: string
+          nullable: true
+        result:
+          type: string
+        status:
+          $ref: "#/components/schemas/AwardStatus"
+        submittedAt:
+          type: string
+          format: date-time
+        wait:
+          $ref: "#/components/schemas/StaffAwardWait"
+        verified:
+          type: boolean
+        workPost:
+          allOf:
+            - $ref: "#/components/schemas/StaffAwardWorkPost"
+          nullable: true
+        files:
+          type: array
+          items:
+            type: string
+        fileIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffAwardLink"
+        reviewNote:
+          type: string
+          nullable: true
+        reviewedBy:
+          type: string
+          nullable: true
+        reviewedByName:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffAwardHistoryItem"
+    StaffAwardHistoryItem:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+        - note
+        - actorName
+        - at
+      properties:
+        action:
+          type: string
+          enum:
+            - approve
+            - needs_info
+            - reject
+            - revoke
+        note:
+          type: string
+          nullable: true
+        actorName:
+          type: string
+          nullable: true
+        at:
+          type: string
+          format: date-time
+    StaffAwardLink:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+        - host
+      properties:
+        url:
+          type: string
+        host:
+          type: string
+    StaffAwardPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffAwardRow"
+        next:
+          type: string
+          nullable: true
+    StaffAwardRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - photographerId
+        - photographerName
+        - providerType
+        - approvedCount
+        - competition
+        - year
+        - category
+        - result
+        - status
+        - submittedAt
+        - wait
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        photographerId:
+          $ref: "#/components/schemas/Id"
+        photographerName:
+          type: string
+          nullable: true
+        providerType:
+          type: string
+        approvedCount:
+          type: integer
+        competition:
+          type: string
+        year:
+          type: integer
+        category:
+          type: string
+          nullable: true
+        result:
+          type: string
+        status:
+          $ref: "#/components/schemas/AwardStatus"
+        submittedAt:
+          type: string
+          format: date-time
+        wait:
+          $ref: "#/components/schemas/StaffAwardWait"
+    StaffAwardTab:
+      type: string
+      enum:
+        - pending
+        - needs_info
+        - approved
+        - rejected
+    StaffAwardWait:
+      type: object
+      additionalProperties: false
+      required:
+        - unit
+        - value
+        - late
+      properties:
+        unit:
+          type: string
+          enum:
+            - hours
+            - days
+        value:
+          type: integer
+        late:
+          type: boolean
+    StaffAwardWorkPost:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - imageUrl
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
     StaffCancelInstantRequestBody:
       type: object
       additionalProperties: false
