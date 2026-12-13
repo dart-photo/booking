@@ -89,6 +89,7 @@ class HttpAwardRepository implements AwardRepository {
         providerType: ProviderType.fromCode(tier['providerType']),
         approvedCount: tier['approvedAwardCount'] as int? ?? 0,
         artistSince: since is String ? DateTime.tryParse(since)?.toUtc() : null,
+        verified: tier['verified'] == true,
       );
     },
   );

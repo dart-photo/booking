@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/data/award/award.dart';
+import 'package:photobooking/features/verification/verify_start_screen.dart';
 import 'package:photobooking/data/award/award_providers.dart';
 import 'package:photobooking/data/award/award_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
@@ -76,6 +77,7 @@ class AwardsWorld extends CreatePostWorld {
       routes: [
         GoRoute(path: '/me/awards', builder: (_, _) => const MyAwardsScreen()),
         GoRoute(path: '/profile', builder: stub),
+        GoRoute(path: verifyStartPath, builder: stub),
       ],
     );
     return screenRouterApp(

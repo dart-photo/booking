@@ -243,18 +243,21 @@ void main() {
     await db.collection('photographers').doc('p1').set({
       'providerType': 'artist',
       'approvedAwardCount': 3,
+      'verified': true,
       'artistSince': Timestamp.fromDate(DateTime.utc(2026, 10, 5)),
     });
     final t = (await repo.watchTier('p1').first)!;
     expect(t.providerType, ProviderType.artist);
     expect(t.approvedCount, 3);
     expect(t.artistSince, DateTime.utc(2026, 10, 5));
+    expect(t.verified, isTrue);
     expect(await repo.watchTier('nobody').first, isNull);
     await db.collection('photographers').doc('p2').set({});
     final plain = (await repo.watchTier('p2').first)!;
     expect(plain.providerType, ProviderType.individual);
     expect(plain.approvedCount, 0);
     expect(plain.artistSince, isNull);
+    expect(plain.verified, isFalse);
   });
 
   test('the fake tier follows the approved awards until it is set', () async {
@@ -264,8 +267,13 @@ void main() {
       ],
     );
     final t = (await fake.watchTier('p1').first)!;
-    expect(t.providerType, ProviderType.artist);
+    expect(t.providerType, ProviderType.individual);
     expect(t.approvedCount, 3);
+    expect(t.verified, isFalse);
+    fake.setVerified(true);
+    final v = (await fake.watchTier('p1').first)!;
+    expect(v.providerType, ProviderType.artist);
+    expect(v.verified, isTrue);
     fake.setTier(const AwardTier(approvedCount: 1));
     expect(
       (await fake.watchTier('p1').first)!.providerType,

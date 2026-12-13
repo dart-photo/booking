@@ -43,9 +43,16 @@ class FakeAwardRepository implements AwardRepository {
 
   AwardTier? _tier;
   bool _tierSet = false;
+  bool _verified = false;
+
+  /// Whether the photographer is verified (the fake's tier needs it for artist).
+  void setVerified(bool value) {
+    _verified = value;
+    _changes.add(null);
+  }
 
   /// Sets the tier the stream reports; without it the tier follows the
-  /// approved awards (individual below three, artist from three).
+  /// approved awards (individual below three or while unverified, artist from three when verified).
   void setTier(AwardTier? tier) {
     _tier = tier;
     _tierSet = true;
@@ -105,8 +112,11 @@ class FakeAwardRepository implements AwardRepository {
           )
           .length;
       return AwardTier(
-        providerType: n >= 3 ? ProviderType.artist : ProviderType.individual,
+        providerType: n >= 3 && _verified
+            ? ProviderType.artist
+            : ProviderType.individual,
         approvedCount: n,
+        verified: _verified,
       );
     }
 

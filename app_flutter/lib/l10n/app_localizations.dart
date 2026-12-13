@@ -6322,6 +6322,24 @@ abstract class AppLocalizations {
   /// **'Bạn là Nhiếp ảnh gia · từ {date}'**
   String s2501IsArtist(String date);
 
+  /// No description provided for @s2501EligiblePending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ 3 giải và đã xác minh · hạng Nhiếp ảnh gia sẽ được cập nhật trong vòng 1 ngày'**
+  String get s2501EligiblePending;
+
+  /// No description provided for @s2501EligibleVerify.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia'**
+  String get s2501EligibleVerify;
+
+  /// No description provided for @s2501VerifyNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh ngay'**
+  String get s2501VerifyNow;
+
   /// No description provided for @s2501IsArtistNoDate.
   ///
   /// In vi, this message translates to:

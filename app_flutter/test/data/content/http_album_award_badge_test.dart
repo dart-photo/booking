@@ -258,6 +258,7 @@ void main() {
               'providerType': 'artist',
               'artistSince': '2026-11-01T00:00:00.000Z',
               'approvedAwardCount': 3,
+              'verified': true,
             },
           },
         ),
@@ -271,6 +272,7 @@ void main() {
           providerType: ProviderType.artist,
           approvedCount: 3,
           artistSince: DateTime.utc(2026, 11),
+          verified: true,
         ),
       );
       expect(await repo.watchTier('ghost').first, isNull);

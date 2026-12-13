@@ -3601,6 +3601,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get s2501EligiblePending =>
+      'Đủ 3 giải và đã xác minh · hạng Nhiếp ảnh gia sẽ được cập nhật trong vòng 1 ngày';
+
+  @override
+  String get s2501EligibleVerify =>
+      'Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia';
+
+  @override
+  String get s2501VerifyNow => 'Xác minh ngay';
+
+  @override
   String get s2501IsArtistNoDate => 'Bạn là Nhiếp ảnh gia';
 
   @override
