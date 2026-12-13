@@ -176,6 +176,8 @@ abstract final class ScreenCodes {
   static const viewpointCapture = 'S29.09';
   static const myViewpoints = 'S29.10';
   static const viewpointReview = 'S29.11';
+  static const checkinTimeline = 'S29.12';
+  static const checkinDensity = 'S29.13';
   // S30 Chủ sự kiện & vé vào cửa.
   static const organizerApply = 'S30.01';
   static const spotClaim = 'S30.02';
@@ -324,6 +326,8 @@ abstract final class ScreenCodes {
     viewpointCapture,
     myViewpoints,
     viewpointReview,
+    checkinTimeline,
+    checkinDensity,
     organizerApply,
     spotClaim,
     managedSpot,

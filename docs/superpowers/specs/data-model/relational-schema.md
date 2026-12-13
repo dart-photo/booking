@@ -281,6 +281,39 @@ create table saved_photographers (user_id text not null references users(id) on 
 create table follows             (follower_id text not null references users(id) on delete cascade, photographer_id text not null references photographers(user_id) on delete cascade, created_at timestamptz not null default now(), primary key (follower_id, photographer_id));
 ```
 
+**Check-in tại điểm chụp (be#64, spec `../2026-12-12-checkin-heatmap-design.md`).** Ba bảng dưới đây khớp migration của backend. Check-in là bài có `spot_id` (nguồn `post`) hoặc bàn giao đã duyệt của booking có `spot_id` (nguồn `handover`); vị trí là của điểm, không có toạ độ người dùng.
+
+```sql
+create table checkins (
+  id         text primary key,
+  user_id    text not null references users(id) on delete cascade,
+  spot_id    text not null references spots(id),
+  source     text not null check (source in ('post','handover')),
+  source_id  text not null,                       -- posts.id hoặc bookings.id
+  taken_at   timestamptz not null,                -- created_at của bài, hoặc shot_at của booking
+  created_at timestamptz not null default now(),
+  unique (source, source_id)
+);
+create index ix_checkins_user on checkins (user_id, taken_at desc, id desc);
+create index ix_checkins_spot on checkins (spot_id, taken_at desc);
+
+-- đếm sẵn cho bản đồ mật độ; cập nhật cùng giao dịch ghi check-in, job content.reconcileCheckins đếm lại
+create table checkin_spot_days (
+  spot_id text not null references spots(id),
+  day     date not null,                          -- theo Asia/Ho_Chi_Minh
+  n       int  not null check (n >= 0),
+  primary key (spot_id, day)
+);
+
+create table checkin_settings (
+  user_id         text primary key references users(id) on delete cascade,
+  timeline_public boolean not null default false,
+  updated_at      timestamptz not null default now()
+);
+```
+
+Job (be#64): `content.backfillHandoverCheckins` (`10 4 * * *`) tạo check-in cho bàn giao đã duyệt chưa có dòng; `content.reconcileCheckins` (`30 4 * * *`) đếm lại `checkin_spot_days` từ `checkins`. Ô bản đồ không lưu: nhóm `left(spots.geohash, p)` lúc đọc.
+
 ### 2.4 Đặt lịch, thanh toán, tiền treo
 
 > **Chỉnh theo be#53 (API tự host, migration `1795500000001_money_payments` / `…002_money_payouts_verification`).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:

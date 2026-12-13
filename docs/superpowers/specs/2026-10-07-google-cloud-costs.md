@@ -80,6 +80,30 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 - Từ 2025-03-01: không còn credit $200, mỗi SKU Essentials có 10.000 lượt miễn phí/tháng **[T]** https://developers.google.com/maps/billing-and-pricing/pricing (đọc 2026-10-07). Giá sau hạn mức (bậc 10.001-100.000): Dynamic Maps $7.00/1000, Geocoding $5.00/1000, Places Autocomplete Requests $2.83/1000, Place Details Essentials $5.00/1000, Static Maps $2.00/1000. Ghi chú: trang liệt kê chung một "Dynamic Maps" ở bậc này; mục "Maps SDK mobile" miễn phí không giới hạn chưa xác nhận.
 - Dự án hiện **không cần** Maps cho khu vực/khoảng cách (geohash + haversine tại máy, chọn quận/thành phố thủ công). Chỉ S13.05 cần bản đồ: nằm trong 10.000 lượt/tháng ở quy mô ra mắt. Thay thế: OpenStreetMap + `flutter_map` (tile server công cộng cấm dùng tải lớn, cần nhà cung cấp tile trả phí hoặc tự host), hoặc mở app bản đồ ngoài bằng deeplink (0 đồng). Tránh Geocoding/Places từ client; nếu cần, gọi qua Function có cache.
 
+## Bản đồ mật độ check-in (be#64, spec `2026-12-12-checkin-heatmap-design.md`)
+
+Bản đồ mật độ (S29.13) và dòng thời gian dạng bản đồ (S29.12) cần tile bản đồ. Chủ dự án chốt ngày 2026-12-12: dùng `maplibre_gl` với tile OpenFreeMap như S29.07 ($0 ở mọi quy mô); bảng dưới giữ lại để so nếu sau này đổi nhà cung cấp. Phần dữ liệu mật độ là truy vấn PostgreSQL trên `checkin_spot_days` (không Firestore, không tính vào các mục trên).
+
+**Ước lượng số lượt tải bản đồ** (một lượt = một lần mở bản đồ, các lần kéo/zoom sau đó trong cùng phiên không tính thêm lượt):
+
+| Giả định | Giá trị |
+|---|---|
+| Phiên dùng | 20 phiên/MAU/tháng (như mục 11) |
+| Mở bản đồ mật độ | 3 lượt/MAU/tháng (khoảng 15% số phiên) |
+| Mở dòng thời gian dạng bản đồ | 1 lượt/MAU/tháng |
+| Tổng | **4 lượt/MAU/tháng**, mỗi lượt khoảng 15-25 yêu cầu tile khi chưa có cache (≈ 60-100 yêu cầu tile/MAU/tháng) |
+
+| Quy mô | Lượt/tháng | Google Maps (đơn giá mục 9: 10.000 lượt miễn phí, rồi $7.00/1.000) | Goong |
+|---|---|---|---|
+| 1.000 MAU | 4.000 | $0 (trong hạn mức miễn phí) | giá chưa có trong repo |
+| 10.000 MAU | 40.000 | (40.000 - 10.000) x $7.00/1.000 = **$210** | giá chưa có trong repo |
+
+Ghi chú: mục 9 đã nói hạn mức 10.000 lượt miễn phí/tháng/SKU; nếu S13.05 hoặc màn khác cũng dùng SKU Dynamic Maps thì chung một hạn mức. Mục 9 cũng ghi "Maps SDK mobile miễn phí không giới hạn" chưa xác nhận, nên bảng trên là cận trên.
+
+**Giá Goong không có trong repo**: không có tài liệu nào ghi bảng giá hay hạn mức của Goong, nên tài liệu này **không** ước lượng đồng nào cho Goong, chỉ đưa số lượt (4 lượt/MAU/tháng) để so khi chủ dự án có bảng giá. Điều kiện so sánh: Goong rẻ hơn Google khi giá mỗi 1.000 lượt thấp hơn $7.00 (sau hạn mức miễn phí của Google).
+
+**Lựa chọn rẻ nhất theo dữ liệu hiện có**: ở quy mô ra mắt (1.000 MAU) Google Maps là $0 và hợp lệ về chi phí; ở 10.000 MAU Google tốn khoảng $210/tháng. OpenFreeMap (đã dùng cho S29.07, tile vector công khai, không khoá API) là $0 ở mọi quy mô nhưng không có cam kết dịch vụ, phải đặt cache và ghi nguồn. Vì Goong chưa có giá, không thể kết luận Goong rẻ hơn Google; khuyến nghị: giữ `maplibre_gl` (cùng SDK, lớp nhiệt có sẵn), chọn nguồn tile sau khi có bảng giá Goong, và nếu muốn $0 thì dùng OpenFreeMap như S29.07. Biện pháp hãm chi phí đã nằm trong thiết kế: gọi API mật độ sau khi bản đồ dừng 400 ms, cache tile của `maplibre_gl`, chỉ tải lớp nhiệt khi tab "Bản đồ" mở.
+
 ## 10. Dịch vụ khác theo spec
 
 - Watermark ảnh mẫu: **dùng `sharp` trong Function** (không cần Cloud Vision/ML). Chi phí chỉ là CPU/RAM; ảnh 1600 px nên cấp 512 MiB-1 GiB, khoảng 1-2 giây CPU mỗi ảnh. 3.000 booking × 10 mẫu = 30.000 ảnh/tháng ≈ 45.000 vCPU-giây ≈ $1.5 nếu hết hạn mức miễn phí.

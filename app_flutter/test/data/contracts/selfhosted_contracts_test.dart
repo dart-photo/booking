@@ -23,6 +23,7 @@ import 'package:photobooking/data/album/http_album_repository.dart';
 import 'package:photobooking/data/award/http_award_repository.dart';
 import 'package:photobooking/data/badges/http_badge_repository.dart';
 import 'package:photobooking/data/chat/http_chat_repository.dart';
+import 'package:photobooking/data/checkins/http_checkin_repository.dart';
 import 'package:photobooking/data/delivery/http_delivery_repository.dart';
 import 'package:photobooking/data/disputes/http_dispute_repository.dart';
 import 'package:photobooking/data/events/http_event_chat_repository.dart';
@@ -70,6 +71,7 @@ import 'studio_contract.dart';
 import 'pass_contract.dart';
 import 'price_rule_contract.dart';
 import 'chat_contract.dart';
+import 'checkin_contract.dart';
 import 'content_world_contract.dart';
 import 'contract_world.dart';
 import 'contact_link_contract.dart';
@@ -224,6 +226,9 @@ void main() {
         viewer: viewer,
       );
     });
+
+    // be#64: check-ins of the seeded content block; reads only.
+    checkinRepositoryContract('HTTP', (uid) => HttpCheckinRepository(_api(uid)));
 
     // #58: the inbox and the chats of the seeded world. Each case reads the
     // server again (nothing is cached), so a quiet channel is enough. The

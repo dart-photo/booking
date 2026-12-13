@@ -605,6 +605,25 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
 .dlink .ms{font-size:15px}.dlink.open .ms{color:var(--accent)}.warnc .ms{font-size:16px;color:var(--bad);margin-top:1px}.pmi .ms{font-size:16px}.lkp .ok .ms{font-size:13px;color:var(--on-ok)}.idill .ms{font-size:34px}.vstep .no .ms{font-size:14px}.ben .ms{font-size:16px;color:var(--free-ink)}
 .nfc .dev{stroke:var(--ink-3)}
 
+/* S29.12–S29.13 · check-in (be#64): nhiệt là accent trong suốt → đậm nhất, không màu nào khác */
+.hmap{position:absolute;inset:0;background:var(--map-bg);overflow:hidden}
+.hmap i{position:absolute;display:block}
+.hmap .wa{background:var(--map-water)}.hmap .pk{background:var(--map-park)}.hmap .rd{background:var(--map-road);height:6px;border-radius:3px}
+.hb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--accent) 0%,color-mix(in srgb,var(--accent) 55%,transparent) 30%,color-mix(in srgb,var(--accent) 25%,transparent) 55%,transparent 72%)}
+.hleg{position:absolute;left:12px;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:0 2px 8px var(--shadow);font-size:10.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.hleg b{display:block;width:84px;height:8px;border-radius:4px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 25%,transparent),color-mix(in srgb,var(--accent) 55%,transparent),var(--accent));border:1px solid var(--line)}
+.ckp{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);z-index:1}
+.ckp .ph{position:absolute;inset:0;border-radius:50%}
+.ckp em{position:absolute;right:-6px;bottom:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);font:700 10px/16px var(--body);text-align:center;font-style:normal}
+.ckp small{position:absolute;left:44px;top:9px;background:#fff;color:#1d1b22;border-radius:6px;padding:1px 5px;font-size:9.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.cki{display:flex;gap:10px;align-items:center;padding:6px 0}
+.cki .ph{width:54px;height:54px;border-radius:12px;flex:none}
+.cki .th{width:54px;height:54px;border-radius:12px;flex:none;background:var(--field);display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.ckt{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;margin-top:3px}
+.ckt .ms{font-size:12px}
+.ckh{font-family:var(--display);font-size:20px;font-weight:600;margin-top:4px}
+.ckm{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:4px}
+.ckl{position:absolute;inset:0;pointer-events:none;z-index:1}
 /* S29.07–S29.11 · chỗ đứng chụp (#362): nền bản đồ là ảnh chụp từ bản đồ thật (OpenFreeMap + DEM Terrarium), ghim vẽ bằng HTML */
 .vmap{position:absolute;inset:0;background:#e6ecdf center top/100% auto no-repeat}
 .vpin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:#1d1b22;z-index:1}
@@ -5689,6 +5708,90 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
       </div>
     </div></div>
     <div class="cap"><span class="n new">Mới</span><span class="n">S29.11 · Từ chối (sheet)</span><b>Lý do rõ để người gửi sửa được</b><span>Chip lý do nhanh điền sẵn câu mẫu vào ô, sửa được; lý do 5–300 ký tự, bắt buộc. Nút đỏ "Từ chối" trong sheet (quy tắc nút huỷ/từ chối của app). Sau khi từ chối: chỗ đứng sang "Bị từ chối", người gửi nhận thông báo kèm lý do, lối vào S29.10; nhật ký staff ghi người duyệt và lý do. Toast "Đã từ chối" rồi sang chỗ tiếp theo.</span></div></div>
+
+    <div class="step" id="S29.12"><div class="phone" data-code="S29.12"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body" style="gap:8px">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Dòng thời gian</div><div class="ic" style="opacity:0"></div></div>
+        <div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="true" class="on">Danh sách</span><span role="tab" tabindex="-1" aria-selected="false" class="">Bản đồ</span></div>
+        <div class="card" style="gap:10px"><div class="grow"><b style="font-size:13px">Cho người khác xem dòng thời gian</b><div class="meta x">Chỉ mình bạn xem. Các điểm bạn chụp vẫn được tính ẩn danh vào bản đồ mật độ.</div></div><i class="sw2" role="switch" aria-checked="false" aria-label="Cho người khác xem dòng thời gian, đang tắt" tabindex="0" style="display:block"></i></div>
+        <div class="ckh tn">2026</div>
+        <div class="ckm"><span>Tháng 12</span><span class="tn">2 lần</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="ph p4"></div><div class="grow"><b style="font-size:13px">Đồi chè Cầu Đất</b><div class="meta tn">12/12/2026 · Đà Lạt</div><span class="ckt"><span class="ms">eco</span>Đúng mùa</span></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="th"><span class="ms">photo_camera</span></div><div class="grow"><b style="font-size:13px">Mù Cang Chải</b><div class="meta tn">03/12/2026 · Yên Bái</div><div class="meta x">Buổi chụp có thợ</div></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="ckm"><span>Tháng 10</span><span class="tn">1 lần</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="ph p2"></div><div class="grow"><b style="font-size:13px">Bãi đá sông Hồng</b><div class="meta tn">18/10/2026 · Hà Nội</div><span class="ckt"><span class="ms">eco</span>Đúng mùa</span></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="ckh tn">2025</div>
+        <div class="ckm"><span>Tháng 11</span><span class="tn">1 lần</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="ph p6"></div><div class="grow"><b style="font-size:13px">Đồi chè Cầu Đất</b><div class="meta tn">09/11/2025 · Đà Lạt</div><span class="ckt"><span class="ms">eco</span>Đúng mùa</span></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.12 · Dòng thời gian (danh sách)</span><b>Nhìn lại những nơi mình đã chụp</b><span><code>/me/checkins</code>, từ hồ sơ cá nhân (S09.01); người khác xem ở <code>/users/:uid/checkins</code> khi họ công khai. Check-in không có nút riêng: là bài gắn điểm hoặc bàn giao đã duyệt có điểm. Nhóm năm rồi tháng (mới nhất trước), mỗi mục: ảnh nhỏ, tên điểm, ngày · thành phố, nhãn "Đúng mùa" khi tháng chụp nằm trong mùa đẹp của điểm (không có tên bốn mùa). Mục từ bàn giao không có ảnh bài: biểu tượng máy ảnh. Công tắc "Cho người khác xem dòng thời gian" mặc định tắt; tắt thì chỉ mình bạn xem nhưng lần chụp vẫn được đếm ẩn danh ở bản đồ mật độ (S29.13). Chạm mục → S29.02. Phân trang 20 mục. Hàng bàn giao không có ảnh: biểu tượng máy ảnh + "Buổi chụp có thợ". Công tắc bật: xem S29.12-on.</span></div></div>
+    <div class="step" id="S29.12-on"><div class="phone" data-code="S29.12"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body" style="gap:8px">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Dòng thời gian</div><div class="ic" style="opacity:0"></div></div>
+        <div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="true" class="on">Danh sách</span><span role="tab" tabindex="-1" aria-selected="false" class="">Bản đồ</span></div>
+        <div class="card" style="gap:10px"><div class="grow"><b style="font-size:13px">Cho người khác xem dòng thời gian</b><div class="meta x">Người khác xem được các điểm và ngày bạn đã chụp.</div></div><i class="sw2 on" role="switch" aria-checked="true" aria-label="Cho người khác xem dòng thời gian, đang bật" tabindex="0" style="display:block"></i></div>
+        <div class="ckh tn">2026</div>
+        <div class="ckm"><span>Tháng 12</span><span class="tn">2 lần</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="ph p4"></div><div class="grow"><b style="font-size:13px">Đồi chè Cầu Đất</b><div class="meta tn">12/12/2026 · Đà Lạt</div><span class="ckt"><span class="ms">eco</span>Đúng mùa</span></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="cki" role="link" tabindex="0"><div class="th"><span class="ms">photo_camera</span></div><div class="grow"><b style="font-size:13px">Mù Cang Chải</b><div class="meta tn">03/12/2026 · Yên Bái</div><div class="meta x">Buổi chụp có thợ</div></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.12 · Công tắc đang bật</span><b>Chia sẻ dòng thời gian</b><span>Bật "Cho người khác xem dòng thời gian": chú thích đổi thành "Người khác xem được các điểm và ngày bạn đã chụp." Lưu ngay (lạc quan); lỗi thì công tắc về lại và hiện "Chưa lưu được. Thử lại sau." Tắt lại bất kỳ lúc nào.</span></div></div>
+    <div class="step" id="S29.12-map"><div class="phone" data-code="S29.12"><div class="scr">
+      <div class="hmap" role="img" aria-label="Bản đồ các điểm đã chụp, nối theo thứ tự thời gian"><i class="wa" style="left:0;top:62%;width:34%;height:38%"></i><i class="pk" style="left:50%;top:12%;width:40%;height:22%;border-radius:14px"></i><i class="rd" style="left:0;top:48%;width:100%;transform:rotate(-8deg)"></i><i class="rd" style="left:42%;top:0;height:100%;width:6px;transform:rotate(10deg)"></i></div>
+      <svg class="ckl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="30,28 52,38 41,62" fill="none" stroke="var(--accent)" stroke-width="0.9" stroke-dasharray="2.5 2" vector-effect="non-scaling-stroke" style="stroke-width:2.5px"/></svg>
+      <div class="sb" style="position:relative;z-index:3"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="vtop"><div class="ic" role="button" tabindex="0" aria-label="Quay lại" style="background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 6px var(--shadow)"><span class="ms">arrow_back</span></div><div class="vtt" style="padding:3px;background:var(--surface)"><div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="false" class="">Danh sách</span><span role="tab" tabindex="-1" aria-selected="true" class="on">Bản đồ</span></div></div></div>
+      <div class="vpin" style="left:30%;top:28%;--z:var(--accent)"><i></i><span>1 · Cầu Đất ×2</span></div>
+      <div class="vpin" style="left:52%;top:38%;--z:var(--accent)"><i></i><span>2 · Sông Hồng</span></div>
+      <div class="vpin sel" style="left:41%;top:62%;--z:var(--accent)"><i></i><span>3 · Mù Cang Chải</span></div>
+      <span class="vattr" style="bottom:206px">© OpenFreeMap © OpenStreetMap</span>
+      <div class="sheet" style="gap:6px">
+        <div class="grab"></div>
+        <div class="row" style="justify-content:space-between"><b style="font-size:14px">4 lần chụp · 3 điểm</b><span class="meta tn">2025–2026</span></div>
+        <div class="row" role="link" tabindex="0"><span class="tn" style="font-weight:700;color:var(--accent)">1</span><div class="grow"><b style="font-size:12.5px">Đồi chè Cầu Đất</b><div class="meta">2 lần · gần nhất 12/12/2026 · Đúng mùa</div></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="row" role="link" tabindex="0"><span class="tn" style="font-weight:700;color:var(--accent)">2</span><div class="grow"><b style="font-size:12.5px">Bãi đá sông Hồng</b><div class="meta">18/10/2026</div></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+        <div class="row" role="link" tabindex="0"><span class="tn" style="font-weight:700;color:var(--accent)">3</span><div class="grow"><b style="font-size:12.5px">Mù Cang Chải</b><div class="meta">03/12/2026 · Buổi chụp có thợ</div></div><span class="ms" style="color:var(--ink-3)">chevron_right</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.12 · Dòng thời gian (bản đồ)</span><b>Đường đi của những lần chụp</b><span>Dải "Danh sách | Bản đồ" ở đầu. Mỗi điểm đã ghé là một ghim đánh số theo lần ghé đầu, nối bằng nét đứt theo thứ tự thời gian (cũ → mới); điểm ghé nhiều lần là một ghim ghi số lần ("×2"). Sheet liệt kê theo thứ tự thời gian, chạm → S29.02. Lấy tối đa 200 lần chụp gần nhất, quá thì ghi "Hiện 200 lần chụp gần nhất". Ghim chỉ ở vị trí của điểm chụp, không bao giờ là toạ độ của người dùng.</span></div></div>
+    <div class="step" id="S29.12-empty"><div class="phone" data-code="S29.12"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body" style="gap:8px">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Dòng thời gian</div><div class="ic" style="opacity:0"></div></div>
+        <div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="true" class="on">Danh sách</span><span role="tab" tabindex="-1" aria-selected="false" class="">Bản đồ</span></div>
+        <div class="empty"><div class="ill" style="display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:40px;color:var(--ink-3)">pin_drop</span></div><b>Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu.</b><div class="btn pri" role="button" tabindex="0">Đăng bài</div></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.12 · Trống</span><b>Chưa có check-in nào</b><span>Chữ trống đúng: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu." Nút "Đăng bài" → S10.01 (một nút chính). Người xem khác mà dòng thời gian không công khai: "Dòng thời gian này không công khai."</span></div></div>
+    <div class="step" id="S29.13"><div class="phone" data-code="S29.13"><div class="scr">
+      <div class="hmap" role="img" aria-label="Bản đồ mật độ check-in ở Lâm Đồng, vùng đậm là nơi chụp nhiều"><i class="wa" style="left:62%;top:0;width:38%;height:100%"></i><i class="pk" style="left:6%;top:56%;width:34%;height:22%;border-radius:16px"></i><i class="rd" style="left:0;top:44%;width:100%;transform:rotate(-12deg)"></i><i class="rd" style="left:36%;top:0;height:100%;width:6px;transform:rotate(14deg)"></i><i class="rd" style="left:0;top:78%;width:70%"></i></div><span class="hb" style="left:50%;top:30%;width:150px;height:150px;opacity:0.9"></span><span class="hb" style="left:46%;top:36%;width:90px;height:90px;opacity:1"></span><span class="hb" style="left:58%;top:52%;width:110px;height:110px;opacity:0.6"></span><span class="hb" style="left:30%;top:66%;width:80px;height:80px;opacity:0.45"></span><span class="hb" style="left:74%;top:22%;width:60px;height:60px;opacity:0.35"></span><span class="hb" style="left:22%;top:38%;width:50px;height:50px;opacity:0.25"></span>
+      <div class="sb" style="position:relative;z-index:3"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="vtop"><div class="ic" role="button" tabindex="0" aria-label="Quay lại" style="background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 6px var(--shadow)"><span class="ms">arrow_back</span></div><div class="vtt" style="padding:3px;background:var(--surface)"><div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="false" class="">Danh sách</span><span role="tab" tabindex="-1" aria-selected="true" class="on">Bản đồ</span></div></div></div>
+      <div class="vchips" role="radiogroup" aria-label="Khoảng thời gian"><span class="chip" role="radio" aria-checked="false" tabindex="-1">30 ngày</span><span class="chip ac" role="radio" aria-checked="true" tabindex="0">90 ngày</span><span class="chip" role="radio" aria-checked="false" tabindex="-1">1 năm</span><span class="chip" role="button" aria-pressed="false" tabindex="0"><span class="ms" style="font-size:13px;vertical-align:-2px">eco</span> Đúng mùa</span></div>
+      <div class="vside" style="top:300px"><div class="ic" role="button" tabindex="0" aria-label="Vị trí của tôi"><span class="ms">my_location</span></div></div>
+      <div class="hleg" style="bottom:44px"><span>Ít</span><b></b><span>Nhiều</span></div>
+      <span class="vattr" style="bottom:20px">© OpenFreeMap © OpenStreetMap</span>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.13 · Bản đồ mật độ</span><b>Nơi nào đang được chụp nhiều</b><span>Cùng màn S29.01 (<code>/spots?view=map</code>), dải "Danh sách | Bản đồ" ở đầu. Lớp nhiệt vẽ bằng <code>maplibre_gl</code>, trọng số <code>log(1+n)</code>: từ trong suốt đến token <b>accent</b> là màu đậm nhất, không dùng màu nào khác cho nhiệt (60-30-10: bản đồ 60, chip 30, accent 10). Chip "30 ngày · 90 ngày · 1 năm" (mặc định 90) và "Đúng mùa" (chỉ tính lần chụp đúng mùa của điểm). Chú giải "Ít → Nhiều" có chữ. Zoom ≤ 14: ô geohash 5, 6, 7 (tối đa 500 ô). Zoom ≥ 15 → S29.13-pins. Không có tên hay ảnh người dùng. Kéo/zoom xong 400 ms mới tải lại.</span></div></div>
+    <div class="step" id="S29.13-pins"><div class="phone" data-code="S29.13"><div class="scr">
+      <div class="hmap" role="img" aria-label="Bản đồ khu Đồi chè Cầu Đất ở mức phóng to, các điểm chụp hiện ảnh bìa"><i class="wa" style="left:62%;top:0;width:38%;height:100%"></i><i class="pk" style="left:6%;top:56%;width:34%;height:22%;border-radius:16px"></i><i class="rd" style="left:0;top:44%;width:100%;transform:rotate(-12deg)"></i><i class="rd" style="left:36%;top:0;height:100%;width:6px;transform:rotate(14deg)"></i><i class="rd" style="left:0;top:78%;width:70%"></i></div><span class="hb" style="left:50%;top:40%;width:60px;height:60px;opacity:0.35"></span>
+      <div class="sb" style="position:relative;z-index:3"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="vtop"><div class="ic" role="button" tabindex="0" aria-label="Quay lại" style="background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 6px var(--shadow)"><span class="ms">arrow_back</span></div><div class="vtt" style="padding:3px;background:var(--surface)"><div class="seg" role="tablist" style="margin:0"><span role="tab" tabindex="0" aria-selected="false" class="">Danh sách</span><span role="tab" tabindex="-1" aria-selected="true" class="on">Bản đồ</span></div></div></div>
+      <div class="vchips" role="radiogroup" aria-label="Khoảng thời gian"><span class="chip" role="radio" aria-checked="false" tabindex="-1">30 ngày</span><span class="chip ac" role="radio" aria-checked="true" tabindex="0">90 ngày</span><span class="chip" role="radio" aria-checked="false" tabindex="-1">1 năm</span><span class="chip" role="button" aria-pressed="false" tabindex="0"><span class="ms" style="font-size:13px;vertical-align:-2px">eco</span> Đúng mùa</span></div>
+      <div class="ckp" style="left:34%;top:34%"><div class="ph p4"></div><em class="tn">12</em></div>
+      <div class="ckp" style="left:62%;top:46%"><div class="ph p1"></div><em class="tn">5</em></div>
+      <div class="ckp" style="left:44%;top:62%"><div class="ph p2"></div><em class="tn">3</em></div>
+      <span class="vattr" style="bottom:206px">© OpenFreeMap © OpenStreetMap</span>
+      <div class="sheet" style="gap:6px">
+        <div class="grab"></div>
+        <div class="row"><div class="ph p4" style="width:54px;height:54px;border-radius:12px;flex:none"></div><div class="grow"><b style="font-size:13px">Đồi chè Cầu Đất</b><div class="meta tn">12 lần chụp trong 90 ngày</div></div><div class="btn pri xs" role="button" tabindex="0">Xem điểm</div></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S29.13 · Ghim điểm (zoom ≥ 15)</span><b>Gần đủ để chọn từng nơi</b><span>Từ zoom 15 lớp nhiệt mờ dần và hiện ghim điểm: vòng tròn ảnh bìa của điểm (không phải ảnh người dùng) kèm số lần chụp trong khoảng đã chọn; tối đa 100 ghim. Chạm ghim → sheet nhỏ "{n} lần chụp trong {khoảng}" và nút "Xem điểm" → S29.02. Hết tile (OpenFreeMap lỗi): chỉ còn số đếm và danh sách, màn không vỡ.</span></div></div>
 
   </div>
 

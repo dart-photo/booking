@@ -2,17 +2,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/spots/checkin_density_layer.dart';
 import 'package:photobooking/features/spots/spots_controller.dart';
 
 /// S29.01: Trending spots directory list, filtered by area, in season, and weekend providers.
+/// The "Danh sách | Bản đồ" strip switches to the check-in density map
+/// (S29.13, be#64); `view=map` opens on the map.
 class SpotsScreen extends ConsumerStatefulWidget {
-  const SpotsScreen({super.key, this.area});
+  const SpotsScreen({super.key, this.area, this.view});
 
   final String? area;
+
+  /// `map` opens the density map; anything else the list.
+  final String? view;
 
   @override
   ConsumerState<SpotsScreen> createState() => _SpotsScreenState();
@@ -20,6 +28,7 @@ class SpotsScreen extends ConsumerStatefulWidget {
 
 class _SpotsScreenState extends ConsumerState<SpotsScreen> {
   final _scroll = ScrollController();
+  late var _map = widget.view == 'map';
 
   @override
   void initState() {
@@ -125,6 +134,8 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    // S29.13 needs the self-hosted check-ins; on Firebase only the list.
+    final checkins = ref.watch(checkinsAvailableProvider);
     final filter = ref.watch(spotsFilterProvider);
     final pageLimit = ref.watch(spotsPageLimitProvider);
     final directoryAsync = ref.watch(spotDirectoryProvider);
@@ -141,8 +152,42 @@ class _SpotsScreenState extends ConsumerState<SpotsScreen> {
             onPressed: _back,
           ),
           title: Text(l.spotsTitle),
+          bottom: !checkins
+              ? null
+              : PreferredSize(
+            preferredSize: const Size.fromHeight(52),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.s4,
+                0,
+                AppSpace.s4,
+                AppSpace.s2,
+              ),
+              child: SegmentedTabs<bool>(
+                key: const Key('spots-view'),
+                options: [
+                  SegmentOption(value: false, label: l.s2913_list),
+                  SegmentOption(value: true, label: l.s2913_map),
+                ],
+                value: _map,
+                onChanged: (map) => setState(() => _map = map),
+              ),
+            ),
+          ),
         ),
-        body: AsyncView<List<SpotEntry>>(
+        body: _map && checkins
+            ? CheckinDensityLayer(
+                myLocation: switch (ref.watch(
+                  locationControllerProvider.select((s) => s.location),
+                )) {
+                  final here? => (lat: here.lat, lng: here.lng),
+                  null => null,
+                },
+                onLocate: () => ref
+                    .read(locationControllerProvider.notifier)
+                    .useDeviceLocation(),
+              )
+            : AsyncView<List<SpotEntry>>(
           value: spotsAsync,
           error: (context, err, _) => Center(
             child: ErrorState(

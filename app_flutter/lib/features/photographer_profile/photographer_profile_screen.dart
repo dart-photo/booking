@@ -12,6 +12,7 @@ import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/features/discovery/engagement_controller.dart';
+import 'package:photobooking/features/profile/checkin_timeline_section.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 import 'package:photobooking/features/photographer_profile/profile_section.dart';
 import 'package:photobooking/features/photographer_profile/widgets/profile_bottom_bar.dart';
@@ -225,6 +226,9 @@ class _PhotographerProfileScreenState
           SliverToBoxAdapter(
             child: ProfileHeader(profile: p, owner: owner),
           ),
+          // S29.12 entry (be#64): only another user's public timeline.
+          if (!owner)
+            SliverToBoxAdapter(child: CheckinTimelineSection(uid: widget.uid)),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),

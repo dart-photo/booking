@@ -13,7 +13,7 @@ Chi tiết cho mọi màn `S01–S17`, `S24`, `S25`, `S27`, `S29`, `S30` của s
 | [portfolio-awards.md](portfolio-awards.md) | Thay đổi ở S02.06, S03.01, S08.01, S09.01, S10.01 · S24.01–S24.05 Portfolio album · S25.01–S25.02 Giải thưởng & hạng NAG (spec 10-05) |
 | [jobs.md](jobs.md) | S15.01–S15.04 Đăng việc · S16.01–S16.03 Nhận việc đăng (spec 10-05) |
 | [instant.md](instant.md) | Chụp ngay phía thợ: S14.01 Live Shutter · S14.02 Lời mời · S13.04 Đã match · S14.03 Việc chụp ngay · S13.08 Huỷ việc · thẻ ở S06.01 (#140); phía khách S13 (chỗ dành cho plan khách) |
-| [spots.md](spots.md) | S29.01–S29.06 Điểm chụp đang hot; S29.07–S29.11 chỗ đứng chụp và công cụ thu thập nội bộ (spec 12-01, #362) · thay đổi ở S02.01, S02.03, S04 (đặt từ điểm), S06.01, S10.01, S12.01 (spec 10-08) |
+| [spots.md](spots.md) | S29.01–S29.06 Điểm chụp đang hot; S29.07–S29.11 chỗ đứng chụp và công cụ thu thập nội bộ (spec 12-01, #362); S29.12–S29.13 check-in: dòng thời gian và bản đồ mật độ (spec 12-12, be#64) · thay đổi ở S02.01, S02.03, S04 (đặt từ điểm), S06.01, S10.01, S12.01 (spec 10-08) |
 | [saved-following.md](saved-following.md) | S19.01 Đã lưu (bài đăng & nhiếp ảnh gia) · S19.02 Đang theo dõi · S19.03 Người theo dõi |
 | [disputes-help.md](disputes-help.md) | S18.01 Mở khiếu nại · S18.02 Chi tiết khiếu nại · S18.03 Trợ giúp & chat hỗ trợ |
 | [report-block.md](report-block.md) | S20.01 Báo cáo (sheet) · S20.02 Danh sách đã chặn · S20.03 Vi phạm của tôi (spec 12-01, be#84) · Menu "…" (S20.01-menu) · Chặn từ tin nhắn (S20.01-message) · Màn hình bị chặn (S03.01-blocked, S07.01-blocked) (spec 10-07 #144) |

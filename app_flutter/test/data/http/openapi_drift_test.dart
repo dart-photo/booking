@@ -23,6 +23,9 @@ import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/chat/chat_wire.dart';
+import 'package:photobooking/data/checkins/checkin_repository.dart';
+import 'package:photobooking/data/checkins/checkin_wire.dart';
+import 'package:photobooking/data/checkins/http_checkin_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/content/post_summary.dart';
@@ -356,6 +359,10 @@ void main() {
         ApiPaths.jobQuotesSeen('id1'),
         ApiPaths.jobInviteSeen('id1'),
         ApiPaths.jobViews('id1'),
+        ApiPaths.checkinDensity,
+        ApiPaths.myCheckins,
+        ApiPaths.userCheckins('id1'),
+        ApiPaths.checkinSettings,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -894,6 +901,11 @@ void main() {
       expect(() => spotScheduleFromJson(sample(schemas['SpotSchedule'])), returnsNormally);
       expect(() => slotOfferFromJson(sample(schemas['SlotOffer'])), returnsNormally);
       expect(() => spotDayFromJson(sample(schemas['SpotDayView'])), returnsNormally);
+      // be#64: check-ins.
+      expect(() => checkinDensityFromJson(sample(schemas['CheckinDensity'])), returnsNormally);
+      expect(() => checkinPageFromJson(sample(schemas['CheckinPage'])), returnsNormally);
+      expect(() => checkinItemFromJson(sample(schemas['CheckinItem'])), returnsNormally);
+      expect(() => checkinSettingsFromJson(sample(schemas['CheckinSettings'])), returnsNormally);
       // #56 Task 19: the event mappers accept the contract's required fields.
       expect(() => eventPageFromJson(sample(schemas['EventPage'])), returnsNormally);
       expect(() => eventDetailFromJson(sample(schemas['EventDetail'])), returnsNormally);
@@ -921,7 +933,7 @@ void main() {
       'findUserForStaff',
       'decideStaffApproval',
       'cancelStaffApproval',
-      'getStaffMe',
+      'getStaffSession',
       'listStaffMembers',
       'listAuditLog',
       'listStaffApprovals',
@@ -1318,5 +1330,68 @@ void main() {
             p == '/v1/me/job-invites/unseen-count')
           (m, p),
     }, cluster.keys.toSet());
+  });
+
+  test('snapshot has the check-in operations the adapter uses (be#64)', () async {
+    const cluster = <(String, String), String>{
+      ('GET', '/v1/checkins/density'): 'getCheckinDensity',
+      ('GET', '/v1/me/checkins'): 'listMyCheckins',
+      ('GET', '/v1/users/{userId}/checkins'): 'listUserCheckins',
+      ('GET', '/v1/me/checkin-settings'): 'getCheckinSettings',
+      ('PUT', '/v1/me/checkin-settings'): 'setCheckinSettings',
+    };
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    expect({
+      for (final (m, p) in apiOperations)
+        if (p.contains('checkin')) (m, p),
+    }, cluster.keys.toSet());
+
+    // The density call sends only contract parameters, each matching its schema.
+    final density =
+        (paths['/v1/checkins/density'] as YamlMap)['get'] as YamlMap;
+    final params = {
+      for (final p in density['parameters'] as YamlList)
+        (p as YamlMap)['name'] as String: p['schema'] as YamlMap,
+    };
+    final mock = MockApi({
+      'GET /v1/checkins/density': (_) =>
+          (200, {'precision': 5, 'items': <Object?>[]}),
+    });
+    for (final zoom in <double>[0, 9.999, 14.5, 15, 22]) {
+      await HttpCheckinRepository(mock.api()).density(
+        bounds: const GeoBounds(west: 105.123456789, south: 20, east: 106, north: 21),
+        zoom: zoom,
+        days: 365,
+        inSeason: true,
+      );
+    }
+    for (final r in mock.requests) {
+      final q = r.url.queryParameters;
+      expect(params.keys.toSet().containsAll(q.keys), isTrue, reason: '$q');
+      for (final MapEntry(:key, :value) in q.entries) {
+        final schema = params[key]!;
+        if (schema['pattern'] case final String pattern) {
+          expect(value, matches(RegExp(pattern)), reason: key);
+        }
+        if (schema['enum'] case final YamlList values) {
+          expect(values, contains(value), reason: key);
+        }
+        if (schema['maxLength'] case final int max) {
+          expect(value.length, lessThanOrEqualTo(max), reason: key);
+        }
+      }
+    }
+
+    // The settings body is exactly the contract's.
+    final settings = resolve(schemas['CheckinSettings']);
+    expect(
+      checkinSettingsBody(true).keys.toSet(),
+      (settings['properties'] as YamlMap).keys.toSet(),
+    );
   });
 }

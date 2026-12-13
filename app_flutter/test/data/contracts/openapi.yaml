@@ -1494,6 +1494,56 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/checkins/density:
+    get:
+      operationId: getCheckinDensity
+      summary: Check-in counts per geohash cell (or per spot from zoom 15) inside a bounding box
+      description: |
+        Counts of check-ins over the last `days` Vietnam-time days, summed per geohash cell whose length follows
+        the zoom (5 up to 9, 6 for 10..12, 7 for 13..14). From zoom 15 `precision` is null and `spots` lists the
+        spots instead. At most 500 cells and 100 spots, highest counts first. Never reveals who checked in.
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          description: west,south,east,north in degrees
+          schema:
+            type: string
+            maxLength: 128
+        - name: zoom
+          in: query
+          required: true
+          description: 0..22, may be fractional (floored)
+          schema:
+            type: string
+            pattern: ^[0-9]{1,2}(\.[0-9]{1,6})?$
+        - name: days
+          in: query
+          required: false
+          description: 1..365, default 90
+          schema:
+            type: string
+            pattern: ^[0-9]{1,3}$
+        - name: inSeason
+          in: query
+          required: false
+          description: true keeps spots in season this month (Vietnam time)
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+      responses:
+        "200":
+          description: The density
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinDensity"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/collab-jobs:
     get:
       operationId: listCollabJobs
@@ -4552,6 +4602,69 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/checkin-settings:
+    get:
+      operationId: getCheckinSettings
+      summary: Who may see the caller's check-in timeline; private unless set (be#64)
+      responses:
+        "200":
+          description: The settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinSettings"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    put:
+      operationId: setCheckinSettings
+      summary: Make the caller's check-in timeline public or private (be#64)
+      description: Density counts never depend on this setting.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckinSettings"
+      responses:
+        "200":
+          description: The stored settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinSettings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/checkins:
+    get:
+      operationId: listMyCheckins
+      summary: The caller's check-in timeline, newest first (be#64)
+      description: |
+        Check-ins at photo spots paged by `(takenAt, id)` descending. Months are Vietnam-time keys (`yyyy-MM`);
+        `group=month` is accepted and every item carries its `month` either way. Check-ins whose post was deleted
+        are skipped; archived spots still show.
+      parameters:
+        - name: group
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - month
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of check-ins
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/data-exports:
     post:
       operationId: requestDataExport
@@ -5264,6 +5377,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PostPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/saved-spots:
+    get:
+      operationId: listSavedSpots
+      summary: The caller's saved spots (archived and hidden included), newest save first (be#63)
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of saved spots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSpotPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/saved-spots/check:
+    get:
+      operationId: checkSavedSpots
+      summary: Which of the given spots the caller saved (be#63)
+      parameters:
+        - name: spotIds
+          in: query
+          required: true
+          description: Comma-separated spot ids (at most 50)
+          schema:
+            type: string
+            maxLength: 3300
+      responses:
+        "200":
+          description: The caller's saved spots among `spotIds`, in the order asked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSpotCheck"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -7768,6 +7922,45 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/spots/{spotId}/save:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    put:
+      operationId: saveSpot
+      summary: Save a photo spot (idempotent, be#63); archived spots can be saved, at most 200 per user
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Saved
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          description: limit_exceeded (200 saved spots)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: unsaveSpot
+      summary: Remove the caller's save of a spot (idempotent, be#63)
+      responses:
+        "204":
+          description: Not saved
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/spots/{spotId}/schedules:
     get:
       operationId: listSpotSchedulesAt
@@ -7984,12 +8177,14 @@ paths:
           required: false
           schema:
             type: string
+            format: date-time
             maxLength: 64
         - name: to
           in: query
           required: false
           schema:
             type: string
+            format: date-time
             maxLength: 64
         - $ref: "#/components/parameters/PageAfter"
         - $ref: "#/components/parameters/PageLimit"
@@ -8411,19 +8606,17 @@ paths:
           $ref: "#/components/responses/Conflict"
   /v1/staff/me:
     get:
-      operationId: getStaffMe
-      summary: The caller's staff role (any staff role)
+      operationId: getStaffSession
+      summary: The caller's session (any signed-in user)
       responses:
         "200":
           description: The caller
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/StaffMe"
+                $ref: "#/components/schemas/StaffSession"
         "401":
           $ref: "#/components/responses/Unauthenticated"
-        "403":
-          $ref: "#/components/responses/Forbidden"
   /v1/staff/members:
     get:
       operationId: listStaffMembers
@@ -8515,6 +8708,55 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/money/controls:
+    get:
+      operationId: getMoneyControls
+      summary: Money controls and two-person approval threshold (payout.view)
+      responses:
+        "200":
+          description: Current money controls
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyControls"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/overview/queues:
+    get:
+      operationId: listStaffQueues
+      summary: Queue cards visible to the caller's role (overview.view)
+      responses:
+        "200":
+          description: Queue cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffQueuesResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/overview/recent-actions:
+    get:
+      operationId: listMyRecentActions
+      summary: The caller's own recent audit rows, newest first (overview.view)
+      parameters:
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Recent actions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/staff/partners/{uid}/suspend:
     post:
       operationId: suspendPartner
@@ -8569,6 +8811,209 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/payouts:
+    get:
+      operationId: listStaffPayouts
+      summary: Payouts queue for one tab (payout.view)
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PayoutTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of payouts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/payouts/counts:
+    get:
+      operationId: countStaffPayouts
+      summary: Payout tab badge counts (payout.view)
+      responses:
+        "200":
+          description: Counts for non-paid tabs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/payouts/{payoutId}:
+    parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffPayout
+      summary: Masked detail of one payout (payout.view)
+      responses:
+        "200":
+          description: The payout detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayoutDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/payouts/{payoutId}/approve:
+    parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: approvePayout
+      summary: Approve a payout or open a two-person approval request (payout.approve)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovePayoutRequest"
+      responses:
+        "200":
+          description: Approved or awaiting second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/payouts/{payoutId}/execute:
+    parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: executePayout
+      summary: Execute a pending, stale processing, or failed payout (payout.execute)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutePayoutResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/payouts/{payoutId}/hold:
+    parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: holdPayout
+      summary: Hold a pending or needs_approval payout (payout.hold)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Held
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyDone"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/payouts/{payoutId}/resume:
+    parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: resumePayout
+      summary: Resume an on_hold payout (payout.resume)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyDone"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/platform/file-urls:
     post:
       operationId: getSensitiveFileUrl
@@ -8594,6 +9039,145 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/refunds:
+    get:
+      operationId: listStaffRefunds
+      summary: List refunds (or long-held instant requests on tab=long_hold) for S23.03 (refund.view)
+      parameters:
+        - name: tab
+          in: query
+          schema:
+            type: string
+            enum:
+              - failed
+              - stale
+              - awaiting_account
+              - long_hold
+              - manual
+            default: failed
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Refunds page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/refunds/counts:
+    get:
+      operationId: countStaffRefunds
+      summary: Badge counts of the four counted S23.03 refund tabs (refund.view)
+      responses:
+        "200":
+          description: Counts per tab
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/refunds/{refundId}:
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffRefund
+      summary: Refund detail with masked destination and payment summary (refund.view)
+      responses:
+        "200":
+          description: Refund detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/refunds/{refundId}/mark-manual:
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: markRefundManual
+      summary: Record a failed refund as manually paid or open a two-person approval request (refund.mark_manual)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkRefundManualRequest"
+      responses:
+        "200":
+          description: Recorded or awaiting second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/refunds/{refundId}/retry:
+    parameters:
+      - name: refundId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: retryRefund
+      summary: Retry a failed or stale pending refund through its subject handler (refund.retry)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Retried
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetryRefundResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/spots/search:
     get:
       operationId: staffSearchSpots
@@ -8779,6 +9363,234 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/staff/tax-reports/{period}:
+    parameters:
+      - name: period
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getStaffTaxReport
+      summary: Monthly tax report grouped by payee in Vietnam time (tax.view)
+      responses:
+        "200":
+          description: Monthly tax report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/tax-reports/{period}/export:
+    parameters:
+      - name: period
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: exportTaxReport
+      summary: Export monthly tax CSV with full IDs to S3 and record audit row (tax.export)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Signed CSV download URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxExportResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: not_eligible (vault key is not configured)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/transfers:
+    get:
+      operationId: listStaffTransfers
+      summary: Unmatched transfers queue for one tab (transfer.view)
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TransferTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of unmatched transfers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/transfers/count:
+    get:
+      operationId: countOpenStaffTransfers
+      summary: Open unmatched transfers badge count (transfer.view)
+      responses:
+        "200":
+          description: Count of open unmatched transfers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferCount"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/transfers/{recordId}:
+    parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffTransfer
+      summary: Masked detail and ranked payment suggestions for one unmatched transfer (transfer.view)
+      responses:
+        "200":
+          description: The transfer detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/transfers/{recordId}/assign:
+    parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: assignUnmatchedTransfer
+      summary: Assign an unmatched transfer to a payment or open a two-person approval request (transfer.assign)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignTransferRequest"
+      responses:
+        "200":
+          description: Assigned or awaiting second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/transfers/{recordId}/dismiss:
+    parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: dismissUnmatchedTransfer
+      summary: Dismiss an unmatched transfer without a refund or open a two-person approval request (transfer.dismiss)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferAmountReasonRequest"
+      responses:
+        "200":
+          description: Dismissed or awaiting second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/transfers/{recordId}/refund:
+    parameters:
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: refundUnmatchedTransfer
+      summary: Refund an unmatched transfer to its sender or open a two-person approval request (transfer.refund)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferAmountReasonRequest"
+      responses:
+        "200":
+          description: Refunded or awaiting second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoneyResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/users/find:
     post:
       operationId: findUserForStaff
@@ -9526,6 +10338,36 @@ paths:
                 $ref: "#/components/schemas/EarnedBadgeList"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/users/{userId}/checkins:
+    parameters:
+      - $ref: "#/components/parameters/UserId"
+    get:
+      operationId: listUserCheckins
+      summary: Another user's check-in timeline, only when they made it public (be#64)
+      description: A private timeline, and an unknown user, answer `not_found`.
+      parameters:
+        - name: group
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - month
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of check-ins
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/users/{userId}/contact:
     parameters:
       - $ref: "#/components/parameters/UserId"
@@ -10173,6 +11015,36 @@ components:
             $ref: "#/components/schemas/Id"
         acceptTerms:
           type: boolean
+    ApprovalDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - vnd
+        - text
+      properties:
+        field:
+          type: string
+          enum:
+            - transfer_amount
+            - memo
+            - sender
+            - payment_code
+            - payment_status
+            - payment_payer
+            - refund_amount
+            - bank_ref
+            - paid_at
+            - subject
+            - customer
+            - account
+            - holder
+        vnd:
+          type: integer
+          nullable: true
+        text:
+          type: string
+          nullable: true
     ApprovalPage:
       description: A `Page` of `ApprovalRow`, ordered by id (request time).
       type: object
@@ -10207,6 +11079,7 @@ components:
         - expiresAt
         - own
         - canDecide
+        - details
       properties:
         id:
           type: string
@@ -10245,6 +11118,27 @@ components:
         canDecide:
           type: boolean
           description: The viewer may approve or reject it (an approvable kind, not their own).
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApprovalDetail"
+    ApprovePayoutRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accountId
+        - amountNet
+        - reason
+      properties:
+        accountId:
+          $ref: "#/components/schemas/Id"
+        amountNet:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     ArtistTier:
       type: object
       additionalProperties: false
@@ -10282,6 +11176,23 @@ components:
         agreedFee:
           type: integer
           minimum: 0
+    AssignTransferRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - amount
+        - reason
+      properties:
+        paymentId:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     AssignmentOption:
       type: object
       additionalProperties: false
@@ -11785,6 +12696,136 @@ components:
             - $ref: "#/components/schemas/Booking"
           nullable: true
           description: The booking as its customer reads it
+    CheckinDensity:
+      type: object
+      additionalProperties: false
+      required:
+        - precision
+        - items
+      properties:
+        precision:
+          type: integer
+          nullable: true
+          minimum: 5
+          maximum: 7
+        items:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - cell
+              - lat
+              - lng
+              - count
+            properties:
+              cell:
+                type: string
+              lat:
+                type: number
+              lng:
+                type: number
+              count:
+                type: integer
+                minimum: 1
+        spots:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - spotId
+              - name
+              - lat
+              - lng
+              - count
+              - coverUrl
+            properties:
+              spotId:
+                type: string
+              name:
+                type: string
+              lat:
+                type: number
+              lng:
+                type: number
+              count:
+                type: integer
+                minimum: 1
+              coverUrl:
+                type: string
+                nullable: true
+    CheckinItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - spotId
+        - spotName
+        - city
+        - takenAt
+        - inSeason
+        - source
+        - month
+      properties:
+        id:
+          type: string
+        spotId:
+          type: string
+        spotName:
+          type: string
+        city:
+          type: string
+        takenAt:
+          type: string
+          format: date-time
+        inSeason:
+          type: boolean
+        source:
+          type: string
+          enum:
+            - post
+            - handover
+        month:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}$
+        post:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - imageUrl
+          properties:
+            id:
+              type: string
+            imageUrl:
+              type: string
+              nullable: true
+    CheckinPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/CheckinItem"
+        next:
+          type: string
+          nullable: true
+    CheckinSettings:
+      type: object
+      additionalProperties: false
+      required:
+        - timelinePublic
+      properties:
+        timelinePublic:
+          type: boolean
     ChooseRefundAccountRequest:
       type: object
       additionalProperties: false
@@ -14087,6 +15128,37 @@ components:
         termsVersion:
           type: string
           maxLength: 40
+    ExecutePayoutEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+    ExecutePayoutResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - payoutIds
+        - payouts
+      properties:
+        status:
+          type: string
+          enum:
+            - done
+        payoutIds:
+          type: array
+          items:
+            type: string
+        payouts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExecutePayoutEntry"
     ExploreCatalog:
       type: object
       additionalProperties: false
@@ -14842,6 +15914,28 @@ components:
         - family
         - event
         - product
+    InstantHoldRow:
+      type: object
+      additionalProperties: false
+      required:
+        - requestId
+        - customerName
+        - amount
+        - refundVnd
+        - noMatchSince
+      properties:
+        requestId:
+          type: string
+        customerName:
+          type: string
+          nullable: true
+        amount:
+          type: integer
+        refundVnd:
+          type: integer
+        noMatchSince:
+          type: string
+          format: date-time
     InstantInviteResult:
       type: object
       description: |
@@ -16165,6 +17259,30 @@ components:
             type: string
             minLength: 1
             maxLength: 256
+    MarkRefundManualRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+        - bankRef
+        - paidAt
+        - reason
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+        bankRef:
+          type: string
+          maxLength: 64
+          description: 3–64 non-whitespace characters.
+        paidAt:
+          type: string
+          format: date
+          description: YYYY-MM-DD in Vietnam time.
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     MarkedCount:
       type: object
       additionalProperties: false
@@ -16239,6 +17357,41 @@ components:
             - hide
             - show
             - approve
+    MoneyAwaitingApproval:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - approvalId
+      properties:
+        status:
+          type: string
+          enum:
+            - awaiting_second_approval
+        approvalId:
+          type: string
+    MoneyControls:
+      type: object
+      additionalProperties: false
+      required:
+        - twoPersonThreshold
+      properties:
+        twoPersonThreshold:
+          type: integer
+    MoneyDone:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - done
+    MoneyResult:
+      oneOf:
+        - $ref: "#/components/schemas/MoneyDone"
+        - $ref: "#/components/schemas/MoneyAwaitingApproval"
     MovePostsToAlbumRequest:
       type: object
       additionalProperties: false
@@ -16925,6 +18078,13 @@ components:
         maxM:
           type: number
           nullable: true
+    PayeeKind:
+      type: string
+      enum:
+        - individual
+        - artist
+        - studio
+        - organizer
     PayerPaymentPage:
       type: object
       additionalProperties: false
@@ -17162,6 +18322,45 @@ components:
         - verification_fee
         - instant_request
         - payment_group
+    PaymentSuggestion:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - transferCode
+        - status
+        - amount
+        - expiresAt
+        - subjectType
+        - subjectId
+        - payerName
+        - oneCharOff
+      properties:
+        paymentId:
+          type: string
+        transferCode:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - created
+            - expired
+        amount:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        subjectType:
+          type: string
+        subjectId:
+          type: string
+        payerName:
+          type: string
+          nullable: true
+        oneCharOff:
+          type: boolean
     PaymentWebhookAnswer:
       type: object
       additionalProperties: false
@@ -17285,6 +18484,177 @@ components:
         activeFrom:
           type: string
           format: date-time
+    PayoutChip:
+      type: string
+      enum:
+        - first_payout
+        - name_review
+        - repeated_failure
+        - account_locked
+    PayoutCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - needsApproval
+        - onHold
+        - failed
+        - processing
+      properties:
+        needsApproval:
+          type: integer
+        onHold:
+          type: integer
+        failed:
+          type: integer
+        processing:
+          type: integer
+    PayoutDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - payeeId
+        - payeeName
+        - payeeKind
+        - accountId
+        - amountNet
+        - itemCount
+        - chips
+        - createdAt
+        - bankCode
+        - accountLast4
+        - awaitingApproval
+        - ageHours
+        - status
+        - holderName
+        - nameStatus
+        - activeFrom
+        - legalName
+        - items
+        - totals
+        - taxRateBp
+        - history
+        - holdReason
+        - failureReason
+        - processingAt
+        - paidAt
+      properties:
+        id:
+          type: string
+        payeeId:
+          type: string
+        payeeName:
+          type: string
+          nullable: true
+        payeeKind:
+          $ref: "#/components/schemas/PayeeKind"
+        accountId:
+          type: string
+        amountNet:
+          type: integer
+        itemCount:
+          type: integer
+        chips:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutChip"
+        createdAt:
+          type: string
+          format: date-time
+        bankCode:
+          type: string
+          nullable: true
+        accountLast4:
+          type: string
+          nullable: true
+        awaitingApproval:
+          type: boolean
+        ageHours:
+          type: integer
+        status:
+          type: string
+        holderName:
+          type: string
+          nullable: true
+        nameStatus:
+          type: string
+          nullable: true
+        activeFrom:
+          type: string
+          format: date-time
+          nullable: true
+        legalName:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutItem"
+        totals:
+          $ref: "#/components/schemas/PayoutTotals"
+        taxRateBp:
+          type: integer
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutHistory"
+        holdReason:
+          type: string
+          nullable: true
+        failureReason:
+          type: string
+          nullable: true
+        processingAt:
+          type: string
+          format: date-time
+          nullable: true
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+    PayoutHistory:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+        - amountNet
+        - createdAt
+        - paidAt
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        amountNet:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+    PayoutItem:
+      type: object
+      additionalProperties: false
+      required:
+        - paymentId
+        - amount
+        - fee
+        - tax
+        - net
+      properties:
+        paymentId:
+          type: string
+        amount:
+          type: integer
+        fee:
+          type: integer
+        tax:
+          type: integer
+        net:
+          type: integer
     PayoutNameLookupResult:
       type: object
       additionalProperties: false
@@ -17320,6 +18690,95 @@ components:
         expiresInSeconds:
           type: integer
         resendInSeconds:
+          type: integer
+    PayoutPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutRow"
+        next:
+          type: string
+          nullable: true
+    PayoutRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - payeeId
+        - payeeName
+        - payeeKind
+        - accountId
+        - amountNet
+        - itemCount
+        - chips
+        - createdAt
+        - bankCode
+        - accountLast4
+        - awaitingApproval
+        - ageHours
+      properties:
+        id:
+          type: string
+        payeeId:
+          type: string
+        payeeName:
+          type: string
+          nullable: true
+        payeeKind:
+          $ref: "#/components/schemas/PayeeKind"
+        accountId:
+          type: string
+        amountNet:
+          type: integer
+        itemCount:
+          type: integer
+        chips:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayoutChip"
+        createdAt:
+          type: string
+          format: date-time
+        bankCode:
+          type: string
+          nullable: true
+        accountLast4:
+          type: string
+          nullable: true
+        awaitingApproval:
+          type: boolean
+        ageHours:
+          type: integer
+    PayoutTab:
+      type: string
+      enum:
+        - needs_approval
+        - on_hold
+        - failed
+        - processing
+        - paid
+    PayoutTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+        - platformFee
+        - taxWithheld
+        - amountNet
+      properties:
+        amount:
+          type: integer
+        platformFee:
+          type: integer
+        taxWithheld:
+          type: integer
+        amountNet:
           type: integer
     PendingRefundResult:
       type: object
@@ -18059,6 +19518,37 @@ components:
           maxItems: 10
           items:
             $ref: "#/components/schemas/PathInput"
+    QueueCard:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - icon
+        - href
+        - open
+        - late
+        - oldestAt
+        - error
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        icon:
+          type: string
+        href:
+          type: string
+        open:
+          type: integer
+        late:
+          type: integer
+        oldestAt:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: boolean
     Quote:
       type: object
       additionalProperties: false
@@ -18729,6 +20219,217 @@ components:
           type: string
         accountLast4:
           type: string
+    RefundCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - failed
+        - stale
+        - awaitingAccount
+        - longHold
+      properties:
+        failed:
+          type: integer
+        stale:
+          type: integer
+        awaitingAccount:
+          type: integer
+        longHold:
+          type: integer
+    RefundDestination:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required:
+        - bankName
+        - accountLast4
+        - holderName
+      properties:
+        bankName:
+          type: string
+        accountLast4:
+          type: string
+        holderName:
+          type: string
+    RefundDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - createdAt
+        - customerName
+        - amount
+        - percent
+        - reason
+        - subject
+        - method
+        - ageHours
+        - failureReason
+        - status
+        - payment
+        - attempts
+        - lastAttemptAt
+        - destination
+        - subjectId
+        - manual
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        customerName:
+          type: string
+          nullable: true
+        amount:
+          type: integer
+        percent:
+          type: integer
+        reason:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          enum:
+            - booking
+            - ticket
+            - instant
+            - transfer
+            - verification
+        method:
+          type: string
+          enum:
+            - gateway
+            - bank_transfer
+        ageHours:
+          type: integer
+        failureReason:
+          type: string
+          nullable: true
+        status:
+          type: string
+        payment:
+          $ref: "#/components/schemas/RefundPaymentSummary"
+        attempts:
+          type: integer
+        lastAttemptAt:
+          type: string
+          format: date-time
+          nullable: true
+        destination:
+          $ref: "#/components/schemas/RefundDestination"
+        subjectId:
+          type: string
+          nullable: true
+        manual:
+          $ref: "#/components/schemas/RefundManualInfo"
+    RefundManualInfo:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required:
+        - byName
+        - paidAt
+        - note
+        - bankRef
+      properties:
+        byName:
+          type: string
+          nullable: true
+        paidAt:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        bankRef:
+          type: string
+          nullable: true
+    RefundPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/RefundRow"
+              - $ref: "#/components/schemas/InstantHoldRow"
+        next:
+          type: string
+          nullable: true
+    RefundPaymentSummary:
+      type: object
+      nullable: true
+      additionalProperties: false
+      required:
+        - amount
+        - refundedAmount
+        - method
+        - paidAt
+      properties:
+        amount:
+          type: integer
+        refundedAmount:
+          type: integer
+        method:
+          type: string
+          nullable: true
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+    RefundRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - createdAt
+        - customerName
+        - amount
+        - percent
+        - reason
+        - subject
+        - method
+        - ageHours
+        - failureReason
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        customerName:
+          type: string
+          nullable: true
+        amount:
+          type: integer
+        percent:
+          type: integer
+        reason:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          enum:
+            - booking
+            - ticket
+            - instant
+            - transfer
+            - verification
+        method:
+          type: string
+          enum:
+            - gateway
+            - bank_transfer
+        ageHours:
+          type: integer
+        failureReason:
+          type: string
+          nullable: true
     RegisterDeviceRequest:
       type: object
       required:
@@ -19181,6 +20882,26 @@ components:
           type: string
           enum:
             - active
+    RetryRefundResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - refund
+      properties:
+        status:
+          type: string
+          enum:
+            - done
+        refund:
+          type: string
+          enum:
+            - awaiting_account
+            - pending
+            - done
+            - failed
+        failureReason:
+          type: string
     ReturnAssignmentRequest:
       type: object
       additionalProperties: false
@@ -19717,6 +21438,45 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SavedPhotographerItem"
+        next:
+          type: string
+          nullable: true
+    SavedSpotCheck:
+      type: object
+      additionalProperties: false
+      required:
+        - saved
+      properties:
+        saved:
+          type: array
+          items:
+            type: string
+    SavedSpotEntry:
+      allOf:
+        - $ref: "#/components/schemas/RankingEntry"
+        - type: object
+          additionalProperties: false
+          required:
+            - savedAt
+            - archived
+          properties:
+            savedAt:
+              type: string
+              format: date-time
+            archived:
+              type: boolean
+              description: true when the spot is archived (still listed, not openable)
+    SavedSpotPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedSpotEntry"
         next:
           type: string
           nullable: true
@@ -21159,17 +22919,16 @@ components:
         next:
           type: string
           nullable: true
-    StaffMe:
+    StaffQueuesResponse:
       type: object
       additionalProperties: false
       required:
-        - uid
-        - role
+        - items
       properties:
-        uid:
-          $ref: "#/components/schemas/Id"
-        role:
-          $ref: "#/components/schemas/StaffRole"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueCard"
     StaffReasonRequest:
       type: object
       additionalProperties: false
@@ -21188,6 +22947,43 @@ components:
         - support
         - sales
         - creator
+    StaffSession:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - email
+        - displayName
+        - role
+        - mfa
+        - authTime
+        - studioOwner
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        email:
+          type: string
+          nullable: true
+        displayName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+          enum:
+            - admin
+            - finance
+            - support
+            - sales
+            - creator
+            - null
+        mfa:
+          type: boolean
+        authTime:
+          type: string
+          format: date-time
+        studioOwner:
+          type: boolean
     StaffSpotHit:
       type: object
       additionalProperties: false
@@ -21979,6 +23775,97 @@ components:
           enum:
             - company
             - household
+    TaxExportResult:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+        - expiresAt
+        - rows
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        rows:
+          type: integer
+    TaxReport:
+      type: object
+      additionalProperties: false
+      required:
+        - period
+        - totals
+        - rows
+      properties:
+        period:
+          type: string
+        totals:
+          $ref: "#/components/schemas/TaxTotals"
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxRow"
+    TaxRow:
+      type: object
+      additionalProperties: false
+      required:
+        - payeeId
+        - name
+        - kind
+        - idLast4
+        - payouts
+        - gross
+        - vat
+        - pit
+        - net
+      properties:
+        payeeId:
+          type: string
+        name:
+          type: string
+          nullable: true
+        kind:
+          type: string
+          enum:
+            - individual
+            - artist
+            - studio
+            - partner
+            - organizer
+        idLast4:
+          type: string
+          nullable: true
+        payouts:
+          type: integer
+        gross:
+          type: integer
+        vat:
+          type: integer
+        pit:
+          type: integer
+        net:
+          type: integer
+    TaxTotals:
+      type: object
+      additionalProperties: false
+      required:
+        - gross
+        - vat
+        - pit
+        - net
+        - payees
+      properties:
+        gross:
+          type: integer
+        vat:
+          type: integer
+        pit:
+          type: integer
+        net:
+          type: integer
+        payees:
+          type: integer
     TeamPage:
       description: A `Page` of `TeamRow`; the team is small, so `next` is always null.
       type: object
@@ -22122,6 +24009,144 @@ components:
         - visible
         - pending
         - hidden
+    TransferAmountReasonRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+        - reason
+      properties:
+        amount:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          maxLength: 1000
+    TransferCount:
+      type: object
+      additionalProperties: false
+      required:
+        - count
+      properties:
+        count:
+          type: integer
+    TransferDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - receivedAt
+        - amount
+        - content
+        - payer
+        - ageHours
+        - review
+        - provider
+        - txnId
+        - suggestions
+      properties:
+        id:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+        content:
+          type: string
+        payer:
+          $ref: "#/components/schemas/TransferPayer"
+        ageHours:
+          type: integer
+        review:
+          $ref: "#/components/schemas/TransferReview"
+        provider:
+          type: string
+        txnId:
+          type: string
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentSuggestion"
+    TransferPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransferRow"
+        next:
+          type: string
+          nullable: true
+    TransferPayer:
+      type: object
+      additionalProperties: false
+      required:
+        - bankName
+        - accountLast4
+        - name
+      properties:
+        bankName:
+          type: string
+          nullable: true
+        accountLast4:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    TransferReview:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - resolution
+        - decidedByName
+      properties:
+        status:
+          type: string
+        resolution:
+          type: string
+          nullable: true
+        decidedByName:
+          type: string
+          nullable: true
+    TransferRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - receivedAt
+        - amount
+        - content
+        - payer
+        - ageHours
+        - review
+      properties:
+        id:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+        content:
+          type: string
+        payer:
+          $ref: "#/components/schemas/TransferPayer"
+        ageHours:
+          type: integer
+        review:
+          $ref: "#/components/schemas/TransferReview"
+    TransferTab:
+      type: string
+      enum:
+        - open
+        - resolved
     TransitionBookingRequest:
       type: object
       additionalProperties: false

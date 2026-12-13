@@ -245,13 +245,15 @@
         "id": "ctr_post_1",
         "caption": "Chiều muộn bên hồ #chandung",
         "specialtyId": "portrait",
-        "inAlbum": true
+        "inAlbum": true,
+        "spotId": "ctr_spot_nha_tho"
       },
       {
         "id": "ctr_post_2",
         "caption": "Nắng sớm #chandung #film",
         "specialtyId": "portrait",
-        "inAlbum": true
+        "inAlbum": true,
+        "spotId": "ctr_spot_ho_tay"
       },
       {
         "id": "ctr_post_3",
@@ -287,7 +289,8 @@
         "radiusM": 300,
         "pinned": true,
         "hidden": false,
-        "status": "active"
+        "status": "active",
+        "seasonMonths": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
       },
       {
         "id": "ctr_spot_ho_tay",
@@ -313,6 +316,14 @@
         "hidden": false,
         "status": "archived"
       }
+    ],
+    "checkinSettings": [
+      { "userId": "ctr_photographer", "timelinePublic": true }
+    ],
+    "savedSpots": [
+      { "userId": "ctr_customer", "spotId": "ctr_spot_nha_tho" },
+      { "userId": "ctr_customer", "spotId": "ctr_spot_ho_tay" },
+      { "userId": "ctr_customer", "spotId": "ctr_spot_cu" }
     ],
     "spotHotness": {
       "comment": "be#62: two pending candidates (names that match no seeded spot or claim) and the app_config rows with the default weights and rules-v1 constants. The signal salt is an environment secret and is never seeded.",

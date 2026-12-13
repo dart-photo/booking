@@ -414,6 +414,12 @@ abstract final class ApiPaths {
   static String jobQuotesSeen(String id) => '${job(id)}/quotes-seen';
   static String jobInviteSeen(String id) => '${jobInvites(id)}/me/seen';
   static String jobViews(String id) => '${job(id)}/views';
+
+  // be#64 check-ins at photo spots (S29.12, S29.13).
+  static const checkinDensity = '/v1/checkins/density';
+  static const myCheckins = '/v1/me/checkins';
+  static String userCheckins(String id) => '${user(id)}/checkins';
+  static const checkinSettings = '/v1/me/checkin-settings';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
@@ -507,6 +513,12 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/spots/directory'),
   ('GET', '/v1/spots/{spotId}'),
   ('GET', '/v1/spots/{spotId}/posts'),
+  // be#64 check-ins.
+  ('GET', '/v1/checkins/density'),
+  ('GET', '/v1/me/checkins'),
+  ('GET', '/v1/users/{userId}/checkins'),
+  ('GET', '/v1/me/checkin-settings'),
+  ('PUT', '/v1/me/checkin-settings'),
   ('GET', '/v1/discovery/explore'),
   ('GET', '/v1/discovery/photographers'),
   ('GET', '/v1/discovery/free-this-week'),

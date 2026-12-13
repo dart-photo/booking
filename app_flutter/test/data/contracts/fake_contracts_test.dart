@@ -37,6 +37,7 @@ import 'studio_contract.dart';
 import 'pass_contract.dart';
 import 'price_rule_contract.dart';
 import 'chat_contract.dart';
+import 'checkin_contract.dart';
 import 'content_world_contract.dart';
 import 'contact_link_contract.dart';
 import 'notification_contract.dart';
@@ -100,6 +101,9 @@ void main() {
 
   // #52: the content cluster on the contract world's content block.
   allContentContracts('Fake', fakeContentRepos);
+
+  // be#64: check-ins of the content block (density, timelines, settings).
+  checkinRepositoryContract('Fake', fakeCheckinRepos(ContentWorld.load()));
 
   // #58: the chat block of the contract world, seen by one viewer.
   chatRepositoryContract('Fake', () async {

@@ -99,6 +99,7 @@ import 'package:photobooking/features/shell/tab_shell.dart';
 import 'package:photobooking/features/skills/skills_screen.dart';
 import 'package:photobooking/features/studio/my_studio_screen.dart';
 import 'package:photobooking/features/studio/studio_members_screen.dart';
+import 'package:photobooking/features/spots/checkin_timeline_screen.dart';
 import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
@@ -437,6 +438,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/spots',
         builder: (_, state) => SpotsScreen(
           area: state.uri.queryParameters['area'],
+          view: state.uri.queryParameters['view'],
         ),
       ),
       GoRoute(
@@ -763,6 +765,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           uid: state.pathParameters['uid']!,
           albumId: state.pathParameters['albumId']!,
         ),
+      ),
+      // S29.12 (be#64): my timeline, and another user's when it is public.
+      GoRoute(
+        path: '/me/checkins',
+        builder: (_, _) => const CheckinTimelineScreen(),
+      ),
+      GoRoute(
+        path: '/u/:uid/checkins',
+        builder: (_, state) =>
+            CheckinTimelineScreen(uid: state.pathParameters['uid']!),
       ),
       GoRoute(
         path: '/u/:uid/badges',
