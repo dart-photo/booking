@@ -8575,6 +8575,156 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/disputes:
+    get:
+      operationId: listStaffDisputes
+      summary: The dispute queue of one tab (staff, `dispute.view_summary`)
+      description: |
+        `tab=open` (default): open disputes, oldest first (so the most overdue come first). `tab=resolved`: disputes
+        resolved in the last 30 days, newest decision first. `overdue` is an open dispute older than 72 hours;
+        `providerSilent` an open one older than 24 hours with no provider message; `deliveryLateDays` is set only
+        for a booking still `shot` past `shotAt + deliveryDays` (whole days late, rounded up).
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffDisputeTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of disputes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDisputePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/disputes/counts:
+    get:
+      operationId: getStaffDisputeCounts
+      summary: Badge counts of the dispute queue (staff, `dispute.view_summary`)
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDisputeCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/disputes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffDispute
+      summary: One dispute (staff, `dispute.view_summary`; the full DTO needs `dispute.view`)
+      description: |
+        Without `dispute.view` (finance) the keys `description`, `evidenceFileIds` and `threadId` are absent. Evidence
+        files are opened through `POST /v1/staff/platform/file-urls` with kind `dispute_evidence` and the dispute id.
+      responses:
+        "200":
+          description: The dispute
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDisputeDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/disputes/{id}/booking-chat:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getBookingChatForDispute
+      summary: The booking chat behind a dispute (staff, `dispute.chat_view`)
+      description: |
+        50 messages per page, newest first; `before` is the `next` of the previous page. Only booking disputes that
+        are open or were resolved less than 7 days ago (else 403 `not_eligible`). Every successful read writes one
+        `dispute.chat_view` audit row (no message text in it).
+      parameters:
+        - name: before
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 512
+      responses:
+        "200":
+          description: A page of messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffDisputeChatPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/disputes/{id}/resolve:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: resolveDispute
+      summary: Decide an open dispute (staff, `dispute.resolve`)
+      description: |
+        `release`, `refund` or `split` (`refundPercent` 1–99) of the held amount; `refundAmount = floor(held × percent / 100)`.
+        `note` is 5–500 characters after trim and is shown to both parties. A refund of at least the two-person threshold
+        (10.000.000₫ by default) opens a `dispute_resolve` approval instead and answers `awaiting_second_approval`; a second
+        support or admin approves it (the requester cannot, `same_person`). While a request is pending every resolve is
+        `approval_pending`. The same staff member sending the same decision again gets the stored outcome (no second
+        ledger movement or audit row); any other decision on a resolved dispute is `conflict`. The refund is sent after the
+        commit: a gateway failure leaves the dispute resolved and the refund `failed` (or `pending` for a re-send).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveDisputeRequest"
+      responses:
+        "200":
+          description: Resolved, or waiting for a second person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolveDisputeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/elevation:
     get:
       operationId: staffElevation
@@ -9435,6 +9585,233 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/staff/support/counts:
+    get:
+      operationId: getStaffSupportCounts
+      summary: Badge counts of the inbox (staff, `support.view_help`)
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSupportCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/support/threads:
+    get:
+      operationId: listStaffSupportThreads
+      summary: The support inbox (staff, `support.view_help`; kind `dispute` needs `support.view_dispute`)
+      description: |
+        `filter`: `awaiting` (default; open, waiting for staff, oldest activity first), `mine` (open, assigned to the
+        caller), `open`, `closed` (newest activity first). `overdue` is a thread awaiting staff for more than 12 hours.
+        A caller without `support.view_dispute` only ever gets `help` threads; asking for `kind=dispute` is 403.
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffSupportFilter"
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - help
+              - dispute
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of threads
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSupportThreadPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/support/threads/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffSupportThread
+      summary: One thread with its messages, assignee and internal notes (staff, `support.view_help`)
+      description: |
+        Messages are oldest first: the newest 50, or with `since` (an instant) the 50 oldest created after it. A
+        dispute thread needs `support.view_dispute` (else 403). `assignee` and `notes` exist only here: no user
+        endpoint returns them.
+      parameters:
+        - $ref: "#/components/parameters/PageSince"
+      responses:
+        "200":
+          description: The thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSupportThread"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/support/threads/{id}/assign:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: assignSupportThread
+      summary: Assign an open thread, or release it with null (staff, `support.assign`)
+      description: |
+        A non-admin may only take a thread themselves or release it (else `staff_forbidden`); an assignee who is not an
+        active staff member whose role may read the inbox (`support.view_help`, and on a dispute thread
+        `support.view_dispute`) is `invalid_argument`. A closed thread is `not_eligible`. A dispute thread needs
+        `support.view_dispute` from the caller too.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignSupportThreadRequest"
+      responses:
+        "200":
+          description: The assignee now
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignSupportThreadResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/support/threads/{id}/close:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: closeSupportThread
+      summary: Close a help thread (staff, `support.close`)
+      description: |
+        `reason` is 5–500 characters after trim. A dispute thread closes with its dispute, never here (`not_eligible`).
+        Closing a closed thread is a no-op.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloseSupportThreadRequest"
+      responses:
+        "200":
+          description: Closed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/support/threads/{id}/notes:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: addStaffNote
+      summary: Add an internal note, never shown to users (staff, `support.note`)
+      description: |
+        `id` is a client-made id: a repeat answers the same `noteId` and stores one note. `body` is 1–1000 graphemes after
+        trim. A dispute thread needs `support.view_dispute`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddStaffNoteRequest"
+      responses:
+        "200":
+          description: The note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddStaffNoteResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/support/threads/{id}/reply:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffReplySupport
+      summary: Reply in a thread as "Hỗ trợ" (staff, `support.reply`; a dispute thread needs `support.view_dispute`)
+      description: |
+        The stored message has no sender id (`senderRole: staff`, `senderName: Hỗ trợ`); who replied lives only in the
+        `support.reply` audit row. `messageId` (a client-made id) makes a repeat answer the same message and write nothing.
+        Clears `awaitingStaff` and reopens a closed help thread; a closed dispute thread is `not_eligible`. `body` is
+        1–1000 graphemes after trim.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReplySupportRequest"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffReplySupportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/tax-reports/{period}:
     parameters:
       - name: period
@@ -10831,6 +11208,27 @@ components:
           type: integer
         checkout:
           $ref: "#/components/schemas/BookingCheckout"
+    AddStaffNoteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - body
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        body:
+          type: string
+          maxLength: 8000
+          description: 1–1000 graphemes after trim.
+    AddStaffNoteResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - noteId
+      properties:
+        noteId:
+          $ref: "#/components/schemas/Id"
     Addon:
       type: object
       additionalProperties: false
@@ -11111,6 +11509,8 @@ components:
             - customer
             - account
             - holder
+            - dispute_outcome
+            - dispute_percent
         vnd:
           type: integer
           nullable: true
@@ -11251,6 +11651,26 @@ components:
         agreedFee:
           type: integer
           minimum: 0
+    AssignSupportThreadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - assigneeId
+      properties:
+        assigneeId:
+          type: string
+          nullable: true
+          maxLength: 128
+          description: A staff uid, or null to release.
+    AssignSupportThreadResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - assigneeId
+      properties:
+        assigneeId:
+          type: string
+          nullable: true
     AssignTransferRequest:
       type: object
       additionalProperties: false
@@ -12981,6 +13401,16 @@ components:
           type: integer
         left:
           type: integer
+    CloseSupportThreadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     CollabChatResult:
       type: object
       additionalProperties: false
@@ -20926,6 +21356,66 @@ components:
           enum:
             - customer
             - photographer
+    ResolveDisputeRefund:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - amount
+        - status
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        amount:
+          type: integer
+        status:
+          type: string
+          enum:
+            - awaiting_account
+            - pending
+            - done
+            - failed
+    ResolveDisputeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - outcome
+        - note
+      properties:
+        outcome:
+          type: string
+          enum:
+            - release
+            - refund
+            - split
+        refundPercent:
+          type: integer
+          description: Required for `split` (1–99); ignored otherwise.
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim; shown to both parties.
+    ResolveDisputeResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      description: |
+        `resolved`: `dispute` (the full staff DTO) and `refund` (null for `release`). `awaiting_second_approval`: `approvalId`.
+      properties:
+        status:
+          type: string
+          enum:
+            - resolved
+            - awaiting_second_approval
+        dispute:
+          $ref: "#/components/schemas/StaffDisputeDetail"
+        refund:
+          allOf:
+            - $ref: "#/components/schemas/ResolveDisputeRefund"
+          nullable: true
+        approvalId:
+          $ref: "#/components/schemas/Id"
     RespondCollabInviteRequest:
       type: object
       additionalProperties: false
@@ -23154,6 +23644,380 @@ components:
           type: string
           maxLength: 1000
           description: 5–500 characters after trim.
+    StaffDisputeBooking:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - packageName
+        - startAt
+        - place
+        - price
+        - status
+        - timeline
+        - deliveryDays
+        - revisionsUsed
+        - samplesDelivered
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        packageName:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        place:
+          type: string
+          nullable: true
+        price:
+          type: integer
+        status:
+          type: string
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffDisputeTimelineItem"
+        deliveryDays:
+          type: integer
+        revisionsUsed:
+          type: integer
+        samplesDelivered:
+          type: integer
+    StaffDisputeChatMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - senderId
+        - senderName
+        - type
+        - body
+        - fileId
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        senderId:
+          type: string
+          nullable: true
+        senderName:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+            - system
+        body:
+          type: string
+          nullable: true
+        fileId:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    StaffDisputeChatPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffDisputeChatMessage"
+        next:
+          type: string
+          nullable: true
+    StaffDisputeCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - open
+        - overdue
+        - awaitingStaff
+      properties:
+        open:
+          type: integer
+        overdue:
+          type: integer
+        awaitingStaff:
+          type: integer
+    StaffDisputeDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - subject
+        - reason
+        - amountHeld
+        - openedAt
+        - resolvedAt
+        - ageHours
+        - overdue
+        - awaitingStaff
+        - providerSilent
+        - deliveryLateDays
+        - status
+        - milestones
+        - alreadyRefunded
+        - parties
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: string
+        subject:
+          $ref: "#/components/schemas/StaffDisputeSubject"
+        reason:
+          type: string
+        amountHeld:
+          type: integer
+        openedAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        ageHours:
+          type: integer
+        overdue:
+          type: boolean
+        awaitingStaff:
+          type: boolean
+        providerSilent:
+          type: boolean
+        deliveryLateDays:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+        description:
+          type: string
+          description: Absent without `dispute.view`
+        evidenceFileIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+          description: Absent without `dispute.view`
+        threadId:
+          $ref: "#/components/schemas/Id"
+        booking:
+          $ref: "#/components/schemas/StaffDisputeBooking"
+        ticket:
+          $ref: "#/components/schemas/StaffDisputeTicket"
+        milestones:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffDisputeMilestone"
+        alreadyRefunded:
+          type: integer
+        parties:
+          $ref: "#/components/schemas/StaffDisputeParties"
+        outcome:
+          $ref: "#/components/schemas/StaffDisputeOutcome"
+        pendingApprovalId:
+          $ref: "#/components/schemas/Id"
+    StaffDisputeMilestone:
+      type: object
+      additionalProperties: false
+      required:
+        - index
+        - amount
+        - state
+      properties:
+        index:
+          type: integer
+          enum:
+            - 1
+            - 2
+          nullable: true
+        amount:
+          type: integer
+        state:
+          type: string
+          enum:
+            - held
+            - disputed
+            - released
+            - paid_out
+            - refunded
+    StaffDisputeOutcome:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - refundPercent
+        - refundAmount
+        - releaseAmount
+        - note
+        - decidedAt
+      properties:
+        kind:
+          type: string
+          enum:
+            - release
+            - refund
+            - split
+        refundPercent:
+          type: integer
+        refundAmount:
+          type: integer
+        releaseAmount:
+          type: integer
+        note:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+    StaffDisputePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffDisputeRow"
+        next:
+          type: string
+          nullable: true
+    StaffDisputeParties:
+      type: object
+      additionalProperties: false
+      required:
+        - customer
+        - provider
+      properties:
+        customer:
+          $ref: "#/components/schemas/StaffDisputeParty"
+        provider:
+          allOf:
+            - $ref: "#/components/schemas/StaffDisputeParty"
+          nullable: true
+    StaffDisputeParty:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - displayName
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+          nullable: true
+    StaffDisputeRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - subject
+        - reason
+        - amountHeld
+        - openedAt
+        - resolvedAt
+        - ageHours
+        - overdue
+        - awaitingStaff
+        - providerSilent
+        - deliveryLateDays
+        - status
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: string
+          description: Last four characters of the id
+          upper case: null
+        subject:
+          $ref: "#/components/schemas/StaffDisputeSubject"
+        reason:
+          type: string
+        amountHeld:
+          type: integer
+        openedAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        ageHours:
+          type: integer
+        overdue:
+          type: boolean
+        awaitingStaff:
+          type: boolean
+        providerSilent:
+          type: boolean
+        deliveryLateDays:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+    StaffDisputeSubject:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+      properties:
+        type:
+          type: string
+          enum:
+            - booking
+            - ticket
+        title:
+          type: string
+    StaffDisputeTab:
+      type: string
+      enum:
+        - open
+        - resolved
+    StaffDisputeTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - eventTitle
+        - startAt
+        - checkedIn
+      properties:
+        eventTitle:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+          nullable: true
+        checkedIn:
+          type: boolean
+    StaffDisputeTimelineItem:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - at
+      properties:
+        status:
+          type: string
+        at:
+          type: string
+          format: date-time
     StaffEmpty:
       type: object
       additionalProperties: false
@@ -23247,6 +24111,30 @@ components:
           type: string
           maxLength: 1000
           description: 5–500 characters after trim.
+    StaffReplySupportRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - messageId
+        - body
+      properties:
+        messageId:
+          $ref: "#/components/schemas/Id"
+        body:
+          type: string
+          maxLength: 8000
+          description: 1–1000 graphemes after trim.
+    StaffReplySupportResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - threadId
+        - messageId
+      properties:
+        threadId:
+          $ref: "#/components/schemas/Id"
+        messageId:
+          $ref: "#/components/schemas/Id"
     StaffRole:
       type: string
       enum:
@@ -23335,6 +24223,229 @@ components:
         next:
           type: string
           nullable: true
+    StaffSupportAssignee:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - displayName
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+    StaffSupportCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - awaiting
+        - overdue
+        - mine
+      properties:
+        awaiting:
+          type: integer
+        overdue:
+          type: integer
+        mine:
+          type: integer
+    StaffSupportFilter:
+      type: string
+      enum:
+        - awaiting
+        - mine
+        - open
+        - closed
+    StaffSupportMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - senderRole
+        - senderName
+        - body
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        senderRole:
+          type: string
+          enum:
+            - customer
+            - provider
+            - user
+            - staff
+            - system
+        senderName:
+          type: string
+        body:
+          type: string
+        opening:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    StaffSupportNote:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - authorId
+        - authorName
+        - body
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        authorId:
+          type: string
+        authorName:
+          type: string
+          nullable: true
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    StaffSupportThread:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - status
+        - awaitingStaff
+        - overdue
+        - ownerName
+        - disputeId
+        - assigneeId
+        - preview
+        - lastSenderRole
+        - lastMessageAt
+        - createdAt
+        - messages
+        - assignee
+        - notes
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - help
+            - dispute
+        status:
+          type: string
+          enum:
+            - open
+            - closed
+        awaitingStaff:
+          type: boolean
+        overdue:
+          type: boolean
+        ownerName:
+          type: string
+          nullable: true
+        disputeId:
+          type: string
+          nullable: true
+        assigneeId:
+          type: string
+          nullable: true
+        preview:
+          type: string
+          nullable: true
+        lastSenderRole:
+          type: string
+          nullable: true
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSupportMessage"
+        assignee:
+          allOf:
+            - $ref: "#/components/schemas/StaffSupportAssignee"
+          nullable: true
+        notes:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSupportNote"
+    StaffSupportThreadPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSupportThreadRow"
+        next:
+          type: string
+          nullable: true
+    StaffSupportThreadRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - status
+        - awaitingStaff
+        - overdue
+        - ownerName
+        - disputeId
+        - assigneeId
+        - preview
+        - lastSenderRole
+        - lastMessageAt
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - help
+            - dispute
+        status:
+          type: string
+          enum:
+            - open
+            - closed
+        awaitingStaff:
+          type: boolean
+        overdue:
+          type: boolean
+        ownerName:
+          type: string
+          nullable: true
+        disputeId:
+          type: string
+          nullable: true
+        assigneeId:
+          type: string
+          nullable: true
+        preview:
+          type: string
+          nullable: true
+        lastSenderRole:
+          type: string
+          nullable: true
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
     StaffViewpoint:
       type: object
       additionalProperties: false

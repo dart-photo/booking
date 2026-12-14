@@ -818,10 +818,14 @@ create table support_threads (
   dispute_id      text,                               -- luồng dispute (FK disputes, thêm ở 2.5a)
   awaiting_staff  boolean not null default false,
   last_message    jsonb,
+  assignee_id     text,                               -- be#42 (S23.06): staff đang xử lý, chỉ staff thấy; không FK vì staff có thể không có dòng users (R4)
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
 create index ix_support_threads_owner on support_threads (owner_id, updated_at desc);
+-- be#42 (migration 1797100000001_staff_support_inbox): hàng đợi ("chờ staff" theo tuổi) và "của tôi".
+create index ix_support_threads_queue on support_threads (status, awaiting_staff, updated_at);
+create index ix_support_threads_assignee on support_threads (assignee_id, updated_at);
 
 create table support_thread_participants (
   thread_id text not null references support_threads(id) on delete cascade,
@@ -840,6 +844,18 @@ create table support_messages (
   created_at  timestamptz not null default now()
 );
 create index ix_support_messages_thread on support_messages (thread_id, created_at asc);
+
+-- be#42 (S23.06): ghi chú nội bộ của staff trên một luồng; người dùng không bao giờ đọc được. id là ULID do client tạo
+-- (gửi lại là insert không đổi gì). author_id không có FK vì staff có thể không có dòng users (R4).
+create table support_staff_notes (
+  id         text primary key,
+  thread_id  text not null references support_threads(id) on delete cascade,   -- deferrable initially deferred
+  author_id  text not null,
+  body       text not null check (char_length(body) between 1 and 1000),       -- ck_support_staff_notes_body
+  created_at timestamptz not null default now()
+);
+create index ix_support_staff_notes_thread on support_staff_notes (thread_id, created_at);
+-- Tin của staff trong support_messages: sender_id null, sender_role 'staff', sender_name 'Hỗ trợ' (K4); ai gửi nằm ở audit_log.
 
 -- 2.5a Khiếu nại (S18, #142). Chỉ máy chủ ghi; parties đọc; staff qua quyền admin.
 create table disputes (
