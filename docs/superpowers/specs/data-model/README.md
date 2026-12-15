@@ -151,6 +151,8 @@ Quy tắc:
 | `availability_days` | U | S (`off`); `booked`/`pending` chỉ Svc |
 | `posts`, `post_images` | U (chưa xoá mềm) | S (tác giả); `real_shoot` chỉ qua `submit_review` |
 | `likes`, `saves`, `follows` | S | S |
+| `saved_spots` | S | S (be#63; tối đa 200 điểm) |
+| `spot_notice_marks` | Svc | Svc (be#63) |
 | `bookings` | P, A | Svc (mọi chuyển trạng thái qua `transition_booking`) |
 | `booking_contacts` | P (sau khi đủ điều kiện mở khoá), A | Svc |
 | `payments`, `refunds` | P (số tiền và trạng thái), A | Svc |

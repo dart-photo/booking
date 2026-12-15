@@ -3945,6 +3945,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notifLoadMoreError => 'Chưa tải thêm được. Kéo xuống để thử lại.';
 
   @override
+  String notifSpotNames(String name, int more) {
+    String _temp0 = intl.Intl.pluralLogic(
+      more,
+      locale: localeName,
+      other: '$name và $more điểm khác',
+      zero: '$name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifSpotInSeasonTitle(String spotNames) {
+    return '$spotNames vào mùa chụp đẹp';
+  }
+
+  @override
+  String get notifSpotInSeasonBody =>
+      'Điểm bạn đã lưu hoặc theo dõi vừa vào mùa. Xem điểm để lên kế hoạch.';
+
+  @override
+  String notifSpotWeekendTitle(int providers, String spotNames) {
+    return '$providers thợ nhận chụp tại $spotNames cuối tuần này';
+  }
+
+  @override
+  String get notifSpotWeekendBody => 'Xem lịch rảnh và đặt sớm để giữ chỗ.';
+
+  @override
   String get settingsNotificationsBody => 'Push, giờ yên lặng, nhắc buổi chụp';
 
   @override

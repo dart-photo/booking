@@ -279,6 +279,25 @@ create table likes               (user_id text not null references users(id) on 
 create table saves               (user_id text not null references users(id) on delete cascade, post_id text not null references posts(id) on delete cascade, created_at timestamptz not null default now(), primary key (user_id, post_id));
 create table saved_photographers (user_id text not null references users(id) on delete cascade, photographer_id text not null references photographers(user_id) on delete cascade, created_at timestamptz not null default now(), primary key (user_id, photographer_id));
 create table follows             (follower_id text not null references users(id) on delete cascade, photographer_id text not null references photographers(user_id) on delete cascade, created_at timestamptz not null default now(), primary key (follower_id, photographer_id));
+
+-- be#63: điểm chụp người dùng đã lưu (S19, tối đa 200 mỗi người); bỏ lưu là xoá dòng.
+-- spot_id không cascade: điểm chỉ lưu trữ (`archived`), không xoá; điểm lưu trữ vẫn được liệt kê nhưng không mở được.
+create table saved_spots (
+  user_id    text not null references users(id) on delete cascade,
+  spot_id    text not null references spots(id),   -- spots ở §2.11
+  created_at timestamptz not null default now(),
+  primary key (user_id, spot_id)
+);
+create index ix_saved_spots_user on saved_spots (user_id, created_at desc, spot_id desc); -- trang "Đã lưu", mới lưu trước
+create index ix_saved_spots_spot on saved_spots (spot_id);                               -- người đã lưu một điểm (thông báo)
+
+-- be#63: dấu "đã gửi tin của điểm" để job hằng ngày không báo lại người đã lưu. Khoá:
+-- spot_season_<spotId>_<yyyymm> (điểm vào mùa, một lần mỗi tháng) và
+-- spot_weekend_<spotId>_<yyyymmdd của thứ Bảy sắp tới> (thợ nhận chụp cuối tuần). Không khoá ngoại.
+create table spot_notice_marks (
+  key        text primary key,
+  created_at timestamptz not null default now()
+);
 ```
 
 **Check-in tại điểm chụp (be#64, spec `../2026-12-12-checkin-heatmap-design.md`).** Ba bảng dưới đây khớp migration của backend. Check-in là bài có `spot_id` (nguồn `post`) hoặc bàn giao đã duyệt của booking có `spot_id` (nguồn `handover`); vị trí là của điểm, không có toạ độ người dùng.
@@ -2613,6 +2632,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `posts/{id}` | `posts` + `post_images` + `post_hashtags` | `imageUrls[]`→`post_images`/`files`; hashtag trích từ `caption`; `specialty`→`specialty_id`, `spotId`→`spot_id` (#52) |
 | `awards/{id}` (duyệt) | `award_audit` | #52: mỗi lần `reviewAward` một dòng; bằng chứng là file id (`award_proof_files`, R9) |
 | `likes/{uid}_{postId}`, `saves/…`, `follows/{uid}_{photographerId}` | `likes`, `saves`, `follows` | Khoá ghép thay id ghép chuỗi |
+| (không có tài liệu Firestore) | `saved_spots` | be#63: lưu điểm chụp chỉ có trên API; khoá ghép `(user_id, spot_id)`, `created_at` là lúc lưu (`savedAt` trên API) |
+| (không có tài liệu Firestore) | `spot_notice_marks` | be#63: chỉ server, job thông báo điểm vào mùa và thợ nhận chụp cuối tuần ghi |
 | `awards/{id}`, `awardProofs/{id}` | `awards`, `award_proofs` + `award_proof_files` | `proof.files[]`→`award_proof_files` |
 | `albums/{id}`; `posts/{id}.albumId/albumPosition` | `albums`; `posts.album_id`, `album_position` | `cover.{postId,position}`→`cover_post_id`, `cover_position` |
 | `jobs/{id}`, `jobs/{id}/quotes/{photographerId}`, `jobs/{id}/invites/{photographerId}`, `jobs/{id}/matches/{photographerId}` | `jobs` + `job_references`, `quotes`, `job_invites`, `job_matches`, `job_views` | `schedule.*`, `area.*`, `budget.*`, `wants.*`, `checkout.*`, `customer.*` → cột phẳng; `references[]` → `job_references.file_id`; `recentQuoters`, `awardedTo` dẫn xuất bằng truy vấn; id báo giá Firestore là uid, bảng dùng `id` ULID riêng + `unique (job_id, photographer_id)` (`jobs.awarded_quote_id`/`checkout_quote_id` giữ ULID, `bookings.quote_id` giữ uid); `photographer`, `album` của báo giá → `photographer_snapshot`, `album_snapshot` jsonb; `job_matches` lưu danh sách match tự động (tối đa 30 thợ) |
@@ -2725,7 +2746,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 
 ## 5. Thứ tự xuất/nhập (phụ thuộc khoá ngoại)
 
-`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `spot_zones`, `spot_floors`, `spot_paths` → `spot_viewpoints` → `spot_viewpoint_photos` (sau `files`) → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows` → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
+`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `spot_zones`, `spot_floors`, `spot_paths` → `spot_viewpoints` → `spot_viewpoint_photos` (sau `files`) → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows`, `saved_spots` (be#63, sau `spots`) → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
 
 Công cụ `tools/export` xuất mỗi bảng thành NDJSON `<bảng>.ndjson` (một đối tượng/dòng, khoá `snake_case`, thời điểm ISO‑8601 UTC, tiền số nguyên) kèm `manifest.json` (số dòng, SHA‑256 từng tệp, phiên bản lược đồ). Nhập kiểm tra khoá ngoại theo thứ tự trên và so khớp số dòng/checksum.
 

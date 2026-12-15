@@ -8,12 +8,44 @@ import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/content/wire_post.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/wire.dart';
+import 'package:photobooking/data/spots/spot.dart';
+
+/// A `SavedSpotEntry` of the contract (be#63): a `RankingEntry` plus
+/// `savedAt` and `archived`. Null without a spot id, name or save time.
+SavedSpot? savedSpotFromJson(Object? json) {
+  if (json is! Map) return null;
+  final m = json.cast<String, dynamic>();
+  final spot = spotEntryFromMap(m);
+  final savedAt = m['savedAt'] is String
+      ? DateTime.tryParse(m['savedAt'] as String)?.toUtc()
+      : null;
+  if (spot == null || savedAt == null) return null;
+  return SavedSpot(
+    spot: spot,
+    savedAt: savedAt,
+    archived: m['archived'] == true,
+  );
+}
+
+/// A `SavedSpotPage` of the contract; `next` is the cursor of the next page.
+MarkerPage<SavedSpot> savedSpotPageFromJson(Object? json) {
+  if (json is! Map) throw const ApiException(200, ApiException.malformed);
+  final items = json['items'];
+  return MarkerPage(
+    items: [
+      if (items is List)
+        for (final i in items) ?savedSpotFromJson(i),
+    ],
+    cursor: json['next'] is String ? json['next'] as String : null,
+  );
+}
 
 /// `SavedFollowRepository` over the API (#51 social endpoints + #52 saved
 /// posts). Under SELFHOSTED_REPOS=content the markers are written through the
 /// API, so the lists must be read there too. The server knows the caller from
 /// the token: [uid] is not sent. Photographer rows are completed into
-/// summaries through [photographers] (one batched lookup per page).
+/// summaries through [photographers] (one batched lookup per page). Saved
+/// photo spots (be#63) are a page of their own.
 class HttpSavedFollowRepository implements SavedFollowRepository {
   HttpSavedFollowRepository(this._api, {required this.photographers});
   final ApiClient _api;
@@ -159,6 +191,37 @@ class HttpSavedFollowRepository implements SavedFollowRepository {
     } on ApiException catch (e) {
       if (e.code == 'not_found') return null;
       rethrow;
+    }
+  }
+
+  @override
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  }) async => savedSpotPageFromJson(
+    await _api.get(ApiPaths.savedSpots, query: _page(cursor, limit)),
+  );
+
+  /// `checkSavedSpots` for one spot.
+  @override
+  Future<bool> isSpotSaved(String uid, String spotId) async {
+    if (!canName(spotId)) return false;
+    final json = await _api.get(
+      ApiPaths.savedSpotsCheck,
+      query: {'spotIds': spotId},
+    );
+    return json is Map &&
+        json['saved'] is List &&
+        (json['saved'] as List).contains(spotId);
+  }
+
+  @override
+  Future<void> setSpotSaved(String uid, String spotId, bool saved) async {
+    if (saved) {
+      await _api.put(ApiPaths.spotSave(spotId), const {});
+    } else {
+      await _api.delete(ApiPaths.spotSave(spotId));
     }
   }
 }

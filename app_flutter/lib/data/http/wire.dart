@@ -115,6 +115,10 @@ abstract final class ApiPaths {
   static const spotDirectory = '/v1/spots/directory';
   static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
   static String spotPosts(String id) => '${spot(id)}/posts';
+  // be#63: saved photo spots.
+  static String spotSave(String id) => '${spot(id)}/save';
+  static const savedSpots = '/v1/me/saved-spots';
+  static const savedSpotsCheck = '/v1/me/saved-spots/check';
   static const exploreCatalog = '/v1/discovery/explore';
   static const photographerSummaries = '/v1/discovery/photographers';
   static const freeThisWeek = '/v1/discovery/free-this-week';
@@ -519,6 +523,10 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/users/{userId}/checkins'),
   ('GET', '/v1/me/checkin-settings'),
   ('PUT', '/v1/me/checkin-settings'),
+  ('PUT', '/v1/spots/{spotId}/save'),
+  ('DELETE', '/v1/spots/{spotId}/save'),
+  ('GET', '/v1/me/saved-spots'),
+  ('GET', '/v1/me/saved-spots/check'),
   ('GET', '/v1/discovery/explore'),
   ('GET', '/v1/discovery/photographers'),
   ('GET', '/v1/discovery/free-this-week'),

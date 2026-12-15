@@ -2750,6 +2750,47 @@
     }
   },
   "notifLoadMoreError": "Chưa tải thêm được. Kéo xuống để thử lại.",
+  "notifSpotNames": "{more, plural, =0{{name}} other{{name} và {more} điểm khác}}",
+  "@notifSpotNames": {
+    "description": "be#63 S17: the spot of a saved-spot notice, and how many more spots it covers (booking-be notification_render.ts spotNames).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "more": {
+        "type": "int"
+      }
+    }
+  },
+  "notifSpotInSeasonTitle": "{spotNames} vào mùa chụp đẹp",
+  "@notifSpotInSeasonTitle": {
+    "description": "be#63 S17 spot_in_season title; spotNames is notifSpotNames.",
+    "placeholders": {
+      "spotNames": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSpotInSeasonBody": "Điểm bạn đã lưu hoặc theo dõi vừa vào mùa. Xem điểm để lên kế hoạch.",
+  "@notifSpotInSeasonBody": {
+    "description": "be#63 S17 spot_in_season body."
+  },
+  "notifSpotWeekendTitle": "{providers} thợ nhận chụp tại {spotNames} cuối tuần này",
+  "@notifSpotWeekendTitle": {
+    "description": "be#63 S17 spot_weekend_providers title; spotNames is notifSpotNames.",
+    "placeholders": {
+      "providers": {
+        "type": "int"
+      },
+      "spotNames": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSpotWeekendBody": "Xem lịch rảnh và đặt sớm để giữ chỗ.",
+  "@notifSpotWeekendBody": {
+    "description": "be#63 S17 spot_weekend_providers body."
+  },
   "settingsNotificationsBody": "Push, giờ yên lặng, nhắc buổi chụp",
   "notifSettingsOsOffTitle": "Thông báo đang tắt trên máy",
   "notifSettingsOsOffBody": "Bạn sẽ không nhận push cho tới khi bật lại.",

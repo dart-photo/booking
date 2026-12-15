@@ -93,6 +93,9 @@ final Map<String, _Visual> _contract = {
   'entry_day_closed': (AppIcons.ticket, NotificationTone.danger),
   'event_venue_requested': (AppIcons.place, NotificationTone.action),
   'event_venue_answered': (AppIcons.place, NotificationTone.neutral),
+  // be#63: a saved spot came into season; photographers open its weekend.
+  'spot_in_season': (AppIcons.eco, NotificationTone.neutral),
+  'spot_weekend_providers': (AppIcons.calendarCheck, NotificationTone.neutral),
 };
 
 /// Every key of `NOTIFICATION_TYPES` in packages/domain/src/notification.ts
@@ -182,6 +185,8 @@ const _serverTypes = [
   'entry_day_closed',
   'event_venue_requested',
   'event_venue_answered',
+  'spot_in_season',
+  'spot_weekend_providers',
   'chat_message',
 ];
 

@@ -13,6 +13,7 @@ import 'package:photobooking/data/content/content_repositories.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/post_summary.dart';
+import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 
@@ -60,6 +61,12 @@ class ContentWorld {
       spots.firstWhere((s) => s['hidden'] == true)['id'] as String;
   String get archivedSpotId =>
       spots.firstWhere((s) => s['status'] == 'archived')['id'] as String;
+
+  /// be#63: the spots [uid] saved (`savedSpots`; the seed gives them one time).
+  List<String> savedSpotIdsOf(String uid) => [
+    for (final s in (json['savedSpots'] as List? ?? const []).cast<Map>())
+      if (s['userId'] == uid) s['spotId'] as String,
+  ];
 }
 
 typedef ContentRepos = ({
@@ -70,6 +77,7 @@ typedef ContentRepos = ({
   BadgeRepository badges,
   SpotRepository spots,
   PhotographerRepository photographers,
+  SavedFollowRepository saved,
   String viewer,
 });
 
@@ -256,6 +264,25 @@ void spotContract(String name, ContentReposFactory make) {
   });
 }
 
+void savedSpotContract(String name, ContentReposFactory make) {
+  group('Saved spot contract (world): $name', () {
+    final w = ContentWorld.load();
+    test('the viewer lists the saved spots, the archived one flagged; check agrees', () async {
+      final r = await make(w);
+      final want = w.savedSpotIdsOf(r.viewer);
+      expect(want, contains(w.archivedSpotId));
+      final page = await r.saved.savedSpots(r.viewer, limit: 50);
+      expect({for (final s in page.items) s.spotId}, want.toSet());
+      expect(
+        {for (final s in page.items) if (s.archived) s.spotId},
+        {w.archivedSpotId},
+      );
+      expect(await r.saved.isSpotSaved(r.viewer, w.pinnedSpotId), isTrue);
+      expect(await r.saved.isSpotSaved(r.viewer, 'ctr_no_such_spot'), isFalse);
+    });
+  });
+}
+
 void discoveryContract(String name, ContentReposFactory make) {
   group('Discovery contract (world): $name', () {
     final w = ContentWorld.load();
@@ -279,6 +306,7 @@ void allContentContracts(String name, ContentReposFactory make) {
   awardContract(name, make);
   badgeContract(name, make);
   spotContract(name, make);
+  savedSpotContract(name, make);
   discoveryContract(name, make);
 }
 
@@ -334,6 +362,15 @@ Future<ContentRepos> fakeContentRepos(ContentWorld w, {String? as}) async {
     providersWeekend: 0,
     upcomingEvents: 0,
   );
+  final saved = FakeSavedFollowRepository()
+    ..spotEntries.addAll({for (final s in w.spots) s['id'] as String: entry(s)})
+    ..archivedSpotIds.addAll([
+      for (final s in w.spots)
+        if (s['status'] == 'archived') s['id'] as String,
+    ]);
+  for (final row in (w.json['savedSpots'] as List? ?? const []).cast<Map>()) {
+    saved.addSavedSpot(row['userId'] as String, row['spotId'] as String, now);
+  }
   final active = w.spots.where((s) => s['status'] == 'active').toList();
   spots.seedRanking('all', [
     for (final s in active)
@@ -427,6 +464,7 @@ Future<ContentRepos> fakeContentRepos(ContentWorld w, {String? as}) async {
     photographers: FakePhotographerRepository([
       PhotographerSummary(id: p, displayName: 'Thợ ảnh $p'),
     ]),
+    saved: saved,
     viewer: as ?? 'ctr_customer',
   );
 }

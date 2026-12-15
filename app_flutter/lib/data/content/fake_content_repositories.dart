@@ -6,6 +6,7 @@ import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/content/service_summary.dart';
+import 'package:photobooking/data/spots/spot.dart';
 
 class FakePostRepository implements PostRepository {
   FakePostRepository([List<PostSummary> posts = const []])
@@ -75,9 +76,7 @@ class FakePostRepository implements PostRepository {
     }
     final filtered = _newestFirst
         .where(
-          (p) => kind == null
-              ? p.kind != PostKind.eventShare
-              : p.kind == kind,
+          (p) => kind == null ? p.kind != PostKind.eventShare : p.kind == kind,
         )
         .where((p) => specialtyId == null || p.specialtyId == specialtyId)
         .toList();
@@ -397,23 +396,49 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     this.photographerRepo,
     Map<String, ({String displayName, String? avatarUrl})>? userDirectory,
   }) : userDirectory = userDirectory != null
-            ? Map.of(userDirectory)
-            : <String, ({String displayName, String? avatarUrl})>{};
+           ? Map.of(userDirectory)
+           : <String, ({String displayName, String? avatarUrl})>{};
 
   PostRepository? postRepo;
   PhotographerRepository? photographerRepo;
   Map<String, ({String displayName, String? avatarUrl})> userDirectory;
 
   /// (userId, postId, createdAt, docId)
-  final savedPostEntries = <({String userId, String postId, DateTime createdAt, String docId})>[];
+  final savedPostEntries =
+      <({String userId, String postId, DateTime createdAt, String docId})>[];
 
   /// (userId, photographerId, createdAt, docId)
   final savedPhotographerEntries =
-      <({String userId, String photographerId, DateTime createdAt, String docId})>[];
+      <
+        ({
+          String userId,
+          String photographerId,
+          DateTime createdAt,
+          String docId,
+        })
+      >[];
 
   /// (userId, photographerId, createdAt, docId)
   final followEntries =
-      <({String userId, String photographerId, DateTime createdAt, String docId})>[];
+      <
+        ({
+          String userId,
+          String photographerId,
+          DateTime createdAt,
+          String docId,
+        })
+      >[];
+
+  /// (userId, spotId, createdAt, docId), be#63
+  final savedSpotEntries =
+      <({String userId, String spotId, DateTime createdAt, String docId})>[];
+
+  /// The card of each spot a saved row may name; a row whose spot is missing
+  /// here is left out of [savedSpots].
+  final spotEntries = <String, SpotEntry>{};
+
+  /// Spots listed with `archived: true` (still listed, not openable).
+  final archivedSpotIds = <String>{};
 
   /// Overrides for social counts per userId
   final seededCounts = <String, SocialCounts>{};
@@ -446,12 +471,25 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     ));
   }
 
-  void addSavedPhotographer(String uid, String photographerId, DateTime createdAt) {
+  void addSavedPhotographer(
+    String uid,
+    String photographerId,
+    DateTime createdAt,
+  ) {
     savedPhotographerEntries.add((
       userId: uid,
       photographerId: photographerId,
       createdAt: createdAt,
       docId: '${uid}_$photographerId',
+    ));
+  }
+
+  void addSavedSpot(String uid, String spotId, DateTime createdAt) {
+    savedSpotEntries.add((
+      userId: uid,
+      spotId: spotId,
+      createdAt: createdAt,
+      docId: '${uid}_$spotId',
     ));
   }
 
@@ -483,8 +521,9 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     var startIdx = 0;
     if (parsedCursor != null) {
       final (cursorTime, cursorDocId) = parsedCursor;
-      final idx = userSaves.indexWhere((e) =>
-          e.createdAt == cursorTime && e.docId == cursorDocId);
+      final idx = userSaves.indexWhere(
+        (e) => e.createdAt == cursorTime && e.docId == cursorDocId,
+      );
       if (idx >= 0) {
         startIdx = idx + 1;
       } else {
@@ -505,7 +544,9 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
       final chunk = remaining.skip(i).take(n).toList();
       examined += chunk.length;
       final ids = chunk.map((c) => c.postId).toList();
-      final fetched = postRepo != null ? await postRepo!.byIds(ids) : <String, PostSummary>{};
+      final fetched = postRepo != null
+          ? await postRepo!.byIds(ids)
+          : <String, PostSummary>{};
       final ordered = keepOrder(ids, fetched);
       items.addAll(ordered);
 
@@ -531,18 +572,20 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     _check();
     readCalls++;
     final n = clampPageSize(limit);
-    final userSaves = savedPhotographerEntries.where((e) => e.userId == uid).toList()
-      ..sort((a, b) {
-        final byTime = b.createdAt.compareTo(a.createdAt);
-        return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
-      });
+    final userSaves =
+        savedPhotographerEntries.where((e) => e.userId == uid).toList()
+          ..sort((a, b) {
+            final byTime = b.createdAt.compareTo(a.createdAt);
+            return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
+          });
 
     final parsedCursor = parseMarkerCursor(cursor);
     var startIdx = 0;
     if (parsedCursor != null) {
       final (cursorTime, cursorDocId) = parsedCursor;
-      final idx = userSaves.indexWhere((e) =>
-          e.createdAt == cursorTime && e.docId == cursorDocId);
+      final idx = userSaves.indexWhere(
+        (e) => e.createdAt == cursorTime && e.docId == cursorDocId,
+      );
       if (idx >= 0) {
         startIdx = idx + 1;
       } else {
@@ -605,8 +648,9 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     var startIdx = 0;
     if (parsedCursor != null) {
       final (cursorTime, cursorDocId) = parsedCursor;
-      final idx = userFollows.indexWhere((e) =>
-          e.createdAt == cursorTime && e.docId == cursorDocId);
+      final idx = userFollows.indexWhere(
+        (e) => e.createdAt == cursorTime && e.docId == cursorDocId,
+      );
       if (idx >= 0) {
         startIdx = idx + 1;
       } else {
@@ -659,18 +703,20 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     _check();
     readCalls++;
     final n = clampPageSize(limit);
-    final targetFollows = followEntries.where((e) => e.photographerId == photographerId).toList()
-      ..sort((a, b) {
-        final byTime = b.createdAt.compareTo(a.createdAt);
-        return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
-      });
+    final targetFollows =
+        followEntries.where((e) => e.photographerId == photographerId).toList()
+          ..sort((a, b) {
+            final byTime = b.createdAt.compareTo(a.createdAt);
+            return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
+          });
 
     final parsedCursor = parseMarkerCursor(cursor);
     var startIdx = 0;
     if (parsedCursor != null) {
       final (cursorTime, cursorDocId) = parsedCursor;
-      final idx = targetFollows.indexWhere((e) =>
-          e.createdAt == cursorTime && e.docId == cursorDocId);
+      final idx = targetFollows.indexWhere(
+        (e) => e.createdAt == cursorTime && e.docId == cursorDocId,
+      );
       if (idx >= 0) {
         startIdx = idx + 1;
       } else {
@@ -683,12 +729,14 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     final items = <Follower>[];
     for (final m in chunk) {
       final user = userDirectory[m.userId];
-      items.add(Follower(
-        userId: m.userId,
-        displayName: user?.displayName ?? 'Người dùng',
-        avatarUrl: user?.avatarUrl,
-        since: m.createdAt,
-      ));
+      items.add(
+        Follower(
+          userId: m.userId,
+          displayName: user?.displayName ?? 'Người dùng',
+          avatarUrl: user?.avatarUrl,
+          since: m.createdAt,
+        ),
+      );
     }
 
     final nextCursor = rest.length > n
@@ -701,8 +749,9 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
   Future<bool> isPhotographerSaved(String uid, String photographerId) async {
     _check();
     readCalls++;
-    return savedPhotographerEntries
-        .any((e) => e.userId == uid && e.photographerId == photographerId);
+    return savedPhotographerEntries.any(
+      (e) => e.userId == uid && e.photographerId == photographerId,
+    );
   }
 
   @override
@@ -714,7 +763,9 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     _check();
     writeCalls++;
     if (saved) {
-      if (!savedPhotographerEntries.any((e) => e.userId == uid && e.photographerId == photographerId)) {
+      if (!savedPhotographerEntries.any(
+        (e) => e.userId == uid && e.photographerId == photographerId,
+      )) {
         addSavedPhotographer(uid, photographerId, DateTime.now().toUtc());
       }
     } else {
@@ -741,9 +792,12 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
       return seededCounts[uid]!;
     }
     final followingCount = followEntries.where((e) => e.userId == uid).length;
-    final savedPostsCount = savedPostEntries.where((e) => e.userId == uid).length;
-    final savedPhotographersCount =
-        savedPhotographerEntries.where((e) => e.userId == uid).length;
+    final savedPostsCount = savedPostEntries
+        .where((e) => e.userId == uid)
+        .length;
+    final savedPhotographersCount = savedPhotographerEntries
+        .where((e) => e.userId == uid)
+        .length;
     return SocialCounts(
       following: followingCount,
       savedPosts: savedPostsCount,
@@ -758,7 +812,73 @@ class FakeSavedFollowRepository implements SavedFollowRepository {
     if (followerCounts.containsKey(photographerId)) {
       return followerCounts[photographerId];
     }
-    return followEntries.where((e) => e.photographerId == photographerId).length;
+    return followEntries
+        .where((e) => e.photographerId == photographerId)
+        .length;
+  }
+
+  @override
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  }) async {
+    _check();
+    readCalls++;
+    final n = clampPageSize(limit);
+    final rows = savedSpotEntries.where((e) => e.userId == uid).toList()
+      ..sort((a, b) {
+        final byTime = b.createdAt.compareTo(a.createdAt);
+        return byTime != 0 ? byTime : b.docId.compareTo(a.docId);
+      });
+    var start = 0;
+    final parsed = parseMarkerCursor(cursor);
+    if (parsed != null) {
+      final (time, docId) = parsed;
+      final idx = rows.indexWhere(
+        (e) => e.createdAt == time && e.docId == docId,
+      );
+      if (idx < 0) return const MarkerPage(items: []);
+      start = idx + 1;
+    }
+    final rest = rows.skip(start).toList();
+    final chunk = rest.take(n).toList();
+    return MarkerPage(
+      items: [
+        for (final e in chunk)
+          if (spotEntries[e.spotId] case final spot?)
+            SavedSpot(
+              spot: spot,
+              savedAt: e.createdAt,
+              archived: archivedSpotIds.contains(e.spotId),
+            ),
+      ],
+      cursor: rest.length > n
+          ? markerCursor(chunk.last.createdAt, chunk.last.docId)
+          : null,
+    );
+  }
+
+  @override
+  Future<bool> isSpotSaved(String uid, String spotId) async {
+    _check();
+    readCalls++;
+    return savedSpotEntries.any((e) => e.userId == uid && e.spotId == spotId);
+  }
+
+  @override
+  Future<void> setSpotSaved(String uid, String spotId, bool saved) async {
+    _check();
+    writeCalls++;
+    final had = savedSpotEntries.any(
+      (e) => e.userId == uid && e.spotId == spotId,
+    );
+    if (saved && !had) {
+      addSavedSpot(uid, spotId, DateTime.now().toUtc());
+    } else if (!saved && had) {
+      savedSpotEntries.removeWhere(
+        (e) => e.userId == uid && e.spotId == spotId,
+      );
+    }
   }
 }
-

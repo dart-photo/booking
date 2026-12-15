@@ -50,6 +50,12 @@ import 'package:photobooking/l10n/app_localizations.dart';
       return (icon: AppIcons.place, tone: NotificationTone.neutral);
     case 'event_venue_requested':
       return (icon: AppIcons.place, tone: NotificationTone.action);
+    // be#63: a saved spot came into season (the mock's "Đang vào mùa" leaf);
+    // photographers opened its coming weekend.
+    case 'spot_in_season':
+      return (icon: AppIcons.eco, tone: NotificationTone.neutral);
+    case 'spot_weekend_providers':
+      return (icon: AppIcons.calendarCheck, tone: NotificationTone.neutral);
     case 'gate_staff_invited':
       return (icon: AppIcons.qrCode, tone: NotificationTone.action);
     case 'entry_day_closed':

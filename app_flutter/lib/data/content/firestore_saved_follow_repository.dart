@@ -12,7 +12,7 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
     FirebaseFirestore? db,
     required this._posts,
     required this._photographers,
-  })  : _db = db ?? FirebaseFirestore.instance;
+  }) : _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
   final PostRepository _posts;
@@ -22,8 +22,7 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
     String collection,
     String uid,
     String targetId,
-  ) =>
-      _db.collection(collection).doc('${uid}_$targetId');
+  ) => _db.collection(collection).doc('${uid}_$targetId');
 
   Future<void> _setMarker(
     String collection,
@@ -316,8 +315,12 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
         final d = doc.data();
         final name = d['name'] is String
             ? d['name'] as String
-            : (d['displayName'] is String ? d['displayName'] as String : 'Người dùng');
-        final avatar = d['avatarUrl'] is String ? d['avatarUrl'] as String : null;
+            : (d['displayName'] is String
+                  ? d['displayName'] as String
+                  : 'Người dùng');
+        final avatar = d['avatarUrl'] is String
+            ? d['avatarUrl'] as String
+            : null;
         userMap[doc.id] = (displayName: name, avatarUrl: avatar);
       }
     }
@@ -330,12 +333,14 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
           ? (d['createdAt'] as Timestamp).toDate().toUtc()
           : DateTime.now().toUtc();
       final u = userMap[uid];
-      items.add(Follower(
-        userId: uid,
-        displayName: u?.displayName ?? 'Người dùng',
-        avatarUrl: u?.avatarUrl,
-        since: createdAt,
-      ));
+      items.add(
+        Follower(
+          userId: uid,
+          displayName: u?.displayName ?? 'Người dùng',
+          avatarUrl: u?.avatarUrl,
+          since: createdAt,
+        ),
+      );
     }
 
     String? nextCursor;
@@ -353,7 +358,11 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
   @override
   Future<bool> isPhotographerSaved(String uid, String photographerId) async {
     if (!_validId(uid) || !_validId(photographerId)) return false;
-    final snap = await _markerDoc('savedPhotographers', uid, photographerId).get();
+    final snap = await _markerDoc(
+      'savedPhotographers',
+      uid,
+      photographerId,
+    ).get();
     return snap.exists;
   }
 
@@ -425,4 +434,23 @@ class FirestoreSavedFollowRepository implements SavedFollowRepository {
     final count = d['followerCount'];
     return count is num ? count.toInt() : null;
   }
+
+  // be#63: saved photo spots exist only on the API (the Firebase backend is
+  // frozen until be#60), so the content=selfhosted adapter is the only one.
+  static const _apiOnly = 'spots are saved on the API only';
+
+  @override
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  }) => throw UnsupportedError(_apiOnly);
+
+  @override
+  Future<bool> isSpotSaved(String uid, String spotId) =>
+      throw UnsupportedError(_apiOnly);
+
+  @override
+  Future<void> setSpotSaved(String uid, String spotId, bool saved) =>
+      throw UnsupportedError(_apiOnly);
 }

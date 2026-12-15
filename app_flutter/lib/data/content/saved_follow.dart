@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:photobooking/data/spots/spot.dart';
 
 @immutable
 class MarkerPage<T> {
@@ -21,6 +22,34 @@ class Follower {
   final String displayName;
   final String? avatarUrl;
   final DateTime since;
+}
+
+/// A photo spot the user saved (be#63, `SavedSpotEntry`): the spot's card
+/// fields as in the rankings, when it was saved, and whether it is archived.
+/// An archived spot stays in the list but cannot be opened.
+@immutable
+class SavedSpot {
+  const SavedSpot({
+    required this.spot,
+    required this.savedAt,
+    this.archived = false,
+  });
+
+  final SpotEntry spot;
+  final DateTime savedAt;
+  final bool archived;
+
+  String get spotId => spot.spotId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SavedSpot &&
+      other.spot == spot &&
+      other.savedAt == savedAt &&
+      other.archived == archived;
+
+  @override
+  int get hashCode => Object.hash(spot, savedAt, archived);
 }
 
 @immutable
