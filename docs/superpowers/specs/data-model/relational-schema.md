@@ -1311,7 +1311,7 @@ alter table photographers
   add column studio_district text,   -- công khai, sao từ studio_addresses.district (chỉ server ghi)
   add column studio_city     text,   -- công khai, sao từ studio_addresses.city (chỉ server ghi)
   add column approved_award_count int not null default 0,
-  add column accepting_orders boolean not null default false;   -- dẫn xuất = verified and onboarding_complete (chỉ server ghi, #133)
+  add column accepting_orders boolean not null default false;   -- dẫn xuất = verified and onboarding_complete (chỉ server ghi, #133); be#43 thêm "and not suspended" (§2.11)
 create table studio_addresses (
   photographer_id text primary key references photographers(user_id) on delete cascade,
   line text not null, ward text, district text not null, city text not null, lat double precision, lng double precision,
@@ -1672,6 +1672,78 @@ create table report_quotas (
   count           smallint not null default 0 check (count between 0 and 20),
   primary key (user_id, day)
 );
+
+-- ===== Kiểm duyệt S23.05 · S23.16 (be#43, migration 1797200000001_staff_moderation, `screens/staff-moderation.md`) =====
+-- reports trên API: bảng có sẵn từ 1795220617502 giữ `details` (JSON dạng text của thời Functions) và thêm cột thật
+-- (backfill từ `details`); `PgReportTx.putReport` ghi cả hai. Lệch so với DDL trên:
+--   * chat_id, target_owner_id không có FK: báo cáo sống lâu hơn chat và tài khoản chủ nội dung (bằng chứng của staff).
+--   * ghi chú quyết định nằm ở `decision_note` (view đặt tên `staff_note`); `decided_by` không FK (staff có thể không có dòng users).
+--   * target_type thêm 'job' (S15) và 'recruit_post' (S27); giữ các giá trị cũ ('photographer','service','review','booking',
+--     'chat_message') cho dòng cũ. status giữ các giá trị cũ ('pending','investigating','resolved'), không use case nào ghi chúng.
+alter table reports
+  add column chat_id         text,                                   -- chỉ tin nhắn; id tin chỉ duy nhất trong một chat
+  add column target_owner_id text,
+  add column snapshot        jsonb not null default '{}'::jsonb,     -- {name, excerpt, imageUrl} lúc báo cáo
+  add column blocked         boolean not null default false;
+alter table reports add constraint ck_reports_target_type check (target_type in
+  ('user','post','message','event','job','recruit_post','photographer','service','review','booking','chat_message'));
+-- Nhóm báo cáo của một nội dung (khoá T0-7: chat là một phần của khoá chỉ với tin nhắn).
+create index ix_reports_target on reports (target_type, (case when target_type = 'message' then coalesce(chat_id, '') else '' end), target_id, status);
+
+-- §3 `moderation/{uid}`: trạng thái hiện tại của một tài khoản (chỉ máy chủ). `until` có đúng khi đang khoá tạm.
+-- actor_id là uid staff, 'system' (job hết hạn) hoặc 'cli:<user>', không FK như audit_log.
+create table moderation (
+  user_id  text primary key references users(id) on delete cascade,   -- deferrable initially deferred
+  status   text not null check (status in ('active','suspended','banned')),
+  until    timestamptz,
+  reason   text check (reason in ('harassment','scam','spam','inappropriate','stolen_photos','impersonation','fake_account','other')),
+  note     text,
+  actor_id text not null,
+  at       timestamptz not null default now(),
+  constraint ck_moderation_until check ((status = 'suspended') = (until is not null))
+);
+create index ix_moderation_status_until on moderation (status, until);   -- job hết hạn hằng giờ
+
+-- §3 `history[]`: mỗi lần khoá tạm, gia hạn, khoá hẳn, mở khoá (mới nhất trước theo tài khoản). id là ULID.
+create table moderation_history (
+  id       text primary key,
+  user_id  text not null references users(id) on delete cascade,      -- deferrable initially deferred
+  status   text not null check (status in ('active','suspended','banned')),
+  until    timestamptz,
+  reason   text check (reason in ('harassment','scam','spam','inappropriate','stolen_photos','impersonation','fake_account','other')),
+  note     text,
+  actor_id text not null,
+  at       timestamptz not null default now()
+);
+create index ix_moderation_history_user on moderation_history (user_id, at desc);
+
+-- D3: thợ bị khoá (tạm hoặc hẳn) không nhận đơn và không hiện ở Tìm thợ. Mọi cổng nhận đơn của API và Tìm thợ đọc cột
+-- dẫn xuất `accepting_orders`, nên migration bỏ và tạo lại nó (PG16 chưa có SET EXPRESSION); domain `acceptsOrders`
+-- cũng thêm `suspended` cho Functions. Chỉ máy chủ ghi `suspended` (cùng giao dịch với `moderation`).
+alter table photographers add column suspended boolean not null default false;
+alter table photographers drop column accepting_orders;
+alter table photographers add column accepting_orders boolean
+  generated always as (verified and onboarding_complete and not suspended) stored;
+
+-- §4 S23.17 · Lôi kéo thợ: staff đánh dấu đã xem (ghi chú 5–500 ký tự); hàng đợi là cờ chưa xem, cũ nhất trước.
+alter table staff_flags
+  add column reviewed_by text,
+  add column reviewed_at timestamptz,
+  add column review_note text;
+create index ix_staff_flags_review on staff_flags (kind, reviewed_at, created_at);
+
+-- §2.1 `report_targets` là một VIEW, không phải bảng hay trigger: báo cáo gộp theo nội dung, tính lại khi đọc.
+--   target_key   'message:<chatId>~<id>' cho tin nhắn, '<type>:<id>' cho loại khác (đuôi giống `reportDocId`)
+--   owner_id     chủ nội dung của báo cáo mới nhất; snapshot của báo cáo ĐẦU TIÊN (cái đã bị báo cáo, T2-3)
+--   reporter_count số người báo cáo khác nhau; reasons {lý do: số người}; priority = reporter_count ≥ 3 hoặc có scam
+--   status       'open' khi còn báo cáo mở, còn lại 'handled'; open_since = báo cáo mở cũ nhất (hàng đợi và quá hạn
+--                xếp theo nó, T2-1: một nhóm đã xử lý lâu rồi mở lại vì một báo cáo mới không nhảy ngay thành quá hạn)
+--   first_at, last_at; decided_by, decided_at, staff_note của lần quyết định mới nhất (nhóm mở lại vẫn giữ lịch sử)
+--   Chỉ các loại user, post, message, event, job, recruit_post; loại cũ không màn nào hiện.
+-- Cột: target_type, target_id, chat_id, target_key, owner_id, reporter_count, reasons, priority, status, first_at,
+-- last_at, open_since, decided_by, decided_at, staff_note, snapshot. Định nghĩa đầy đủ (group by target_type, chat_id
+-- chỉ với message, target_id): migration 1797200000001_staff_moderation của booking-be.
+-- create view report_targets_v as select … from reports group by …;
 
 -- Điểm chụp và lịch tại điểm (2026-10-08, #194; `domain-model.md` mục 2.11)
 create table spots (
@@ -2050,7 +2122,15 @@ create table staff_flags (
   studio_id       text references photographers(user_id),
   job_ids         text[] not null default '{}',                                -- id của collab_jobs: '{bookingId}_{uid}'
   created_at      timestamptz not null default now()
+  -- be#43: reviewed_by, reviewed_at, review_note và ix_staff_flags_review (kind, reviewed_at, created_at), xem §2.11.
 );
+
+-- S23.17 · Chưa trả công (be#43): KHÔNG có bảng mới (không có `studio_unpaid_flags`). Cờ vẫn là `recruit_counters.unpaid_flags`
+-- (mảng dùng chung với domain và Functions). Mỗi cờ trùng mốc `collab_jobs.pay_overdue_flagged_at` hoặc
+-- `pay_dispute_flagged_at` của job đã gây ra nó, nên id của cờ được dẫn xuất: '<bookingId>~<collaboratorId>~overdue|dispute'.
+-- Cờ còn hiệu lực khi mốc của nó còn trong mảng và trong 90 ngày. "Xoá cờ" bỏ đúng một phần tử khỏi mảng và
+-- GIỮ nguyên `*_flagged_at` của job, nên quét định kỳ không thêm lại cờ đó; hai cờ cùng một mili giây được phân biệt bằng các
+-- dòng `audit_log` `recruit_flag.remove` (entity `unpaid_flag`), nên mọi chính sách lưu giữ audit phải giữ các dòng này.
 
 -- Booking studio: thêm loại 'collaborator' và trạng thái nhận việc (S26 để chỗ ở mục 2.12)
 alter table bookings
