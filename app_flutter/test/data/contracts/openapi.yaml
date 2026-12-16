@@ -10312,6 +10312,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/studio/bookings:
+    get:
+      operationId: listStudioBookings
+      summary: The studio's bookings of one tab (studio owner)
+      description: |
+        `unassigned` (default): accepted or upcoming, no assignee. `upcoming`: requested, accepted, upcoming or shooting
+        (the unassigned ones excepted). `shot`: waiting for the delivery. `revision`: revision requested. `done`: delivered,
+        approved, completed or reviewed. `cancelled`: cancelled, declined or expired. Oldest shoot first, except `done` and
+        `cancelled` (newest first). Drafts are never listed.
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StudioBookingTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of bookings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioBookingPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studio/bookings/{bookingId}/assignment-options:
     get:
       operationId: assignmentOptions
@@ -10329,6 +10359,91 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AssignmentOptionList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/studio/bookings/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStudioBooking
+      summary: One booking of the studio (studio owner)
+      description: |
+        Terms, price, the two payment milestones (state only, no amounts), the assignment history, the return reason and
+        the pending change request. `customerContact` is present only while the contact is open (the rule of
+        `getBookingContact`: unlocked by the booking status, not redacted).
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioBookingDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/studio/bookings/{id}/delivery-uploads:
+    get:
+      operationId: getStudioDeliveryUploads
+      summary: The delivery samples staged for a booking awaiting delivery, with their upload status (studio owner)
+      description: |
+        The booking's staged `delivery_sample` files (attached with `attachDeliverySample`, the open round) owned by the
+        studio, in staging order (`position`, from 0), with `files.status`: `pending` (not processed yet), `ready` or
+        `failed` (processing failed). Poll every 3 s after an upload. The booking must be `shot` or `revision_requested`
+        (else 403 `not_eligible`); another studio's booking is 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        "200":
+          description: The staged uploads
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioDeliveryUploads"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/studio/calendar:
+    get:
+      operationId: getStudioCalendar
+      summary: One week of the studio's calendar by member (studio owner)
+      description: |
+        The Monday-based week (Asia/Ho_Chi_Minh) holding `week` (any day, `YYYY-MM-DD`; default the current week).
+        `days`: the studio's bookings of the day, members with no day record, and `full` by the studio capacity rule.
+        `rows`: `unassigned` first, then each member, then collaborators holding a studio job that week. A member's
+        personal booking is only a `busy` cell (time range, no customer, price, id or title).
+      parameters:
+        - name: week
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "200":
+          description: The week
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioCalendar"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -10507,6 +10622,25 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/studio/members:
+    get:
+      operationId: listStudioMembers
+      summary: The studio's members, open invitations, join requests and collaborators (studio owner)
+      description: |
+        `limits` come from the studio membership rules: members now, the cap (3, or 30 once business verified) and the
+        studio actions left today (Asia/Ho_Chi_Minh day). `invites` and `joinRequests` are open and not expired.
+        `collaborators` are active collaborations with their live jobs and the jobs not yet paid (due or disputed).
+      responses:
+        "200":
+          description: The members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioMembers"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studio/members/{memberId}:
     delete:
       operationId: removeMember
@@ -10545,6 +10679,28 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/studio/overview:
+    get:
+      operationId: getStudioOverview
+      summary: The studio's attention cards, today's shoots and the next seven days (studio owner)
+      description: |
+        `unassigned`: accepted or upcoming bookings with no assignee; `overdue` when the earliest `assignDeadline` has
+        passed. `changeRequests`: pending assignee-change requests; `urgent` when the nearest `respondBy` is less than one
+        hour away. `needsDelivery`: bookings still `shot`; `overdue` when one is past its delivery date.
+        `pendingMembers`: open studio invitations and member join requests that have not expired. `today` is the
+        Asia/Ho_Chi_Minh day. `next7Days` lists tomorrow and the six days after, with the studio's bookings, its members and
+        those with no day record (neither booked nor off).
+      responses:
+        "200":
+          description: The overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioOverview"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studio/quota:
     get:
       operationId: getStudioQuota
@@ -24692,6 +24848,592 @@ components:
           nullable: true
           minimum: 102
           maximum: 110
+    StudioBookingAssignee:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - kind
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+            - member
+            - collaborator
+    StudioBookingAssignment:
+      type: object
+      additionalProperties: false
+      required:
+        - seq
+        - assigneeId
+        - assigneeName
+        - kind
+        - at
+        - by
+        - reason
+        - late
+        - acceptedAt
+        - declinedAt
+      properties:
+        seq:
+          type: integer
+        assigneeId:
+          $ref: "#/components/schemas/Id"
+        assigneeName:
+          type: string
+        kind:
+          type: string
+          enum:
+            - member
+            - collaborator
+        at:
+          type: string
+          format: date-time
+        by:
+          type: string
+        reason:
+          type: string
+          nullable: true
+        late:
+          type: boolean
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        declinedAt:
+          type: string
+          format: date-time
+          nullable: true
+    StudioBookingDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - booking
+        - placeName
+        - note
+        - terms
+        - milestones
+        - assignments
+        - returned
+        - changeRequest
+        - extraRound
+        - assigneeChangeRefundsCustomer
+      properties:
+        booking:
+          $ref: "#/components/schemas/StudioBookingRow"
+        placeName:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        terms:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: The terms agreed from a quote (price, durationMinutes, photoCount, editedCount, deliveryDays, revisions, milestones)
+        milestones:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioBookingMilestone"
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioBookingAssignment"
+        returned:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - at
+            - reason
+          properties:
+            at:
+              type: string
+            reason:
+              type: string
+              nullable: true
+        changeRequest:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - at
+            - note
+            - respondBy
+          properties:
+            at:
+              type: string
+              format: date-time
+            note:
+              type: string
+              nullable: true
+            respondBy:
+              type: string
+              format: date-time
+        extraRound:
+          type: object
+          nullable: true
+          description: The customer's pending request for one more revision round (delivered bookings); null otherwise
+          additionalProperties: false
+          required:
+            - at
+            - note
+          properties:
+            at:
+              type: string
+              format: date-time
+            note:
+              type: string
+              nullable: true
+        assigneeChangeRefundsCustomer:
+          type: boolean
+          description: "True when replacing the confirmed assignee now is a late reassignment (domain isLateReassign: at or after the assignment deadline), so the customer may cancel with 100% back"
+        customerContact:
+          $ref: "#/components/schemas/BookingContact"
+    StudioBookingMilestone:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - state
+      properties:
+        kind:
+          type: string
+          enum:
+            - shoot
+            - delivery
+        state:
+          type: string
+          enum:
+            - held
+            - released
+            - paid_out
+            - refunded
+            - disputed
+    StudioBookingPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioBookingRow"
+        next:
+          type: string
+          nullable: true
+    StudioBookingRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - startAt
+        - endAt
+        - customerName
+        - packageName
+        - price
+        - assignee
+        - status
+        - assignDeadline
+        - flags
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        customerName:
+          type: string
+        packageName:
+          type: string
+        price:
+          type: integer
+          description: Integer VND, deposit and remainder together
+        assignee:
+          allOf:
+            - $ref: "#/components/schemas/StudioBookingAssignee"
+          nullable: true
+        status:
+          type: string
+        assignDeadline:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set while the booking has no assignee
+        flags:
+          type: array
+          items:
+            type: string
+            enum:
+              - change_request
+              - returned
+              - delivery_late
+    StudioBookingTab:
+      type: string
+      enum:
+        - unassigned
+        - upcoming
+        - shot
+        - revision
+        - done
+        - cancelled
+    StudioCalendar:
+      type: object
+      additionalProperties: false
+      required:
+        - weekStart
+        - days
+        - rows
+      properties:
+        weekStart:
+          type: string
+          description: The Monday, YYYY-MM-DD
+        days:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - day
+              - bookings
+              - freeMembers
+              - full
+            properties:
+              day:
+                type: string
+              bookings:
+                type: integer
+              freeMembers:
+                type: integer
+              full:
+                type: boolean
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - key
+              - label
+              - kind
+              - cells
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              kind:
+                type: string
+                enum:
+                  - unassigned
+                  - member
+                  - collaborator
+              cells:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudioCalendarCell"
+    StudioCalendarBookingCell:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - id
+        - day
+        - startAt
+        - endAt
+        - customerName
+        - packageName
+      properties:
+        type:
+          type: string
+          enum:
+            - booking
+        id:
+          $ref: "#/components/schemas/Id"
+        day:
+          type: string
+          description: Asia/Ho_Chi_Minh day, YYYY-MM-DD
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        customerName:
+          type: string
+        packageName:
+          type: string
+    StudioCalendarBusyCell:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - day
+        - startAt
+        - endAt
+        - label
+      properties:
+        type:
+          type: string
+          enum:
+            - busy
+        day:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        label:
+          type: string
+          enum:
+            - Bận · việc riêng
+    StudioCalendarCell:
+      oneOf:
+        - $ref: "#/components/schemas/StudioCalendarBookingCell"
+        - $ref: "#/components/schemas/StudioCalendarBusyCell"
+        - $ref: "#/components/schemas/StudioCalendarOffCell"
+    StudioCalendarOffCell:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - day
+      properties:
+        type:
+          type: string
+          enum:
+            - off
+        day:
+          type: string
+    StudioDeliveryUploads:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - fileId
+              - status
+              - position
+            properties:
+              fileId:
+                type: string
+                maxLength: 128
+              status:
+                type: string
+                enum:
+                  - pending
+                  - ready
+                  - failed
+              position:
+                type: integer
+    StudioMembers:
+      type: object
+      additionalProperties: false
+      required:
+        - limits
+        - members
+        - invites
+        - joinRequests
+        - collaborators
+      properties:
+        limits:
+          type: object
+          additionalProperties: false
+          required:
+            - members
+            - maxMembers
+            - actionsLeftToday
+          properties:
+            members:
+              type: integer
+            maxMembers:
+              type: integer
+            actionsLeftToday:
+              type: integer
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+              - tomatoPercent
+              - activeBookings
+              - since
+            properties:
+              id:
+                $ref: "#/components/schemas/Id"
+              name:
+                type: string
+              tomatoPercent:
+                type: integer
+                nullable: true
+                description: Shown from 5 reviews
+              activeBookings:
+                type: integer
+              since:
+                type: string
+                format: date-time
+        invites:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+              - expiresAt
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              expiresAt:
+                type: string
+                format: date-time
+        joinRequests:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+        collaborators:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+              - jobs
+              - unpaidJobs
+            properties:
+              id:
+                $ref: "#/components/schemas/Id"
+              name:
+                type: string
+              jobs:
+                type: integer
+              unpaidJobs:
+                type: integer
+    StudioOverview:
+      type: object
+      additionalProperties: false
+      required:
+        - unassigned
+        - changeRequests
+        - needsDelivery
+        - pendingMembers
+        - today
+        - next7Days
+      properties:
+        unassigned:
+          type: object
+          additionalProperties: false
+          required:
+            - count
+            - nearestDeadline
+            - overdue
+          properties:
+            count:
+              type: integer
+            nearestDeadline:
+              type: string
+              format: date-time
+              nullable: true
+            overdue:
+              type: boolean
+        changeRequests:
+          type: object
+          additionalProperties: false
+          required:
+            - count
+            - nearestRespondBy
+            - urgent
+          properties:
+            count:
+              type: integer
+            nearestRespondBy:
+              type: string
+              format: date-time
+              nullable: true
+            urgent:
+              type: boolean
+        needsDelivery:
+          type: object
+          additionalProperties: false
+          required:
+            - count
+            - overdue
+          properties:
+            count:
+              type: integer
+            overdue:
+              type: boolean
+        pendingMembers:
+          type: object
+          additionalProperties: false
+          required:
+            - invites
+            - joinRequests
+          properties:
+            invites:
+              type: integer
+            joinRequests:
+              type: integer
+        today:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioBookingRow"
+        next7Days:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioOverviewDay"
+    StudioOverviewDay:
+      type: object
+      additionalProperties: false
+      required:
+        - day
+        - bookings
+        - freeMembers
+        - members
+      properties:
+        day:
+          type: string
+          description: Asia/Ho_Chi_Minh date, yyyy-MM-dd
+        bookings:
+          type: integer
+        freeMembers:
+          type: integer
+        members:
+          type: integer
     StudioQuota:
       type: object
       additionalProperties: false
