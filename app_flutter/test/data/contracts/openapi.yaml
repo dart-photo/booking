@@ -10450,6 +10450,37 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/studio/earnings:
+    get:
+      operationId: getStudioEarnings
+      summary: The studio's earnings of one month by shoot day (studio owner)
+      description: |
+        The earnings rows (money rules of `getMyEarnings`) of the studio's bookings whose shoot day lies in `month`
+        (`YYYY-MM`, Asia/Ho_Chi_Minh). `summary` adds the three boxes over the month's items except disputed ones (a disputed
+        item is listed but counts in no box). `gross` is what is kept after refunds, `fee` the platform fee, `net` what the
+        studio gets (a studio has no tax deduction). `milestonesPaid/milestonesTotal` follow the booking's milestones (a
+        booking without any counts 1 part). `payouts` are the studio's payouts created in the month (newest first; `amount` is
+        the net sum). `account` is the bank name and last four digits only, null before an account exists.
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+      responses:
+        "200":
+          description: The month's earnings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioEarnings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studio/invite-candidates:
     get:
       operationId: searchPhotographersToInvite
@@ -10701,6 +10732,25 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/studio/packages:
+    get:
+      operationId: listStudioPackages
+      summary: The studio's service packages, hidden ones included, with 90-day booking counts (studio owner)
+      description: |
+        Every package of the studio (`active: false` is a hidden one), in creation order. `bookings90d` counts the studio's
+        bookings of that package (a draft or a cancelled, declined or expired booking excepted) whose shoot day lies in the
+        90 days up to and including today (Asia/Ho_Chi_Minh).
+      responses:
+        "200":
+          description: The packages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioPackages"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studio/quota:
     get:
       operationId: getStudioQuota
@@ -10738,6 +10788,44 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/studio/reviews:
+    get:
+      operationId: getStudioReviews
+      summary: The studio's reviews, header, per-member rates and a page of review rows (studio owner)
+      description: |
+        The header (`tomatoPercent`, `count`, `brickReasons`) counts the reviews about the studio itself (subject studio,
+        not deleted); it ignores the filters. `members` are the photographers reviewed through this studio. The page lists
+        the studio reviews newest first; `verdict` keeps tomatoes or bricks, `photographerId` the ones of bookings that
+        photographer shot (`shotBy` is the assignee's name, null when no one is recorded). `tomatoPercent` is null with no review.
+      parameters:
+        - name: verdict
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - tomato
+              - brick
+        - name: photographerId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: The reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioReviews"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/studios/{studioId}/join-requests:
     post:
       operationId: requestToJoin
@@ -25245,6 +25333,121 @@ components:
                   - failed
               position:
                 type: integer
+    StudioEarningItem:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - shotDay
+        - customerName
+        - packageName
+        - gross
+        - fee
+        - net
+        - milestonesPaid
+        - milestonesTotal
+        - state
+        - paidOutAt
+      properties:
+        bookingId:
+          $ref: "#/components/schemas/Id"
+        shotDay:
+          type: string
+          description: Shoot day, yyyy-MM-dd
+        customerName:
+          type: string
+        packageName:
+          type: string
+        gross:
+          type: integer
+          description: VND
+        fee:
+          type: integer
+          description: Platform fee, VND
+        net:
+          type: integer
+          description: VND
+        milestonesPaid:
+          type: integer
+        milestonesTotal:
+          type: integer
+        state:
+          type: string
+          enum:
+            - held
+            - disputed
+            - released
+            - paid_out
+        paidOutAt:
+          type: string
+          format: date-time
+          nullable: true
+    StudioEarnings:
+      type: object
+      additionalProperties: false
+      required:
+        - month
+        - summary
+        - items
+        - payouts
+        - account
+      properties:
+        month:
+          type: string
+        summary:
+          type: object
+          additionalProperties: false
+          required:
+            - held
+            - pendingPayout
+            - received
+          properties:
+            held:
+              type: integer
+            pendingPayout:
+              type: integer
+            received:
+              type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioEarningItem"
+        payouts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - at
+              - amount
+              - status
+              - reference
+            properties:
+              id:
+                $ref: "#/components/schemas/Id"
+              at:
+                type: string
+                format: date-time
+              amount:
+                type: integer
+              status:
+                type: string
+              reference:
+                type: string
+                nullable: true
+        account:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - bankName
+            - last4
+          properties:
+            bankName:
+              type: string
+            last4:
+              type: string
     StudioMembers:
       type: object
       additionalProperties: false
@@ -25434,6 +25637,53 @@ components:
           type: integer
         members:
           type: integer
+    StudioPackage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - price
+        - durationMinutes
+        - photoCount
+        - editedCount
+        - deliveryDays
+        - active
+        - bookings90d
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        price:
+          type: integer
+          description: VND
+        durationMinutes:
+          type: integer
+        photoCount:
+          type: integer
+          nullable: true
+        editedCount:
+          type: integer
+          nullable: true
+        deliveryDays:
+          type: integer
+          nullable: true
+        active:
+          type: boolean
+          description: false = hidden
+        bookings90d:
+          type: integer
+    StudioPackages:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioPackage"
     StudioQuota:
       type: object
       additionalProperties: false
@@ -25541,6 +25791,105 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StudioRelation"
+    StudioReviewRow:
+      type: object
+      additionalProperties: false
+      required:
+        - verdict
+        - reasons
+        - text
+        - customerName
+        - day
+        - shotBy
+      properties:
+        verdict:
+          type: string
+          enum:
+            - tomato
+            - brick
+        reasons:
+          type: array
+          items:
+            type: string
+        text:
+          type: string
+        customerName:
+          type: string
+        day:
+          type: string
+          description: Shoot day, yyyy-MM-dd
+        shotBy:
+          type: string
+          nullable: true
+    StudioReviews:
+      type: object
+      additionalProperties: false
+      required:
+        - tomatoPercent
+        - count
+        - brickReasons
+        - members
+        - page
+      properties:
+        tomatoPercent:
+          type: integer
+          nullable: true
+        count:
+          type: integer
+        brickReasons:
+          type: object
+          additionalProperties: false
+          required:
+            - slow_response
+            - price_changed
+            - late_assignment
+            - poor_assignment
+            - other
+          properties:
+            slow_response:
+              type: integer
+            price_changed:
+              type: integer
+            late_assignment:
+              type: integer
+            poor_assignment:
+              type: integer
+            other:
+              type: integer
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - photographerId
+              - name
+              - tomatoPercent
+              - count
+            properties:
+              photographerId:
+                $ref: "#/components/schemas/Id"
+              name:
+                type: string
+              tomatoPercent:
+                type: integer
+                nullable: true
+              count:
+                type: integer
+        page:
+          type: object
+          additionalProperties: false
+          required:
+            - items
+            - next
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/StudioReviewRow"
+            next:
+              type: string
+              nullable: true
     StudioVerdictInput:
       type: object
       additionalProperties: false
