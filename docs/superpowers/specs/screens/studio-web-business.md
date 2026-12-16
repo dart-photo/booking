@@ -80,7 +80,7 @@ Luật của #139: ai thấy việc, một báo giá mỗi (việc, thợ), gi�
 
 - Tab **Việc đang tuyển** (bản web của S16.01–S16.02): việc phù hợp với studio (khu vực, thể loại, ngân sách), sắp theo độ phù hợp; mỗi dòng: tiêu đề, khu vực, ngày (hoặc khoảng ngày), ngân sách, số báo giá đã có, hạn nhận báo giá. Bấm mở chi tiết việc và **hộp gửi báo giá** (bản web của S16.03): giá, gói tham chiếu (tuỳ chọn), ngày giờ đề xuất khi việc linh hoạt, ảnh chỉnh, ngày giao, số vòng sửa, lời nhắn (bộ lọc liên hệ báo lỗi ngay dưới ô lời nhắn, `details.field`) → `submitQuote`. Việc lấy từ `listOpenJobs` và `getJob`.
 - Tab **Báo giá của tôi:** trạng thái (`submitted`, `withdrawn`, `accepted`, `not_selected`, `declined`), "Rút báo giá…" khi còn `submitted`. Báo giá được chọn mở booking ở S28.03.
-- **Chấp nhận:** lỗi `day_taken`, `limit_exceeded`, `contact_blocked` (tên mã theo #139; `details.field = message` cho lỗi liên hệ) hiện đúng chỗ; báo giá gửi từ web khách thấy như từ app.
+- **Chấp nhận:** lỗi `day_taken`, `limit_exceeded`, `contact_blocked` (tên mã theo #139; `details.field = message.contact` cho lỗi liên hệ) hiện đúng chỗ; báo giá gửi từ web khách thấy như từ app.
 
 ## 4. S28.08 · Thu nhập và chi trả
 
