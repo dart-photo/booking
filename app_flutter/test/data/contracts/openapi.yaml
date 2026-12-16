@@ -10686,7 +10686,7 @@ paths:
       description: |
         `unassigned`: accepted or upcoming bookings with no assignee; `overdue` when the earliest `assignDeadline` has
         passed. `changeRequests`: pending assignee-change requests; `urgent` when the nearest `respondBy` is less than one
-        hour away. `needsDelivery`: bookings still `shot`; `overdue` when one is past its delivery date.
+        hour away. `needsDelivery`: bookings still `shot` or in `revision_requested`; `overdue` when a `shot` one is past its delivery date (a revision has no deadline in the domain).
         `pendingMembers`: open studio invitations and member join requests that have not expired. `today` is the
         Asia/Ho_Chi_Minh day. `next7Days` lists tomorrow and the six days after, with the studio's bookings, its members and
         those with no day record (neither booked nor off).
