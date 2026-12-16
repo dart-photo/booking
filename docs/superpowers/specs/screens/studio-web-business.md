@@ -1,6 +1,6 @@
 # S28 · Studio trên web: kinh doanh (#169)
 
-- **Issue:** #169, epic #83; bản cài đặt trên API là booking-be#46 (2026-12). **Ngày:** 2026-10-09, cập nhật 2026-12-16 cho API Node.js + PostgreSQL. **Trạng thái:** đã cài đặt (booking-be#46).
+- **Issue:** #169, epic #83; bản cài đặt trên API là booking-be#46 (2026-12). **Ngày:** 2026-10-09, cập nhật 2026-12-16 cho API Node.js + PostgreSQL. **Trạng thái:** đã cài đặt trên nhánh của booking-be#46 (chưa merge).
 - **Dựa trên:** `../2026-10-08-dashboard-web-design.md` ("spec dashboard"), `./studio-web-operations.md` (#167, W1–W5, `StudioShell`), spec 10-05 §5 và plan `../../plans/2026-10-07-s15-s16-job-posts.md` (#139; việc đăng, báo giá), plan `../../plans/2026-10-07-s06-work-earnings.md` (#134, đã merge; thu nhập, chi trả), spec cà chua/gạch 10-06 và spec studio §6 (đánh giá hai bên), plan `../../plans/2026-10-07-s07-chat.md` (#131, đã merge; hội thoại). Cách làm theo API: `./studio-web-operations.md` (booking-be#44).
 - **Mock:** `docs/design/dashboard-mock.html#S28.06` … `#S28.10`.
 - **Ai dùng:** chủ studio, qua `requireStudioOwner()` ở dashboard và `studioOwnerGate()` ở API. Không cần TOTP. Id studio luôn là uid trong token, không bao giờ lấy từ đường dẫn, query hay body.
@@ -76,7 +76,7 @@ Các quyết định thay đổi hành vi so với bản thảo đầu:
 
 ## 3. S28.07 · Báo giá
 
-Luật của #139: ai thấy việc, một báo giá mỗi (việc, thợ), giới hạn số báo giá, lọc liên hệ trong nội dung, việc "linh hoạt" thì thợ đề xuất ngày. Chỉ studio có `provider_type` được phép (việc "chỉ nghệ sĩ" hiện khoá).
+Luật của #139: ai thấy việc, một báo giá mỗi (việc, thợ), giới hạn số báo giá, lọc liên hệ trong nội dung, việc "linh hoạt" thì thợ đề xuất ngày. Việc có `allowedProviders = 'artist'` (chỉ nghệ sĩ) hiện khoá với studio; `'all'` và `'studio'` thì gửi được.
 
 - Tab **Việc đang tuyển** (bản web của S16.01–S16.02): việc phù hợp với studio (khu vực, thể loại, ngân sách), sắp theo độ phù hợp; mỗi dòng: tiêu đề, khu vực, ngày (hoặc khoảng ngày), ngân sách, số báo giá đã có, hạn nhận báo giá. Bấm mở chi tiết việc và **hộp gửi báo giá** (bản web của S16.03): giá, gói tham chiếu (tuỳ chọn), ngày giờ đề xuất khi việc linh hoạt, ảnh chỉnh, ngày giao, số vòng sửa, lời nhắn (bộ lọc liên hệ báo lỗi ngay dưới ô lời nhắn, `details.field`) → `submitQuote`. Việc lấy từ `listOpenJobs` và `getJob`.
 - Tab **Báo giá của tôi:** trạng thái (`submitted`, `withdrawn`, `accepted`, `not_selected`, `declined`), "Rút báo giá…" khi còn `submitted`. Báo giá được chọn mở booking ở S28.03.
