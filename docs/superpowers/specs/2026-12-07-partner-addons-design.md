@@ -1,6 +1,6 @@
 # Dịch vụ đi kèm từ đối tác độc lập (be#61 · S04, S05, S06, S08, S15–S16)
 
-Ngày: 2026-12-07 · Issue: [be#61](https://github.com/thanhngochoang/booking-be/issues/61) · Trạng thái: chủ dự án đã xác nhận 8 phán quyết R1–R8 và 4 câu hỏi (a)–(d) ngày 2026-12-07 (`plan-ready`) · Dựa trên:
+Ngày: 2026-12-07 · Issue: [be#61](https://github.com/dart-photo/booking-be/issues/61) · Trạng thái: chủ dự án đã xác nhận 8 phán quyết R1–R8 và 4 câu hỏi (a)–(d) ngày 2026-12-07 (`plan-ready`) · Dựa trên:
 - `2026-10-08-booking-addons-design.md` (§10 Phase 2: đối tác riêng, thêm/bớt sau thanh toán, dịch vụ đi kèm trong báo giá);
 - `2026-11-20-phase2-backend-api-design.md` (API Node.js + PostgreSQL, `unitOfWork`, SSE, `pg-boss`, OpenAPI);
 - `2026-10-06-payments-payouts-design.md` (thanh toán 100%, hai mốc, `SubjectSettler`, `platformFeeBp`, thuế khấu trừ, hoàn tiền S22.04);

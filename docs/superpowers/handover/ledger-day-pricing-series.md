@@ -4,7 +4,7 @@ Plan: `docs/superpowers/plans/2026-11-06-s08-day-pricing-series.md`. Spec: `docs
 
 Đơn vị chạy trên hai repo, cùng tên nhánh `plan/316-day-pricing-series`:
 
-- **booking-be** [PR #5](https://github.com/thanhngochoang/booking-be/pull/5), merge trước. Gồm Task B1–B5: lịch âm, domain chuỗi giá, `createBooking` tính giá theo ngày, callable và adapter, rules, job hằng ngày, công cụ dọn dữ liệu cũ, seed.
+- **booking-be** [PR #5](https://github.com/dart-photo/booking-be/pull/5), merge trước. Gồm Task B1–B5: lịch âm, domain chuỗi giá, `createBooking` tính giá theo ngày, callable và adapter, rules, job hằng ngày, công cụ dọn dữ liệu cũ, seed.
 - **booking**: PR này. Gồm Task A1–A9: `lib/core/lunar.dart`, `AppCalendar` và hai date picker, bản Dart của domain, S08.08–S08.10, S03.01 và S04.01–S04.03, đổi 16 màn có lịch sang `AppCalendar`, gỡ code giá v1.
 
 ## Hiện có gì

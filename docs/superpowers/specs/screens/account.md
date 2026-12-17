@@ -161,7 +161,7 @@ Màn: S05.05, S01.03, S01.05, S09.01, S09.02, S03.02, S01.04, S09.03. Quy ước
 
 ## S22.01 · Lịch sử thanh toán
 
-- **Thông tin**: `/me/payments` (`PaymentHistoryScreen`, `ScreenCodes.paymentHistory`) · khách · sub‑project 6 · Đã làm ([#141](https://github.com/thanhngochoang/booking/issues/141)). Mock `#S22.01`.
+- **Thông tin**: `/me/payments` (`PaymentHistoryScreen`, `ScreenCodes.paymentHistory`) · khách · sub‑project 6 · Đã làm ([#141](https://github.com/dart-photo/booking/issues/141)). Mock `#S22.01`.
 - **Mục đích**: xem mọi khoản đã trả và đang giữ (kể cả Chụp ngay đang tìm thợ), hoàn tiền đang xử lý và đã xong; mỗi dòng mở chi tiết booking/vé/yêu cầu.
 - **Điểm vào → ra**: Cài đặt (S09.02) → "Lịch sử thanh toán" (nhóm "Thanh toán và dữ liệu", dòng đầu); thông báo `refund_account_needed` (mục tiêu `/me/payments`). Back (mở thẳng thì về `/settings`). Ra: "Xem buổi chụp" → `push('/b/:id')`; "Xem vé" → `go('/bookings?tab=events&highlight={registrationId}')` (tab là shell); "Xem yêu cầu Chụp ngay" → `push('/instant/:id')`; "Chọn tài khoản nhận hoàn" mở sheet S22.04.
 - **Bố cục** (theo mock, từ trên xuống):
@@ -211,7 +211,7 @@ Màn: S05.05, S01.03, S01.05, S09.01, S09.02, S03.02, S01.04, S09.03. Quy ước
 
 ## S22.04 · Tài khoản nhận hoàn (sheet)
 
-- **Thông tin**: sheet (`showRefundAccountSheet(context, ref, subject)`, `ScreenCodes.refundAccount`) · khách · sub‑project 6 · Đã làm ([#141](https://github.com/thanhngochoang/booking/issues/141)). Mock `#S22.04`, `#S22.04-other`, `#S05.02-refund`.
+- **Thông tin**: sheet (`showRefundAccountSheet(context, ref, subject)`, `ScreenCodes.refundAccount`) · khách · sub‑project 6 · Đã làm ([#141](https://github.com/dart-photo/booking/issues/141)). Mock `#S22.04`, `#S22.04-other`, `#S05.02-refund`.
 - **Mục đích**: khách xác nhận tài khoản nhận tiền hoàn của khoản trả bằng chuyển khoản QR: tài khoản đã chuyển, hoặc một tài khoản khác đã tra tên. Hoàn về ví không mở sheet này.
 - **Điểm vào → ra**: `subject` là `BookingRefund(bookingId)`, `TicketRefund(eventId, registrationId)` hoặc `DisputeRefund(disputeId)`.
   - S05.03: sau toast huỷ thành công (khách huỷ có hoàn > 0, hoặc huỷ do lỗi studio), chỉ khi `booking.checkout?.method == bankQr`.

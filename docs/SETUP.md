@@ -8,12 +8,12 @@ Chi tiết sâu hơn: `README.md` (toolchain, `.env`), `docs/FIREBASE-SETUP.md` 
 
 ```bash
 brew install openjdk@21 node@24                 # 1. công cụ nền (hoặc cách khác, xem bước 1)
-git clone https://github.com/thanhngochoang/booking.git && cd booking
+git clone https://github.com/dart-photo/booking.git && cd booking
 git checkout flutter-rewrite
 scripts/setup.sh                                # 2. Android SDK, Flutter, font; 3. tự ghi biến môi trường vào ~/.zshrc (scripts/machine-env.sh)
 scripts/install-emulator.sh                     # 4. emulator + AVD photobooking_api35 (~2,2 GB, không bắt buộc)
 cp .env.example .env                            # 5. điền key; đặt google-services.json + firebase_options.dart
-git clone https://github.com/thanhngochoang/booking-be.git ../booking-be   # backend (repo private, cần quyền đọc): emulator local
+git clone https://github.com/dart-photo/booking-be.git ../booking-be   # backend (repo private, cần quyền đọc): emulator local
 cd app_flutter && ../scripts/bin/flutter pub get && ../scripts/bin/flutter analyze && ../scripts/bin/flutter test   # 6. kiểm tra
 # 7. VS Code: Cmd+Q rồi mở lại thư mục gốc repo, chọn "Flutter: Android emulator" (hoặc "Flutter: (debug)" cho thiết bị đang chọn), F5
 ```
@@ -85,7 +85,7 @@ cd app_flutter
 ../scripts/check-device.sh              # adb, thiết bị, khoá ký: so sánh giữa các máy khi có lỗi
 ```
 
-Backend local (không bắt buộc, cần Node 24): `scripts/backend-local.sh`, Emulator UI ở http://127.0.0.1:4000, tài khoản seed trong `firebase/functions/seed/README.md` của booking-be. Backend Firebase nằm ở repo booking-be (#299): script chạy emulator từ bản clone cạnh repo này (`git clone https://github.com/thanhngochoang/booking-be.git ../booking-be`, hoặc đặt `BOOKING_BE_DIR` trỏ tới bản clone khác).
+Backend local (không bắt buộc, cần Node 24): `scripts/backend-local.sh`, Emulator UI ở http://127.0.0.1:4000, tài khoản seed trong `firebase/functions/seed/README.md` của booking-be. Backend Firebase nằm ở repo booking-be (#299): script chạy emulator từ bản clone cạnh repo này (`git clone https://github.com/dart-photo/booking-be.git ../booking-be`, hoặc đặt `BOOKING_BE_DIR` trỏ tới bản clone khác).
 
 ## 7. Chạy app từ VS Code
 

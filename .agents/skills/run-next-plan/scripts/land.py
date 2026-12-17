@@ -25,7 +25,7 @@ closes the issue.
 branch is plan/be<n>-<slug> in both repositories; its app PR (if any) lives in booking,
 lands after the booking-be PR and closes nothing.
 
-With --repo thanhngochoang/booking-be (D5: a unit that changes the backend has a branch of
+With --repo dart-photo/booking-be (D5: a unit that changes the backend has a branch of
 the same name there) the gates run against that repository and its develop: 1, 2, 4 and 5
 as above, 3 against booking-be's plan/* branches whose issue (number from the branch name)
 is In Progress / In Review in the project. Then it merges (squash, or a merge commit with
@@ -37,9 +37,9 @@ issue lives there).
 Usage:
   land.py <issue> --pr <n>               run every gate, then merge
   land.py <issue> --pr <n> --dry-run     run the gates, do not merge
-  land.py <issue> --pr <n> --repo thanhngochoang/booking-be [--merge-commit] [--dry-run]
+  land.py <issue> --pr <n> --repo dart-photo/booking-be [--merge-commit] [--dry-run]
                                          land the unit's booking-be PR (before the app PR);
-                                         e.g. land.py be#42 --pr 7 --repo thanhngochoang/booking-be
+                                         e.g. land.py be#42 --pr 7 --repo dart-photo/booking-be
   land.py overlap --branch <b> [--repo R]
                                          gate 3 only
 

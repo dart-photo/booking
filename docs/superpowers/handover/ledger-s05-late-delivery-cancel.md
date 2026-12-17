@@ -1,6 +1,6 @@
 # Handover Ledger: S05 · Huỷ phần bàn giao khi trễ hạn (late delivery cancel)
 
-Issue: [#207](https://github.com/thanhngochoang/booking/issues/207) · Plan: `docs/superpowers/plans/2026-10-18-s05-late-delivery-cancel.md` · Branch: `plan/207-s05-huy-phan-ban-giao-khi-tre-han` · Date: 2026-10-28
+Issue: [#207](https://github.com/dart-photo/booking/issues/207) · Plan: `docs/superpowers/plans/2026-10-18-s05-late-delivery-cancel.md` · Branch: `plan/207-s05-huy-phan-ban-giao-khi-tre-han` · Date: 2026-10-28
 
 ## 1. What shipped
 

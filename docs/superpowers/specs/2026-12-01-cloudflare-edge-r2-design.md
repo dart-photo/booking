@@ -1,6 +1,6 @@
 # Cloudflare phía trước VPS, R2 cho ảnh công khai (Phase 2)
 
-Ngày: 2026-12-01 · Trạng thái: bản nháp chờ chủ dự án duyệt · Bổ sung cho: `2026-11-20-phase2-backend-api-design.md` (§5, §6.8, §12) và be#47 (VPS, đã xong, PR booking-be#71) · Issue thực thi: [booking-be#75](https://github.com/thanhngochoang/booking-be/issues/75) (plan trong issue).
+Ngày: 2026-12-01 · Trạng thái: bản nháp chờ chủ dự án duyệt · Bổ sung cho: `2026-11-20-phase2-backend-api-design.md` (§5, §6.8, §12) và be#47 (VPS, đã xong, PR booking-be#71) · Issue thực thi: [booking-be#75](https://github.com/dart-photo/booking-be/issues/75) (plan trong issue).
 
 ## 1. Vì sao
 

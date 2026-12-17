@@ -1,7 +1,7 @@
 # Handover Ledger: `be#61` · Partner add-on services
 
-- **Issue:** [thanhngochoang/booking-be#61](https://github.com/thanhngochoang/booking-be/issues/61)
-- **Branch:** `plan/be61-partner-addons` (in both `thanhngochoang/booking-be` and `thanhngochoang/booking`)
+- **Issue:** [dart-photo/booking-be#61](https://github.com/dart-photo/booking-be/issues/61)
+- **Branch:** `plan/be61-partner-addons` (in both `dart-photo/booking-be` and `dart-photo/booking`)
 - **Spec:** [2026-12-07-partner-addons-design.md](../specs/2026-12-07-partner-addons-design.md)
 
 ## Confirmed Rulings & Owner Answers (2026-12-07)

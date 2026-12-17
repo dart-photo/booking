@@ -258,6 +258,6 @@ Mock: S29.02-viewpoints, S29.07, S29.07-floors, S29.08, S29.08-route.
 
 | Issue | Repo | Nội dung | Chờ |
 |---|---|---|---|
-| [be#77](https://github.com/thanhngochoang/booking-be/issues/77) | booking-be | Dữ liệu, luật domain, API staff và công khai, độ cao, ảnh `viewpointPhoto`, MCP | be#52 |
-| [#362](https://github.com/thanhngochoang/booking/issues/362) | booking | App: phần khách (S29.02-viewpoints, S29.07, S29.08) và công cụ nội bộ (S29.07-internal, S29.09–S29.11) | be#77 |
-| ~~[be#78](https://github.com/thanhngochoang/booking-be/issues/78)~~ | booking-be | ~~Tool thu thập `apps/collector` (PWA)~~: bỏ, gộp vào #362 (chủ dự án, 2026-12-01) | |
+| [be#77](https://github.com/dart-photo/booking-be/issues/77) | booking-be | Dữ liệu, luật domain, API staff và công khai, độ cao, ảnh `viewpointPhoto`, MCP | be#52 |
+| [#362](https://github.com/dart-photo/booking/issues/362) | booking | App: phần khách (S29.02-viewpoints, S29.07, S29.08) và công cụ nội bộ (S29.07-internal, S29.09–S29.11) | be#77 |
+| ~~[be#78](https://github.com/dart-photo/booking-be/issues/78)~~ | booking-be | ~~Tool thu thập `apps/collector` (PWA)~~: bỏ, gộp vào #362 (chủ dự án, 2026-12-01) | |

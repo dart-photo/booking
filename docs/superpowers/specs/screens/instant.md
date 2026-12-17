@@ -18,7 +18,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S06.01 · Thẻ Live Shutter ở Công việc (biến thể `#S06.01-instant`)
 
-- **Thông tin**: `/bookings` (tab Công việc) · thợ ảnh · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)), ẩn khi cờ tắt.
+- **Thông tin**: `/bookings` (tab Công việc) · thợ ảnh · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)), ẩn khi cờ tắt.
 - **Mục đích**: vào Live Shutter và quay lại việc chụp ngay đang làm.
 - **Điểm vào → ra**: đầu danh sách Công việc → thẻ Live Shutter mở S14.01 (`/work/instant`); thẻ việc mở S14.03 (`/work/instant/{id}`).
 - **Bố cục**: `LiveShutterCard`: thẻ nổi (mock `.card.hi`) với ô biểu tượng `AppIcons.instant` (bolt), "Live Shutter" và dòng trạng thái, mũi tên; dưới đó, khi có việc đang làm, thẻ kính: avatar khách, "Việc chụp ngay · {tên}", "{kiểu chụp} {thời lượng} · {điểm hẹn}", `StatusBadge` trạng thái.
@@ -29,7 +29,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S14.01 · Live Shutter (bật/tắt, bảng giá)
 
-- **Thông tin**: `/work/instant` · thợ ảnh (vai khác bị chuyển đi) · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)). Mã gắn nhãn `terms` / `locked` theo trạng thái (mock `#S14.01-terms`, `#S14.01-locked`).
+- **Thông tin**: `/work/instant` · thợ ảnh (vai khác bị chuyển đi) · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)). Mã gắn nhãn `terms` / `locked` theo trạng thái (mock `#S14.01-terms`, `#S14.01-locked`).
 - **Mục đích**: đồng ý bảng giá của nền tảng và bật nhận lời mời ở gần.
 - **Điểm vào → ra**: thẻ S06.01, thông báo `instant_missed`, đường quay về của S14.02/S14.03 → Back (không có trang dưới thì về `/bookings`); "Thêm số" → `/profile/phone?returnTo=/work/instant`; "Mở cài đặt" → cài đặt vị trí của máy.
 - **Bố cục** (theo mock): thanh "Chụp ngay" có Back; thẻ nổi "Live Shutter" + dòng mô tả + công tắc; (khi bị khoá) thẻ "Chưa bật được Live Shutter" mỗi điều kiện một hàng (ô biểu tượng, chữ, nút viền nhỏ nếu app làm được: "Thêm số", "Mở cài đặt", "Đồng ý bảng giá"); (khi đã đồng ý bảng giá và không bị khoá) thẻ "Sẵn sàng hỗ trợ" + công tắc; tiêu đề mục "Bảng giá gói" + "Bản {n} · đã đồng ý / chưa đồng ý"; mỗi gói một hàng: "{thời lượng} · {số ảnh} ảnh", "Khách trả {giá}" bên trái, "Bạn nhận" + số bên phải (số ngắn kiểu S06.05: "390K", "1,19M"); ghi chú cuối; chân màn:
@@ -54,7 +54,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S14.02 · Lời mời chụp ngay
 
-- **Thông tin**: `/work/instant/offer/:offerId` · thợ ảnh · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)).
+- **Thông tin**: `/work/instant/offer/:offerId` · thợ ảnh · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)).
 - **Mục đích**: nhận hoặc từ chối tối đa 3 lời mời trong 60 giây; ai nhận trước thì được việc.
 - **Điểm vào → ra**: lời mời mới khi app ở tiền cảnh và Live Shutter bật (`InstantOfferListener` tự mở); chạm push lời mời (`openNotificationTarget`). Nhận thắng → S13.04 trên chính màn này → S14.03 **thay** S14.02 (`pushReplacement('/work/instant/{requestId}')`, không có query; Back từ S14.03 không về lời mời). Hết lời mời → Back về nơi mở (hoặc S14.01 nếu không có trang dưới).
 - **Bố cục** (theo mock): thanh giữa "Lời mời chụp ngay" + dòng phụ "{n} lời mời đang chờ", không có nút Back; `CountdownRing` 96dp của thẻ trên cùng (60 giây, đếm theo `expiresAt` của server, đơn vị "giây" do vòng tự vẽ); số tiền thợ nhận (chữ display lớn, số đều) và "Bạn nhận · {kiểu chụp} {thời lượng} · {số ảnh} ảnh"; `OfferStack`: thẻ trên đầy đủ, mép tối đa hai thẻ sau lộ phía trên; thẻ: ô biểu tượng vị trí, **khu** (in đậm) và "{km} · khoảng {phút} phút · địa chỉ hiện khi bạn nhận" (không bao giờ có điểm hẹn), "Khách đã chọn bạn trong **{n}** người. Ai nhận trước sẽ được việc." (không nêu tên ai), ghi chú của khách trong ngoặc kép, nghiêng; chân: nút viền "Từ chối" (34%) + nút chính "Nhận việc" cao 56dp (66%).
@@ -74,7 +74,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S13.04 · Đã match (phía thợ, `#S13.04-provider`)
 
-- **Thông tin**: không có route; hiện trên S14.02 sau khi nhận thắng · thợ ảnh · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)), mã S13.04 nhãn `provider`. Phía khách ở mục S13.04 của "S13 khách".
+- **Thông tin**: không có route; hiện trên S14.02 sau khi nhận thắng · thợ ảnh · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)), mã S13.04 nhãn `provider`. Phía khách ở mục S13.04 của "S13 khách".
 - **Mục đích**: khoảnh khắc ngắn "đã match", rồi sang việc.
 - **Bố cục**: `MatchOverlay` trên nền aurora: máy ảnh một nét, hai avatar (của mình từ hồ sơ, của khách) đáp vào ống kính, "Đã match với {tên}" (tên màu `primary`), dòng phụ, nút "Tiếp tục".
 - **Tương tác**: tự sang S14.03 sau khoảng 3 giây hoặc khi bấm "Tiếp tục" (S14.03 thay S14.02); chạm bất kỳ đâu nhảy tới khung cuối; giảm chuyển động thì hiện ngay khung cuối. Nơi chờ là tên điểm hẹn khách gõ, không có thì khu.
@@ -83,7 +83,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S14.03 · Việc chụp ngay (đang đến, đã đến, đang chụp, chờ khách)
 
-- **Thông tin**: `/work/instant/:id` · thợ ảnh đã nhận · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202)). Mã gắn nhãn `arrived`, `shooting`, `done` theo trạng thái (mock `#S14.03-arrived`, `-shooting`, `-done`).
+- **Thông tin**: `/work/instant/:id` · thợ ảnh đã nhận · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202)). Mã gắn nhãn `arrived`, `shooting`, `done` theo trạng thái (mock `#S14.03-arrived`, `-shooting`, `-done`).
 - **Mục đích**: tới điểm hẹn, đánh dấu từng mốc, chụp xong và chờ khách xác nhận.
 - **Điểm vào → ra**: S13.04/S14.02, thẻ việc ở S06.01, thông báo `instant_cancelled` của thợ. Yêu cầu không còn là của mình (thợ huỷ, quay về `choosing`…) → về S14.01. "Về Công việc" và Back khi không có trang dưới → `/bookings`. Biểu tượng chat ở thanh → `/chat/{chatId}` (chat booking của cặp, tạo khi nhận việc). "Huỷ việc" → S13.08.
 - **Bố cục chung**: thanh: tiêu đề trạng thái + dòng phụ "{tên khách} · {kiểu chụp} {thời lượng}", nút chat (vô hiệu khi chưa có `chatId`); chân màn một nút.
@@ -113,7 +113,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
 
 ## S13.08 · Huỷ việc (phía thợ, `#S13.08-provider`)
 
-- **Thông tin**: sheet trên S14.03 · thợ ảnh đã nhận · I4 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202)), mã S13.08 nhãn `provider`. Phía khách ở mục S13.08 của "S13 khách".
+- **Thông tin**: sheet trên S14.03 · thợ ảnh đã nhận · I4 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202)), mã S13.08 nhãn `provider`. Phía khách ở mục S13.08 của "S13 khách".
 - **Mục đích**: huỷ một việc đã nhận khi biết rõ hậu quả trước.
 - **Điểm vào → ra**: nút chữ đỏ "Huỷ việc" ở S14.03 khi `assigned` hoặc `en_route` (không có khi đã đến) → huỷ xong: đóng sheet, về S14.01; "Giữ việc", Back hoặc chạm ngoài: đóng, việc giữ nguyên.
 - **Bố cục**: `showAppSheet`: "Huỷ việc chụp ngay?", câu hậu quả, nút đỏ "Huỷ việc" (`AppButton.danger`), nút chữ "Giữ việc".
@@ -146,7 +146,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S02.01 · Thẻ Chụp ngay ở Trang chủ (biến thể `#S02.01-instant`)
 
-- **Thông tin**: `/home` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)), ẩn khi cờ tắt hoặc là thợ.
+- **Thông tin**: `/home` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)), ẩn khi cờ tắt hoặc là thợ.
 - **Mục đích**: vào Chụp ngay, hoặc quay lại yêu cầu đang mở.
 - **Điểm vào → ra**: giữa dòng chào và hàng chip; chạm → `/instant` (S13.01), hoặc `/instant/{id}` khi có yêu cầu đang mở.
 - **Bố cục**: `InstantEntryCard`: thẻ nổi (mock `.card.hi`) với ô biểu tượng `AppIcons.instant` (bolt), "Chụp ngay" + "Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút", mũi tên; có yêu cầu đang mở thì "Yêu cầu chụp ngay đang mở" + "Chạm để xem tiếp".
@@ -157,14 +157,14 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S02.06 · Nút Chụp ngay ở Tìm thợ ảnh (biến thể `#S02.06-instant`)
 
-- **Thông tin**: `/action` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)), ẩn khi cờ tắt.
+- **Thông tin**: `/action` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)), ẩn khi cờ tắt.
 - **Bố cục**: `InstantFindButton`: nút viền nhỏ có bolt "Chụp ngay · tới trong 30–90 phút", giữa hàng chip/sắp xếp và dòng đếm kết quả.
 - **Tương tác**: chạm thì đọc `myActiveRequestId()` một lần (không đọc khi mở Tìm thợ) → có yêu cầu đang mở thì `/instant/{id}`, không thì `/instant` (chú thích mock).
 - **Chuỗi**: `instantFindButton`.
 
 ## S13.01 · Chụp ngay: gói, kiểu chụp, điểm hẹn
 
-- **Thông tin**: `/instant` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)). Mã gắn nhãn `noloc` khi chưa có vị trí (mock `#S13.01-noloc`).
+- **Thông tin**: `/instant` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)). Mã gắn nhãn `noloc` khi chưa có vị trí (mock `#S13.01-noloc`).
 - **Mục đích**: chọn gói, kiểu chụp, đặt tên điểm hẹn tại vị trí hiện tại, rồi xem người phù hợp.
 - **Điểm vào → ra**: S02.01, S02.06, "Tạo yêu cầu mới" của S13.08 `done` → tạo xong: `/instant/{id}` (S13.02; `go`, form không nằm dưới); chưa có số điện thoại → `/profile/phone?returnTo=/instant` (S04.05) rồi quay lại với nháp còn nguyên; đã có yêu cầu đang mở (`conflict`) → toast "Bạn đang có một yêu cầu chụp ngay." và mở yêu cầu đó; "Đặt lịch thường" → `/action`.
 - **Bố cục** (theo mock): thanh "Chụp ngay" + "Nhiếp ảnh gia tới trong 30–90 phút" có Back; `MapPreview` cao 170, một ghim (`self`) "Vị trí của bạn" khi chưa gõ tên, "Điểm hẹn · {tên}" khi đã gõ, nút "Về vị trí của tôi" lấy vị trí mới; ba ô gói (thời lượng đậm, "{n} ảnh", giá ngắn "390K"/"1,19M"; ô chọn viền primary, nền `primarySubtle`; mặc định gói 1 giờ); năm chip kiểu chụp theo thứ tự mock (Chân dung, Cặp đôi, Gia đình, Sản phẩm, Sự kiện nhỏ; mặc định Chân dung); ô "Tên điểm hẹn" (≤ 80, bắt buộc), ô ghi chú (≤ 140, có bộ đếm); dòng lỗi vùng/tạm dừng (khi có); `EscrowNotice` ba vế (không cắt dòng); chân: nút chính "Xem nhiếp ảnh gia phù hợp".
@@ -177,7 +177,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.02 · Vuốt chọn nhiếp ảnh gia
 
-- **Thông tin**: `/instant/:id` khi `choosing` và `pending_payment` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202)). Mã gắn nhãn `summary` (người đã chọn), `round` (hết lượt), `empty` (chưa có ai) (mock `#S13.02-summary`, `-round`, `-empty`).
+- **Thông tin**: `/instant/:id` khi `choosing` và `pending_payment` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202)). Mã gắn nhãn `summary` (người đã chọn), `round` (hết lượt), `empty` (chưa có ai) (mock `#S13.02-summary`, `-round`, `-empty`).
 - **Mục đích**: xem tối đa 5 người phù hợp của lượt, chọn một hay nhiều người, gửi lời mời.
 - **Điểm vào → ra**: tạo yêu cầu ở S13.01; "Chọn thêm người" ở S13.07; thợ huỷ sau khi nhận (về `choosing`). Gửi lời mời thành công → S13.03 (cùng route). Back → trang dưới hoặc `/home` (yêu cầu vẫn mở); "Đặt lịch thường" → `/action`.
 - **Bố cục chung**: thanh Back + "Chọn người bạn thích" + "{kiểu chụp} · {thời lượng} · {giá}" + bộ đếm "n / 5" (chỉ khi xem thẻ); khi yêu cầu đã gửi lời mời ít nhất một lần (`committed`), đã trả hoặc `pending_payment`: thêm chữ đỏ "Huỷ" ở thanh → S13.08 (mock `#S13.02-round`).
@@ -193,7 +193,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.03 · Đang chờ trả lời
 
-- **Thông tin**: `/instant/:id` khi `searching` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)).
+- **Thông tin**: `/instant/:id` khi `searching` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)).
 - **Mục đích**: thấy từng người được mời đang xem lời mời và còn bao lâu.
 - **Điểm vào → ra**: "Gửi lời mời" ở S13.02; có người nhận → S13.04 rồi S13.05; hết lượt → S13.02 `round`; hết 10 phút → S13.07; "Huỷ yêu cầu" → S13.08.
 - **Bố cục** (theo mock): thanh giữa "Đang chờ trả lời", không Back; `SignatureLoader` sóng rung (chạy khi còn người đang xem); "Đã gửi lời mời cho {n} người" (chỉ đếm người nhận được lời mời của lượt này, không đếm hàng "Không tính"); "Ai nhận trước sẽ tới chỗ bạn. Mỗi lời mời còn **m:ss**." đếm tới `expiresAt` muộn nhất (0:00 khi không còn ai chờ); thẻ kính các hàng: avatar, tên, `MetaLine` (cà chua từ 5 đánh giá) · "khoảng {n} phút", hoặc "vừa nhận việc khác" cho người bận lúc gửi; nhãn trạng thái bằng chữ: "Đang xem" (đang chờ), "Đã từ chối", "Hết hạn" (hết hạn, bị rút), "Không tính" (bận); ghi chú; chân: chữ đỏ "Huỷ yêu cầu".
@@ -203,7 +203,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.04 · Đã match (phía khách, `#S13.04`)
 
-- **Thông tin**: không có route; là một trạng thái của `/instant/:id`, hiện thay S13.05 tới khi đi tiếp · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)), mã S13.04 không nhãn. Phía thợ ở mục S13.04 bên trên.
+- **Thông tin**: không có route; là một trạng thái của `/instant/:id`, hiện thay S13.05 tới khi đi tiếp · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)), mã S13.04 không nhãn. Phía thợ ở mục S13.04 bên trên.
 - **Khi nào**: màn thấy `searching → assigned` khi đang mở, hoặc mở (từ push) một yêu cầu `assigned` có `assignedAt` cách đây dưới 60 giây (plan khách Decision 5); ngoài ra vào thẳng S13.05. Một snapshot gộp `searching → en_route` không hiện lớp phủ.
 - **Bố cục**: `MatchOverlay` trên nền aurora: avatar của khách và của thợ, "Đã match với {tên}", "{tên} đã nhận lời mời của bạn và đang chuẩn bị tới {điểm hẹn}, khoảng {n} phút." (không biết ETA thì bỏ phần phút), "Tiếp tục".
 - **Tương tác**: "Tiếp tục", tự đi sau khoảng 3 giây, hoặc Back hệ thống → S13.05 (không rời yêu cầu). Yêu cầu rời các trạng thái đang đến (huỷ, đóng) thì lớp phủ biến mất.
@@ -211,7 +211,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.05 · Đang đến (bản đồ, ETA)
 
-- **Thông tin**: `/instant/:id` khi `assigned`, `en_route`, `arrived` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)). Mã gắn nhãn `arrived`, `stale` (mock `#S13.05-arrived`, `-stale`).
+- **Thông tin**: `/instant/:id` khi `assigned`, `en_route`, `arrived` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)). Mã gắn nhãn `arrived`, `stale` (mock `#S13.05-arrived`, `-stale`).
 - **Mục đích**: biết ai đang tới, còn bao lâu, liên lạc, huỷ khi cần.
 - **Bố cục**: `MapPreview` tràn viền cao 250: ghim "Bạn" (`self`) **tại điểm hẹn** (không bao giờ là vị trí trực tiếp của khách) và, **chỉ khi `en_route`**, ghim "{tên} · {n} phút" ở điểm vị trí mới nhất của thợ, đường chấm giữa hai ghim khi có điểm; "Về vị trí của tôi" đưa điểm hẹn về giữa bản đồ (không lấy vị trí). Thẻ thợ: avatar, tên, `MetaLine` [cà chua | "Mới · n đánh giá"] · "{n} buổi" · "đến trong khoảng **n phút**", nhãn trạng thái; ghi chú "Đối chiếu ảnh đại diện khi gặp. Vị trí của {tên} chỉ hiện trong lúc đang đến."; "Nhắn tin" → `/chat/{chatId}`; "Liên hệ" (`PhotographerContactAction`, mở khoá) **chỉ khi đã trả** (#140: không có); chữ đỏ Huỷ.
 - **ETA** (Decision 7): `assigned` dùng `request.etaMinutes`; `en_route` tính lại từ mỗi điểm (đường thẳng `haversineKm` tới điểm hẹn → `estimateEtaMinutes`).
@@ -223,7 +223,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.06 · Đang chụp, chờ xác nhận, đã xong
 
-- **Thông tin**: `/instant/:id` khi `in_progress`, `finished` (nhãn `confirm`), `completed` (nhãn `done`) · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)) (mock `#S13.06`, `-confirm`, `-done`).
+- **Thông tin**: `/instant/:id` khi `in_progress`, `finished` (nhãn `confirm`), `completed` (nhãn `done`) · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)) (mock `#S13.06`, `-confirm`, `-done`).
 - **Đang chụp**: thanh giữa có nút chat, không Back; `CountdownRing` 132dp tới `shootEndsAt` + "còn lại"; thẻ "{tên} · {kiểu chụp} {thời lượng}", "Bắt đầu {giờ} · {điểm hẹn}", nhãn "Đang chụp"; `StatusTimeline` (Đã nhận · giờ, Đã đến · giờ, "Hoàn thành và giao {n} ảnh trong 48 giờ"); ghi chú; nút chính "Xác nhận hoàn thành". Giờ theo giờ Việt Nam.
 - **Chờ xác nhận** (`finished`): "Chờ bạn xác nhận", "{tên} đã hoàn thành buổi chụp. Tự hoàn thành sau **h:mm:ss** nếu bạn không xác nhận." (đếm từng giây tới `finishedAt + 2 giờ`; về 0 thì chờ bước 15 phút của server), cùng nút chính.
 - **Đã xong** (`completed`): đĩa `task_alt`, "Buổi chụp đã hoàn thành", "{tên} sẽ giao {n} ảnh trong 48 giờ.", nút viền "Về trang chủ". Không có đánh giá và khiếu nại (Decision 12; câu "có vấn đề thì báo trong 24 giờ" chỉ là thông tin).
@@ -232,7 +232,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.07 · Chưa tìm được nhiếp ảnh gia
 
-- **Thông tin**: `/instant/:id` khi `no_match` · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140)).
+- **Thông tin**: `/instant/:id` khi `no_match` · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140)).
 - **Mục đích**: không ai nhận trong 10 phút; chọn tiếp, đặt lịch thường hoặc huỷ. Không phải trạng thái kết thúc: tiền đã trả vẫn giữ, không tự hoàn (spec §2.1.9).
 - **Bố cục**: thanh Back + "Chụp ngay"; đĩa `person_search`, "Chưa tìm được nhiếp ảnh gia", "Bạn đã mời {n} người trong {m} lượt; gần bạn lúc này ít người đang sẵn sàng."; đã trả: `EscrowNotice` "{số tiền} vẫn được giữ an toàn cho yêu cầu này. Huỷ yêu cầu thì hoàn đủ về {MoMo | ZaloPay | tài khoản đã chuyển}." và chữ đỏ "Huỷ yêu cầu và hoàn {số tiền}"; chưa trả: không có dòng tiền, chữ đỏ "Huỷ yêu cầu"; nút viền "Đặt lịch thường với người bạn chọn" → `/action` (yêu cầu vẫn mở); chân: nút chính "Chọn thêm người".
 - **Tương tác**: "Chọn thêm người" = `nextInstantCandidates` như "Xem 5 người khác" (server mở lại yêu cầu, cửa sổ 10 phút tính lại) → S13.02 lượt mới.
@@ -240,7 +240,7 @@ Mô tả **đúng như đã làm ở #140 PR 2** (plan khách Tasks 1–7) và b
 
 ## S13.08 · Huỷ chụp ngay (phía khách) và đã đóng
 
-- **Thông tin**: sheet trên S13.02 (đã gửi lời mời), S13.03, S13.05, S13.07; không route riêng · khách · I5 · Đã có ([#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202)). Màn kết thúc là `#S13.08-done` (mã S13.08 nhãn `done`) trên `/instant/:id`.
+- **Thông tin**: sheet trên S13.02 (đã gửi lời mời), S13.03, S13.05, S13.07; không route riêng · khách · I5 · Đã có ([#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202)). Màn kết thúc là `#S13.08-done` (mã S13.08 nhãn `done`) trên `/instant/:id`.
 - **Bố cục sheet**: "Huỷ chụp ngay?"; `PolicyTable` ba hàng (điều kiện dài xuống dòng tới 3 dòng): "Đang chọn, đang chờ trả lời, chưa tìm được, hoặc 2 phút đầu sau khi có người nhận" · "Hoàn 100%", "Nhiếp ảnh gia đang đến" · "Hoàn 80%", "Đã đến, bạn không có mặt sau 15 phút" · "Hoàn {100 − arrivedCancelPhotographerPercent}%" (số của yêu cầu); hàng của luật trong bản tính thử (`full_refund`/`free_window`/`photographer_late` → hàng 1, `en_route` → 2, `arrived` → 3) được tô, thêm "(bây giờ)" và hiện phần trăm của bản tính thử; `unpaid` không tô hàng nào. Dòng tóm tắt: chưa trả "Bạn chưa thanh toán nên không có khoản tiền nào."; có phí "Bạn sẽ được hoàn **{hoàn}**; {phí} là phí đi lại trả cho {tên}."; thợ trễ "{tên} đến trễ hơn 15 phút nên bạn được hoàn đủ." + "Bạn sẽ được hoàn {hoàn}."; còn lại "Bạn sẽ được hoàn {hoàn}.". Nút đỏ "Huỷ và hoàn {hoàn}" (chưa trả: "Huỷ yêu cầu"), chữ "Giữ yêu cầu".
 - **Dữ liệu**: `customerCancelQuoteProvider(id)` = `cancelInstantRequest(dryRun: true)`; sheet không bao giờ tự tính tiền (Decision 8). Bản tính thử được hỏi lại khi trạng thái yêu cầu đổi lúc sheet mở và 1 giây sau mốc `freeCancelUntil`/`lateDeadlineAt` kế tiếp; nút xác nhận vô hiệu khi bản tính đang tải lại hoặc lỗi.
 - **Tương tác**: xác nhận → `cancelInstantRequest(dryRun: false)` một lần, gửi kèm bản tính đang hiện (`expectedRule`, `expectedRefundVnd`; luật app chưa biết thì gửi nguyên mã của server) (sheet không đóng được khi đang chạy) → đóng sheet, luồng nghe hiện màn đã đóng. `conflict` ở lệnh thật (bản tính đã đổi, ví dụ vừa qua mốc 2 phút) → hỏi lại bản tính ngay trong sheet, dòng đỏ "Số tiền hoàn vừa đổi, xem lại trước khi huỷ." và nút xác nhận với số mới; `conflict` ở bản tính thử (yêu cầu đã đi tiếp, ví dụ đã bắt đầu chụp) → đóng sheet với "Chưa thực hiện được. Thử lại nhé."; lỗi khác khi xác nhận → lỗi đỏ trong sheet, sheet ở lại.

@@ -54,7 +54,7 @@ On pull requests CI runs only the affected tests and falls back to all of them w
 The Firebase backend (Functions, rules, seed, emulator config) lives in booking-be (#299). One command from
 the repo root (Node 24+, JDK 21 via `scripts/env.sh`) runs booking-be's `scripts/backend-local.sh` from its
 checkout (`$BOOKING_BE_DIR`, default the sibling `../booking-be`:
-`git clone https://github.com/thanhngochoang/booking-be.git ../booking-be`):
+`git clone https://github.com/dart-photo/booking-be.git ../booking-be`):
 
 ```bash
 scripts/backend-local.sh            # start; reuses saved data, seeds on the first run

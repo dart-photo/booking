@@ -1,6 +1,6 @@
 # Sổ bàn giao — Chụp ngay: app khách S13.01–S13.08 (#140, PR 2)
 
-- **Issue:** [#140](https://github.com/thanhngochoang/booking/issues/140) (PR 2 của 2: Tasks 1–7 của plan khách; PR 1 là [#285](https://github.com/thanhngochoang/booking/pull/285), sổ [`ledger-instant-dispatch-provider.md`](ledger-instant-dispatch-provider.md)). Tiền là [#202](https://github.com/thanhngochoang/booking/issues/202) (Task 8 của plan khách, sau Task 11 của plan điều phối).
+- **Issue:** [#140](https://github.com/dart-photo/booking/issues/140) (PR 2 của 2: Tasks 1–7 của plan khách; PR 1 là [#285](https://github.com/dart-photo/booking/pull/285), sổ [`ledger-instant-dispatch-provider.md`](ledger-instant-dispatch-provider.md)). Tiền là [#202](https://github.com/dart-photo/booking/issues/202) (Task 8 của plan khách, sau Task 11 của plan điều phối).
 - **Plan:** [`../plans/2026-10-07-s13-instant-customer.md`](../plans/2026-10-07-s13-instant-customer.md) · **Spec:** [`../specs/2026-10-01-instant-booking-design.md`](../specs/2026-10-01-instant-booking-design.md) (§2.1 luồng khách, §4 tiền và bảng huỷ, §8 màn, §9 riêng tư, §10 tình huống biên) · **Màn:** [`../specs/screens/instant.md`](../specs/screens/instant.md) (mục "S13 khách").
 - **Nhánh:** `plan/140-instant-customer`, từ `origin/develop` eac953ce (đã có PR 1). PR vào `develop`.
 

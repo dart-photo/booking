@@ -1,6 +1,6 @@
 # Handover ledger: S30 organizers, entry tickets, passes and "Đang chụp"
 
-Issue: [#223](https://github.com/thanhngochoang/booking/issues/223) · Branch: `plan/223-s30-chu-su-kien-ve-vao-cua` (from `origin/develop` 5d4fc91f) · Dates: claimed 2026-10-28, closed out 2026-10-29 · One repository, one PR (owner ruling 2026-10-28, see Rulings 1–6).
+Issue: [#223](https://github.com/dart-photo/booking/issues/223) · Branch: `plan/223-s30-chu-su-kien-ve-vao-cua` (from `origin/develop` 5d4fc91f) · Dates: claimed 2026-10-28, closed out 2026-10-29 · One repository, one PR (owner ruling 2026-10-28, see Rulings 1–6).
 
 Spec: `docs/superpowers/specs/2026-10-12-spot-organizer-entry-tickets-design.md`; screens: `docs/superpowers/specs/screens/organizer.md`; plan: `docs/superpowers/plans/2026-10-18-s30-organizer-entry-tickets.md`.
 

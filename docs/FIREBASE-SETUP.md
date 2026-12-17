@@ -2,7 +2,7 @@
 
 Tài liệu này hướng dẫn nối app `app_flutter/` với một Firebase project để chạy được đăng nhập bằng email, Google và Facebook, cùng Firestore. Bạn làm các bước 1–7 một lần cho mỗi project. Bước 8 làm lại trên mỗi máy dev. Bước 9 (Storage) và bước 10 (deploy tự động bằng GitHub Actions) làm khi cần.
 
-Từ #299, backend Firebase (Cloud Functions, Firestore/Storage rules, indexes, `rules-test`, seed, `firebase.json`, `.firebaserc`) và `packages/domain` nằm trong repo riêng (private) https://github.com/thanhngochoang/booking-be, ở `firebase/` và `packages/domain/`. Tài liệu này vẫn ở repo app. Các lệnh bên dưới chạy từ thư mục gốc của repo app và cần bản clone booking-be cạnh nó (`../booking-be`): `git clone https://github.com/thanhngochoang/booking-be.git ../booking-be`.
+Từ #299, backend Firebase (Cloud Functions, Firestore/Storage rules, indexes, `rules-test`, seed, `firebase.json`, `.firebaserc`) và `packages/domain` nằm trong repo riêng (private) https://github.com/dart-photo/booking-be, ở `firebase/` và `packages/domain/`. Tài liệu này vẫn ở repo app. Các lệnh bên dưới chạy từ thư mục gốc của repo app và cần bản clone booking-be cạnh nó (`../booking-be`): `git clone https://github.com/dart-photo/booking-be.git ../booking-be`.
 
 ## Thông số của repo
 
@@ -209,7 +209,7 @@ Kiểm tra ở **Storage → Rules**: nội dung phải giống `storage.rules`.
 
 ## 10. Deploy tự động bằng GitHub Actions
 
-Từ #299, workflow deploy và các GitHub environment của nó nằm ở **booking-be**: `.github/workflows/firebase-deploy.yml` của https://github.com/thanhngochoang/booking-be. Repo app không còn workflow deploy; environment `dev`/`production` và secret `FIREBASE_SERVICE_ACCOUNT` cũ của repo app không còn được dùng (xoá được). Workflow có 4 job: `test` chạy test rules trên emulator, `deploy` (rules và indexes) chỉ chạy khi `test` pass; `functions-test` chạy test của `packages/domain` và Cloud Functions (cả test emulator), `deploy-functions` chỉ chạy khi `test` và `functions-test` pass (điều kiện riêng ở mục 11). Hai job deploy độc lập: functions lỗi không chặn deploy rules.
+Từ #299, workflow deploy và các GitHub environment của nó nằm ở **booking-be**: `.github/workflows/firebase-deploy.yml` của https://github.com/dart-photo/booking-be. Repo app không còn workflow deploy; environment `dev`/`production` và secret `FIREBASE_SERVICE_ACCOUNT` cũ của repo app không còn được dùng (xoá được). Workflow có 4 job: `test` chạy test rules trên emulator, `deploy` (rules và indexes) chỉ chạy khi `test` pass; `functions-test` chạy test của `packages/domain` và Cloud Functions (cả test emulator), `deploy-functions` chỉ chạy khi `test` và `functions-test` pass (điều kiện riêng ở mục 11). Hai job deploy độc lập: functions lỗi không chặn deploy rules.
 
 | Khi nào (repo booking-be) | Environment | Deploy |
 |---------|-------------|--------|
@@ -249,7 +249,7 @@ Nếu không tạo được key vì policy của organization (`iam.disableServi
 
 ### 10.2 Tạo environment và lưu cấu hình
 
-Mở https://github.com/thanhngochoang/booking-be/settings/environments → **New environment**. Environment có secret trong repo private cần gói GitHub hỗ trợ (GitHub Free không có); chưa có thì kiểm tra gói trước.
+Mở https://github.com/dart-photo/booking-be/settings/environments → **New environment**. Environment có secret trong repo private cần gói GitHub hỗ trợ (GitHub Free không có); chưa có thì kiểm tra gói trước.
 
 | | `dev` | `production` |
 |--|-------|--------------|
@@ -268,7 +268,7 @@ Lưu ý:
 
 ### 10.3 Chạy thử
 
-1. Mở https://github.com/thanhngochoang/booking-be/actions/workflows/firebase-deploy.yml → **Run workflow** → branch `develop`, target `dev` → **Run workflow**. Nút này chỉ hiện khi workflow đã có trên branch mặc định của repo.
+1. Mở https://github.com/dart-photo/booking-be/actions/workflows/firebase-deploy.yml → **Run workflow** → branch `develop`, target `dev` → **Run workflow**. Nút này chỉ hiện khi workflow đã có trên branch mặc định của repo.
 2. Kiểm tra: cả hai job xanh, và trang **Firestore → Rules** của project dev có thời điểm publish mới.
 3. Với production: sau khi điền 10.2, chạy lại với branch `main`, target `production`, rồi duyệt.
 

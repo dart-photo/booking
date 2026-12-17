@@ -27,7 +27,7 @@
 
 **Tech Stack:** git subtree, GitHub Actions, npm (four separate packages, no workspaces), Bash, Dart (`flutter_test`, `tool/affected_test.dart`), Python 3 (`land.py`).
 
-**Issue:** thanhngochoang/booking#299 (scope, D1–D7 approved by the owner 2026-10-27). Earlier split: #286 (services/api → booking-be). Docs-only preparation: #311.
+**Issue:** dart-photo/booking#299 (scope, D1–D7 approved by the owner 2026-10-27). Earlier split: #286 (services/api → booking-be). Docs-only preparation: #311.
 
 **Depends on:**
 - **#320 (dependency upgrade) must be merged before this unit starts.** It touches every `package.json`/lockfile and workflow moved here. It merged into `develop` as `d68927cd` (2026-11-04). If you are reading this on a branch where it is not yet in `origin/develop`, stop: the subtree split must be cut from a `develop` that already has it. Otherwise the move would carry pre-upgrade lockfiles and #320 would have to be redone in booking-be.
@@ -51,7 +51,7 @@
 - booking-be is **private** and booking is **public**. booking CI reads booking-be through a read-only deploy key (`BOOKING_BE_DEPLOY_KEY`). Fork PRs to booking get no secrets, so their test job fails at the sync step. That is accepted: only the owner's machines open PRs.
 
 **Project rules**
-- Commits in booking end with `Co-Authored-By: TonyH <thanhngochoangbk@gmail.com>`. Commits in booking-be follow `type(scope): summary [#299]` with the same trailer, and the booking-be PR body says `thanhngochoang/booking#299` (D5: `[#299]` in the title does not link across repos).
+- Commits in booking end with `Co-Authored-By: TonyH <thanhngochoangbk@gmail.com>`. Commits in booking-be follow `type(scope): summary [#299]` with the same trailer, and the booking-be PR body says `dart-photo/booking#299` (D5: `[#299]` in the title does not link across repos).
 - Handoff log in each repo (`python3 .agents/skills/agent-handoff/scripts/handoff.py status` first; both repos have the skill).
 - The sandbox cannot run the emulator suites (`rules-test`, Functions `test:integration`); CI runs them. Say so in both PRs.
 - Worktrees go in the session scratchpad, not inside `booking/` (`.idea/` is not writable). For booking, symlink `.flutter`, `.jdk`, `.android-sdk`, `.home` and `.pub-cache` from the main checkout before running Flutter.
@@ -129,7 +129,7 @@ The booking PR cannot be opened for review before A merges: its `backend.lock` n
   ```bash
   git fetch origin
   git merge-base --is-ancestor d68927cd origin/develop && echo "#320 in develop"
-  gh pr list --repo thanhngochoang/booking --state open --json number,title,files \
+  gh pr list --repo dart-photo/booking --state open --json number,title,files \
     --jq '.[] | select(any(.files[]; .path | test("^(app_flutter/firebase|packages)/"))) | "\(.number) \(.title)"'
   ```
 
@@ -244,7 +244,7 @@ The booking PR cannot be opened for review before A merges: its `backend.lock` n
   - Commands: add blocks for `packages/domain`, `firebase/functions` (unit, `test:integration` outside the sandbox, `build`, the tools scripts), `firebase/rules-test` (`npm test`, `deploy:rules:*`/`deploy:storage:*` with the Blaze check), and the four `scripts/*-local.sh`. Remove both `sync-domain.sh` lines.
   - "CI and branches": the three new jobs and `firebase-deploy.yml`, moving the Blaze-switch paragraph from booking's `AGENTS.md`: deploy to `dev` on `develop`, `production` on `main`; `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`, `BLAZE_ENABLED`; "Do not add a deploy, service or spec step that needs Blaze without putting it behind this switch". Docs stay in the app repo (D2): cite `docs/FIREBASE-SETUP.md` there.
   - Seed accounts note: `firebase/functions/seed/README.md` (test values only).
-  - Unit workflow (D5): issues live in thanhngochoang/booking; a unit that changes the backend has a branch of the same name here, and its PR body says `thanhngochoang/booking#<issue>`; it merges before the app PR, which bumps `backend.lock`.
+  - Unit workflow (D5): issues live in dart-photo/booking; a unit that changes the backend has a branch of the same name here, and its PR body says `dart-photo/booking#<issue>`; it merges before the app PR, which bumps `backend.lock`.
 - [ ] **Step 2: `README.md`:** same changes in short form.
 - [ ] **Step 3: Commit** `docs: Firebase backend and shared domain in this repository [#299]`.
 
@@ -252,7 +252,7 @@ The booking PR cannot be opened for review before A merges: its `backend.lock` n
 
 - [ ] **Step 1:** Rerun Task A2 step 5 and Task A3 step 7 on the final branch. `git status` is clean.
 - [ ] **Step 2:** Push and open the PR into `develop`: title `chore(firebase): move the Firebase backend and packages/domain here [#299]`. Body:
-  - first line: `Part 1 of 2 of thanhngochoang/booking#299. Merge with "Create a merge commit": the subtree history is lost by squash or rebase.`
+  - first line: `Part 1 of 2 of dart-photo/booking#299. Merge with "Create a merge commit": the subtree history is lost by squash or rebase.`
   - what moved, from which booking commit (`$SRC`)
   - D7 error mapping (table from P2)
   - what was not run locally (rules emulator, Functions integration, Docker if absent)
@@ -300,7 +300,7 @@ Work on the claimed `plan/299-<slug>` branch in booking (worktree in the scratch
   # scripts/sync-backend.sh checks the files the app tests read out into .backend/ (gitignored);
   # CI runs the same script. A unit that changes the backend bumps this in its app PR:
   #   scripts/sync-backend.sh --update      (pins the current tip of `branch`)
-  repo=https://github.com/thanhngochoang/booking-be.git
+  repo=https://github.com/dart-photo/booking-be.git
   branch=develop
   ref=<booking-be develop SHA from Task A7 step 4>
   ```
@@ -407,7 +407,7 @@ Work on the claimed `plan/299-<slug>` branch in booking (worktree in the scratch
               key="$RUNNER_TEMP/booking-be-key"
               install -m 600 /dev/null "$key" && printf '%s\n' "$DEPLOY_KEY" > "$key"
               GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-                BACKEND_REPO=git@github.com:thanhngochoang/booking-be.git scripts/sync-backend.sh
+                BACKEND_REPO=git@github.com:dart-photo/booking-be.git scripts/sync-backend.sh
     ```
 
   - `analyze` does not need the snapshot (no test runs there)
@@ -420,7 +420,7 @@ Work on the claimed `plan/299-<slug>` branch in booking (worktree in the scratch
 
 **Files:** `scripts/bin/_booking-be.sh` (new), `scripts/backend-local.sh`, `scripts/spots-local.sh`, `scripts/awards-local.sh`, `scripts/verifications-local.sh`, `scripts/adb-reverse.sh`, `.vscode/launch.json`, `.vscode/tasks.json`.
 
-- [ ] **Step 1: `scripts/bin/_booking-be.sh`** (sourced, like `_jvm-env.sh`): sets `ROOT`, `BE="${BOOKING_BE_DIR:-$ROOT/../booking-be}"` (absolute via `cd … && pwd` when it exists). If `$BE/firebase/firebase.json` is missing, it exits 1 with `booking-be checkout not found at $BE: git clone https://github.com/thanhngochoang/booking-be.git "$BE" (or set BOOKING_BE_DIR)`. It sources `scripts/env.sh` with `set +eu` (as `backend-local.sh` does today), exports `HOME="$ROOT/.home"` and `APP_DIR="$ROOT/app_flutter"`, and warns (does not fail) when `git -C "$BE" merge-base --is-ancestor <ref of backend.lock> HEAD` is false: "booking-be at <HEAD> does not contain backend.lock's <ref>; the emulators may run an older backend than the app expects".
+- [ ] **Step 1: `scripts/bin/_booking-be.sh`** (sourced, like `_jvm-env.sh`): sets `ROOT`, `BE="${BOOKING_BE_DIR:-$ROOT/../booking-be}"` (absolute via `cd … && pwd` when it exists). If `$BE/firebase/firebase.json` is missing, it exits 1 with `booking-be checkout not found at $BE: git clone https://github.com/dart-photo/booking-be.git "$BE" (or set BOOKING_BE_DIR)`. It sources `scripts/env.sh` with `set +eu` (as `backend-local.sh` does today), exports `HOME="$ROOT/.home"` and `APP_DIR="$ROOT/app_flutter"`, and warns (does not fail) when `git -C "$BE" merge-base --is-ancestor <ref of backend.lock> HEAD` is false: "booking-be at <HEAD> does not contain backend.lock's <ref>; the emulators may run an older backend than the app expects".
 - [ ] **Step 2: Wrappers.** Each of the four scripts becomes: a comment saying the real script is booking-be's `scripts/<same name>`, `source "$(dirname "$0")/bin/_booking-be.sh"`, `exec "$BE/scripts/<same name>" "$@"`. `--help` is passed through.
 - [ ] **Step 3:** `scripts/adb-reverse.sh` comment: ports of booking-be's `firebase/firebase.json`. `.vscode/launch.json` and `tasks.json`: the comments that say "chạy ../scripts/backend-local.sh trước" now say it starts the emulators of the booking-be checkout (`BOOKING_BE_DIR`, default `../booking-be`). Configurations, `toolArgs` and tasks are unchanged.
 - [ ] **Step 4:** `bash -n` on all five. `scripts/backend-local.sh --help` with booking-be present prints booking-be's usage. With `BOOKING_BE_DIR=/nonexistent` it prints the clone hint and exits 1.
@@ -430,12 +430,12 @@ Work on the claimed `plan/299-<slug>` branch in booking (worktree in the scratch
 
 **Files:** `.agents/skills/run-next-plan/scripts/land.py`, `.agents/skills/run-next-plan/SKILL.md`.
 
-- [ ] **Step 1: `land.py --repo`.** `land.py <issue> --pr <n> --repo thanhngochoang/booking-be` runs these gates against that repo and its `develop`: title, up to date, CI, mergeable. Then it squash-merges and deletes the branch. It does **not** set the project item Done or close the issue (the app PR does). The overlap gate (3) for `--repo booking-be` compares the files of this branch with booking-be's `plan/*` branches whose issue is In Progress/In Review in Project 4 (issue number from the branch name). Keep the `SHARED_OK` list per repo (booking-be: none yet).
+- [ ] **Step 1: `land.py --repo`.** `land.py <issue> --pr <n> --repo dart-photo/booking-be` runs these gates against that repo and its `develop`: title, up to date, CI, mergeable. Then it squash-merges and deletes the branch. It does **not** set the project item Done or close the issue (the app PR does). The overlap gate (3) for `--repo booking-be` compares the files of this branch with booking-be's `plan/*` branches whose issue is In Progress/In Review in Project 4 (issue number from the branch name). Keep the `SHARED_OK` list per repo (booking-be: none yet).
 - [ ] **Step 2: Cross-repo gate.** Without `--repo` (an app PR), add a gate before merging: if booking-be has an **open** PR whose head is `plan/<issue>-*`, exit with a new code (7, "the booking-be PR of this unit is not merged yet") and its URL. Document exit 7 in the docstring and in SKILL.md's gate list.
 - [ ] **Step 3: SKILL.md.**
   - the end-of-unit verification commands for domain/Functions run in the booking-be checkout (`(cd ../booking-be/packages/domain && npm test)`, `(cd ../booking-be/firebase/functions && npm test)`)
   - the Firebase skills table rows say the code is in booking-be `firebase/…` and the skills are still read from this repo's `.agents/skills/`
-  - a "Units that change the backend" section: same branch name in booking-be, booking-be PR first (body `thanhngochoang/booking#<issue>`), `land.py --repo thanhngochoang/booking-be`, then `scripts/sync-backend.sh --update` in the app PR, then land the app PR
+  - a "Units that change the backend" section: same branch name in booking-be, booking-be PR first (body `dart-photo/booking#<issue>`), `land.py --repo dart-photo/booking-be`, then `scripts/sync-backend.sh --update` in the app PR, then land the app PR
 - [ ] **Step 4: Check.** `python3 -m py_compile` on both scripts. `land.py --help`. `land.py 299 --pr <booking PR> --dry-run` once the PR exists (Task B9). It must stop at gate 7 while the booking-be PR is open, if A has not merged yet. Say what was run.
 - [ ] **Step 5: Commit** `chore(skills): run-next-plan lands booking-be PRs and checks them before the app PR [#299]`.
 
@@ -474,6 +474,6 @@ Work on the claimed `plan/299-<slug>` branch in booking (worktree in the scratch
 ### Task C1: Switch deploys, clean up
 
 - [ ] **Step 1:** Ask the owner for O5 and O6. Check the `firebase-deploy` run in booking-be: `deploy` deployed rules + indexes; `deploy-functions` printed the Blaze warning. Note the run URL on the issue.
-- [ ] **Step 2:** `gh pr list --repo thanhngochoang/booking --state open --author app/dependabot`. Close any npm PR on the removed directories with a comment that booking-be's Dependabot reopens it there. There should be none: #320 closed them.
+- [ ] **Step 2:** `gh pr list --repo dart-photo/booking --state open --author app/dependabot`. Close any npm PR on the removed directories with a comment that booking-be's Dependabot reopens it there. There should be none: #320 closed them.
 - [ ] **Step 3:** Outside both repos: the workspace `CLAUDE.md` one folder above (`Booking-app/CLAUDE.md`) describes the planned move and `domain.lock`. Tell the user what to change ("How the two repos connect": domain and Firebase backend in booking-be, `backend.lock` in booking; drop "Planned move (#299)"). It is not in git, so edit it only if the user says so.
 - [ ] **Step 4:** Ask the owner about O7 and O8. Close the handoff logs in both repos.

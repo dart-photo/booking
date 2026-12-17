@@ -1,6 +1,6 @@
 # S23 · Staff verification and award review (#164) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Code goes to **booking-be**. Part A's app change (A4) and each part's last task go to this repository. Each part is one unit: branch `plan/<issue>-<slug>` in both repos; the booking-be PR lands first (`land.py <issue> --pr <n> --repo thanhngochoang/booking-be`), then the PR here.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Code goes to **booking-be**. Part A's app change (A4) and each part's last task go to this repository. Each part is one unit: branch `plan/<issue>-<slug>` in both repos; the booking-be PR lands first (`land.py <issue> --pr <n> --repo dart-photo/booking-be`), then the PR here.
 
 **Goal:** Admin and support staff review awards in the dashboard (S23.07), and verifications (S23.04): identity and business submissions, revoking a verification, and reinstating it with a second person's approval. Every view of identity data is audited. The NAG tier now waits for identity verification (V1).
 
@@ -48,7 +48,7 @@ Handovers whose rulings stand:
   - A revoke note is **at least 20** characters (spec §2.3), in the domain as well.
   - A reinstate reason is 5–500 characters.
 - **Verification timestamps are ISO strings** in Firestore (`submittedAt`, `decidedAt`, `business.submittedAt`, `verificationAudit.at`). Readers order and compare them as strings, which are lexicographically ordered. Award timestamps are Firestore `Timestamp`s.
-- **Commits:** Conventional Commits, subject ending with `[#<issue of the part>]`, trailer `Co-Authored-By: TonyH <thanhngochoangbk@gmail.com>`. The booking-be PR body says `thanhngochoang/booking#<issue>`.
+- **Commits:** Conventional Commits, subject ending with `[#<issue of the part>]`, trailer `Co-Authored-By: TonyH <thanhngochoangbk@gmail.com>`. The booking-be PR body says `dart-photo/booking#<issue>`.
 - **Tests:**
   - Domain: `cd packages/domain && npm run typecheck && npm run lint && npm test`.
   - Functions: `cd firebase/functions && npm run lint && npm run typecheck && npm test`. Integration and rules tests are written here and run by CI, not in the Claude sandbox.

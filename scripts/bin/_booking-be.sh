@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BE="${BOOKING_BE_DIR:-$ROOT/../booking-be}"
 [ -d "$BE" ] && BE="$(cd "$BE" && pwd)"
 if [ ! -f "$BE/firebase/firebase.json" ]; then
-  echo "booking-be checkout not found at $BE: git clone https://github.com/thanhngochoang/booking-be.git \"$BE\" (or set BOOKING_BE_DIR)" >&2
+  echo "booking-be checkout not found at $BE: git clone https://github.com/dart-photo/booking-be.git \"$BE\" (or set BOOKING_BE_DIR)" >&2
   exit 1
 fi
 
