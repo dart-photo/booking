@@ -2,7 +2,7 @@
 
 Unit: #190 (S04.01 / S04.03 / S04.06 / S05.02 / S06.01 add-on lines, S08.06 and S08.07 add-on management)
 Branch: `plan/190-s04-s08-dich-vu-di-kem-khi-dat-lich` (from `origin/develop` 2e9017c), target `develop`
-PR: https://github.com/thanhngochoang/booking/pull/232
+PR: https://github.com/dart-photo/booking/pull/232
 Plan: `docs/superpowers/plans/2026-10-08-s04-s08-booking-addons.md`
 Spec: `docs/superpowers/specs/2026-10-08-booking-addons-design.md`
 
@@ -33,7 +33,7 @@ Taken as written in the plan (Global Constraints), with these outcomes:
 
 1. Blockers: #199 builder present; #139 helpers created here (above). 2. Only the amount source changed (`draftTotal`). 3. Error codes per spec, `field` on form errors. 4. Order: `price_changed`, priced lines, then `addon_changed` on `expectedTotal` mismatch; qty above `maxQty` is `addon_changed`. 5. Lines in `ADDON_KINDS` order. 6. Booking fields written only when used. 7. Pickup without transport dropped; transport without pickup is `pickup_required`. 8. Lock doc `private/addons` makes the 10-active limit race-proof. 9. Edits send the full record. 10. Customer reads are one-shot (`activeAddonsProvider`); owner uses a listener (`myAddonsProvider`). 11. Preselected package opens S04.01 when an applicable add-on exists (see Deferred minors). 12. Any change to package, picks or pickup clears `bookingId`. 13. S04.06 has no map. 14. Entry points (a)(b)(c) done. 15. Studio add-ons live under the studio uid. 16. Unit nouns: person `người`, items `ảnh` / `bộ` / `lần`. 17. `QtyStepper` in core with `keyPrefix`. 18. See below. 19. S06.01 card amount and month sum use `Booking.totalVnd`; summary line `addonsSummary`. 20. No new notification type; test confirms no pickup text in notices.
 
-Decision 18 outcome: #151 was not merged when Task 7 ran, so no S27.07 code was touched. The rule ("S27.07 shows add-on names from `booking.addons`, never prices or `pickup`") was posted on #151: https://github.com/thanhngochoang/booking/issues/151#issuecomment-6191159267
+Decision 18 outcome: #151 was not merged when Task 7 ran, so no S27.07 code was touched. The rule ("S27.07 shows add-on names from `booking.addons`, never prices or `pickup`") was posted on #151: https://github.com/dart-photo/booking/issues/151#issuecomment-6191159267
 
 ## Rulings (controller, for the owner; each costs a small change if wrong)
 

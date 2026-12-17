@@ -1,6 +1,6 @@
 # Handover Ledger: S05/S06 Bàn giao hai lớp (Two-Layer Delivery)
 
-Issue: [#152](https://github.com/thanhngochoang/booking/issues/152) · Branch: `plan/152-delivery-two-layer` · Date: 2026-10-18
+Issue: [#152](https://github.com/dart-photo/booking/issues/152) · Branch: `plan/152-delivery-two-layer` · Date: 2026-10-18
 
 ---
 

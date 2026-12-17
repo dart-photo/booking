@@ -2,7 +2,7 @@
 
 Unit: #194 (S29.01-S29.06 and the variants on S02.01, S02.03, S04.01-S04.06, S06.01, S10.01, S12.01)
 Branch: `plan/194-trending-spots` (rebased twice: onto `origin/develop` 6ef387f with #190, #152 and #205, then onto 3a785647 with #136), target `develop`
-PR: https://github.com/thanhngochoang/booking/pull/282 (draft)
+PR: https://github.com/dart-photo/booking/pull/282 (draft)
 Plan: `docs/superpowers/plans/2026-10-08-s29-trending-spots.md`
 Spec: `docs/superpowers/specs/2026-10-08-trending-spots-design.md`
 

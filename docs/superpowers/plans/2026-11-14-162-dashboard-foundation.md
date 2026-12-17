@@ -1,6 +1,6 @@
 # Phase 1.5 · Dashboard foundation (#162) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Code goes to **booking-be**; Task 13 (docs) goes to this repository. Both use the branch `plan/162-dashboard-foundation`; the booking-be PR lands first (`land.py 162 --pr <n> --repo thanhngochoang/booking-be`), then the docs PR here.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Code goes to **booking-be**; Task 13 (docs) goes to this repository. Both use the branch `plan/162-dashboard-foundation`; the booking-be PR lands first (`land.py 162 --pr <n> --repo dart-photo/booking-be`), then the docs PR here.
 
 **Goal:** Staff and studio owners can sign in to a Next.js dashboard in booking-be `apps/dashboard/`. Staff pass a TOTP second factor. Admins grant, change and revoke staff roles and reset a lost second factor. Every staff decision lands in one `audit_log`. Two-person approvals and private-file viewing exist as shared mechanisms for the later tickets. The S23.08–S23.11 and S23.15 screens work against the emulators.
 
@@ -26,7 +26,7 @@
 - **Data on the wire to the browser** follows `data-model/README.md`: string ids, integer VND, ISO UTC strings, string enum codes. No `Timestamp` or `DocumentReference` reaches the browser.
 - **Blaze switch:** nothing in this plan deploys unless `vars.FIREBASE_PROJECT_ID != ''` and `vars.BLAZE_ENABLED == 'true'`.
 - **New domain error codes:** `staff_forbidden`, `mfa_required`, `last_admin`, `approval_pending`, `same_person`. Each one needs a row in `packages/domain/src/errors.ts` `ERROR_CODES`, in `firebase/functions/src/callables/errors.ts` `TRANSPORT_CODE`, in the root `src/errors.ts` `HTTP_STATUS`, and in the `expected` map of `firebase/functions/test/unit/errors.test.ts`.
-- **Commits:** Conventional Commits, subject ends with `[#162]`. The booking-be PR body says `thanhngochoang/booking#162`.
+- **Commits:** Conventional Commits, subject ends with `[#162]`. The booking-be PR body says `dart-photo/booking#162`.
 - **Tests:**
   - Domain: `cd packages/domain && npm run typecheck && npm run lint && npm test`.
   - Functions: `cd firebase/functions && npm run lint && npm run typecheck && npm test`. Integration (`npm run test:integration`) and rules (`firebase/rules-test`) are written and run by CI; run them locally only outside the Claude sandbox.
@@ -381,7 +381,7 @@ export function handleGetSensitiveFileUrl(request, deps: { signer: FileSigner; d
   - `react/jsx-no-literals` is on for `src/app/**` and `src/components/**`.
 - [ ] **Step 3: Purity test** `test/purity.test.ts`. It fails when a file starting with `'use client'` is not named `*.client.tsx`, and when a `*.client.tsx` file imports any of `firebase-admin`, `server-only`, `@/server/`, `firebase/firestore`, `firebase/storage` or `firebase/database`. Seed it with one temporary bad fixture string to prove the regex bites, then remove the fixture.
 - [ ] **Step 4: Tokens.**
-  - `tool/sync_tokens.mjs` reads `design-tokens/tokens.lock` (`ref=<sha>`) and downloads `design-system/tokens.json` at that commit from `https://raw.githubusercontent.com/thanhngochoang/booking/<sha>/design-system/tokens.json` into `design-tokens/tokens.json`. Initial `ref` = `origin/develop` of the app repo at implementation time.
+  - `tool/sync_tokens.mjs` reads `design-tokens/tokens.lock` (`ref=<sha>`) and downloads `design-system/tokens.json` at that commit from `https://raw.githubusercontent.com/dart-photo/booking/<sha>/design-system/tokens.json` into `design-tokens/tokens.json`. Initial `ref` = `origin/develop` of the app repo at implementation time.
   - `tool/gen_tokens_css.mjs` mirrors `app_flutter/tool/gen_tokens.dart`:
     - `resolve()` follows `{a.b.c}` references to `$value`;
     - emits `:root { … }` from `semantic` (light) and `:root[data-theme="dark"] { … }` from `dark.semantic.color` overrides;

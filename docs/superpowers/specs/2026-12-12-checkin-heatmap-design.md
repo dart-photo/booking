@@ -1,6 +1,6 @@
 # Check-in tại điểm chụp: bản đồ mật độ và dòng thời gian (be#64)
 
-Ngày: 2026-12-12 · Trạng thái: **chờ chủ dự án duyệt trước khi viết code app (Task 7–8)** · Nguồn gốc: spec 10-08 [`2026-10-08-trending-spots-design.md`](2026-10-08-trending-spots-design.md) §11 (#213, chủ dự án 2026-10-09) · Backend: issue be#64 trong `thanhngochoang/booking-be` (Task 1–5, đã xây riêng; mục 4 là hợp đồng đúng như đã xây) · Mock: `docs/design/ui-mock.html`, khung `S29.12`, `S29.12-on`, `S29.12-map`, `S29.12-empty`, `S29.13`, `S29.13-pins`.
+Ngày: 2026-12-12 · Trạng thái: **chờ chủ dự án duyệt trước khi viết code app (Task 7–8)** · Nguồn gốc: spec 10-08 [`2026-10-08-trending-spots-design.md`](2026-10-08-trending-spots-design.md) §11 (#213, chủ dự án 2026-10-09) · Backend: issue be#64 trong `dart-photo/booking-be` (Task 1–5, đã xây riêng; mục 4 là hợp đồng đúng như đã xây) · Mock: `docs/design/ui-mock.html`, khung `S29.12`, `S29.12-on`, `S29.12-map`, `S29.12-empty`, `S29.13`, `S29.13-pins`.
 
 ## 1. Mục tiêu
 

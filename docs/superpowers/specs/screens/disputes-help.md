@@ -9,7 +9,7 @@ Tài liệu chi tiết cho nhóm màn hình S18:
 
 ## S18.01 · Mở khiếu nại (sheet)
 
-- **Thông tin**: `ScreenCodes.openDispute` (biến thể bàn giao: `ScreenCode(…, label: 'delivery')`), route `/b/:id/dispute` (sheet trên S05.02; `?from=delivery` khi đi từ S05.06) hoặc sheet trên S11.04 (vé, không có route). Vai trò: khách đã trả. Mock `#S18.01`, `#S18.01-delivery`, điểm vào `#S05.02-problem`. Trạng thái: Đã có ([#142](https://github.com/thanhngochoang/booking/issues/142)).
+- **Thông tin**: `ScreenCodes.openDispute` (biến thể bàn giao: `ScreenCode(…, label: 'delivery')`), route `/b/:id/dispute` (sheet trên S05.02; `?from=delivery` khi đi từ S05.06) hoặc sheet trên S11.04 (vé, không có route). Vai trò: khách đã trả. Mock `#S18.01`, `#S18.01-delivery`, điểm vào `#S05.02-problem`. Trạng thái: Đã có ([#142](https://github.com/dart-photo/booking/issues/142)).
 - **Mục đích**: Khách báo vấn đề của một buổi chụp hoặc vé có phí trong cửa sổ khiếu nại; tiền của khoản đó dừng chuyển ngay.
 - **Điểm vào → điểm ra**:
   - S05.02: nút chữ đỏ "Báo vấn đề · còn {h} giờ" dưới các nút (kiểu nút huỷ), chỉ cho khách, khi `bookingDisputeClosesAt(booking)` còn trong tương lai.
@@ -42,7 +42,7 @@ Tài liệu chi tiết cho nhóm màn hình S18:
 
 ## S18.02 · Chi tiết khiếu nại
 
-- **Thông tin**: `ScreenCodes.disputeDetail`, route `/disputes/:id` (ngoài tab). Vai trò: khách và bên nhận tiền (thợ ảnh/studio, chủ sự kiện) của khiếu nại (`parties`); staff làm việc qua CLI tới khi có S23.01. Mock `#S18.02`, `#S18.02-thread`, `#S18.02-resolved`, banner `#S05.02-disputed`. Trạng thái: Đã có ([#142](https://github.com/thanhngochoang/booking/issues/142)).
+- **Thông tin**: `ScreenCodes.disputeDetail`, route `/disputes/:id` (ngoài tab). Vai trò: khách và bên nhận tiền (thợ ảnh/studio, chủ sự kiện) của khiếu nại (`parties`); staff làm việc qua CLI tới khi có S23.01. Mock `#S18.02`, `#S18.02-thread`, `#S18.02-resolved`, banner `#S05.02-disputed`. Trạng thái: Đã có ([#142](https://github.com/dart-photo/booking/issues/142)).
 - **Mục đích**: Biết tiền đang ở đâu và khiếu nại tới bước nào, trao đổi ba bên, đọc kết quả bằng số tiền.
 - **Điểm vào → điểm ra**: sau khi gửi S18.01; banner ở S05.02 cho cả hai bên ("Đang khiếu nại" + "Tiền được giữ tới khi có kết quả." / "Khiếu nại đã có kết quả", "Xem khiếu nại"; `EscrowNotice` có `title`, `trailing`, `onTap`, biểu tượng `AppIcons.flag`, dưới thẻ booking); thông báo `dispute_opened`, `dispute_resolved`, `dispute_message`, `support_reply`; hàng "Khiếu nại của bạn" ở S18.03. Ra: Back; khi đã có kết quả, "Liên hệ hỗ trợ" mở `/help/chat`.
 - **Bố cục** (một danh sách cuộn: `SupportThreadView(scrollHeader: true)`, phần đầu là chi tiết, phần dưới là tin nhắn):

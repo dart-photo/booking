@@ -6,7 +6,7 @@ Plan: `docs/superpowers/plans/2026-11-04-s08-day-pricing.md`. Spec: `docs/superp
 
 The unit ran on two repositories, with the same branch name `plan/316-day-pricing` in each:
 
-- **booking-be** [PR #4](https://github.com/thanhngochoang/booking-be/pull/4), merged first. It covers Tasks 1–5: the domain rule, `createBooking` priced by its day, price stats, the Functions adapters, rules, the `holidays` CLI and the seed.
+- **booking-be** [PR #4](https://github.com/dart-photo/booking-be/pull/4), merged first. It covers Tasks 1–5: the domain rule, `createBooking` priced by its day, price stats, the Functions adapters, rules, the `holidays` CLI and the seed.
 - **booking**: this PR. It covers Tasks 6–10: app data, S08.08–S08.10, the S08.01 step 2 editor, and the customer side.
 
 The plan was written before #299 moved the backend. Its `packages/domain/…` and `app_flutter/firebase/…` paths now live in booking-be (`packages/domain`, `firebase/`).

@@ -1,6 +1,6 @@
 # Sổ bàn giao — Chụp ngay: điều phối trên Functions và app thợ ảnh (#140, PR 1)
 
-- **Issue:** [#140](https://github.com/thanhngochoang/booking/issues/140) (PR 1 của 2: Tasks 1–10 của plan này; PR 2 là Tasks 1–7 của plan khách `2026-10-07-s13-instant-customer.md` trên `plan/140-instant-customer`). Tiền là [#202](https://github.com/thanhngochoang/booking/issues/202) (Task 11 của plan này, rồi Task 8 của plan khách).
+- **Issue:** [#140](https://github.com/dart-photo/booking/issues/140) (PR 1 của 2: Tasks 1–10 của plan này; PR 2 là Tasks 1–7 của plan khách `2026-10-07-s13-instant-customer.md` trên `plan/140-instant-customer`). Tiền là [#202](https://github.com/dart-photo/booking/issues/202) (Task 11 của plan này, rồi Task 8 của plan khách).
 - **Plan:** [`../plans/2026-10-07-s13-s14-dispatch-provider.md`](../plans/2026-10-07-s13-s14-dispatch-provider.md) · **Spec:** [`../specs/2026-10-01-instant-booking-design.md`](../specs/2026-10-01-instant-booking-design.md) (hộp "Giai đoạn 1" ở §5, số vị trí ở §9) · **Màn:** [`../specs/screens/instant.md`](../specs/screens/instant.md).
 - **Nhánh:** `plan/140-instant-dispatch`, từ `origin/develop` 6dd67891 + 85dd7f07 (script arm64 mang từ PR #283 đã đóng, chủ dự án 2026-10-22). PR vào `develop`.
 

@@ -603,7 +603,7 @@ Unit prices from `2026-10-07-google-cloud-costs.md`: Firestore upper bound nam5 
   - domain `booking_notifications.test.ts`: `notification content for a booking with pickup contains no pickup text` (render `booking_request` and `booking_accepted` with `renderNotification`; assert the pickup name is absent).
   - if #151 merged: `S27.07 shows add-on names and no add-on price or pickup`.
 - [ ] **Step 3:** Run the affected folders (one command each) → new tests fail.
-- [ ] **Step 4: Implement**; if #151 has not merged, comment on #151 (Decision 18) with `gh issue comment 151 -R thanhngochoang/booking` and ledger it.
+- [ ] **Step 4: Implement**; if #151 has not merged, comment on #151 (Decision 18) with `gh issue comment 151 -R dart-photo/booking` and ledger it.
 - [ ] **Step 5:** `flutter test --no-pub --timeout 60s test/features/booking`, then `test/features/work`; `(cd packages/domain && npm test)`; `flutter analyze` clean.
 - [ ] **Step 6: Commit** `feat(booking): S05.02 add-on block, S06.01 summary line and totals on add-on bookings [#190]`.
 

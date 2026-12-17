@@ -78,86 +78,86 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S01.04 | Đăng ký | `/register` | — | 1 · **đã có** | ✅ đã làm · khớp mock (#149) | S41 |
 | S01.05 | Chọn vai trò | `/onboarding/role` | — | 1 · **đã có** | ✅ đã làm · khớp mock (#149) | S29 |
 | **S02** | **Khám phá & tìm thợ** | | | | | |
-| S02.01 | Trang chủ | `/home` | cả hai | 3 | ✅ đã làm (3b4) · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) · Chụp ngay: [#140](https://github.com/thanhngochoang/booking/issues/140) | S01 |
+| S02.01 | Trang chủ | `/home` | cả hai | 3 | ✅ đã làm (3b4) · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) · Chụp ngay: [#140](https://github.com/dart-photo/booking/issues/140) | S01 |
 | S02.02 | Chi tiết ảnh | `/p/:postId` | cả hai | 3 | ✅ đã làm (3b4) · vuốt trong phạm vi album hoãn (plan C, quyết định 9: S24.01 mở `/p/:id` như Dòng thời gian) | S02 |
-| S02.03 | Khám phá (chưa hỏi vị trí) | `/explore` | cả hai | 3 | ✅ đã làm · khớp mock (mock-parity-1) · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) | S13 |
+| S02.03 | Khám phá (chưa hỏi vị trí) | `/explore` | cả hai | 3 | ✅ đã làm · khớp mock (mock-parity-1) · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) | S13 |
 | S02.04 | Khám phá, đã bật vị trí | `/explore` | cả hai | 3 | ✅ đã làm · khớp mock (mock-parity-1) | S35 |
 | S02.05 | Chọn khu vực thủ công (sheet) | `/explore/area` | cả hai | 3 | ✅ đã làm · khớp mock (mock-parity-1) | S36 |
-| S02.06 | Tìm thợ ảnh | `/action` (khách) | khách | 3 | ✅ đã làm (3b4) · mock thiếu hàng sắp xếp và ghi chú fallback · chip 🍅 90%+ (#130) · Chụp ngay: [#140](https://github.com/thanhngochoang/booking/issues/140) | S04 |
+| S02.06 | Tìm thợ ảnh | `/action` (khách) | khách | 3 | ✅ đã làm (3b4) · mock thiếu hàng sắp xếp và ghi chú fallback · chip 🍅 90%+ (#130) · Chụp ngay: [#140](https://github.com/dart-photo/booking/issues/140) | S04 |
 | S02.07 | Tìm kiếm: ô tìm, nhóm Dịch vụ / Phong cách / Địa điểm / Thợ ảnh, không kết quả có "Xem tất cả thợ ảnh" | `/explore/search` | cả hai | 3 | ⬜ có mock, có plan (#132) | — |
 | **S03** | **Xem hồ sơ nhiếp ảnh gia** | | | | | |
-| S03.01 | Hồ sơ nhiếp ảnh gia | `/u/:uid` | cả hai | 2 | ✅ đã làm · khớp mock: nút lưu & chia sẻ/tuỳ chọn trên ảnh bìa, nút theo dõi xs, bố cục header · loại nhà cung cấp: đã làm (a1) · biến thể NAG và hàng giải thưởng: ✅ đã làm (b1) · bản chưa nhận đơn: ✅ (#133) · % cà chua và tab Đánh giá: ✅ (#130) · [#136](https://github.com/thanhngochoang/booking/issues/136) · giá theo ngày, bảng giá (S03.01-prices): ✅ [#316](https://github.com/thanhngochoang/booking/issues/316) | S03 |
+| S03.01 | Hồ sơ nhiếp ảnh gia | `/u/:uid` | cả hai | 2 | ✅ đã làm · khớp mock: nút lưu & chia sẻ/tuỳ chọn trên ảnh bìa, nút theo dõi xs, bố cục header · loại nhà cung cấp: đã làm (a1) · biến thể NAG và hàng giải thưởng: ✅ đã làm (b1) · bản chưa nhận đơn: ✅ (#133) · % cà chua và tab Đánh giá: ✅ (#130) · [#136](https://github.com/dart-photo/booking/issues/136) · giá theo ngày, bảng giá (S03.01-prices): ✅ [#316](https://github.com/dart-photo/booking/issues/316) | S03 |
 | S03.02 | Huy hiệu | `/u/:uid/badges` | cả hai | 6 | ✅ đã làm (10a) · "Được đánh giá cao" theo % cà chua (#130) | S37 |
 | **S04** | **Đặt lịch** | | | | | |
-| S04.01 | Đặt lịch 1/4 · Gói | `/u/:uid/book` (bước `service`) | khách | 4 | ✅ đã làm (4b) · bước địa điểm chưa có bản đồ · khối dịch vụ đi kèm: [#232](https://github.com/thanhngochoang/booking/pull/232) · giá theo ngày (S04.01-dayprice): ✅ [#316](https://github.com/thanhngochoang/booking/issues/316) | S05 |
-| S04.02 | Đặt lịch 2/4 · Ngày & giờ | bước `datetime` | khách | 4 | ✅ đã làm (4b) · bước địa điểm chưa có bản đồ · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) · giá dưới ngày, ngày lễ (S04.02-dayprice): ✅ [#316](https://github.com/thanhngochoang/booking/issues/316) | S06 |
-| S04.03 | Đặt lịch 4/4 · Xem lại & thanh toán (100%, VietQR/ví; đổi 2026-10-06) | bước `review` (bước 3 Địa điểm dùng chung layout S04.01) | khách | 4 | ✅ thanh toán 100%, VietQR (#129) · bước địa điểm chưa có bản đồ · dòng dịch vụ đi kèm: [#232](https://github.com/thanhngochoang/booking/pull/232) · S30: biến thể vé vào cửa (S04.03-entry) [#223](https://github.com/thanhngochoang/booking/issues/223) · giá theo ngày (S04.03-dayprice): ✅ [#316](https://github.com/thanhngochoang/booking/issues/316) | S07 |
-| S04.04 | Chờ thanh toán | `/b/:id/pay`, `/e/:eventId/pay/:regId` | khách | 4 | ✅ thanh toán 100%, VietQR (#129) · dùng chung mọi chủ thể (PR #200) · S30: vé vào cửa [#223](https://github.com/thanhngochoang/booking/issues/223) | S08 |
+| S04.01 | Đặt lịch 1/4 · Gói | `/u/:uid/book` (bước `service`) | khách | 4 | ✅ đã làm (4b) · bước địa điểm chưa có bản đồ · khối dịch vụ đi kèm: [#232](https://github.com/dart-photo/booking/pull/232) · giá theo ngày (S04.01-dayprice): ✅ [#316](https://github.com/dart-photo/booking/issues/316) | S05 |
+| S04.02 | Đặt lịch 2/4 · Ngày & giờ | bước `datetime` | khách | 4 | ✅ đã làm (4b) · bước địa điểm chưa có bản đồ · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) · giá dưới ngày, ngày lễ (S04.02-dayprice): ✅ [#316](https://github.com/dart-photo/booking/issues/316) | S06 |
+| S04.03 | Đặt lịch 4/4 · Xem lại & thanh toán (100%, VietQR/ví; đổi 2026-10-06) | bước `review` (bước 3 Địa điểm dùng chung layout S04.01) | khách | 4 | ✅ thanh toán 100%, VietQR (#129) · bước địa điểm chưa có bản đồ · dòng dịch vụ đi kèm: [#232](https://github.com/dart-photo/booking/pull/232) · S30: biến thể vé vào cửa (S04.03-entry) [#223](https://github.com/dart-photo/booking/issues/223) · giá theo ngày (S04.03-dayprice): ✅ [#316](https://github.com/dart-photo/booking/issues/316) | S07 |
+| S04.04 | Chờ thanh toán | `/b/:id/pay`, `/e/:eventId/pay/:regId` | khách | 4 | ✅ thanh toán 100%, VietQR (#129) · dùng chung mọi chủ thể (PR #200) · S30: vé vào cửa [#223](https://github.com/dart-photo/booking/issues/223) | S08 |
 | S04.05 | Thêm số điện thoại (sheet) | `/profile/phone?returnTo=…` | khách | 2 | ✅ đã làm · khớp mock (mock-parity-1) | S33 |
-| S04.06 | Đặt lịch 3/4 · Địa điểm (bản đồ nhỏ, ô địa điểm, chip gợi ý); ô **Điểm đón** khi có dịch vụ xe đưa đón | bước `place` | khách | spec 10-08 dịch vụ đi kèm | ✅ bước có sẵn (4b), chưa có bản đồ · ô Điểm đón: [#232](https://github.com/thanhngochoang/booking/pull/232) | — |
+| S04.06 | Đặt lịch 3/4 · Địa điểm (bản đồ nhỏ, ô địa điểm, chip gợi ý); ô **Điểm đón** khi có dịch vụ xe đưa đón | bước `place` | khách | spec 10-08 dịch vụ đi kèm | ✅ bước có sẵn (4b), chưa có bản đồ · ô Điểm đón: [#232](https://github.com/dart-photo/booking/pull/232) | — |
 | **S05** | **Theo dõi buổi chụp (khách)** | | | | | |
 | S05.01 | Danh sách đặt lịch | `/bookings` (khách) | khách | 4 | ✅ đã làm (4c) · Vé sự kiện đã bật (10c) | S14 |
-| S05.02 | Chi tiết booking | `/b/:id` | cả hai | 4 | ✅ đã làm (4c) · Nhắn tin/Đổi lịch/Đánh giá chờ 4d–4e · khối dịch vụ đi kèm: [#232](https://github.com/thanhngochoang/booking/pull/232) · bàn giao: ✅ (#152) · huỷ phần bàn giao: ✅ ([#207](https://github.com/thanhngochoang/booking/issues/207)) · [#136](https://github.com/thanhngochoang/booking/issues/136) · S30: biến thể mã gặp thợ, "Đang chụp" và câu hỏi buổi chụp (S05.02-pass, S05.02-askshot) [#223](https://github.com/thanhngochoang/booking/issues/223) | S09 |
-| S05.03 | Huỷ booking (sheet) | `/b/:id/cancel` | khách | 4 | ✅ đã làm (4c) · ScreenCode ✅ (#152) · S30: công tắc "Giữ vé vào cửa" [#223](https://github.com/thanhngochoang/booking/issues/223) | S10 |
+| S05.02 | Chi tiết booking | `/b/:id` | cả hai | 4 | ✅ đã làm (4c) · Nhắn tin/Đổi lịch/Đánh giá chờ 4d–4e · khối dịch vụ đi kèm: [#232](https://github.com/dart-photo/booking/pull/232) · bàn giao: ✅ (#152) · huỷ phần bàn giao: ✅ ([#207](https://github.com/dart-photo/booking/issues/207)) · [#136](https://github.com/dart-photo/booking/issues/136) · S30: biến thể mã gặp thợ, "Đang chụp" và câu hỏi buổi chụp (S05.02-pass, S05.02-askshot) [#223](https://github.com/dart-photo/booking/issues/223) | S09 |
+| S05.03 | Huỷ booking (sheet) | `/b/:id/cancel` | khách | 4 | ✅ đã làm (4c) · ScreenCode ✅ (#152) · S30: công tắc "Giữ vé vào cửa" [#223](https://github.com/dart-photo/booking/issues/223) | S10 |
 | S05.04 | Liên hệ **sau khi đã đặt** (nút nhỏ bung gọi/Zalo/WhatsApp, không phải sheet) | — (popover, không có route) | cả hai | 2 | ✅ đã làm (`ContactDial`, plan 2b) | S32 |
-| S05.05 | Đánh giá & chia sẻ | `/b/:id/review` | khách | 6 | ✅ đã làm (4e) · cà chua/gạch ✅ (#130) · [#136](https://github.com/thanhngochoang/booking/issues/136) | S12 |
+| S05.05 | Đánh giá & chia sẻ | `/b/:id/review` | khách | 6 | ✅ đã làm (4e) · cà chua/gạch ✅ (#130) · [#136](https://github.com/dart-photo/booking/issues/136) | S12 |
 | S05.06 | Xem bàn giao & duyệt (ảnh mẫu có watermark, link ảnh gốc mở khi đồng ý, 48 giờ kiểm tra) | `/b/:id/delivery` | khách | spec 10-06 bàn giao | ✅ đã làm (#152) | — |
 | S05.07 | Yêu cầu chỉnh sửa (sheet) | — (sheet) | khách | spec 10-06 bàn giao | ✅ đã làm (#152) | — |
-| S05.08 | Huỷ phần bàn giao khi trễ hạn (sheet: hoàn mốc 2, thợ giữ mốc 1) | — (sheet) | khách | spec 10-05 §4.1.5 | ✅ đã làm ([#207](https://github.com/thanhngochoang/booking/issues/207), kế hoạch `2026-10-18-s05-late-delivery-cancel.md`) | — |
+| S05.08 | Huỷ phần bàn giao khi trễ hạn (sheet: hoàn mốc 2, thợ giữ mốc 1) | — (sheet) | khách | spec 10-05 §4.1.5 | ✅ đã làm ([#207](https://github.com/dart-photo/booking/issues/207), kế hoạch `2026-10-18-s05-late-delivery-cancel.md`) | — |
 | **S06** | **Nhận việc (nhiếp ảnh gia)** | | | | | |
-| S06.01 | Công việc | `/bookings` (nhiếp ảnh gia) | NAG | 5 | ✅ đã làm (4c) · nhãn Giao bởi {Studio} (#134, dữ liệu #136) · ẩn Sự kiện của tôi · Chờ bàn giao ✅ (#152) · [#136](https://github.com/thanhngochoang/booking/issues/136) · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) · Live Shutter: [#140](https://github.com/thanhngochoang/booking/issues/140) · S30: biến thể quét mã khách (S06.01-scan) [#223](https://github.com/thanhngochoang/booking/issues/223) | S19 |
+| S06.01 | Công việc | `/bookings` (nhiếp ảnh gia) | NAG | 5 | ✅ đã làm (4c) · nhãn Giao bởi {Studio} (#134, dữ liệu #136) · ẩn Sự kiện của tôi · Chờ bàn giao ✅ (#152) · [#136](https://github.com/dart-photo/booking/issues/136) · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) · Live Shutter: [#140](https://github.com/dart-photo/booking/issues/140) · S30: biến thể quét mã khách (S06.01-scan) [#223](https://github.com/dart-photo/booking/issues/223) | S19 |
 | S06.02 | Empty state Công việc | `/bookings` khi trống | NAG | 1 (đã có dạng chung) | ✅ · biến thể chưa nhận đơn (#134) · nút "Bắt đầu nhận đơn" mở S21.02 (#135 ✅) | S22 |
 | S06.03 | Từ chối yêu cầu (sheet) | `/b/:id/decline` | NAG | 5 | ✅ đã làm (4c) | S23 |
 | S06.04 | Lịch của tôi | `/work/calendar` | NAG | 2 | ✅ đã làm (2d1) | S20 |
 | S06.05 | Thu nhập (đang giữ, chờ chi trả, đã nhận) | `/work/earnings` | NAG | 5 | ✅ (10b, #134) · thuế khấu trừ, chi tự động mỗi ngày · theo mốc ✅ (#152) | S43 |
-| S06.06 | Tài khoản nhận tiền | `/work/earnings/account` | NAG | 5 | ✅ (10b, #134) · tra tên, OTP, 72 giờ (cổng giả) · S30: mở cho chủ sự kiện [#223](https://github.com/thanhngochoang/booking/issues/223) | S44 |
+| S06.06 | Tài khoản nhận tiền | `/work/earnings/account` | NAG | 5 | ✅ (10b, #134) · tra tên, OTP, 72 giờ (cổng giả) · S30: mở cho chủ sự kiện [#223](https://github.com/dart-photo/booking/issues/223) | S44 |
 | S06.07 | Nộp bàn giao (sheet; booking studio: chỉ studio) | — (sheet) | thợ ảnh · studio | spec 10-06 bàn giao | ✅ đã làm (#152) | — |
 | **S07** | **Hội thoại** | | | | | |
 | S07.01 | Hội thoại | `/chat/:chatId` | cả hai | 4d | ✅ đã làm (4d) · ảnh, gửi lại ảnh (#131) | S11 |
 | S07.02 | Danh sách hội thoại | `/chats` | cả hai | 4d | ✅ đã làm (4d) · badge trạng thái thật, hỏi trước đã đóng (#131) | — (mới) |
 | **S08** | **Thiết lập hồ sơ nhiếp ảnh gia** | | | | | |
-| S08.01 | Thiết lập hồ sơ, bước 1–2 (giới thiệu, gói) | `/setup/:step` | NAG | 2 | ✅ đã làm (2d1, a1) · khớp mock (#146) · bước 2 dùng form S08.09, danh sách có dòng giá theo ngày: ✅ [#316](https://github.com/thanhngochoang/booking/issues/316) | S24 |
+| S08.01 | Thiết lập hồ sơ, bước 1–2 (giới thiệu, gói) | `/setup/:step` | NAG | 2 | ✅ đã làm (2d1, a1) · khớp mock (#146) · bước 2 dùng form S08.09, danh sách có dòng giá theo ngày: ✅ [#316](https://github.com/dart-photo/booking/issues/316) | S24 |
 | S08.02 | Kỹ năng, phần 1 (thể loại, mức độ) · bước 3/4 | `/setup/3`, `/profile/skills` | NAG | 2 | ✅ đã làm (2c) · khớp mock (#146) | S38 |
 | S08.03 | Kỹ năng, phần 2 (phong cách, kỹ năng thêm, ngôn ngữ, khách phù hợp) | cùng màn S08.02, cuộn xuống | NAG | 2 | ✅ đã làm (2c) · khớp mock (#146) | S39 |
 | S08.04 | Minh chứng kỹ năng (sheet) | `/profile/skills/evidence?skill=…` | NAG | 2 | ✅ đã làm (2c) · khớp mock (#146) | S40 |
 | S08.05 | Thiết lập hồ sơ, bước 4/4 (khu vực, liên hệ) | `/setup/4` | NAG | 2 | ✅ đã làm · khớp mock, có bản studio (#146) | S34 |
-| S08.06 | Dịch vụ đi kèm: "{n}/10 dịch vụ đang bật", danh sách theo loại, công tắc bật/tắt | `/me/addons` | thợ ảnh · studio | spec 10-08 dịch vụ đi kèm | [#232](https://github.com/thanhngochoang/booking/pull/232) | — |
-| S08.07 | Thêm/sửa dịch vụ đi kèm (sheet) | — (sheet) | thợ ảnh · studio | spec 10-08 dịch vụ đi kèm | [#232](https://github.com/thanhngochoang/booking/pull/232) | — |
-| S08.08 | Gói dịch vụ của tôi: danh sách, dòng giá theo ngày, bật/tắt, sắp xếp; lối vào Giá theo ngày | `/me/packages` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/thanhngochoang/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
-| S08.09 | Thêm/sửa gói: thông tin gói, một ô giá ngày thường, thẻ chuỗi giá của gói | `/me/packages/new`, `/me/packages/:id` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/thanhngochoang/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
-| S08.10 | Giá theo ngày: lịch tháng có ngày âm, chuỗi giá lặp lại (sheet Đặt giá, sửa một ngày, danh sách chuỗi) | `/me/day-pricing`, `/me/day-pricing/rules` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/thanhngochoang/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
-| S08.11 | Hồ sơ đối tác & liên kết (loại dịch vụ, xác minh S21, lối vào dịch vụ & thu nhập, lời mời & thợ đang liên kết) | `/me/partner` | đối tác | spec 12-07 đối tác | ✅ đã làm [be#61](https://github.com/thanhngochoang/booking-be/issues/61) | — |
-| S08.12 | Đối tác liên kết của thợ / studio (danh sách đối tác, trạng thái liên kết, mời đối tác) | `/me/partners` | thợ ảnh · studio | spec 12-07 đối tác | ✅ đã làm [be#61](https://github.com/thanhngochoang/booking-be/issues/61) | — |
+| S08.06 | Dịch vụ đi kèm: "{n}/10 dịch vụ đang bật", danh sách theo loại, công tắc bật/tắt | `/me/addons` | thợ ảnh · studio | spec 10-08 dịch vụ đi kèm | [#232](https://github.com/dart-photo/booking/pull/232) | — |
+| S08.07 | Thêm/sửa dịch vụ đi kèm (sheet) | — (sheet) | thợ ảnh · studio | spec 10-08 dịch vụ đi kèm | [#232](https://github.com/dart-photo/booking/pull/232) | — |
+| S08.08 | Gói dịch vụ của tôi: danh sách, dòng giá theo ngày, bật/tắt, sắp xếp; lối vào Giá theo ngày | `/me/packages` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/dart-photo/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
+| S08.09 | Thêm/sửa gói: thông tin gói, một ô giá ngày thường, thẻ chuỗi giá của gói | `/me/packages/new`, `/me/packages/:id` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/dart-photo/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
+| S08.10 | Giá theo ngày: lịch tháng có ngày âm, chuỗi giá lặp lại (sheet Đặt giá, sửa một ngày, danh sách chuỗi) | `/me/day-pricing`, `/me/day-pricing/rules` | thợ ảnh · studio | spec 11-06 chuỗi giá | ✅ đã làm [#316](https://github.com/dart-photo/booking/issues/316) (làm lại chuỗi giá 2026-11-06) | — |
+| S08.11 | Hồ sơ đối tác & liên kết (loại dịch vụ, xác minh S21, lối vào dịch vụ & thu nhập, lời mời & thợ đang liên kết) | `/me/partner` | đối tác | spec 12-07 đối tác | ✅ đã làm [be#61](https://github.com/dart-photo/booking-be/issues/61) | — |
+| S08.12 | Đối tác liên kết của thợ / studio (danh sách đối tác, trạng thái liên kết, mời đối tác) | `/me/partners` | thợ ảnh · studio | spec 12-07 đối tác | ✅ đã làm [be#61](https://github.com/dart-photo/booking-be/issues/61) | — |
 | **S09** | **Hồ sơ cá nhân & cài đặt** | | | | | |
 | S09.01 | Hồ sơ cá nhân (bài đăng của mình) | `/profile` | cả hai | 1 · **đã có**, làm lại ở 3 | ✅ làm lại theo mock (#148) · lưới bài đăng, chip theo loại | S30 |
-| S09.02 | Cài đặt | `/settings` | cả hai | 1 · **đã có**, thêm kiểu nút, chế độ, đăng xuất | ✅ khớp mock (#148) · dòng "Xác minh & nhận đơn" đã bật (#135; phụ đề "Còn {n} bước", "Đang chờ duyệt", "Đã xác minh", "Chưa được duyệt", "Đã thu hồi") · dòng studio: [#136](https://github.com/thanhngochoang/booking/issues/136) · S30: nhóm "Tổ chức sự kiện" [#223](https://github.com/thanhngochoang/booking/issues/223) | S31 |
+| S09.02 | Cài đặt | `/settings` | cả hai | 1 · **đã có**, thêm kiểu nút, chế độ, đăng xuất | ✅ khớp mock (#148) · dòng "Xác minh & nhận đơn" đã bật (#135; phụ đề "Còn {n} bước", "Đang chờ duyệt", "Đã xác minh", "Chưa được duyệt", "Đã thu hồi") · dòng studio: [#136](https://github.com/dart-photo/booking/issues/136) · S30: nhóm "Tổ chức sự kiện" [#223](https://github.com/dart-photo/booking/issues/223) | S31 |
 | S09.03 | Sửa hồ sơ | `/settings/profile` | cả hai | 1 · **đã có**, thêm ảnh đại diện, số điện thoại và công tắc liên hệ | ✅ đã làm · khớp mock (mock-parity-1) | S42 |
 | **S10** | **Đăng bài** | | | | | |
-| S10.01 | Đăng bài | `/action` (NAG) | NAG | 3 | ✅ đã làm (3c) · khớp mock, ảnh nén theo mục đích (#147) · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) | S21 |
+| S10.01 | Đăng bài | `/action` (NAG) | NAG | 3 | ✅ đã làm (3c) · khớp mock, ảnh nén theo mục đích (#147) · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) | S21 |
 | **S11** | **Tham gia sự kiện** | | | | | |
 | S11.01 | Danh sách sự kiện | `/events` | cả hai | 3b | ✅ đã làm (10c) | S15 |
-| S11.02 | Chi tiết sự kiện | `/e/:eventId` | cả hai | 3b | ✅ đã làm (10c) · S30: biến thể địa điểm đồng ý (S11.02-venue-consent), dòng phí quản lý địa điểm [#223](https://github.com/thanhngochoang/booking/issues/223) | S16 |
-| S11.03 | Đăng ký sự kiện (sheet) | `/e/:eventId/join` | khách | 3b | ✅ đã làm (10c) · thanh toán qua S04.04 (PR #200) · S30: dòng phí quản lý địa điểm [#223](https://github.com/thanhngochoang/booking/issues/223) | S17 |
-| S11.04 | Vé sự kiện | `/bookings?tab=events` | khách | 3b | ✅ đã làm (10c) · thanh toán tiếp qua S04.04 (PR #200) · S30: biến thể vé vào cửa (S11.04-entry) [#223](https://github.com/thanhngochoang/booking/issues/223) | S18 |
+| S11.02 | Chi tiết sự kiện | `/e/:eventId` | cả hai | 3b | ✅ đã làm (10c) · S30: biến thể địa điểm đồng ý (S11.02-venue-consent), dòng phí quản lý địa điểm [#223](https://github.com/dart-photo/booking/issues/223) | S16 |
+| S11.03 | Đăng ký sự kiện (sheet) | `/e/:eventId/join` | khách | 3b | ✅ đã làm (10c) · thanh toán qua S04.04 (PR #200) · S30: dòng phí quản lý địa điểm [#223](https://github.com/dart-photo/booking/issues/223) | S17 |
+| S11.04 | Vé sự kiện | `/bookings?tab=events` | khách | 3b | ✅ đã làm (10c) · thanh toán tiếp qua S04.04 (PR #200) · S30: biến thể vé vào cửa (S11.04-entry) [#223](https://github.com/dart-photo/booking/issues/223) | S18 |
 | S11.05 | Timeline sự kiện (bài theo hashtag) | `/e/:eventId/timeline` (cũng là tab ở S11.02) | cả hai | 3b | ✅ đã làm (10c) | S45 |
 | S11.06 | Nhóm chat sự kiện | `/e/:eventId/chat` | thành viên (người đăng ký, chủ sự kiện, staff) | 3b | ✅ đã làm (10c) | S46 |
 | **S12** | **Tổ chức sự kiện** | | | | | |
-| S12.01 | Tạo sự kiện 1/2 | `/events/new` (bước `info`) | NAG · admin · sales | 3b | ✅ đã làm (10c) · điểm chụp: [#194](https://github.com/thanhngochoang/booking/issues/194) · S30: khối Địa điểm (S12.01-venue) [#223](https://github.com/thanhngochoang/booking/issues/223) | S25 |
+| S12.01 | Tạo sự kiện 1/2 | `/events/new` (bước `info`) | NAG · admin · sales | 3b | ✅ đã làm (10c) · điểm chụp: [#194](https://github.com/dart-photo/booking/issues/194) · S30: khối Địa điểm (S12.01-venue) [#223](https://github.com/dart-photo/booking/issues/223) | S25 |
 | S12.02 | Tạo sự kiện 2/2 | bước `schedule` | NAG · admin · sales | 3b | ✅ đã làm (10c) | S26 |
-| S12.03 | Quản lý sự kiện | `/events/:eventId/manage` | NAG chủ · admin · sales (người tạo) | 3b | ✅ đã làm (10c) · S30: biến thể vé vào cửa (S12.03-entry), dòng trạng thái địa điểm [#223](https://github.com/thanhngochoang/booking/issues/223) | S27 |
+| S12.03 | Quản lý sự kiện | `/events/:eventId/manage` | NAG chủ · admin · sales (người tạo) | 3b | ✅ đã làm (10c) · S30: biến thể vé vào cửa (S12.03-entry), dòng trạng thái địa điểm [#223](https://github.com/dart-photo/booking/issues/223) | S27 |
 | **S13** | **Chụp ngay (khách)** | | | | | |
-| S13.01 | Chụp ngay: gói, kiểu chụp, điểm hẹn, giá; "Xem nhiếp ảnh gia phù hợp" | `/instant` | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S47 |
-| S13.02 | Chụp ngay: vuốt chọn nhiếp ảnh gia (5 thẻ) | `/instant/:id` (`choosing`) | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202) | — (mới) |
-| S13.03 | Đang chờ trả lời (người đã mời, trạng thái từng người) | `/instant/:id` (`searching`) | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S48 |
-| S13.04 | Đã match (chuyển tiếp, cả hai bên) | — (khách: trạng thái của `/instant/:id` trước S13.05; thợ: trên S14.02) | cả hai | I4 · I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | — (mới) |
-| S13.05 | Đã có người nhận / đang đến (bản đồ, ETA) | `/instant/:id` (`assigned`…`arrived`) | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S49 |
-| S13.06 | Đang chụp / chờ xác nhận hoàn thành | `/instant/:id` (`in_progress`) | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S50 |
-| S13.07 | Không tìm được người | `/instant/:id` (`no_match`) | khách | I5 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S51 |
-| S13.08 | Huỷ chụp ngay (sheet) và màn đã đóng | — (sheet trên `/instant/:id` và S14.03; màn đã đóng `/instant/:id`) | cả hai | I4 · I5 | [#140](https://github.com/thanhngochoang/booking/issues/140), [#202](https://github.com/thanhngochoang/booking/issues/202) | S55 |
+| S13.01 | Chụp ngay: gói, kiểu chụp, điểm hẹn, giá; "Xem nhiếp ảnh gia phù hợp" | `/instant` | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S47 |
+| S13.02 | Chụp ngay: vuốt chọn nhiếp ảnh gia (5 thẻ) | `/instant/:id` (`choosing`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202) | — (mới) |
+| S13.03 | Đang chờ trả lời (người đã mời, trạng thái từng người) | `/instant/:id` (`searching`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S48 |
+| S13.04 | Đã match (chuyển tiếp, cả hai bên) | — (khách: trạng thái của `/instant/:id` trước S13.05; thợ: trên S14.02) | cả hai | I4 · I5 | [#140](https://github.com/dart-photo/booking/issues/140) | — (mới) |
+| S13.05 | Đã có người nhận / đang đến (bản đồ, ETA) | `/instant/:id` (`assigned`…`arrived`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S49 |
+| S13.06 | Đang chụp / chờ xác nhận hoàn thành | `/instant/:id` (`in_progress`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S50 |
+| S13.07 | Không tìm được người | `/instant/:id` (`no_match`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S51 |
+| S13.08 | Huỷ chụp ngay (sheet) và màn đã đóng | — (sheet trên `/instant/:id` và S14.03; màn đã đóng `/instant/:id`) | cả hai | I4 · I5 | [#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202) | S55 |
 | **S14** | **Chụp ngay (nhiếp ảnh gia)** | | | | | |
-| S14.01 | Live Shutter (công tắc, bảng giá) | `/work/instant` | NAG | I4 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S52 |
-| S14.02 | Lời mời việc (chồng tới 3 lời mời, đếm ngược 60 giây) | `/work/instant/offer/:offerId` | NAG | I4 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S53 |
-| S14.03 | Đang đến / đã đến / đang chụp | `/work/instant/:id` | NAG | I4 | [#140](https://github.com/thanhngochoang/booking/issues/140) | S54 |
+| S14.01 | Live Shutter (công tắc, bảng giá) | `/work/instant` | NAG | I4 | [#140](https://github.com/dart-photo/booking/issues/140) | S52 |
+| S14.02 | Lời mời việc (chồng tới 3 lời mời, đếm ngược 60 giây) | `/work/instant/offer/:offerId` | NAG | I4 | [#140](https://github.com/dart-photo/booking/issues/140) | S53 |
+| S14.03 | Đang đến / đã đến / đang chụp | `/work/instant/:id` | NAG | I4 | [#140](https://github.com/dart-photo/booking/issues/140) | S54 |
 | **S15** | **Đăng việc (khách)** | | | | | |
 | S15.01 | Đăng việc (2 bước: việc gì; khi nào, ở đâu, ngân sách, ai được báo giá) | `/jobs/new` | khách | D (spec 10-05) | ✅ đã làm (#139) | S56 |
 | S15.02 | Việc của tôi (tab "Việc đăng" của S05.01) / chi tiết việc | `/bookings?tab=jobs`, `/jobs/:id` | khách | D (spec 10-05) | ✅ đã làm (#139) | S57 |
@@ -172,8 +172,8 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S17.02 | Cài đặt thông báo | `/settings/notifications` | cả hai | N | ✅ đã làm (10a) | S64 |
 | S17.03 | Xin quyền thông báo (sheet) | `/notifications/permission` | cả hai | N | ✅ (10a) · thêm sau khi mua vé (#138) | S65 |
 | **S18** | **Khiếu nại & hỗ trợ** | | | | | |
-| S18.01 | Mở khiếu nại (sheet): chọn buổi chụp/vé còn trong cửa sổ khiếu nại, lý do, mô tả, ảnh bằng chứng ≤ 5 | `/b/:id/dispute` (sheet trên S05.02; `?from=delivery` từ S05.06) · sheet trên S11.04 (vé) | khách | mới | [#142](https://github.com/thanhngochoang/booking/issues/142) | — |
-| S18.02 | Chi tiết khiếu nại: trạng thái, tiền đang tạm giữ, trao đổi với hỗ trợ, kết quả (thả / hoàn / chia) | `/disputes/:id` | khách · NAG | mới | [#142](https://github.com/thanhngochoang/booking/issues/142) | — |
+| S18.01 | Mở khiếu nại (sheet): chọn buổi chụp/vé còn trong cửa sổ khiếu nại, lý do, mô tả, ảnh bằng chứng ≤ 5 | `/b/:id/dispute` (sheet trên S05.02; `?from=delivery` từ S05.06) · sheet trên S11.04 (vé) | khách | mới | [#142](https://github.com/dart-photo/booking/issues/142) | — |
+| S18.02 | Chi tiết khiếu nại: trạng thái, tiền đang tạm giữ, trao đổi với hỗ trợ, kết quả (thả / hoàn / chia) | `/disputes/:id` | khách · NAG | mới | [#142](https://github.com/dart-photo/booking/issues/142) | — |
 | S18.03 | Trợ giúp: câu hỏi thường gặp theo chủ đề, "Liên hệ hỗ trợ" (chat với hộp thư hỗ trợ) | `/help`, `/help/chat` | cả hai | mới | ✅ đã làm (#204) | — |
 | **S19** | **Lưu & theo dõi** | | | | | |
 | S19.01 | Đã lưu: SegmentedTabs Bài · Nhiếp ảnh gia, lưới bài đã lưu, danh sách PhotographerCard đã lưu | `/me/saved` | cả hai | mới | ✅ đã làm (#143) | — |
@@ -182,17 +182,17 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | **S20** | **Báo cáo & chặn** | | | | | |
 | S20.01 | Báo cáo (sheet dùng chung cho người dùng, bài, tin nhắn, sự kiện): lý do, mô tả tuỳ chọn, tuỳ chọn chặn luôn | — (sheet) | cả hai | mới | ✅ đã làm (#144) | — |
 | S20.02 | Người đã chặn: danh sách, bỏ chặn | `/settings/blocked` | cả hai | mới | ✅ đã làm (#144) | — |
-| S20.03 | Vi phạm của tôi: vi phạm chia sẻ liên hệ (ảnh), mức phạt đang có hiệu lực, khiếu nại "Ảnh không có thông tin liên hệ" | `/settings/violations` | cả hai | spec 12-01 quét ảnh | ⬜ có mock (`ui-mock.html`, kèm biến thể lỗi tải ảnh S10.01-contact / S10.01-suspended), có plan ([be#84](https://github.com/thanhngochoang/booking-be/issues/84)) | — |
+| S20.03 | Vi phạm của tôi: vi phạm chia sẻ liên hệ (ảnh), mức phạt đang có hiệu lực, khiếu nại "Ảnh không có thông tin liên hệ" | `/settings/violations` | cả hai | spec 12-01 quét ảnh | ⬜ có mock (`ui-mock.html`, kèm biến thể lỗi tải ảnh S10.01-contact / S10.01-suspended), có plan ([be#84](https://github.com/dart-photo/booking-be/issues/84)) | — |
 | **S21** | **Xác minh** | | | | | |
 | S21.01 | Xác minh số điện thoại (OTP) | `/verify/phone` | cả hai | mới | ✅ đã làm (#135) · danh tính/thuế giả lập | — |
 | S21.02 | Bắt đầu nhận đơn: danh sách bước (SĐT, phí xác minh, danh tính, quy định), chờ duyệt, bị từ chối | `/verify/start` | thợ ảnh · studio | spec 10-06 xác minh | ✅ đã làm (#135, phí xác minh #203) · danh tính/thuế giả lập | — |
 | S21.03 | Xác minh danh tính (VNeID / chip CCCD) | `/verify/identity` | thợ ảnh · studio | spec 10-06 xác minh | ✅ đã làm (#135) · danh tính/thuế giả lập | — |
-| S21.04 | Xác minh doanh nghiệp (studio) | `/verify/business` | studio | spec 10-06 xác minh | ✅ đã làm (#135) · danh tính/thuế giả lập · S30: mở cho chủ sự kiện [#223](https://github.com/thanhngochoang/booking/issues/223) | — |
+| S21.04 | Xác minh doanh nghiệp (studio) | `/verify/business` | studio | spec 10-06 xác minh | ✅ đã làm (#135) · danh tính/thuế giả lập · S30: mở cho chủ sự kiện [#223](https://github.com/dart-photo/booking/issues/223) | — |
 | **S22** | **Thanh toán & tài khoản** | | | | | |
-| S22.01 | Lịch sử thanh toán: đã trả, đang giữ (kể cả Chụp ngay chưa tìm được người), hoàn tiền, phương thức, trạng thái từng khoản | `/me/payments` | khách | mới | [#141](https://github.com/thanhngochoang/booking/issues/141) | — |
+| S22.01 | Lịch sử thanh toán: đã trả, đang giữ (kể cả Chụp ngay chưa tìm được người), hoàn tiền, phương thức, trạng thái từng khoản | `/me/payments` | khách | mới | [#141](https://github.com/dart-photo/booking/issues/141) | — |
 | S22.02 | Xoá tài khoản: điều kiện (không còn buổi chụp, vé hay tiền đang giữ), hậu quả, xác nhận | `/settings/delete-account` | cả hai | mới | ✅ đã làm (#205) | — |
 | S22.03 | Quyền riêng tư & dữ liệu: ẩn hồ sơ khỏi gợi ý, tải bản sao dữ liệu | `/settings/privacy` | cả hai | mới | ✅ đã làm (#205) · link tải trong app | — |
-| S22.04 | Tài khoản nhận hoàn (sheet; hoàn VietQR) | — (sheet) | khách | spec 10-06 thanh toán | [#141](https://github.com/thanhngochoang/booking/issues/141) | — |
+| S22.04 | Tài khoản nhận hoàn (sheet; hoàn VietQR) | — (sheet) | khách | spec 10-06 thanh toán | [#141](https://github.com/dart-photo/booking/issues/141) | — |
 | S22.05 | Khôi phục tài khoản (trong 30 ngày sau khi xoá) | — (router guard khi tài khoản chờ xoá) | cả hai | mới | ✅ đã làm (#205) | — |
 | **S23** | **Vận hành nội bộ (staff)** | | | | | |
 | S23.01 | Khiếu nại: hàng đợi và chi tiết (bằng chứng, hai mốc tiền, hội thoại ba bên, thả / hoàn / chia; hoàn từ 10 triệu cần người thứ hai) | `/staff/disputes` (web) | admin · support (quyết định) · finance (xem số tiền) | Phase 1.5 (`screens/staff-disputes-support.md`, #165) | ✅ đã làm (be#42): màn `/staff/disputes` trên dashboard (quyết định thả / hoàn / chia, hoàn từ 10 triệu cần người thứ hai, xem chat booking có audit), Playwright `disputes.spec.ts` · CLI `npm run disputes` không còn là đường chính | — |
@@ -218,7 +218,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S23.21 | Khuyến mãi (promo): soạn, xem trước, gửi thử, gửi (1 promo / người / 7 ngày) | `/staff/promos` (web) | admin · sales | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.22 | Cấu hình: Chụp ngay, kiểm soát tiền, lịch sử phiên bản (trường tiền cần admin thứ hai) | `/staff/config` (web) | admin | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.23 | Chỉ số studio (bộ đếm vi phạm) | `/staff/studios` (web) | admin · support | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
-| S23.24 | Ảnh bị chặn và khiếu nại: hàng đợi khiếu nại và ảnh chưa quét được, xem ảnh và đoạn đã che, Giữ / Huỷ vi phạm | `/staff/image-flags` (web) | admin · support | spec 12-01 quét ảnh | ⬜ có mock (`dashboard-mock.html`), có plan ([be#84](https://github.com/thanhngochoang/booking-be/issues/84)) | — |
+| S23.24 | Ảnh bị chặn và khiếu nại: hàng đợi khiếu nại và ảnh chưa quét được, xem ảnh và đoạn đã che, Giữ / Huỷ vi phạm | `/staff/image-flags` (web) | admin · support | spec 12-01 quét ảnh | ⬜ có mock (`dashboard-mock.html`), có plan ([be#84](https://github.com/dart-photo/booking-be/issues/84)) | — |
 | **S24** | **Portfolio album** | | | | | |
 | S24.01 | Chi tiết album | `/u/:uid/albums/:albumId` | cả hai | C (spec 10-05) | ✅ đã làm (c2) · khớp mock | — |
 | S24.02 | Album của tôi (sắp xếp, "Chưa xếp album") | `/me/albums` | thợ ảnh | C (spec 10-05) | ✅ đã làm (c3) · khớp mock | — |
@@ -229,19 +229,19 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S25.01 | Giải thưởng của tôi (tiến độ lên NAG, trạng thái từng giải) | `/me/awards` | thợ ảnh | B (spec 10-05) | ✅ đã làm (b1) · khớp mock (#145) | — |
 | S25.02 | Thêm / sửa giải thưởng (sheet) | — (sheet) | thợ ảnh | B (spec 10-05) | ✅ đã làm (b1) · có mock | — |
 | **S26** | **Studio và thành viên** | | | | | |
-| S26.01 | Thành viên studio | `/studio/members` | studio | spec 10-06 Studio | [#136](https://github.com/thanhngochoang/booking/issues/136) | — |
-| S26.02 | Mời thợ (sheet) | — (sheet) | studio | spec 10-06 Studio | [#136](https://github.com/thanhngochoang/booking/issues/136) | — |
-| S26.03 | Studio của tôi | `/me/studio` | thợ ảnh | spec 10-06 Studio | [#136](https://github.com/thanhngochoang/booking/issues/136) | — |
-| S26.04 | Giao thợ (sheet) | — (sheet) | studio | spec 10-06 Studio | [#136](https://github.com/thanhngochoang/booking/issues/136) | — |
-| S26.05 | Xin đổi thợ (sheet) | — (sheet) | khách | spec 10-06 Studio | [#136](https://github.com/thanhngochoang/booking/issues/136) | — |
+| S26.01 | Thành viên studio | `/studio/members` | studio | spec 10-06 Studio | [#136](https://github.com/dart-photo/booking/issues/136) | — |
+| S26.02 | Mời thợ (sheet) | — (sheet) | studio | spec 10-06 Studio | [#136](https://github.com/dart-photo/booking/issues/136) | — |
+| S26.03 | Studio của tôi | `/me/studio` | thợ ảnh | spec 10-06 Studio | [#136](https://github.com/dart-photo/booking/issues/136) | — |
+| S26.04 | Giao thợ (sheet) | — (sheet) | studio | spec 10-06 Studio | [#136](https://github.com/dart-photo/booking/issues/136) | — |
+| S26.05 | Xin đổi thợ (sheet) | — (sheet) | khách | spec 10-06 Studio | [#136](https://github.com/dart-photo/booking/issues/136) | — |
 | **S27** | **Studio tuyển thợ** | | | | | |
-| S27.01 | Tin tuyển: danh sách, lọc khu vực / thể loại / loại (tab "Tuyển thợ" trong S06.01) | `/recruit` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.02 | Chi tiết tin tuyển | `/recruit/:postId` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.03 | Ứng tuyển (sheet) | — (sheet) | thợ ảnh | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.04 | Đăng / sửa tin (studio) | `/studio/recruit/new` | studio | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.05 | Tin của studio và ứng viên | `/studio/recruit` | studio | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.06 | Cộng tác (studio và thợ) | `/collab` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
-| S27.07 | Nhận việc cộng tác (sheet) | — (sheet) | thợ ảnh | spec 10-07 tuyển thợ | [#151](https://github.com/thanhngochoang/booking/issues/151) | — |
+| S27.01 | Tin tuyển: danh sách, lọc khu vực / thể loại / loại (tab "Tuyển thợ" trong S06.01) | `/recruit` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.02 | Chi tiết tin tuyển | `/recruit/:postId` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.03 | Ứng tuyển (sheet) | — (sheet) | thợ ảnh | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.04 | Đăng / sửa tin (studio) | `/studio/recruit/new` | studio | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.05 | Tin của studio và ứng viên | `/studio/recruit` | studio | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.06 | Cộng tác (studio và thợ) | `/collab` | thợ ảnh · studio | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
+| S27.07 | Nhận việc cộng tác (sheet) | — (sheet) | thợ ảnh | spec 10-07 tuyển thợ | [#151](https://github.com/dart-photo/booking/issues/151) | — |
 | **S28** | **Studio trên web** (dashboard Phase 1.5, chỉ chủ studio) | | | | | |
 | S28.01 | Tổng quan studio: chờ giao thợ, khách xin đổi thợ, cần bàn giao, buổi chụp hôm nay | `/studio` (web) | chủ studio | Phase 1.5 (`screens/studio-web-operations.md`, #167) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#167) | — |
 | S28.02 | Lịch tuần theo thành viên (hàng "Chưa giao thợ", cộng tác viên) | `/studio/calendar` (web) | chủ studio | Phase 1.5 (`screens/studio-web-operations.md`, #167) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#167) | — |
@@ -254,27 +254,27 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S28.09 | Đánh giá của studio (chỉ xem) | `/studio/reviews` (web) | chủ studio | Phase 1.5 (`screens/studio-web-business.md`, #169) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#169) | — |
 | S28.10 | Tin nhắn: hỏi trước và hội thoại booking, chữ và ảnh | `/studio/messages` (web) | chủ studio | Phase 1.5 (`screens/studio-web-business.md`, #169) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#169) | — |
 | **S29** | **Điểm chụp đang hot** | | | | | |
-| S29.01 | Điểm chụp: danh sách, lọc khu vực / "Đang vào mùa" / "Cuối tuần này có thợ" (+ khu ở S02.01, lưới tab Địa điểm ở S02.03) | `/spots` | khách · thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) | — |
-| S29.02 | Trang điểm chụp: mô tả, mẹo, bản đồ (khối chỗ đứng chụp: S29.02-viewpoints, #362); thợ nhận chụp theo ngày; gói chia suất; sự kiện; ảnh (trống ngày, ngoài mùa) | `/spots/:spotId` | khách · thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) · S30: vào cửa (S29.02-entry) [#223](https://github.com/thanhngochoang/booking/issues/223) | — |
-| S29.03 | Lịch tại điểm của tôi | `/me/spot-schedules` | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) | — |
-| S29.04 | Thêm / sửa lịch tại điểm | `/me/spot-schedules/new`, `/me/spot-schedules/:id/edit` | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) · S30: ghi chú vé vào cửa [#223](https://github.com/thanhngochoang/booking/issues/223) | — |
-| S29.05 | Gói chia suất (sheet) | — (sheet) | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) | — |
-| S29.06 | Chọn suất (sheet, phía khách) | — (sheet) | khách | spec 10-08 điểm chụp | [#194](https://github.com/thanhngochoang/booking/issues/194) | — |
-| S29.07 | Bản đồ chỗ đứng chụp: khu, độ cao hoặc tầng (biến thể nội bộ cho creator/admin: S29.07-internal) | `/spots/:spotId/map` | khách · thợ ảnh · studio · creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/thanhngochoang/booking/issues/362) | — |
-| S29.08 | Chỗ đứng chụp (sheet) và đường đi có mặt cắt độ cao (S29.08-route) | — (sheet), `/spots/:spotId/map?vp=:id` | khách · thợ ảnh · studio | spec 12-01 chỗ đứng chụp | [#362](https://github.com/thanhngochoang/booking/issues/362) | — |
-| S29.09 | Thêm / sửa chỗ đứng: vị trí GPS, ảnh, mô tả (nội bộ) | `/internal/viewpoints/new`, `/internal/viewpoints/:id/edit` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/thanhngochoang/booking/issues/362) | — |
-| S29.10 | Chỗ đứng của tôi · Chờ duyệt (nội bộ) | `/internal/viewpoints` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/thanhngochoang/booking/issues/362) | — |
-| S29.11 | Duyệt chỗ đứng, từ chối kèm lý do (nội bộ) | `/internal/viewpoints/:id/review` | admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/thanhngochoang/booking/issues/362) | — |
-| S29.12 | Dòng thời gian check-in của tôi: danh sách và bản đồ, công tắc cho người khác xem (xem người khác: `/users/:uid/checkins`) | `/me/checkins` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/thanhngochoang/booking-be/issues/64) | — |
-| S29.13 | Bản đồ mật độ check-in trên S29.01 (dải Danh sách / Bản đồ, lớp nhiệt, ghim điểm từ zoom 15) | `/spots?view=map` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/thanhngochoang/booking-be/issues/64) | — |
+| S29.01 | Điểm chụp: danh sách, lọc khu vực / "Đang vào mùa" / "Cuối tuần này có thợ" (+ khu ở S02.01, lưới tab Địa điểm ở S02.03) | `/spots` | khách · thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
+| S29.02 | Trang điểm chụp: mô tả, mẹo, bản đồ (khối chỗ đứng chụp: S29.02-viewpoints, #362); thợ nhận chụp theo ngày; gói chia suất; sự kiện; ảnh (trống ngày, ngoài mùa) | `/spots/:spotId` | khách · thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) · S30: vào cửa (S29.02-entry) [#223](https://github.com/dart-photo/booking/issues/223) | — |
+| S29.03 | Lịch tại điểm của tôi | `/me/spot-schedules` | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
+| S29.04 | Thêm / sửa lịch tại điểm | `/me/spot-schedules/new`, `/me/spot-schedules/:id/edit` | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) · S30: ghi chú vé vào cửa [#223](https://github.com/dart-photo/booking/issues/223) | — |
+| S29.05 | Gói chia suất (sheet) | — (sheet) | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
+| S29.06 | Chọn suất (sheet, phía khách) | — (sheet) | khách | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
+| S29.07 | Bản đồ chỗ đứng chụp: khu, độ cao hoặc tầng (biến thể nội bộ cho creator/admin: S29.07-internal) | `/spots/:spotId/map` | khách · thợ ảnh · studio · creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.08 | Chỗ đứng chụp (sheet) và đường đi có mặt cắt độ cao (S29.08-route) | — (sheet), `/spots/:spotId/map?vp=:id` | khách · thợ ảnh · studio | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.09 | Thêm / sửa chỗ đứng: vị trí GPS, ảnh, mô tả (nội bộ) | `/internal/viewpoints/new`, `/internal/viewpoints/:id/edit` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.10 | Chỗ đứng của tôi · Chờ duyệt (nội bộ) | `/internal/viewpoints` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.11 | Duyệt chỗ đứng, từ chối kèm lý do (nội bộ) | `/internal/viewpoints/:id/review` | admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.12 | Dòng thời gian check-in của tôi: danh sách và bản đồ, công tắc cho người khác xem (xem người khác: `/users/:uid/checkins`) | `/me/checkins` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/dart-photo/booking-be/issues/64) | — |
+| S29.13 | Bản đồ mật độ check-in trên S29.01 (dải Danh sách / Bản đồ, lớp nhiệt, ghim điểm từ zoom 15) | `/spots?view=map` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/dart-photo/booking-be/issues/64) | — |
 | **S30** | **Chủ sự kiện & vé vào cửa** | | | | | |
-| S30.01 | Trở thành chủ sự kiện | `/organizer/apply` | mọi người dùng | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.02 | Nhận quản lý điểm chụp (minh chứng, staff duyệt) | `/organizer/spots/claim` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.03 | Quản lý điểm: thông tin vào cửa, giờ mở cửa, thợ tại điểm | `/organizer/spots/:spotId` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.04 | Tạo / sửa vé vào cửa: loại vé, khoảng ngày, ngày nghỉ, sức chứa/ngày | `/organizer/entry/new`, `/organizer/entry/:eventId/edit` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.05 | Mua vé vào cửa: ngày và số lượng theo loại | `/spots/:spotId/tickets` | khách | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.06 | Nhân viên soát vé | `/organizer/gate-staff` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
-| S30.07 | Quét mã: soát vé ở cổng, thợ gặp khách ("Đang chụp") | `/scan` | chủ sự kiện · nhân viên soát vé · thợ ảnh · studio | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/thanhngochoang/booking/issues/223) (PR #314) | — |
+| S30.01 | Trở thành chủ sự kiện | `/organizer/apply` | mọi người dùng | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.02 | Nhận quản lý điểm chụp (minh chứng, staff duyệt) | `/organizer/spots/claim` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.03 | Quản lý điểm: thông tin vào cửa, giờ mở cửa, thợ tại điểm | `/organizer/spots/:spotId` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.04 | Tạo / sửa vé vào cửa: loại vé, khoảng ngày, ngày nghỉ, sức chứa/ngày | `/organizer/entry/new`, `/organizer/entry/:eventId/edit` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.05 | Mua vé vào cửa: ngày và số lượng theo loại | `/spots/:spotId/tickets` | khách | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.06 | Nhân viên soát vé | `/organizer/gate-staff` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
+| S30.07 | Quét mã: soát vé ở cổng, thợ gặp khách ("Đang chụp") | `/scan` | chủ sự kiện · nhân viên soát vé · thợ ảnh · studio | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
 
 Use case S15, S16 (**Đăng việc**), S24 (**Portfolio album**) và S25 (**Giải thưởng & hạng NAG**) có mock và đặc tả ở [`2026-10-05-provider-types-portfolio-jobs-design.md`](2026-10-05-provider-types-portfolio-jobs-design.md) (mục 3j); từ ngày đó cột "Vai trò" ghi "thợ ảnh" cho vai `photographer`, còn "NAG" chỉ hạng Nhiếp ảnh gia (các dòng cũ ghi "NAG" hiểu là "thợ ảnh"); S18–S23 bổ sung ngày 2026-10-02 (mục 3i), chưa có mock; S17 thuộc Thông báo (mục 3h). S13 và S14 là Chụp ngay, đặc tả ở [`2026-10-01-instant-booking-design.md`](2026-10-01-instant-booking-design.md) (sub‑project I1–I6; giai đoạn 1 chạy trên Functions + Firestore, hộp ở mục 5 của spec đó); từng màn của cả hai phía (S14.01–S14.03, thẻ ở S06.01; S13.01–S13.08, lối vào ở S02.01 và S02.06; S13.04 và S13.08 có cả hai phía) ở [`screens/instant.md`](screens/instant.md). Cả hai phía thuộc #140 (PR 1 điều phối và app thợ, PR 2 app khách); tiền ở #202.
 

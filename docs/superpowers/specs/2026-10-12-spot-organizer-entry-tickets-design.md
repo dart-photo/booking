@@ -1,6 +1,6 @@
 # Chủ sự kiện & vé vào cửa (S30)
 
-Ngày: 2026-10-12 · Trạng thái: thiết kế đã chốt với chủ dự án (brainstorm 2026-10-12); đang làm (#223), PR: [#223](https://github.com/thanhngochoang/booking/issues/223) · Issue: #223 · Dựa trên: `2026-10-08-trending-spots-design.md` (S29, điểm chụp), spec chính `2026-10-01-remaining-screens.md` §3 (sự kiện S11–S12, vé có QR, `checkInRegistration`), `2026-10-06-payments-payouts-design.md` (trả 100% trước, giữ, chi theo mốc, hoa hồng M7), `2026-10-06-identity-verification-design.md` (S21.04 xác minh doanh nghiệp), `2026-10-05-provider-types-portfolio-jobs-design.md` (trạng thái `shot`, mốc 1), `2026-10-06-studio-members-design.md` (thợ được giao).
+Ngày: 2026-10-12 · Trạng thái: thiết kế đã chốt với chủ dự án (brainstorm 2026-10-12); đang làm (#223), PR: [#223](https://github.com/dart-photo/booking/issues/223) · Issue: #223 · Dựa trên: `2026-10-08-trending-spots-design.md` (S29, điểm chụp), spec chính `2026-10-01-remaining-screens.md` §3 (sự kiện S11–S12, vé có QR, `checkInRegistration`), `2026-10-06-payments-payouts-design.md` (trả 100% trước, giữ, chi theo mốc, hoa hồng M7), `2026-10-06-identity-verification-design.md` (S21.04 xác minh doanh nghiệp), `2026-10-05-provider-types-portfolio-jobs-design.md` (trạng thái `shot`, mốc 1), `2026-10-06-studio-members-design.md` (thợ được giao).
 
 ## 1. Mục tiêu
 

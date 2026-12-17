@@ -1,6 +1,6 @@
 # Quét thông tin liên hệ trong ảnh và thang phạt vi phạm (S20.03, S23.24)
 
-Ngày: 2026-12-01 · Trạng thái: chủ dự án đã duyệt thiết kế trong trò chuyện (2026-12-01) · Issue: [booking-be#84](https://github.com/thanhngochoang/booking-be/issues/84) · Dựa trên:
+Ngày: 2026-12-01 · Trạng thái: chủ dự án đã duyệt thiết kế trong trò chuyện (2026-12-01) · Issue: [booking-be#84](https://github.com/dart-photo/booking-be/issues/84) · Dựa trên:
 - `2026-11-20-phase2-backend-api-design.md` (§6.7 job, §6.8 ảnh, §6.9 thông báo);
 - `2026-12-01-cloudflare-edge-r2-design.md` (R2 cho ảnh công khai, be#75);
 - `packages/domain/src/contact_filter.ts` (`findContactLeak`);

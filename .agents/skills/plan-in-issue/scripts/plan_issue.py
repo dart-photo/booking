@@ -17,10 +17,10 @@ Usage:
   plan_issue.py publish <issue> <plan.md> [--draft]   post or update the plan; plan-ready unless --draft
   plan_issue.py fetch <issue> [--out FILE]            print the plan (or write it outside the repo)
 
-<issue> is N (the repository in PROJECT_REPO, default thanhngochoang/booking), be#N or
-booking-be#N (thanhngochoang/booking-be), booking#N (thanhngochoang/booking); #N also works.
+<issue> is N (the repository in PROJECT_REPO, default dart-photo/booking), be#N or
+booking-be#N (dart-photo/booking-be), booking#N (dart-photo/booking); #N also works.
 
-Env: PROJECT_REPO (default thanhngochoang/booking). `gh` must be logged in; inside the
+Env: PROJECT_REPO (default dart-photo/booking). `gh` must be logged in; inside the
 Claude sandbox gh cannot read the keychain, so run this script with the sandbox off.
 """
 import argparse
@@ -30,9 +30,9 @@ import re
 import subprocess
 import sys
 
-REPO = os.environ.get("PROJECT_REPO", "thanhngochoang/booking")
-APP_REPO = "thanhngochoang/booking"
-BE_REPO = "thanhngochoang/booking-be"
+REPO = os.environ.get("PROJECT_REPO", "dart-photo/booking")
+APP_REPO = "dart-photo/booking"
+BE_REPO = "dart-photo/booking-be"
 ISSUE = re.compile(r"^(?:(booking-be|booking|be)?#)?(\d+)$")
 LIMIT = 60_000  # GitHub's hard limit is 65,536; leave room for the marker line
 BEGIN, END = "<!-- plan:begin -->", "<!-- plan:end -->"

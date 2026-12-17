@@ -197,7 +197,7 @@ Use case rules:
 - [ ] `rules-test/rules.test.mjs` S08 block rewritten: signed-in read of `price_rules` succeeds, unauthenticated fails; owner create/update/delete fail; another user fails; a service with `dayPrices` or `specialPrice` fails, with only `price` succeeds; `holidays/2026` and `special_days` reads fail; a photographer cannot write `hasDayPricing`. Do not run (CI runs it).
 - [ ] Commit `feat(rules): price_rules server-only, packages keep only price [#316]`.
 
-**Finish booking-be:** push the branch, open the PR `feat(pricing): price series with lunar calendar in domain, functions and rules [#316]` with body `thanhngochoang/booking#316` and the usual headings. The app PR waits for it.
+**Finish booking-be:** push the branch, open the PR `feat(pricing): price series with lunar calendar in domain, functions and rules [#316]` with body `dart-photo/booking#316` and the usual headings. The app PR waits for it.
 
 ---
 

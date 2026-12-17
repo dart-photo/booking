@@ -8,8 +8,8 @@ on the board. A unit is runnable when its issue is open, its Status is Todo, it
 carries the label `plan-ready`, and no issue it is "blocked by" (in either
 repository) is still open.
 
-Two repositories: app units have their issue in thanhngochoang/booking, backend
-units (Phase 2) in thanhngochoang/booking-be. An issue reference <issue> is
+Two repositories: app units have their issue in dart-photo/booking, backend
+units (Phase 2) in dart-photo/booking-be. An issue reference <issue> is
 `N` (booking, the old form), `be#N` (booking-be), or the long forms `booking#N`
 and `booking-be#N`; output prints `#339` / `be#42`. (Shells treat a word that
 starts with # as a comment: write 339, be#42 or '#339'.) Everything that hits an
@@ -60,8 +60,8 @@ REMOTE = os.environ.get("BOARD_REMOTE", "origin")
 BASE = os.environ.get("BOARD_BASE", "develop")
 OWNER = os.environ.get("PROJECT_OWNER", "thanhngochoang")
 NUMBER = int(os.environ.get("PROJECT_NUMBER", "4"))
-REPO = os.environ.get("PROJECT_REPO", "thanhngochoang/booking")
-BE_REPO = "thanhngochoang/booking-be"
+REPO = os.environ.get("PROJECT_REPO", "dart-photo/booking")
+BE_REPO = "dart-photo/booking-be"
 READY = "plan-ready"
 MARK = "<!-- run-next-plan "
 ACTIVE = ("In Progress", "In Review")
