@@ -8046,6 +8046,163 @@ paths:
                 $ref: "#/components/schemas/SpotViewpoints"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/accounts/find:
+    post:
+      operationId: findAccountForStaff
+      summary: Find one account to moderate by e-mail or uid (staff, `account.suspend`)
+      description: |
+        S23.16 "Khoá tài khoản…" (T0-19). Exactly one of `email` (exact, trimmed, any case; looked up in Firebase
+        Auth) or `uid`. The account must have an app profile, otherwise 404. `moderation` is the current record, or
+        the active default for an account never moderated. A lookup: no audit row. POST so the e-mail stays out of
+        URLs and access logs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FindAccountForStaffRequest"
+      responses:
+        "200":
+          description: The account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoundAccount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/accounts/{uid}/ban:
+    parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: banAccount
+      summary: Ban an account, or ask a second person when it is exposed (staff, `account.ban`)
+      description: |
+        S23.16 (D1, D3, D4). An account with unfinished bookings, held money or open payouts opens an `account_ban`
+        request (`awaiting_second_approval`; another admin or support approves it through `decideStaffApproval`, which
+        bans the account and puts its `pending` and `needs_approval` payouts `on_hold` with `holdReason
+        account_banned`). Otherwise the ban applies at once (`banned`). Bookings are never cancelled. An account already
+        banned is `conflict`; a ban already waiting for approval is `approval_pending`. Staff accounts are protected as
+        in `suspendAccount` (`staff_forbidden`, `conflict` with `details.reason = self`, `last_admin`), checked before a
+        request opens and again when it is approved (the account may have become staff meanwhile: a support approver
+        then gets 403 `staff_forbidden`).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BanAccountRequest"
+      responses:
+        "200":
+          description: Banned, or waiting for a second person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BanAccountResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/accounts/{uid}/lift:
+    parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: liftSuspension
+      summary: Lift a suspension or a ban (staff, `account.unsuspend`)
+      description: |
+        S23.16. The account is active again: Firebase Auth is enabled after commit and a provider takes orders again.
+        Payouts held by a ban stay held (finance resumes them at S23.02). An account that is not suspended or banned
+        is `conflict`. One `account.unsuspend` audit row.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiftSuspensionRequest"
+      responses:
+        "200":
+          description: The account's moderation record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffModerationChange"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/accounts/{uid}/suspend:
+    parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: suspendAccount
+      summary: Suspend an account for 7 or 30 days, or extend its suspension (staff, `account.suspend`)
+      description: |
+        S23.16 (staff-moderation.md §3, D1, D3). The account may not use the API until `until` (403
+        `account_suspended`), Firebase Auth is disabled and its sessions revoked after commit (and enabled again at
+        `until`), and a provider leaves Tìm thợ and stops taking orders. A suspended account is extended to the later
+        `until` (a shorter level never shortens it). A banned account is `conflict`. Payouts are not touched (D4).
+        One `account.suspend` audit row. Staff accounts are protected (final review I1): an account with a staff role
+        can be suspended by an admin only (403 `staff_forbidden` for anyone else); nobody suspends their own account
+        (409 `conflict`, `details.reason = self`); an admin can be suspended only while another active admin remains
+        besides the caller (409 `last_admin`, `details.reason = last_admin`).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendAccountRequest"
+      responses:
+        "200":
+          description: The account's moderation record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffModerationChange"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/approvals:
     get:
       operationId: listStaffApprovals
@@ -8491,6 +8648,44 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
   /v1/staff/content/spots:
+    get:
+      operationId: staffListSpots
+      summary: Every spot of any status for the dashboard catalogue, by name (staff, `spot.manage`, be#113)
+      parameters:
+        - name: state
+          in: query
+          required: false
+          description: visible = active and not hidden; hidden = active and hidden; archived; default all
+          schema:
+            $ref: "#/components/schemas/StaffSpotState"
+        - name: area
+          in: query
+          required: false
+          description: An area code (hcm, hn, ...)
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          description: Substring of name or city, accents and case folded
+          schema:
+            type: string
+            maxLength: 100
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of spots (limit default and maximum 500); `next` is the last id when more follow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
     post:
       operationId: staffAddSpot
       summary: Add a spot (staff, `spot.manage`)
@@ -8520,6 +8715,22 @@ paths:
         required: true
         schema:
           $ref: "#/components/schemas/Id"
+    get:
+      operationId: staffGetSpot
+      summary: One spot of any status (staff, `spot.manage`, be#113)
+      responses:
+        "200":
+          description: The spot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Spot"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
     patch:
       operationId: staffEditSpot
       summary: Edit a spot's identity, copy and cover (staff, `spot.manage`); manager, access, flags and stats stay
@@ -9261,6 +9472,270 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/staff/recruit-flags/poaching:
+    get:
+      operationId: listStaffPoachingFlags
+      summary: Poaching signals nobody has marked seen (staff, `recruit_flag.view`)
+      description: |
+        S23.17 tab "Lôi kéo thợ" (§4). `staff_flags` of kind `collab_poaching` not reviewed yet, the oldest first
+        (keyset on time and id). `privateBookingCount` counts the photographer's own bookings with the customer created
+        since the earliest acceptance of the flag's collab jobs. Record only: no penalty follows (use S23.16).
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of poaching flags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffPoachingPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/recruit-flags/poaching/{flagId}:
+    parameters:
+      - name: flagId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffPoachingFlag
+      summary: One poaching flag with its collab jobs and the private bookings since (staff, `recruit_flag.view`)
+      description: |
+        Also a flag already reviewed (its `reviewedBy`, `reviewedAt` and `reviewNote` are set). `privateBookings` are
+        the photographer's own bookings with the customer since the earliest collab job's acceptance, newest first
+        (at most 50).
+      responses:
+        "200":
+          description: The flag
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffPoachingDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/recruit-flags/poaching/{flagId}/review:
+    parameters:
+      - name: flagId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: reviewStaffFlag
+      summary: Mark a poaching flag seen, with a note (staff, `recruit_flag.decide`)
+      description: |
+        S23.17 "Đánh dấu đã xem…" (§4, §5). Sets `reviewedBy`, `reviewedAt` and `reviewNote` once; the flag leaves the
+        tab. A flag already reviewed is `conflict`. One `recruit_flag.review` audit row (entity `staff_flag`).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffNoteRequest"
+      responses:
+        "200":
+          description: The review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffFlagReviewResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/recruit-flags/unpaid:
+    get:
+      operationId: listStaffUnpaidFlags
+      summary: Studios with unpaid-collaborator flags (staff, `recruit_flag.view`)
+      description: |
+        S23.17 tab "Chưa trả công" (staff-moderation.md §4). Studios with a flag raised in the last 90 days, or still
+        blocked from recruiting (a block outlives its removed flags, so it can be lifted here). `flagCount` counts the
+        flags of the 90-day window; `latestFlagAt` is the newest of them (null when none is left). The latest flag
+        first, then the studio id; `after` is the opaque `next` of the previous page.
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of studios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUnpaidStudioPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/recruit-flags/unpaid/{studioId}:
+    parameters:
+      - name: studioId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffUnpaidFlags
+      summary: One studio's unpaid flags with their collab jobs (staff, `recruit_flag.view`)
+      description: |
+        Each live flag of the 90-day window, newest first (T0-17): its id `<bookingId>~<collaboratorId>~overdue|dispute`,
+        the collab job (collaborator, fee, shoot day, pay status and due date), why it was raised (`overdue`: still
+        due 7 days after the due date; `disputed`: the collaborator disputed the pay) and when. `chatId` is the
+        studio–collaborator chat when it exists (read it with `getRecruitFlagChat`). A studio without recruit counters
+        is 404.
+      responses:
+        "200":
+          description: The studio and its flags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUnpaidStudioDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/recruit-flags/unpaid/{studioId}/chats/{chatId}:
+    parameters:
+      - name: studioId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+      - name: chatId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getRecruitFlagChat
+      summary: Read the collab chat behind an unpaid flag, newest first (staff, `recruit_flag.view`)
+      description: |
+        Read-only, like D5. Only the collab chat of this studio with a collaborator one of whose collab jobs was
+        flagged: a chat of another kind is `invalid_argument`; another studio's collab chat, a pair with no flagged
+        job or an unknown chat is 404. Messages deleted by their sender are skipped; at most `limit` per page (keyset
+        on time and id). Each call writes one `recruit_flag.chat_view` audit row (entity `chat`) whose `diff` holds the
+        studio, collaborator and message ids only, never message text.
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of messages, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffRecruitFlagChat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/recruit-flags/unpaid/{studioId}/flags/{flagId}/remove:
+    parameters:
+      - name: studioId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+      - name: flagId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/StaffUnpaidFlagId"
+    post:
+      operationId: removeUnpaidFlag
+      summary: Remove one wrong unpaid flag (staff, `recruit_flag.decide`)
+      description: |
+        S23.17 "Xoá cờ…" (§4, §5). Drops this one flag from the studio's 90-day count; the collab job keeps its flag
+        stamp, so the sweep never raises it again. A running recruit block stays (lift it with `liftRecruitBlock`).
+        A flag that is not live on this studio (unknown, another studio's, already removed or past 90 days) is 404.
+        One `recruit_flag.remove` audit row (entity `unpaid_flag`, the flag id).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffNoteRequest"
+      responses:
+        "200":
+          description: The studio's count after the removal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUnpaidFlagRemoval"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/recruit-flags/unpaid/{studioId}/lift-block:
+    parameters:
+      - name: studioId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: liftRecruitBlock
+      summary: Lift a studio's recruit block, keeping its flags (staff, `recruit_flag.decide`)
+      description: |
+        S23.17 "Gỡ khoá đăng tin…" (§4, §5). Clears `recruitBlockedUntil`: the studio may post, invite and assign
+        collaborators at once. Every flag stays (a later flag can block again). A studio not blocked now is
+        `conflict`; one without recruit counters 404. One `recruit_flag.lift_block` audit row (entity `studio`).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffNoteRequest"
+      responses:
+        "200":
+          description: The studio, no longer blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffRecruitBlockLift"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/refunds:
     get:
       operationId: listStaffRefunds
@@ -9390,6 +9865,153 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/RetryRefundResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/reports:
+    get:
+      operationId: listStaffReports
+      summary: The report queue, one row per reported content (staff, `report.view`)
+      description: |
+        S23.05 (staff-moderation.md §2.2). Reports are grouped by content (`targetKey`). Tab `open` (default):
+        priority groups (3+ distinct reporters, or any `scam`) open more than 24 h first, then the other priority
+        groups, then the rest, each band by the longest wait (`openSince`, the oldest open report). Tab `handled`:
+        groups decided in the last 30 days, the newest decision first. `overdue` is a priority group open more than
+        24 h or any other open more than 72 h. `after` is the opaque `next` of the previous page; later pages rank
+        with the first page's instant, so a group never moves between pages.
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffReportTab"
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffReportTargetType"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of report groups
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffReportPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/reports/{targetKey}:
+    parameters:
+      - name: targetKey
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/StaffReportTargetKey"
+    get:
+      operationId: getStaffReport
+      summary: One report group with the content now, its owner and every report (staff, `report.view`)
+      description: |
+        `group.snapshot` is the first report's snapshot (what was reported); `current` is the content now, or
+        `deleted: true` once it is gone (deleted by its owner, or taken down: a taken-down message disappears).
+        `owner` is null when the reports name no owner or the account is gone. Reporter rows carry no staff
+        identity; the group's last decision is in `group` (`decidedBy`, `decidedAt`, `staffNote`). A reporter whose
+        account is younger than 7 days has `newAccount: true`.
+      responses:
+        "200":
+          description: The report group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffReportDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/reports/{targetKey}/context:
+    parameters:
+      - name: targetKey
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/StaffReportTargetKey"
+    get:
+      operationId: getReportContext
+      summary: The 5 messages before and the 5 after a reported message (staff, `report.context_view`)
+      description: |
+        D5. Only for a reported `message` group (any other type is `invalid_argument`, a message nobody reported is
+        `not_found`). Messages deleted by their sender are skipped; the reported message is always in the list,
+        `deleted: true` once taken down. Each call writes one `report.context_view` audit row (entity
+        `report_target`, the key) whose `diff` holds the chat and message ids only, never message text.
+      responses:
+        "200":
+          description: The messages around the reported one, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffReportContext"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/reports/{targetKey}/decide:
+    parameters:
+      - name: targetKey
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/StaffReportTargetKey"
+    post:
+      operationId: decideStaffReport
+      summary: Dismiss a report group or take its content down, optionally suspending its owner (staff, `report.decide`)
+      description: |
+        S23.05 (staff-moderation.md §2, §5 `decideReportTarget`). Every open report of the group closes `dismissed`
+        (`dismiss`) or `actioned` (`takedown`) with the same note, decider and time; one `report.decide` audit row
+        (entity `report_target`, the key; `diff.takedown = staff_removed` when content was taken down).
+
+        - `takedown`: a post is deleted (gone from the feed and profile) and removed from every event timeline, whose
+          `postCount` is recounted; a message disappears from the chat (no placeholder), the chat-list preview is
+          rebuilt from the newest message left (null when none) and a pin on it is removed; a job or a recruit post is
+          closed with its open quotes or applications settled by the post's own rules. An `event` is refused with `not_eligible` and `details.screen = events` (cancel it in event
+          management). A reported `user` is taken down by suspending them: `suspend` is required.
+        - `suspend` (takedown only) suspends the content's owner 7 or 30 days (`account.suspend`) or bans them
+          (`account.ban`, admin only: support gets 403 and nothing changes), in the same transaction. A ban of an
+          account with unfinished bookings, held money or open payouts opens an `account_ban` request for a second
+          person; the decision still commits and `suspension.status` is `awaiting_second_approval`. An owner who is staff
+          is protected as in `suspendAccount` (support gets 403 `staff_forbidden`), and nothing changes.
+        - A group with no open report changes nothing and returns its stored decision (`alreadyDecided: true`).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideStaffReportRequest"
+      responses:
+        "200":
+          description: The decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffReportDecision"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -9804,6 +10426,67 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StaffReplySupportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/suspensions:
+    get:
+      operationId: listStaffSuspensions
+      summary: Suspended and banned accounts, or the history of every change (staff, `account.suspend`)
+      description: |
+        S23.16 (staff-moderation.md §3). Tab `active` (default): accounts suspended or banned now, the latest change
+        first; `id` is the uid. Tab `history`: every suspend, extend, ban and lift, newest first; `id` is the history
+        row. `level` is `ban`, or `d7` / `d30` from the suspension's length, null once active. `pendingBan` is set
+        while an `account_ban` request waits for a second person.
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffSuspensionTab"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of suspensions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSuspensionPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/suspensions/{uid}:
+    parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffSuspension
+      summary: One account's moderation record, history, exposure and pending ban (staff, `account.suspend`)
+      description: |
+        Any account with an app profile (also one never moderated, which reads as `active`), so the suspend dialog
+        can state the account's unfinished bookings and held money. `exposure` is what a ban would touch:
+        unfinished bookings (as customer or provider), money held from or for the account, and payouts still
+        `pending`, `needs_approval` or `on_hold`. `pendingBan` is the open `account_ban` request, if any. `reports`
+        are the report groups on the account's content, the latest first (at most 20).
+      responses:
+        "200":
+          description: The account's moderation state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSuspensionDetail"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -12257,6 +12940,34 @@ components:
             type: integer
           target:
             type: integer
+    BanAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+        - note
+      properties:
+        reason:
+          $ref: "#/components/schemas/StaffSuspensionReason"
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
+    BanAccountResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - approvalId
+      properties:
+        status:
+          type: string
+          enum:
+            - banned
+            - awaiting_second_approval
+        approvalId:
+          type: string
+          nullable: true
     BecomeOrganizerRequest:
       type: object
       additionalProperties: false
@@ -14537,6 +15248,33 @@ components:
             - approved
             - rejected
             - expired
+    DecideStaffReportRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - action
+        - note
+      properties:
+        action:
+          $ref: "#/components/schemas/StaffReportDecideAction"
+        suspend:
+          $ref: "#/components/schemas/DecideStaffReportSuspend"
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim; also the suspension note.
+    DecideStaffReportSuspend:
+      type: object
+      additionalProperties: false
+      required:
+        - level
+        - reason
+      description: Suspend or ban the content's owner with the decision (takedown only).
+      properties:
+        level:
+          $ref: "#/components/schemas/StaffSuspensionLevel"
+        reason:
+          $ref: "#/components/schemas/StaffSuspensionReason"
     DeclineAssigneeChangeRequest:
       type: object
       additionalProperties: false
@@ -15304,6 +16042,7 @@ components:
         - already_paid
         - fake_payments_disabled
         - outside_spot
+        - account_suspended
         - internal
     EventAnnouncementRequest:
       type: object
@@ -16037,6 +16776,19 @@ components:
         - processing
         - ready
         - failed
+    FindAccountForStaffRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      maxProperties: 1
+      description: Exactly one of `email` or `uid`.
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          description: Exact e-mail (trimmed, any case); no fuzzy search.
+        uid:
+          $ref: "#/components/schemas/Id"
     FindUserForStaffRequest:
       type: object
       additionalProperties: false
@@ -16151,6 +16903,34 @@ components:
         next:
           type: string
           nullable: true
+    FoundAccount:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - displayName
+        - email
+        - roles
+        - moderation
+      properties:
+        uid:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          description: "`customer` and/or `provider` (an app profile), plus `staff` for a staff member."
+          items:
+            type: string
+            enum:
+              - customer
+              - provider
+              - staff
+        moderation:
+          $ref: "#/components/schemas/StaffModerationRecord"
     FoundUser:
       type: object
       additionalProperties: false
@@ -17957,6 +18737,16 @@ components:
           type: number
           minimum: -180
           maximum: 180
+    LiftSuspensionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - note
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     ListedEventType:
       type: string
       enum:
@@ -23640,6 +24430,53 @@ components:
           description: Polygon ring as stored (closed by the server).
           items:
             $ref: "#/components/schemas/LatLng"
+    StaffAccountExposure:
+      type: object
+      additionalProperties: false
+      required:
+        - unfinishedBookings
+        - heldAmount
+        - openPayouts
+      properties:
+        unfinishedBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffExposedBooking"
+        heldAmount:
+          type: integer
+          description: Integer VND held in escrow from or for the account.
+        openPayouts:
+          type: integer
+    StaffAccountReportGroup:
+      type: object
+      additionalProperties: false
+      required:
+        - targetKey
+        - targetType
+        - reporterCount
+        - topReason
+        - status
+        - lastAt
+      properties:
+        targetKey:
+          type: string
+        targetType:
+          $ref: "#/components/schemas/StaffReportTargetType"
+        reporterCount:
+          type: integer
+        topReason:
+          type: string
+          nullable: true
+        status:
+          $ref: "#/components/schemas/StaffReportTab"
+        lastAt:
+          type: string
+          format: date-time
+    StaffAccountRole:
+      type: string
+      enum:
+        - customer
+        - provider
     StaffAwardCounts:
       type: object
       additionalProperties: false
@@ -23888,6 +24725,101 @@ components:
           type: string
           maxLength: 1000
           description: 5–500 characters after trim.
+    StaffChatMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - senderId
+        - senderName
+        - type
+        - body
+        - createdAt
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+          nullable: true
+        senderName:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+            - system
+        body:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    StaffContextMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - senderId
+        - senderName
+        - type
+        - body
+        - createdAt
+        - deleted
+        - reported
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+          nullable: true
+        senderName:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+            - system
+        body:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        deleted:
+          type: boolean
+        reported:
+          type: boolean
+    StaffDecisionSuspension:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - status
+        - until
+        - approvalId
+      properties:
+        uid:
+          type: string
+        status:
+          type: string
+          enum:
+            - suspended
+            - banned
+            - awaiting_second_approval
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        approvalId:
+          type: string
+          nullable: true
+          description: The `account_ban` request waiting for a second person.
     StaffDisputeBooking:
       type: object
       additionalProperties: false
@@ -24266,6 +25198,43 @@ components:
       type: object
       additionalProperties: false
       properties: {}
+    StaffExposedBooking:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - role
+        - startAt
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum:
+            - customer
+            - provider
+        startAt:
+          type: string
+          nullable: true
+          description: The booking day (YYYY-MM-DD).
+    StaffFlagReviewResult:
+      type: object
+      additionalProperties: false
+      required:
+        - flagId
+        - reviewedBy
+        - reviewedAt
+        - reviewNote
+      properties:
+        flagId:
+          type: string
+        reviewedBy:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+        reviewNote:
+          type: string
     StaffInstantCancelResult:
       type: object
       additionalProperties: false
@@ -24335,6 +25304,271 @@ components:
         next:
           type: string
           nullable: true
+    StaffModerationChange:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - status
+        - until
+        - reason
+        - note
+        - actorId
+        - at
+      properties:
+        uid:
+          type: string
+        status:
+          $ref: "#/components/schemas/StaffModerationStatus"
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionReason"
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        actorId:
+          type: string
+        at:
+          type: string
+          format: date-time
+    StaffModerationHistoryItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+        - level
+        - until
+        - reason
+        - note
+        - actorId
+        - at
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/StaffModerationStatus"
+        level:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionLevel"
+          nullable: true
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionReason"
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        actorId:
+          type: string
+        at:
+          type: string
+          format: date-time
+    StaffModerationRecord:
+      type: object
+      additionalProperties: false
+      description: The current record; an account never moderated reads as `active` with every other field null.
+      required:
+        - status
+        - until
+        - reason
+        - note
+        - actorId
+        - at
+      properties:
+        status:
+          $ref: "#/components/schemas/StaffModerationStatus"
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionReason"
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        actorId:
+          type: string
+          nullable: true
+        at:
+          type: string
+          format: date-time
+          nullable: true
+    StaffModerationStatus:
+      type: string
+      enum:
+        - active
+        - suspended
+        - banned
+    StaffNoteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - note
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
+    StaffPendingBan:
+      type: object
+      additionalProperties: false
+      required:
+        - approvalId
+        - requestedBy
+        - requestedAt
+      properties:
+        approvalId:
+          type: string
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+    StaffPoachingBooking:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - day
+        - price
+        - status
+        - createdAt
+      properties:
+        bookingId:
+          type: string
+        day:
+          type: string
+          description: YYYY-MM-DD.
+        price:
+          type: integer
+          description: The service price (integer VND).
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    StaffPoachingCollabJob:
+      type: object
+      additionalProperties: false
+      required:
+        - bookingId
+        - studioId
+        - studioName
+        - shootDay
+        - fee
+        - acceptedAt
+      properties:
+        bookingId:
+          type: string
+        studioId:
+          type: string
+        studioName:
+          type: string
+          nullable: true
+        shootDay:
+          type: string
+          description: YYYY-MM-DD.
+        fee:
+          type: integer
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+    StaffPoachingDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - flag
+        - collabJobs
+        - privateBookings
+      properties:
+        flag:
+          $ref: "#/components/schemas/StaffPoachingRow"
+        collabJobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffPoachingCollabJob"
+        privateBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffPoachingBooking"
+    StaffPoachingPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffPoachingRow"
+        next:
+          type: string
+          nullable: true
+    StaffPoachingRow:
+      type: object
+      additionalProperties: false
+      required:
+        - flagId
+        - photographerId
+        - photographerName
+        - customerId
+        - customerName
+        - studioId
+        - studioName
+        - privateBookingCount
+        - createdAt
+        - reviewedBy
+        - reviewedAt
+        - reviewNote
+      properties:
+        flagId:
+          type: string
+        photographerId:
+          type: string
+        photographerName:
+          type: string
+          nullable: true
+        customerId:
+          type: string
+        customerName:
+          type: string
+          nullable: true
+        studioId:
+          type: string
+          nullable: true
+        studioName:
+          type: string
+          nullable: true
+        privateBookingCount:
+          type: integer
+          description: The photographer's own bookings with the customer since the collab job.
+        createdAt:
+          type: string
+          format: date-time
+        reviewedBy:
+          type: string
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        reviewNote:
+          type: string
+          nullable: true
     StaffQueuesResponse:
       type: object
       additionalProperties: false
@@ -24355,6 +25589,48 @@ components:
           type: string
           maxLength: 1000
           description: 5–500 characters after trim.
+    StaffRecruitBlockLift:
+      type: object
+      additionalProperties: false
+      required:
+        - studioId
+        - flagCount
+        - recruitBlockedUntil
+      properties:
+        studioId:
+          type: string
+        flagCount:
+          type: integer
+          description: Flags of the last 90 days
+          all kept.: null
+        recruitBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+          description: Always null.
+    StaffRecruitFlagChat:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+        - studioId
+        - collaboratorId
+        - items
+        - next
+      properties:
+        chatId:
+          type: string
+        studioId:
+          type: string
+        collaboratorId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffChatMessage"
+        next:
+          type: string
+          nullable: true
     StaffReplySupportRequest:
       type: object
       additionalProperties: false
@@ -24379,6 +25655,336 @@ components:
           $ref: "#/components/schemas/Id"
         messageId:
           $ref: "#/components/schemas/Id"
+    StaffReportContext:
+      type: object
+      additionalProperties: false
+      required:
+        - targetKey
+        - chatId
+        - messageId
+        - items
+      properties:
+        targetKey:
+          type: string
+        chatId:
+          type: string
+        messageId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffContextMessage"
+    StaffReportCurrent:
+      type: object
+      additionalProperties: false
+      required:
+        - deleted
+        - name
+        - excerpt
+        - imageUrl
+      properties:
+        deleted:
+          type: boolean
+        name:
+          type: string
+          nullable: true
+        excerpt:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+    StaffReportDecideAction:
+      type: string
+      enum:
+        - dismiss
+        - takedown
+    StaffReportDecision:
+      type: object
+      additionalProperties: false
+      required:
+        - targetKey
+        - status
+        - note
+        - decidedBy
+        - decidedAt
+        - closedReports
+        - alreadyDecided
+        - suspension
+      properties:
+        targetKey:
+          type: string
+        status:
+          type: string
+          enum:
+            - dismissed
+            - actioned
+        note:
+          type: string
+        decidedBy:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+        closedReports:
+          type: integer
+          description: Reports this call closed; 0 when the group was already handled.
+        alreadyDecided:
+          type: boolean
+          description: "The group had no open report: nothing changed, the stored decision is returned."
+        suspension:
+          allOf:
+            - $ref: "#/components/schemas/StaffDecisionSuspension"
+          nullable: true
+    StaffReportDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - group
+        - current
+        - owner
+        - reports
+      properties:
+        group:
+          $ref: "#/components/schemas/StaffReportRow"
+        current:
+          $ref: "#/components/schemas/StaffReportCurrent"
+        owner:
+          allOf:
+            - $ref: "#/components/schemas/StaffReportOwner"
+          nullable: true
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffReportReporter"
+    StaffReportOwner:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - name
+        - role
+        - providerType
+        - createdAt
+        - ageDays
+        - verified
+        - priorActions
+        - moderation
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+        role:
+          $ref: "#/components/schemas/StaffAccountRole"
+        providerType:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        ageDays:
+          type: integer
+          description: Whole days since the account was created.
+        verified:
+          type: boolean
+        priorActions:
+          type: integer
+          description: Suspensions and bans of the account, plus its other content taken down after a report.
+        moderation:
+          $ref: "#/components/schemas/StaffReportOwnerModeration"
+    StaffReportOwnerModeration:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - until
+        - reason
+      properties:
+        status:
+          $ref: "#/components/schemas/StaffModerationStatus"
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionReason"
+          nullable: true
+    StaffReportPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffReportRow"
+        next:
+          type: string
+          nullable: true
+    StaffReportReporter:
+      type: object
+      additionalProperties: false
+      description: One report of the group. Carries no staff identity.
+      required:
+        - reportId
+        - reporterId
+        - reporterName
+        - reporterCreatedAt
+        - newAccount
+        - reason
+        - text
+        - at
+        - status
+      properties:
+        reportId:
+          type: string
+        reporterId:
+          type: string
+        reporterName:
+          type: string
+          nullable: true
+        reporterCreatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        newAccount:
+          type: boolean
+          description: The reporter's account is younger than 7 days.
+        reason:
+          type: string
+        text:
+          type: string
+          nullable: true
+        at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - open
+            - dismissed
+            - actioned
+            - pending
+            - investigating
+            - resolved
+    StaffReportRow:
+      type: object
+      additionalProperties: false
+      required:
+        - targetKey
+        - targetType
+        - targetId
+        - chatId
+        - ownerId
+        - ownerName
+        - reporterCount
+        - reasons
+        - topReason
+        - priority
+        - overdue
+        - status
+        - firstAt
+        - lastAt
+        - openSince
+        - decidedBy
+        - decidedAt
+        - staffNote
+        - snapshot
+      properties:
+        targetKey:
+          type: string
+        targetType:
+          $ref: "#/components/schemas/StaffReportTargetType"
+        targetId:
+          type: string
+        chatId:
+          type: string
+          nullable: true
+        ownerId:
+          type: string
+          nullable: true
+        ownerName:
+          type: string
+          nullable: true
+        reporterCount:
+          type: integer
+        reasons:
+          type: object
+          description: Reason code → distinct reporters.
+          additionalProperties:
+            type: integer
+        topReason:
+          type: string
+          nullable: true
+          description: The reason with the most reporters (`scam` wins a tie).
+        priority:
+          type: boolean
+        overdue:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/StaffReportTab"
+        firstAt:
+          type: string
+          format: date-time
+        lastAt:
+          type: string
+          format: date-time
+        openSince:
+          type: string
+          format: date-time
+          nullable: true
+        decidedBy:
+          type: string
+          nullable: true
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        staffNote:
+          type: string
+          nullable: true
+        snapshot:
+          $ref: "#/components/schemas/StaffReportSnapshot"
+    StaffReportSnapshot:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - excerpt
+        - imageUrl
+      properties:
+        name:
+          type: string
+          nullable: true
+        excerpt:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+    StaffReportTab:
+      type: string
+      enum:
+        - open
+        - handled
+    StaffReportTargetKey:
+      type: string
+      minLength: 3
+      maxLength: 200
+      description: "`<type>:<id>`, or `message:<chatId>~<id>` (the suffix of the report document id), URL-encoded in a path."
+    StaffReportTargetType:
+      type: string
+      enum:
+        - user
+        - post
+        - message
+        - event
+        - job
+        - recruit_post
     StaffRole:
       type: string
       enum:
@@ -24452,6 +26058,20 @@ components:
           type: number
           nullable: true
           description: Metres from `near`; null without `near`.
+    StaffSpotList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Spot"
+        next:
+          type: string
+          nullable: true
     StaffSpotPage:
       description: A `Page` of `StaffSpotHit`; at most 20, so `next` is always null.
       type: object
@@ -24467,6 +26087,14 @@ components:
         next:
           type: string
           nullable: true
+    StaffSpotState:
+      type: string
+      enum:
+        - visible
+        - hidden
+        - archived
+        - all
+      default: all
     StaffSupportAssignee:
       type: object
       additionalProperties: false
@@ -24690,6 +26318,298 @@ components:
         createdAt:
           type: string
           format: date-time
+    StaffSuspendedAccount:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - name
+        - email
+        - role
+        - providerType
+        - createdAt
+      properties:
+        uid:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        role:
+          $ref: "#/components/schemas/StaffAccountRole"
+        providerType:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    StaffSuspensionDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - account
+        - moderation
+        - level
+        - history
+        - exposure
+        - pendingBan
+        - reports
+      properties:
+        account:
+          $ref: "#/components/schemas/StaffSuspendedAccount"
+        moderation:
+          $ref: "#/components/schemas/StaffModerationRecord"
+        level:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionLevel"
+          nullable: true
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffModerationHistoryItem"
+        exposure:
+          $ref: "#/components/schemas/StaffAccountExposure"
+        pendingBan:
+          allOf:
+            - $ref: "#/components/schemas/StaffPendingBan"
+          nullable: true
+        reports:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffAccountReportGroup"
+    StaffSuspensionLevel:
+      type: string
+      enum:
+        - d7
+        - d30
+        - ban
+    StaffSuspensionPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSuspensionRow"
+        next:
+          type: string
+          nullable: true
+    StaffSuspensionReason:
+      type: string
+      enum:
+        - harassment
+        - scam
+        - spam
+        - inappropriate
+        - stolen_photos
+        - impersonation
+        - fake_account
+        - other
+    StaffSuspensionRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - uid
+        - name
+        - role
+        - status
+        - level
+        - until
+        - reason
+        - note
+        - actorId
+        - actorName
+        - at
+        - pendingBan
+      properties:
+        id:
+          type: string
+        uid:
+          type: string
+        name:
+          type: string
+          nullable: true
+        role:
+          $ref: "#/components/schemas/StaffAccountRole"
+        status:
+          $ref: "#/components/schemas/StaffModerationStatus"
+        level:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionLevel"
+          nullable: true
+        until:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/StaffSuspensionReason"
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        actorId:
+          type: string
+          description: A staff uid, or `system` for an expiry.
+        actorName:
+          type: string
+          nullable: true
+          description: Auth display name, else the e-mail, else the app profile name; null for `system` (the expiry job) or an unknown uid.
+        at:
+          type: string
+          format: date-time
+        pendingBan:
+          type: boolean
+    StaffSuspensionTab:
+      type: string
+      enum:
+        - active
+        - history
+    StaffUnpaidFlag:
+      type: object
+      additionalProperties: false
+      required:
+        - flagId
+        - bookingId
+        - collaboratorId
+        - collaboratorName
+        - fee
+        - currency
+        - reason
+        - flaggedAt
+        - payStatus
+        - payDueAt
+        - shootDay
+        - chatId
+      properties:
+        flagId:
+          $ref: "#/components/schemas/StaffUnpaidFlagId"
+        bookingId:
+          type: string
+        collaboratorId:
+          type: string
+        collaboratorName:
+          type: string
+          nullable: true
+        fee:
+          type: integer
+          description: The agreed fee (integer VND).
+        currency:
+          type: string
+        reason:
+          type: string
+          enum:
+            - overdue
+            - disputed
+          description: "`overdue`: still due 7 days after the due date; `disputed`: the collaborator disputed the pay."
+        flaggedAt:
+          type: string
+          format: date-time
+        payStatus:
+          type: string
+          enum:
+            - none
+            - due
+            - paid_reported
+            - received
+            - disputed
+        payDueAt:
+          type: string
+          format: date-time
+          nullable: true
+        shootDay:
+          type: string
+          description: YYYY-MM-DD.
+        chatId:
+          type: string
+          nullable: true
+          description: The studio–collaborator chat
+          when it exists.: null
+    StaffUnpaidFlagId:
+      type: string
+      minLength: 5
+      maxLength: 140
+      description: "`<bookingId>~<collaboratorId>~overdue|dispute`: the collab job and reason of the flag (T0-17)."
+    StaffUnpaidFlagRemoval:
+      type: object
+      additionalProperties: false
+      required:
+        - studioId
+        - flagId
+        - flagCount
+        - recruitBlockedUntil
+      properties:
+        studioId:
+          type: string
+        flagId:
+          $ref: "#/components/schemas/StaffUnpaidFlagId"
+        flagCount:
+          type: integer
+          description: Flags left in the last 90 days.
+        recruitBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+          description: Unchanged by a removal.
+    StaffUnpaidStudioDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - studio
+        - flags
+      properties:
+        studio:
+          $ref: "#/components/schemas/StaffUnpaidStudioRow"
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffUnpaidFlag"
+    StaffUnpaidStudioPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffUnpaidStudioRow"
+        next:
+          type: string
+          nullable: true
+    StaffUnpaidStudioRow:
+      type: object
+      additionalProperties: false
+      required:
+        - studioId
+        - studioName
+        - flagCount
+        - recruitBlockedUntil
+        - latestFlagAt
+      properties:
+        studioId:
+          type: string
+        studioName:
+          type: string
+          nullable: true
+        flagCount:
+          type: integer
+          description: Flags raised in the last 90 days.
+        recruitBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        latestFlagAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: The newest flag of the window; null when none is left.
     StaffViewpoint:
       type: object
       additionalProperties: false
@@ -26023,6 +27943,8 @@ components:
             - post
             - message
             - event
+            - job
+            - recruit_post
         targetId:
           $ref: "#/components/schemas/Id"
         reason:
@@ -26209,6 +28131,25 @@ components:
         updatedAt:
           type: string
           format: date-time
+    SuspendAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - level
+        - reason
+        - note
+      properties:
+        level:
+          type: string
+          enum:
+            - d7
+            - d30
+        reason:
+          $ref: "#/components/schemas/StaffSuspensionReason"
+        note:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
     SuspendPartnerRequest:
       type: object
       additionalProperties: false
