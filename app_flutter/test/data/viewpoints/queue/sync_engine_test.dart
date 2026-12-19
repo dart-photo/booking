@@ -10,6 +10,7 @@ import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_store.dart';
 import 'package:photobooking/data/viewpoints/queue/sync_engine.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 
 import '../../../support/fake_viewpoints_repository.dart';
 
@@ -123,6 +124,8 @@ void main() {
     int? version,
     List<PhotoRef> kept = const [],
     QueueState state = QueueState.queued,
+    QueueStep step = QueueStep.photos,
+    Map<String, Object?>? frozenBody,
     Duration age = Duration.zero,
   }) async {
     final at = t.subtract(age);
@@ -147,7 +150,8 @@ void main() {
           ),
       ],
       submit: submit,
-      step: QueueStep.photos,
+      frozenBody: frozenBody,
+      step: step,
       state: state,
       nextAttemptAt: at,
       createdAt: at,
@@ -768,6 +772,43 @@ void main() {
       expect(gated.calls.where((c) => c.endsWith('/submit')), isEmpty);
       expect((done as SyncDone).sent, 0);
     });
+
+    for (final atCreate in [false, true]) {
+      test('an item deleted before its turn in the same pass gets no '
+          '${atCreate ? 'create' : 'submit'} call', () async {
+        api = gated;
+        gated.storeGate = Completer<void>();
+        await enqueue('c1', photos: 1, age: const Duration(minutes: 2));
+        await enqueue(
+          'c2',
+          photos: 0,
+          age: const Duration(minutes: 1),
+          step: atCreate ? QueueStep.create : QueueStep.submit,
+          viewpointId: atCreate ? null : 'vp_x',
+          version: atCreate ? null : 1,
+          frozenBody: atCreate
+              ? createViewpointBody(_fields(t), const [], clientId: 'c2')
+              : null,
+        );
+        final reached = gated.reached.stream.firstWhere((r) => r == 'store');
+        final run = engine().runOnce(_uid);
+        await reached;
+        await store.remove('c2');
+        gated.storeGate!.complete();
+        await run;
+
+        expect(folderGone('c2'), isTrue);
+        final other = atCreate
+            ? _createCall
+            : 'POST /v1/staff/viewpoints/vp_x/submit';
+        expect(
+          gated.calls.where((c) => c == other),
+          atCreate ? hasLength(1) : isEmpty,
+        );
+        // The create of c1 is the only one when c2 was deleted.
+        expect(gated.createCount, atCreate ? 1 : 1);
+      });
+    }
 
     test('update writes nothing for an item that is not on disk', () async {
       final item = await enqueue('c1', photos: 1);

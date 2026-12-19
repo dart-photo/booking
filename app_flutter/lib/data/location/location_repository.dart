@@ -149,6 +149,9 @@ class FakeLocationRepository implements LocationRepository {
   bool preciseAfterAsk = true;
   int preciseAsks = 0;
 
+  /// When set, [ensurePreciseAccuracy] waits for it (the OS alert is open).
+  Completer<void>? preciseGate;
+
   @override
   Future<LocationPermissionStatus> permissionStatus() async {
     statusCalls++;
@@ -213,6 +216,7 @@ class FakeLocationRepository implements LocationRepository {
   @override
   Future<bool> ensurePreciseAccuracy() async {
     preciseAsks++;
+    await preciseGate?.future;
     if (!preciseNow) preciseNow = preciseAfterAsk;
     return preciseNow;
   }

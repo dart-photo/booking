@@ -324,6 +324,13 @@ class ViewpointSyncEngine {
 
   Future<_Outcome> _process(String uid, _Job job) async {
     try {
+      // The pass works from a snapshot: an item deleted (or paused, or
+      // edited) since then is read again before any call is made for it.
+      final fresh = await _store.read(job.item.clientId);
+      if (fresh == null || fresh.state != QueueState.queued) {
+        return _Outcome.next;
+      }
+      job.item = fresh;
       if (!_profiled.contains(uid)) {
         final user = _currentUser();
         if (user == null || user.uid != uid) {

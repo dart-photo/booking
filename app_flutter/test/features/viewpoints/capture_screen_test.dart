@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -279,6 +281,82 @@ void main() {
     );
     await _frames(tester, 2);
     expect(_state(tester).pinMoved, isTrue);
+  });
+
+  testWidgets(
+    'a resume while asking, or without a pause, asks no second time',
+    (tester) async {
+      final gate = Completer<void>();
+      final w = await _pump(
+        tester,
+        seed: (w) => w.location
+          ..preciseNow = false
+          ..preciseAfterAsk = false
+          ..preciseGate = gate,
+      );
+      final binding = TestWidgetsFlutterBinding.instance;
+      void lifecycle(List<AppLifecycleState> states) {
+        for (final s in states) {
+          binding.handleAppLifecycleStateChanged(s);
+        }
+      }
+
+      expect(w.location.preciseAsks, 1);
+      // The OS alert itself goes inactive then resumed while we wait for it.
+      lifecycle([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+      await _frames(tester, 2);
+      expect(w.location.preciseAsks, 1);
+      expect(w.location.watchCalls, 0);
+      gate.complete();
+      await _frames(tester, 2);
+      expect(w.location.watchCalls, 1);
+      lifecycle([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+      await _frames(tester, 2);
+      expect(w.location.preciseAsks, 1);
+      expect(w.location.watchCalls, 1);
+      // A real trip to the background ends the temporary grant: ask once more.
+      lifecycle([
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      await _frames(tester, 2);
+      lifecycle([
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await _frames(tester, 3);
+      expect(w.location.preciseAsks, 2);
+      expect(w.location.watchCalls, 2);
+    },
+  );
+
+  testWidgets('a GPS move whose idle comes late is still ours', (tester) async {
+    final w = await _pump(tester);
+    w.map.sceneIdle(
+      MapViewport(bounds: GeoBounds.around(capturePoint, 60), zoom: 18),
+    );
+    await _frames(tester, 2);
+    final a = northOf(capturePoint, 3);
+    final b = northOf(capturePoint, 9);
+    final c = northOf(capturePoint, 15);
+    MapViewport at(MapPoint p) =>
+        MapViewport(bounds: GeoBounds.around(p, 20), zoom: 18);
+    w.location.emit(fixAt(a, 6));
+    await _frames(tester, 2);
+    w.location.emit(fixAt(b, 6));
+    await _frames(tester, 2);
+    w.map.sceneIdle(at(a));
+    await _frames(tester, 2);
+    w.location.emit(fixAt(c, 6));
+    await _frames(tester, 2);
+    expect(w.map.moves, hasLength(3));
+    // The idle of move B arrives after move C started.
+    w.map.sceneIdle(at(b));
+    await _frames(tester, 2);
+    expect(_state(tester).pinMoved, isFalse);
+    expect(_state(tester).accuracyM, isNotNull);
   });
 
   testWidgets('approximate location: asks for full accuracy, then hints', (

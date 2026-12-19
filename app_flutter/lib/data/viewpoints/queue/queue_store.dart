@@ -57,6 +57,10 @@ class ViewpointQueueStore {
     return true;
   });
 
+  /// The item on disk now, null when it is gone or unreadable.
+  Future<QueueItem?> read(String clientId) =>
+      _serial(() => _read(_folder(clientId)));
+
   /// The items of [uid], oldest first; unreadable folders are skipped.
   Future<List<QueueItem>> list(String uid) async {
     if (!_dir.existsSync()) return const [];

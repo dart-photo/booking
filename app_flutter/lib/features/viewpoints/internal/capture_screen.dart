@@ -57,6 +57,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   /// The OS still gives only approximate positions after we asked.
   var _reduced = false;
 
+  /// The OS full-accuracy grant is asked once per stay in front of the user:
+  /// again only after the app went to the background (the temporary grant
+  /// ends there), never for the resume that the OS alert itself causes.
+  var _needsPreciseAsk = true;
+  var _listening = false;
+
   /// Camera targets we moved to for a GPS fix whose idle has not come yet.
   final _ownMoves = <MapPoint>[];
   final _packed = <String>{};
@@ -88,12 +94,22 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
     if (state == AppLifecycleState.resumed) {
       unawaited(_listen());
     } else if (state == AppLifecycleState.paused) {
+      _needsPreciseAsk = true;
       unawaited(_unlisten());
     }
   }
 
   Future<void> _listen() async {
-    if (_fixes != null) return;
+    if (_fixes != null || _listening) return;
+    _listening = true;
+    try {
+      await _startSensors();
+    } finally {
+      _listening = false;
+    }
+  }
+
+  Future<void> _startSensors() async {
     final repo = ref.read(locationRepositoryProvider);
     var status = await repo.permissionStatus();
     if (status == LocationPermissionStatus.notAsked ||
@@ -105,7 +121,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
       }
     }
     if (!mounted || _fixes != null) return;
-    if (status == LocationPermissionStatus.granted) {
+    if (status == LocationPermissionStatus.granted && _needsPreciseAsk) {
+      _needsPreciseAsk = false;
       // iOS "Precise Location" off / Android "Approximate": ask once for a
       // full-accuracy grant, else the pin would never follow the GPS.
       final precise = await repo.ensurePreciseAccuracy();
@@ -160,8 +177,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
     final from = p ?? s.spot?.center;
     // The idle that ends a camera move of ours (the GPS follow) is not a
     // drag, even when a newer fix has already moved the pin on.
-    if (_ownMoves.any((t) => distanceM(centre, t) < _dragSlackM)) {
-      _ownMoves.clear();
+    // Only that move and the older ones are settled; a newer move of ours
+    // may still be on its way.
+    final own = _ownMoves.lastIndexWhere(
+      (t) => distanceM(centre, t) < _dragSlackM,
+    );
+    if (own >= 0) {
+      _ownMoves.removeRange(0, own + 1);
       return;
     }
     if (from == null || distanceM(centre, from) < _dragSlackM) return;
