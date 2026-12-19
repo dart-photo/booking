@@ -7,16 +7,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/l10n_ext.dart';
 import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/core/user_facing_error.dart';
 import 'package:photobooking/core/widgets/app_button.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
-/// Maps known error codes (FirebaseException, BookingException) and network
-/// errors to localized user-facing messages.
+/// Maps [UserFacingError], known error codes (FirebaseException,
+/// BookingException) and network errors to localized user-facing messages.
 String errorMessage(Object error, AppLocalizations l) {
+  if (error is UserFacingError) {
+    return error.userMessage;
+  }
   if (error is FirebaseException) {
     return switch (error.code) {
       'unavailable' || 'network-request-failed' => l.authErrorNetwork,
-      _ => l.authErrorUnknown,
+      _ => l.errorGeneric,
     };
   }
   if (error is SocketException || error is TimeoutException) {
@@ -35,10 +39,10 @@ String errorMessage(Object error, AppLocalizations l) {
     final code = str.substring('BookingException('.length, str.length - 1);
     return switch (code) {
       'network' || 'unavailable' => l.authErrorNetwork,
-      _ => l.authErrorUnknown,
+      _ => l.errorGeneric,
     };
   }
-  return l.authErrorUnknown;
+  return l.errorGeneric;
 }
 
 /// A short Vietnamese message and, when there is something to retry, a

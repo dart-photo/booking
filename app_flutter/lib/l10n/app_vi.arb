@@ -60,6 +60,7 @@
   "authErrorWeakPassword": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự.",
   "authErrorNetwork": "Không có kết nối. Kiểm tra mạng rồi thử lại.",
   "authErrorUnknown": "Đăng nhập không thành công. Thử lại sau.",
+  "errorGeneric": "Có lỗi xảy ra. Thử lại sau nhé.",
   "roleTitle": "Bạn muốn làm gì?",
   "roleCustomerTitle": "Thuê nhiếp ảnh gia",
   "roleCustomerBody": "Khám phá ảnh đẹp, đặt lịch chụp trong vài chạm.",

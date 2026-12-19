@@ -34,9 +34,12 @@ String studioFailureText(BuildContext context, Object error) =>
 
 /// Thrown inside a [showConfirmSheet] action so the sheet's SnackBar shows
 /// [text] as it is.
-class StudioFailure implements Exception {
+class StudioFailure implements UserFacingError {
   const StudioFailure(this.text);
   final String text;
+
+  @override
+  String get userMessage => text;
 
   @override
   String toString() => text;

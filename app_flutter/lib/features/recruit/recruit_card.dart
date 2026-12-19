@@ -339,11 +339,14 @@ String recruitApplyErrorText(Object error, AppLocalizations l) {
   };
 }
 
-/// A refusal shown as its text (the confirm sheet's SnackBar prints the
-/// error).
-class RecruitFailure implements Exception {
+/// A refusal shown as its text (the confirm sheet's SnackBar shows
+/// [userMessage]).
+class RecruitFailure implements UserFacingError {
   const RecruitFailure(this.text);
   final String text;
+
+  @override
+  String get userMessage => text;
 
   @override
   String toString() => text;

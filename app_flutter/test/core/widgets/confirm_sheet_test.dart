@@ -149,8 +149,9 @@ void main() {
 
     // Sheet is still open
     expect(find.text('Lỗi thử nghiệm'), findsOneWidget);
-    // SnackBar is shown
-    expect(find.text('Exception: Lỗi mạng giả lập'), findsOneWidget);
+    // SnackBar is shown with mapped message, not raw exception text
+    expect(find.text('Có lỗi xảy ra. Thử lại sau nhé.'), findsOneWidget);
+    expect(find.textContaining('Lỗi mạng giả lập'), findsNothing);
   });
 
   testWidgets('danger uses the red button, never the gradient', (tester) async {

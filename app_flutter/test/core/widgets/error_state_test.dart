@@ -59,7 +59,11 @@ void main() {
       expect(errorMessage(Exception('network error'), l), l.authErrorNetwork);
       expect(errorMessage(Exception('offline'), l), l.authErrorNetwork);
       expect(errorMessage(Exception('socket failure'), l), l.authErrorNetwork);
-      expect(errorMessage(Exception('something unknown'), l), l.authErrorUnknown);
+      expect(errorMessage(Exception('something unknown'), l), l.errorGeneric);
+      expect(
+        errorMessage(Exception('PostgresError: relation "jobs" at /srv/api'), l),
+        l.errorGeneric,
+      );
     });
   });
 }

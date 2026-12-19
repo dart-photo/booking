@@ -1,4 +1,5 @@
 // User-facing text for a refused or failed booking transition.
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -11,12 +12,15 @@ String bookingErrorText(Object error, AppLocalizations l10n) =>
       _ => l10n.detailErrorNetwork,
     };
 
-/// An error whose [toString] is already the friendly message: core's
-/// confirmation sheet shows `error.toString()` in its SnackBar.
-class BookingActionError implements Exception {
+/// An error carrying the already-translated message for the user; core's
+/// confirmation sheet shows [userMessage] in its SnackBar.
+class BookingActionError implements UserFacingError {
   const BookingActionError(this.message);
 
   final String message;
+
+  @override
+  String get userMessage => message;
 
   @override
   String toString() => message;
