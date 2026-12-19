@@ -6,7 +6,8 @@ import 'package:photobooking/data/booking/payments_mode.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
 
 /// S04.04's "Giả lập chuyển khoản" text button: opens [FakeTransferSheet] on
-/// test builds and draws nothing when real payments are on.
+/// debug/profile test builds; draws nothing in release builds or when real
+/// payments are on.
 class FakeTransferButton extends ConsumerWidget {
   const FakeTransferButton({super.key, required this.paymentId});
 
@@ -14,6 +15,9 @@ class FakeTransferButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // const: in release builds this returns before FakeTransferSheet is
+    // referenced, so the sheet is tree-shaken out (be#25; CI checks it).
+    if (!kFakePaymentsAllowed) return const SizedBox.shrink();
     if (ref.watch(realPaymentsProvider)) return const SizedBox.shrink();
     return AppButton.text(
       context.l10n.fakeTransferOpen,

@@ -89,6 +89,41 @@ jobs:
           DART
       - run: flutter analyze
 
+  # ── 1b. Release build carries no fake payment UI (be#25) ─────────
+  release-guard:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      - run: flutter pub get
+      - name: Stub Firebase config (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => android;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+          }
+          DART
+          cat > android/app/google-services.json <<'JSON'
+          {"project_info":{"project_number":"1","project_id":"demo-nag","storage_bucket":"demo-nag.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"com.thanhbk.photobooking"}},
+           "api_key":[{"current_key":"ci"}],"oauth_client":[],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JSON
+      # No --dart-define on purpose: the guard must hold without REAL_PAYMENTS.
+      - run: flutter build apk --release --target-platform android-arm64
+      - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
+
   # ── 2. Unit / widget tests — 8 shards in parallel ────────────────
   # Each shard detects the affected tests itself (import graph + git diff,
   # ~1 s: app_flutter/tool/affected_test.dart, docs/testing/affected-tests.md);
