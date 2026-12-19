@@ -55,6 +55,17 @@ class SceneArea {
   final String name;
   final Color color;
   final List<MapPoint> ring;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SceneArea &&
+      other.id == id &&
+      other.name == name &&
+      other.color == color &&
+      listEquals(other.ring, ring);
+
+  @override
+  int get hashCode => Object.hash(id, name, color, Object.hashAll(ring));
 }
 
 /// A polyline (a walking path).
@@ -71,6 +82,17 @@ class SceneLine {
   final List<MapPoint> points;
   final Color color;
   final bool dashed;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SceneLine &&
+      other.id == id &&
+      other.color == color &&
+      other.dashed == dashed &&
+      listEquals(other.points, points);
+
+  @override
+  int get hashCode => Object.hash(id, color, dashed, Object.hashAll(points));
 }
 
 /// A filled circle of [radiusM] metres (the "near the spot" ring).
@@ -85,6 +107,16 @@ class SceneCircle {
   final MapPoint center;
   final double radiusM;
   final Color color;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SceneCircle &&
+      other.center == center &&
+      other.radiusM == radiusM &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(center, radiusM, color);
 }
 
 /// Everything a viewpoints map draws; the engine redraws on every change.
@@ -107,6 +139,28 @@ class MapScene {
   final bool clusterPins;
   final bool hillshade;
   final bool tilted;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MapScene &&
+      other.clusterPins == clusterPins &&
+      other.hillshade == hillshade &&
+      other.tilted == tilted &&
+      listEquals(other.pins, pins) &&
+      listEquals(other.areas, areas) &&
+      listEquals(other.lines, lines) &&
+      listEquals(other.circles, circles);
+
+  @override
+  int get hashCode => Object.hash(
+    clusterPins,
+    hillshade,
+    tilted,
+    Object.hashAll(pins),
+    Object.hashAll(areas),
+    Object.hashAll(lines),
+    Object.hashAll(circles),
+  );
 }
 
 /// What the user tapped on a scene map.

@@ -5,13 +5,15 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/data/map/latest_runner.dart';
 import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 
 /// [MapEngine] on `maplibre_gl` with OpenFreeMap vector tiles (owner,
 /// 2026-12-12: no API key, no tile contract). The only file that imports the
-/// SDK. The attribution text is drawn by the screen (`s2913_attr`), so the
-/// SDK's own button stays off. Native MapLibre keeps its ambient tile cache;
+/// SDK. The heat map and route views have the screen draw the attribution text
+/// (`s2913_attr`), so the SDK's own button is off there; the scene map keeps
+/// the SDK's button on and `AppMap` draws the credit line. Native MapLibre keeps its ambient tile cache;
 /// when tiles fail the map is blank but the layer and markers still work.
 class MapLibreMapEngine implements MapEngine {
   const MapLibreMapEngine({
@@ -784,6 +786,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     _ready = true;
     await _fit(widget.initial, const EdgeInsets.all(48));
     if (scene.tilted) await _tilt(true);
+    // The scene may have changed while the style was loading.
+    if (mounted && widget.scene != scene) await _refresh.run(widget.scene);
     await _idle();
   }
 
@@ -886,33 +890,31 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
   @override
   void didUpdateWidget(_MapLibreScene old) {
     super.didUpdateWidget(old);
-    if (!_ready || identical(old.scene, widget.scene)) return;
-    unawaited(_refresh(widget.scene));
+    if (!_ready || old.scene == widget.scene) return;
+    unawaited(_refresh.run(widget.scene));
   }
 
-  Future<void> _refresh(MapScene scene) async {
+  late final _refresh = LatestRunner<MapScene>(_draw);
+
+  Future<void> _draw(MapScene scene) async {
     final map = _map;
-    if (map == null) return;
-    try {
-      if (scene.clusterPins != _clustered) {
-        _clustered = scene.clusterPins;
-        for (final id in _pinLayers) {
-          await map.removeLayer(id);
-        }
-        await map.removeSource(_pins);
-        await _addPins(scene);
-      } else {
-        await map.setGeoJsonSource(_pins, _pinsJson(scene));
+    if (map == null || !mounted) return;
+    if (scene.clusterPins != _clustered) {
+      for (final id in _pinLayers) {
+        await map.removeLayer(id);
       }
-      await map.setGeoJsonSource(_areas, _areasJson(scene));
-      await map.setGeoJsonSource(_lines, _linesJson(scene));
-      await map.setGeoJsonSource(_circles, _circlesJson(scene));
-      await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
-      await map.setLayerVisibility(_hillshade, scene.hillshade);
-      if (scene.tilted != _tilted) await _tilt(scene.tilted);
-    } catch (_) {
-      // A refresh that races a style reload is redrawn by the next change.
+      await map.removeSource(_pins);
+      await _addPins(scene);
+      _clustered = scene.clusterPins;
+    } else {
+      await map.setGeoJsonSource(_pins, _pinsJson(scene));
     }
+    await map.setGeoJsonSource(_areas, _areasJson(scene));
+    await map.setGeoJsonSource(_lines, _linesJson(scene));
+    await map.setGeoJsonSource(_circles, _circlesJson(scene));
+    await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
+    await map.setLayerVisibility(_hillshade, scene.hillshade);
+    if (scene.tilted != _tilted) await _tilt(scene.tilted);
   }
 
   Future<void> _tilt(bool tilted) async {
