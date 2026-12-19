@@ -45,6 +45,12 @@ import 'package:photobooking/l10n/app_localizations.dart';
       return (icon: AppIcons.place, tone: NotificationTone.success);
     case 'spot_claim_rejected':
       return (icon: AppIcons.place, tone: NotificationTone.danger);
+    // S29 viewpoints (#362, be#77/be#80): the collector's submission was
+    // approved or rejected.
+    case 'viewpoint_approved':
+      return (icon: AppIcons.place, tone: NotificationTone.success);
+    case 'viewpoint_rejected':
+      return (icon: AppIcons.place, tone: NotificationTone.danger);
     case 'spot_resident_added':
     case 'event_venue_answered':
       return (icon: AppIcons.place, tone: NotificationTone.neutral);

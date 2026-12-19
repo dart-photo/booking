@@ -24872,6 +24872,210 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Máy chủ không nhận nội dung này.'**
   String get s2910_errGeneric;
+
+  /// S29.11 (#362) review screen title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt chỗ đứng'**
+  String get s2911_title;
+
+  /// S29.11 position in the review walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'{i}/{n}'**
+  String s2911_counter(int i, int n);
+
+  /// S29.11 sender line.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {role} · gửi {time} · {spot}'**
+  String s2911_sender(String name, String role, String time, String spot);
+
+  /// S29.11 sender role.
+  ///
+  /// In vi, this message translates to:
+  /// **'Creator'**
+  String get s2911_roleCreator;
+
+  /// S29.11 sender role.
+  ///
+  /// In vi, this message translates to:
+  /// **'Admin'**
+  String get s2911_roleAdmin;
+
+  /// S29.11 GPS accuracy chip on the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'GPS ±{n} m'**
+  String s2911_gps(int n);
+
+  /// S29.11 green range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong phạm vi'**
+  String get s2911_inRange;
+
+  /// S29.11 red range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài phạm vi'**
+  String get s2911_outRange;
+
+  /// S29.11 zone chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu: {zone}'**
+  String s2911_zone(String zone);
+
+  /// S29.11 floor chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng: {floor}'**
+  String s2911_floor(String floor);
+
+  /// S29.11 photo count chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} ảnh'**
+  String s2911_photoCount(int n);
+
+  /// S29.11 chip when the server has no elevation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có độ cao'**
+  String get s2911_noElevation;
+
+  /// S29.11 orange duplicate warning (<= 30 m).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách chỗ đứng đã duyệt \"{name}\" {n} m, có thể trùng.'**
+  String s2911_duplicate(String name, int n);
+
+  /// S29.11 secondary button and the red button of the reject sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get s2911_reject;
+
+  /// S29.11 primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt'**
+  String get s2911_approve;
+
+  /// S29.11 text button to the admin edit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa trước khi duyệt'**
+  String get s2911_editFirst;
+
+  /// S29.11 label of the disabled approve button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đang xử lý'**
+  String get s2911_processing;
+
+  /// S29.11 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get s2911_approved;
+
+  /// S29.11 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối'**
+  String get s2911_rejected;
+
+  /// S29.11 own item an admin cannot decide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần admin khác duyệt'**
+  String get s2911_needsOtherAdmin;
+
+  /// S29.11 move on from a blocked item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get s2911_next;
+
+  /// S29.11-reject sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối \"{name}\"?'**
+  String s2911_rejectTitle(String name);
+
+  /// S29.11-reject sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} sẽ thấy lý do và có thể sửa rồi gửi lại.'**
+  String s2911_rejectBody(String name);
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh mờ hoặc ngược sáng'**
+  String get s2911_reasonBlur;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai vị trí'**
+  String get s2911_reasonPlace;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng chỗ đã có'**
+  String get s2911_reasonDuplicate;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lộ mặt người lạ'**
+  String get s2911_reasonFace;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu mô tả'**
+  String get s2911_reasonText;
+
+  /// S29.11-reject field label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do · 5–300 ký tự'**
+  String get s2911_reasonLabel;
+
+  /// S29.11-reject character counter.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}/300'**
+  String s2911_reasonCount(int n);
+
+  /// S29.11-reject cancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get s2911_cancel;
+
+  /// S29.11 empty state after the last item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn chỗ đứng chờ duyệt'**
+  String get s2911_done;
+
+  /// S29.11 full-screen photo close button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng ảnh'**
+  String get s2911_photoClose;
+
+  /// S29.11 placeholder of a photo the server has not finished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh chưa sẵn sàng'**
+  String get s2911_photoPending;
 }
 
 class _AppLocalizationsDelegate

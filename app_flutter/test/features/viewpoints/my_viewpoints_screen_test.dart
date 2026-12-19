@@ -1,10 +1,12 @@
 // test/features/viewpoints/my_viewpoints_screen_test.dart
 import 'dart:io';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:photobooking/core/core.dart' show DotRingLoader;
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/spots/spot.dart';
@@ -12,7 +14,10 @@ import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_store.dart';
+import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/viewpoints/review_queue.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/features/viewpoints/internal/my_viewpoints_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';
 
 import '../../support/fake_spot_repository.dart';
@@ -136,6 +141,7 @@ class _Host {
     WidgetTester tester, {
     String tab = '',
     bool realQueueStream = false,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
@@ -177,6 +183,7 @@ class _Host {
           spotRepositoryProvider.overrideWithValue(spots),
           clockProvider.overrideWithValue(() => _now),
           viewpointQueueStoreProvider.overrideWithValue(store),
+          ...extra,
         ],
       ),
     );
@@ -531,5 +538,39 @@ void main() {
     await tester.tap(_t('Của người khác'));
     await _settle(tester);
     expect(h.visited, ['/internal/viewpoints/o1/review']);
+  });
+
+  testWidgets('the review tab shows an error with retry, then the rows', (
+    tester,
+  ) async {
+    final h = _Host(admin: true);
+    var calls = 0;
+    await h.pump(
+      tester,
+      tab: '?tab=review',
+      extra: [
+        reviewQueueProvider.overrideWith((ref) async {
+          calls++;
+          if (calls == 1) throw const ApiException(500, 'internal');
+          return ReviewQueue(
+            reviewable: [
+              _row(
+                'w1',
+                'Chờ một',
+                ViewpointStatus.submitted,
+                updatedAt: _now,
+                by: 'u-o',
+              ),
+            ],
+            ownBlocked: const [],
+          );
+        }),
+      ],
+    );
+    expect(_t('Thử lại'), findsWidgets);
+    expect(find.byType(DotRingLoader), findsNothing);
+    await tester.tap(_t('Thử lại').first);
+    await _settle(tester);
+    expect(_t('Chờ một'), findsOneWidget);
   });
 }

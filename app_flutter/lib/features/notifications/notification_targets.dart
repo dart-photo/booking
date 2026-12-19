@@ -6,8 +6,11 @@
 /// booking-be packages/domain/test/client_targets.ts (S17 Decision 8): keep
 /// both in step.
 /// Only `/u/:uid?tab=reviews`, `/bookings?tab=events`,
-/// `/studio/recruit?post=<id>` and `/collab?offer=<id>` may carry a query,
-/// exactly that one key once.
+/// `/studio/recruit?post=<id>`, `/collab?offer=<id>` and
+/// `/spots/<id>/map?vp=<id>` may carry a query, exactly that one key once.
+/// The viewpoint targets of be#80 are part of the hand-copied set:
+/// `/spots/<id>/map`, `/spots/<id>/map?vp=<id>`, `/internal/viewpoints`,
+/// `/internal/viewpoints/<id>/edit` and `/internal/viewpoints/<id>/review`.
 ///
 /// Returns the path to push, or null when [raw] is not allowlisted.
 String? safeTarget(String raw) {
@@ -59,7 +62,8 @@ String? safeTarget(String raw) {
         ['help', 'chat'] ||
         ['me', 'payments'] ||
         ['organizer', 'spots', 'claim'] ||
-        ['organizer', 'gate-staff']:
+        ['organizer', 'gate-staff'] ||
+        ['internal', 'viewpoints']:
       return plain();
     case ['b', final seg] ||
         ['chat', final seg] ||
@@ -75,8 +79,15 @@ String? safeTarget(String raw) {
         ['recruit', final seg] ||
         ['u', final seg, 'badges'] ||
         ['organizer', 'spots', final seg] ||
-        ['spots', final seg]:
+        ['spots', final seg] ||
+        ['internal', 'viewpoints', final seg, 'edit'] ||
+        ['internal', 'viewpoints', final seg, 'review']:
       return id(seg) ? plain() : null;
+    case ['spots', final seg, 'map']:
+      if (!id(seg)) {
+        return null;
+      }
+      return query.isEmpty ? uri.path : withQuery('vp');
     case ['u', final uid]:
       if (!id(uid)) {
         return null;

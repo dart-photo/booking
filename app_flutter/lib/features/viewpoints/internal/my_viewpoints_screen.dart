@@ -126,8 +126,9 @@ class _MyViewpointsScreenState extends ConsumerState<MyViewpointsScreen>
     final items = enabled && uid != null
         ? ref.watch(queueItemsProvider(uid)).value ?? const <QueueItem>[]
         : const <QueueItem>[];
-    final review = isAdmin ? ref.watch(reviewQueueProvider).value : null;
-    final status = syncStatusOfItems(items);
+    final reviewValue = isAdmin ? ref.watch(reviewQueueProvider) : null;
+    final review = reviewValue?.value;
+    final status = syncStatusOf(items, running: false);
     return ScreenCode(
       ScreenCodes.myViewpoints,
       child: Scaffold(
@@ -220,7 +221,11 @@ class _MyViewpointsScreenState extends ConsumerState<MyViewpointsScreen>
                 ),
               Expanded(
                 child: _tab == _Tab.review
-                    ? _ReviewList(queue: review, onRefresh: _refresh)
+                    ? _ReviewList(
+                        value: reviewValue,
+                        onRetry: () => ref.invalidate(reviewQueueProvider),
+                        onRefresh: _refresh,
+                      )
                     : RefreshIndicator(
                         onRefresh: _refresh,
                         child: _MineList(
@@ -577,49 +582,63 @@ class _VpRow extends StatelessWidget {
 
 /// The admin's waiting rows (`?tab=review`), oldest first; a tap opens S29.11.
 class _ReviewList extends StatelessWidget {
-  const _ReviewList({required this.queue, required this.onRefresh});
+  const _ReviewList({
+    required this.value,
+    required this.onRetry,
+    required this.onRefresh,
+  });
 
-  final ReviewQueue? queue;
+  final AsyncValue<ReviewQueue>? value;
+  final VoidCallback onRetry;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final q = queue;
-    if (q == null) return const Center(child: DotRingLoader());
-    final all = [...q.reviewable, ...q.ownBlocked];
-    if (all.isEmpty) {
-      return Center(
-        key: const Key('my-vp-review-empty'),
-        child: Text(l.s2910_reviewEmpty),
-      );
-    }
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.s4,
-          vertical: AppSpace.s2,
-        ),
-        children: [
-          for (final v in all)
-            ListTile(
-              key: Key('my-vp-review-${v.id}'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(v.name),
-              subtitle: v.reviewableByMe
-                  ? null
-                  : Text(l.s2910_ownBlocked, style: theme.textTheme.bodySmall),
-              enabled: v.reviewableByMe,
-              onTap: v.reviewableByMe
-                  ? () => unawaited(
-                      context.push('/internal/viewpoints/${v.id}/review'),
-                    )
-                  : null,
+    final v = value;
+    if (v == null) return const SizedBox.shrink();
+    return AsyncView<ReviewQueue>(
+      value: v,
+      onRetry: onRetry,
+      data: (context, q) {
+        final all = [...q.reviewable, ...q.ownBlocked];
+        if (all.isEmpty) {
+          return Center(
+            key: const Key('my-vp-review-empty'),
+            child: Text(l.s2910_reviewEmpty),
+          );
+        }
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s4,
+              vertical: AppSpace.s2,
             ),
-        ],
-      ),
+            children: [
+              for (final r in all)
+                ListTile(
+                  key: Key('my-vp-review-${r.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(r.name),
+                  subtitle: r.reviewableByMe
+                      ? null
+                      : Text(
+                          l.s2910_ownBlocked,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                  enabled: r.reviewableByMe,
+                  onTap: r.reviewableByMe
+                      ? () => unawaited(
+                          context.push('/internal/viewpoints/${r.id}/review'),
+                        )
+                      : null,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

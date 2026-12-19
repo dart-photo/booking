@@ -111,6 +111,7 @@ import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
 import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/review_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_route_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
@@ -253,17 +254,6 @@ String? internalGuard(
   );
 }
 
-/// The internal collector screens are built by tasks 8-10; until then the
-/// guarded routes lead to an empty screen.
-class InternalPlaceholder extends StatelessWidget {
-  const InternalPlaceholder(this.code, {super.key});
-  final String code;
-
-  @override
-  Widget build(BuildContext context) =>
-      ScreenCode(code, child: const Scaffold(key: Key('internal-placeholder')));
-}
-
 /// S29.09 .. S29.11 internal collector (#362): staff only; a customer or an
 /// account without the role goes home. S29.10 stays open for a user who lost
 /// the role while items are queued on the device (D18). While the role is
@@ -314,8 +304,8 @@ List<RouteBase> internalViewpointRoutes(Ref ref) => [
       GoRoute(
         path: ':id/review',
         redirect: (_, state) => internalGuard(ref, state, adminOnly: true),
-        builder: (_, _) =>
-            const InternalPlaceholder(ScreenCodes.viewpointReview),
+        builder: (_, state) =>
+            ReviewScreen(startId: state.pathParameters['id']),
       ),
     ],
   ),

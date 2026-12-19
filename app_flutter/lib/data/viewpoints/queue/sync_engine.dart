@@ -56,6 +56,39 @@ class SyncStatus {
       'pause: $pause, waitingPhotos: $waitingPhotos)';
 }
 
+/// Whether [i] still waits to be sent (not a local draft, not refused).
+bool isPendingItem(QueueItem i) =>
+    i.state != QueueState.localOnly && i.state != QueueState.needsFix;
+
+/// What S29.10 and the queue badge show for [items]; the one rule of the
+/// engine's `status` stream and of the list, which needs no engine to draw.
+SyncStatus syncStatusOf(List<QueueItem> items, {required bool running}) {
+  QueuePause? pause;
+  for (final i in items) {
+    final p = switch (i.state) {
+      QueueState.pausedForbidden => QueuePause.forbidden,
+      QueueState.pausedMfa => QueuePause.mfa,
+      QueueState.pausedAuth => QueuePause.auth,
+      _ => null,
+    };
+    if (p != null && (pause == null || p.index > pause.index)) {
+      pause = p;
+    }
+  }
+  return SyncStatus(
+    pending: items.where(isPendingItem).length,
+    needsFix: items.where((i) => i.state == QueueState.needsFix).length,
+    running: running,
+    pause: pause,
+    waitingPhotos: items.any(
+      (i) =>
+          i.state == QueueState.queued &&
+          i.step == QueueStep.submit &&
+          i.notReadyCount > 0,
+    ),
+  );
+}
+
 /// The result of [ViewpointSyncEngine.runOnce].
 sealed class SyncRun {
   const SyncRun();
@@ -166,7 +199,7 @@ class ViewpointSyncEngine {
         if (outcome == _Outcome.stop) break;
       }
       final left = await _store.list(uid);
-      return SyncDone(sent: sent, pending: left.where(_isPending).length);
+      return SyncDone(sent: sent, pending: left.where(isPendingItem).length);
     } finally {
       _setRunning(false);
       if (_again) {
@@ -236,7 +269,9 @@ class ViewpointSyncEngine {
     List<QueueItem>? last;
     void emit() {
       final l = last;
-      if (l != null && !out.isClosed) out.add(_statusOf(l));
+      if (l != null && !out.isClosed) {
+        out.add(syncStatusOf(l, running: _running));
+      }
     }
 
     out = StreamController<SyncStatus>(
@@ -254,34 +289,6 @@ class ViewpointSyncEngine {
     );
     return out.stream;
   }
-
-  SyncStatus _statusOf(List<QueueItem> items) {
-    QueuePause? pause;
-    for (final i in items) {
-      final p = switch (i.state) {
-        QueueState.pausedForbidden => QueuePause.forbidden,
-        QueueState.pausedMfa => QueuePause.mfa,
-        QueueState.pausedAuth => QueuePause.auth,
-        _ => null,
-      };
-      if (p != null && (pause == null || p.index > pause.index)) pause = p;
-    }
-    return SyncStatus(
-      pending: items.where(_isPending).length,
-      needsFix: items.where((i) => i.state == QueueState.needsFix).length,
-      running: _running,
-      pause: pause,
-      waitingPhotos: items.any(
-        (i) =>
-            i.state == QueueState.queued &&
-            i.step == QueueStep.submit &&
-            i.notReadyCount > 0,
-      ),
-    );
-  }
-
-  static bool _isPending(QueueItem i) =>
-      i.state != QueueState.localOnly && i.state != QueueState.needsFix;
 
   void _setRunning(bool value) {
     _running = value;

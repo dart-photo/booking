@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
-import 'package:photobooking/data/viewpoints/queue/sync_engine.dart';
 import 'package:photobooking/data/viewpoints/review_queue.dart';
 import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -235,38 +234,6 @@ List<MyViewpointRow> mergeRows(
         spotName: spotNames[v.spotId] ?? '',
       ),
   ];
-}
-
-/// What the banner shows, read from the queue itself (the same rules as the
-/// engine's `status`, so the list needs no engine to draw).
-SyncStatus syncStatusOfItems(List<QueueItem> items) {
-  QueuePause? pause;
-  for (final i in items) {
-    final p = switch (i.state) {
-      QueueState.pausedForbidden => QueuePause.forbidden,
-      QueueState.pausedMfa => QueuePause.mfa,
-      QueueState.pausedAuth => QueuePause.auth,
-      _ => null,
-    };
-    if (p != null && (pause == null || p.index > pause.index)) pause = p;
-  }
-  return SyncStatus(
-    pending: items
-        .where(
-          (i) =>
-              i.state != QueueState.localOnly && i.state != QueueState.needsFix,
-        )
-        .length,
-    needsFix: items.where((i) => i.state == QueueState.needsFix).length,
-    running: false,
-    pause: pause,
-    waitingPhotos: items.any(
-      (i) =>
-          i.state == QueueState.queued &&
-          i.step == QueueStep.submit &&
-          i.notReadyCount > 0,
-    ),
-  );
 }
 
 /// The caller's own viewpoints on the server, 20 per page. Empty (and no

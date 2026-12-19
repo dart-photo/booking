@@ -14634,4 +14634,126 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2910_errGeneric => 'Máy chủ không nhận nội dung này.';
+
+  @override
+  String get s2911_title => 'Duyệt chỗ đứng';
+
+  @override
+  String s2911_counter(int i, int n) {
+    return '$i/$n';
+  }
+
+  @override
+  String s2911_sender(String name, String role, String time, String spot) {
+    return '$name · $role · gửi $time · $spot';
+  }
+
+  @override
+  String get s2911_roleCreator => 'Creator';
+
+  @override
+  String get s2911_roleAdmin => 'Admin';
+
+  @override
+  String s2911_gps(int n) {
+    return 'GPS ±$n m';
+  }
+
+  @override
+  String get s2911_inRange => 'Trong phạm vi';
+
+  @override
+  String get s2911_outRange => 'Ngoài phạm vi';
+
+  @override
+  String s2911_zone(String zone) {
+    return 'Khu: $zone';
+  }
+
+  @override
+  String s2911_floor(String floor) {
+    return 'Tầng: $floor';
+  }
+
+  @override
+  String s2911_photoCount(int n) {
+    return '$n ảnh';
+  }
+
+  @override
+  String get s2911_noElevation => 'Chưa có độ cao';
+
+  @override
+  String s2911_duplicate(String name, int n) {
+    return 'Cách chỗ đứng đã duyệt \"$name\" $n m, có thể trùng.';
+  }
+
+  @override
+  String get s2911_reject => 'Từ chối';
+
+  @override
+  String get s2911_approve => 'Duyệt';
+
+  @override
+  String get s2911_editFirst => 'Sửa trước khi duyệt';
+
+  @override
+  String get s2911_processing => 'Ảnh đang xử lý';
+
+  @override
+  String get s2911_approved => 'Đã duyệt';
+
+  @override
+  String get s2911_rejected => 'Đã từ chối';
+
+  @override
+  String get s2911_needsOtherAdmin => 'Cần admin khác duyệt';
+
+  @override
+  String get s2911_next => 'Tiếp';
+
+  @override
+  String s2911_rejectTitle(String name) {
+    return 'Từ chối \"$name\"?';
+  }
+
+  @override
+  String s2911_rejectBody(String name) {
+    return '$name sẽ thấy lý do và có thể sửa rồi gửi lại.';
+  }
+
+  @override
+  String get s2911_reasonBlur => 'Ảnh mờ hoặc ngược sáng';
+
+  @override
+  String get s2911_reasonPlace => 'Sai vị trí';
+
+  @override
+  String get s2911_reasonDuplicate => 'Trùng chỗ đã có';
+
+  @override
+  String get s2911_reasonFace => 'Lộ mặt người lạ';
+
+  @override
+  String get s2911_reasonText => 'Thiếu mô tả';
+
+  @override
+  String get s2911_reasonLabel => 'Lý do · 5–300 ký tự';
+
+  @override
+  String s2911_reasonCount(int n) {
+    return '$n/300';
+  }
+
+  @override
+  String get s2911_cancel => 'Huỷ';
+
+  @override
+  String get s2911_done => 'Không còn chỗ đứng chờ duyệt';
+
+  @override
+  String get s2911_photoClose => 'Đóng ảnh';
+
+  @override
+  String get s2911_photoPending => 'Ảnh chưa sẵn sàng';
 }
