@@ -27,6 +27,13 @@ class _BlockingChatRepo extends FakeChatRepository {
   Future<String> openInquiry(String photographerId) => completer.future;
 }
 
+class _ThrowingChatRepo extends FakeChatRepository {
+  @override
+  Future<String> openInquiry(String photographerId) async {
+    throw Exception('E/internal: /srv/chat.ts:9');
+  }
+}
+
 void main() {
   testWidgets(
     'the inquiry entry shows SignatureLoader with ripple waves while opening',
@@ -187,5 +194,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('chat ${w.uid}_p1'), findsOneWidget);
+  });
+
+  testWidgets('unknown openInquiry error shows errorGeneric, never raw text', (
+    tester,
+  ) async {
+    final chatRepo = _ThrowingChatRepo();
+    final router = GoRouter(
+      initialLocation: '/u/p1/ask',
+      routes: [
+        GoRoute(
+          path: '/u/:uid/ask',
+          builder: (_, s) => InquiryEntry(
+            photographerId: s.pathParameters['uid']!,
+            serviceId: s.uri.queryParameters['serviceId'],
+          ),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      screenRouterApp(
+        router: router,
+        overrides: [
+          chatRepositoryProvider.overrideWithValue(chatRepo),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('/srv/chat.ts'), findsNothing);
+    expect(find.text('Có lỗi xảy ra. Thử lại sau nhé.'), findsOneWidget);
   });
 }

@@ -133,7 +133,7 @@ class _RevisionSheetState extends ConsumerState<RevisionSheet> {
         final errCode = deliveryErrorOf(e);
         final msg = errCode == DeliveryErrorCode.notReady
             ? l10n.deliveryNotReady
-            : e.toString();
+            : errorMessage(e, l10n);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       }
     }
