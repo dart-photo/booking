@@ -37,11 +37,13 @@ class _ViewpointSyncHostState extends ConsumerState<ViewpointSyncHost> {
       },
     );
     // Answers none at once while the slice is off, so nothing else is read.
-    ref.listenManual(
-      staffAccessProvider,
-      (_, next) => _apply(next.value),
-      fireImmediately: true,
-    );
+    ref.listenManual(staffAccessProvider, (_, next) {
+      // After an account switch the value is still the previous user's.
+      if (staffAccessPending(next, ref.read(authStateProvider).value?.uid)) {
+        return;
+      }
+      _apply(next.value);
+    }, fireImmediately: true);
   }
 
   @override

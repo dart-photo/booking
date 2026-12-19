@@ -21,7 +21,7 @@ import '../support/viewpoints_world.dart';
 /// The staff role answers only when the test opens the gate.
 class _SlowStaff extends FakeStaffViewpointsRepository {
   _SlowStaff(MyStaffRole role) : super(myRole: role);
-  final gate = Completer<void>();
+  var gate = Completer<void>();
 
   @override
   Future<MyStaffRole> myStaffRole() async {
@@ -51,12 +51,14 @@ final _testRouter = Provider<GoRouter>((ref) {
 });
 
 void main() {
+  late ViewpointsWorld lastWorld;
+
   Future<(GoRouter, _SlowStaff)> pump(
     WidgetTester tester,
     MyStaffRole role,
   ) async {
     final staff = _SlowStaff(role);
-    final world = ViewpointsWorld();
+    final world = lastWorld = ViewpointsWorld();
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
@@ -150,5 +152,50 @@ void main() {
       router.routeInformationProvider.value.uri.path,
       '/internal/viewpoints',
     );
+  });
+
+  testWidgets('after an account switch the previous user\'s role is not '
+      'trusted while the new answer loads', (tester) async {
+    final (router, staff) = await pump(
+      tester,
+      const MyStaffRole(
+        role: 'creator',
+        mfaEnrolled: true,
+        stepUpRequired: false,
+      ),
+    );
+    staff.gate.complete();
+    router.go('/internal/viewpoints/new');
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(CaptureScreen), findsOneWidget);
+    router.go('/start');
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // Another account signs in; its role answer is still on the way.
+    staff
+      ..gate = Completer<void>()
+      ..uid = 'fake-1'
+      ..myRole = customer;
+    await tester.runAsync(
+      () => lastWorld.auth.registerWithEmail('b@x.vn', 'password1', 'B'),
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    router.go('/internal/viewpoints/new');
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(CaptureScreen), findsNothing);
+    expect(find.byKey(const Key('internal-wait')), findsOneWidget);
+
+    staff.gate.complete();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('home'), findsOneWidget);
+    expect(find.byType(CaptureScreen), findsNothing);
   });
 }

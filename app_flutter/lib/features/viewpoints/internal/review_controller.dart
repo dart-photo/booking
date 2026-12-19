@@ -57,7 +57,7 @@ class ReviewItem {
 }
 
 /// What a decision came to.
-enum ReviewOutcome { done, blocked }
+enum ReviewOutcome { done, blocked, decidedElsewhere }
 
 /// The S29.11 walk: [startId] first (an own blocked row opened from a
 /// notification is shown alone first), then the rest oldest first.
@@ -199,6 +199,13 @@ class ReviewController extends AsyncNotifier<List<ReviewItem>> {
     try {
       await api.review(id, approve: approve, reason: reason);
     } on ApiException catch (e) {
+      if (e.status == 409 && e.code == 'conflict') {
+        // Another admin decided it (or the collector changed it) first: read
+        // the queue again and go on to the next item.
+        ref.invalidate(reviewQueueProvider);
+        _advance();
+        return ReviewOutcome.decidedElsewhere;
+      }
       if (e.code != 'same_person') rethrow;
       final items = [..._items];
       final i = items.indexWhere((x) => x.vp.id == id);

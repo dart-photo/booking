@@ -68,7 +68,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       final outcome = await run();
       if (!mounted) return;
       final l = context.l10n;
-      _toast(outcome == ReviewOutcome.blocked ? l.s2911_needsOtherAdmin : done);
+      _toast(switch (outcome) {
+        ReviewOutcome.blocked => l.s2911_needsOtherAdmin,
+        ReviewOutcome.decidedElsewhere => l.s2911_decidedElsewhere,
+        ReviewOutcome.done => done,
+      });
     } on Object catch (e) {
       if (!mounted) return;
       if (_needsStepUp(e)) {

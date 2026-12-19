@@ -33,15 +33,20 @@ class StaffAccess {
   const StaffAccess.none()
     : kind = StaffAccessKind.none,
       role = null,
-      fromCache = false;
+      fromCache = false,
+      uid = null;
   const StaffAccess.needsSecondFactor(CollectorRole this.role)
     : kind = StaffAccessKind.needsSecondFactor,
-      fromCache = false;
+      fromCache = false,
+      uid = null;
   const StaffAccess.enrolTotp(CollectorRole this.role)
     : kind = StaffAccessKind.enrolTotp,
-      fromCache = false;
+      fromCache = false,
+      uid = null;
   const StaffAccess.staff(CollectorRole this.role, {this.fromCache = false})
-    : kind = StaffAccessKind.staff;
+    : kind = StaffAccessKind.staff,
+      uid = null;
+  const StaffAccess._(this.kind, this.role, this.fromCache, this.uid);
 
   final StaffAccessKind kind;
   final CollectorRole? role;
@@ -49,6 +54,13 @@ class StaffAccess {
   /// The answer is the one stored on this device (the server was out of
   /// reach), not a fresh one.
   final bool fromCache;
+
+  /// The user this answer was read for; set by [staffAccessProvider] (null
+  /// for a hand-made value). Not part of equality.
+  final String? uid;
+
+  /// This answer, marked as read for [uid].
+  StaffAccess forUser(String? uid) => StaffAccess._(kind, role, fromCache, uid);
 
   bool get isCollector => kind == StaffAccessKind.staff;
   bool get isAdmin => isCollector && role == CollectorRole.admin;
@@ -138,6 +150,15 @@ Future<StaffAccess> resolveStaffAccess({
   }
 }
 
+/// Whether the collector access is still unknown for [uid], the signed-in
+/// user: nothing yet, or a reload after an account switch whose value is
+/// still the previous user's answer. A reload for the same user (a step-up
+/// refresh) keeps its answer.
+bool staffAccessPending(AsyncValue<StaffAccess> access, String? uid) {
+  if (!access.hasValue && !access.hasError) return true;
+  return access.isLoading && access.value != null && access.value!.uid != uid;
+}
+
 final _staffUidProvider = FutureProvider<String?>(
   (ref) async => (await ref.watch(authStateProvider.future))?.uid,
 );
@@ -150,14 +171,15 @@ final staffAccessProvider = FutureProvider<StaffAccess>((ref) async {
   final uid = await ref.watch(_staffUidProvider.future);
   final user = ref.read(authRepositoryProvider).currentUser;
   if (uid == null || user == null || user.uid != uid) {
-    return const StaffAccess.none();
+    return const StaffAccess.none().forUser(uid);
   }
-  return resolveStaffAccess(
+  final access = await resolveStaffAccess(
     enabled: enabled,
     user: user,
     myStaffRole: ref.read(staffViewpointsRepositoryProvider).myStaffRole,
     prefs: ref.read(sharedPreferencesProvider),
   );
+  return access.forUser(uid);
 });
 
 /// After a TOTP step-up (or any sign-in change the server must confirm):

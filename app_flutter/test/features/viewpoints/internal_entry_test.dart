@@ -361,6 +361,29 @@ void main() {
       expect(w.engine.calls, ['start u-me', 'resume u-me']);
     });
 
+    testWidgets('an account switch never starts the queue with the previous '
+        "user's role", (tester) async {
+      final w = ViewpointsWorld()..asCreator();
+      await pumpHost(tester, w);
+      expect(w.engine.calls, ['start u-me', 'resume u-me']);
+      w.engine.calls.clear();
+      // A customer signs in on the same device.
+      w.staff
+        ..uid = 'fake-1'
+        ..myRole = const MyStaffRole(
+          role: null,
+          mfaEnrolled: false,
+          stepUpRequired: false,
+        );
+      await tester.runAsync(
+        () => w.auth.registerWithEmail('b@x.vn', 'password1', 'B'),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(w.engine.calls, ['stop']);
+    });
+
     testWidgets('needsSecondFactor starts it without resuming', (tester) async {
       final w = ViewpointsWorld();
       w.staff.myRole = const MyStaffRole(

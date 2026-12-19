@@ -335,6 +335,19 @@ void main() {
     },
   );
 
+  testWidgets('409 conflict (another admin decided) reloads and moves on', (
+    tester,
+  ) async {
+    final h = _Host()..seedThree();
+    await h.pump(tester);
+    h.world.staff.failNext('review', const ApiException(409, 'conflict'));
+    await tester.tap(find.byKey(const Key('review-approve')));
+    await settle(tester);
+    expect(_t('Admin khác đã xử lý bản này'), findsOneWidget);
+    expect(_t('2/3'), findsOneWidget);
+    expect(_t('Hồ sen'), findsOneWidget);
+  });
+
   testWidgets('one staffMembers call for three items', (tester) async {
     final h = _Host()..seedThree();
     await h.pump(tester);

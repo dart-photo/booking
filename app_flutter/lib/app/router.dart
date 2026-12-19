@@ -244,7 +244,7 @@ String? internalGuard(
   bool localQueue = false,
 }) {
   final access = ref.read(staffAccessProvider);
-  if (!access.hasValue && !access.hasError) {
+  if (staffAccessPending(access, ref.read(authStateProvider).value?.uid)) {
     return '$internalWaitPath?from=${Uri.encodeQueryComponent(state.uri.toString())}';
   }
   return internalRedirect(
@@ -263,7 +263,9 @@ List<RouteBase> internalViewpointRoutes(Ref ref) => [
     path: internalWaitPath,
     redirect: (_, state) {
       final access = ref.read(staffAccessProvider);
-      if (!access.hasValue && !access.hasError) return null;
+      if (staffAccessPending(access, ref.read(authStateProvider).value?.uid)) {
+        return null;
+      }
       final from = state.uri.queryParameters['from'];
       return from != null && from.startsWith('/internal/')
           ? from
