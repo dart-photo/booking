@@ -1,12 +1,22 @@
 import 'package:flutter/foundation.dart';
+import 'package:photobooking/data/map/geo.dart';
 
 /// A photo chosen from the gallery: a file on disk, never its bytes.
 @immutable
 class PickedImage {
-  const PickedImage({required this.path, required this.name, this.sizeBytes});
+  const PickedImage({
+    required this.path,
+    required this.name,
+    this.sizeBytes,
+    this.exifGps,
+  });
   final String path;
   final String name;
   final int? sizeBytes;
+
+  /// The Exif position of the ORIGINAL file, read before any re-encode (only
+  /// a picker made for it fills this in).
+  final MapPoint? exifGps;
 }
 
 abstract class ImagePickerPort {

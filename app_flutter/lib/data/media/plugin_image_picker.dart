@@ -6,7 +6,17 @@ import 'package:photobooking/data/media/image_picker_port.dart';
 /// [takePhoto], the rear camera (the camera permission is asked by the OS the
 /// first time).
 class PluginImagePicker implements ImagePickerPort {
-  PluginImagePicker({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  PluginImagePicker({ImagePicker? picker})
+    : _picker = picker ?? ImagePicker(),
+      _prepass = true;
+
+  /// Hands the picked files over as they are (no resize or re-encode), for a
+  /// caller that reads their metadata first.
+  PluginImagePicker.originals({ImagePicker? picker})
+    : _picker = picker ?? ImagePicker(),
+      _prepass = false;
+
+  final bool _prepass;
   final ImagePicker _picker;
 
   // A pre-pass that bounds decode memory; the uploader's compressor makes the
@@ -23,16 +33,16 @@ class PluginImagePicker implements ImagePickerPort {
     if (max == 1) {
       final one = await _picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: _longSide,
-        maxHeight: _longSide,
-        imageQuality: _quality,
+        maxWidth: _prepass ? _longSide : null,
+        maxHeight: _prepass ? _longSide : null,
+        imageQuality: _prepass ? _quality : null,
       );
       files = [?one];
     } else {
       files = await _picker.pickMultiImage(
-        maxWidth: _longSide,
-        maxHeight: _longSide,
-        imageQuality: _quality,
+        maxWidth: _prepass ? _longSide : null,
+        maxHeight: _prepass ? _longSide : null,
+        imageQuality: _prepass ? _quality : null,
         limit: max,
       );
     }

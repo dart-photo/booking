@@ -13,6 +13,7 @@ import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/media/viewpoint_image_picker.dart';
 import 'package:photobooking/data/sensors/compass.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
@@ -105,7 +106,10 @@ StaffViewpoint serverRow(
 }
 
 class CaptureWorld {
-  CaptureWorld({bool admin = false}) : w = ViewpointsWorld() {
+  CaptureWorld({
+    bool admin = false,
+    ViewpointQueueStore Function(Directory)? makeStore,
+  }) : w = ViewpointsWorld() {
     w.asCreator(admin: admin);
     spots.seedSpot(baNaSpot());
     w.staff.layouts['s1'] = SpotLayout(
@@ -118,7 +122,7 @@ class CaptureWorld {
       paths: const [],
       attribution: '',
     );
-    store = ViewpointQueueStore(dir);
+    store = makeStore?.call(dir) ?? ViewpointQueueStore(dir);
   }
 
   final ViewpointsWorld w;
@@ -139,6 +143,7 @@ class CaptureWorld {
     ...w.overrides,
     spotRepositoryProvider.overrideWithValue(spots),
     imagePickerProvider.overrideWithValue(picker),
+    viewpointImagePickerProvider.overrideWithValue(picker),
     imageCompressorProvider.overrideWithValue(compressor),
     compassProvider.overrideWithValue(compass),
     viewpointQueueStoreProvider.overrideWithValue(store),
@@ -159,6 +164,8 @@ class CaptureWorld {
       path: f.path,
       name: f.uri.pathSegments.last,
       sizeBytes: f.lengthSync(),
+      // What the originals picker read before any re-encode.
+      exifGps: gps,
     );
   }
 

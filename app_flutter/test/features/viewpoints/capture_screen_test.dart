@@ -210,6 +210,31 @@ void main() {
     expect(_state(tester).pinMoved, isTrue);
   });
 
+  testWidgets('with GPS denied the first drag places the pin', (tester) async {
+    final w = await _pump(tester);
+    // The first idle of the map is on the spot centre: not a placement.
+    w.map.sceneIdle(
+      MapViewport(bounds: GeoBounds.around(capturePoint, 60), zoom: 18),
+    );
+    await _frames(tester, 2);
+    expect(_state(tester).point, isNull);
+    expect(find.byKey(const Key('chip-range')), findsNothing);
+    w.map.sceneIdle(
+      MapViewport(
+        bounds: GeoBounds.around(northOf(capturePoint, 25), 20),
+        zoom: 18,
+      ),
+    );
+    await _frames(tester, 2);
+    expect(_state(tester).point, isNotNull);
+    expect(_state(tester).accuracyM, isNull);
+    expect(find.text('Trong phạm vi Bà Nà Hills'), findsOneWidget);
+    await _addPhotos(tester, w, 1);
+    await tester.enterText(find.byKey(const Key('field-name')), 'Góc lan can');
+    await _frames(tester, 2);
+    expect(_submitEnabled(tester), isTrue);
+  });
+
   testWidgets('the map idling on the pin is not a drag', (tester) async {
     final w = await _pump(tester);
     w.location.emit(fixAt(capturePoint, 6));

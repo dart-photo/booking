@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/http/api_client.dart';
@@ -7,6 +9,7 @@ import 'package:photobooking/data/media/image_compressor.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
+import 'package:photobooking/data/viewpoints/queue/queue_store.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_rules.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
@@ -15,6 +18,18 @@ import 'package:photobooking/features/viewpoints/internal/capture_controller.dar
 import '../../support/capture_world.dart';
 
 const _args = CaptureArgs(spotId: 's1');
+
+/// A queue store whose `enqueue` fails while [fail] is set.
+class _FailingStore extends ViewpointQueueStore {
+  _FailingStore(super.root);
+  bool fail = true;
+
+  @override
+  Future<void> enqueue(QueueItem item, List<File> photos) async {
+    if (fail) throw StateError('disk full');
+    return super.enqueue(item, photos);
+  }
+}
 
 Future<(CaptureWorld, ProviderContainer, CaptureController)> _open({
   CaptureArgs args = _args,
@@ -299,6 +314,135 @@ void main() {
     c.listen(captureControllerProvider(args), (_, _) {});
     await c.read(captureControllerProvider(args).notifier).load();
     expect(_s(c, args).load, CaptureLoad.failed);
+  });
+
+  group('no usable GPS', () {
+    test(
+      'without a fix the user drags the pin and saves with no accuracy',
+      () async {
+        final (w, c, n) = await _open();
+        expect(_s(c).point, isNull);
+        expect(_s(c).canSubmit, isFalse);
+        n.dragPinTo(northOf(capturePoint, 20));
+        expect(_s(c).point, isNotNull);
+        expect(_s(c).pinMoved, isTrue);
+        await _fillAndAddPhoto(w, n);
+        expect(await n.save(submit: true), SaveOutcome.queued);
+        final item = await _only(w);
+        expect(item.fields.accuracyM, isNull);
+        final body = createViewpointBody(
+          item.fields,
+          const [],
+          clientId: item.clientId,
+        );
+        expect(body.containsKey('accuracyM'), isFalse);
+      },
+    );
+
+    test(
+      'only fixes worse than 200 m leave the pin unset until a drag',
+      () async {
+        final (w, c, n) = await _open();
+        n.onFix(fixAt(capturePoint, 450));
+        expect(_s(c).point, isNull);
+        expect(_s(c).gps, capturePoint, reason: 'the blue dot still shows');
+        n.dragPinTo(northOf(capturePoint, 10));
+        await _fillAndAddPhoto(w, n);
+        expect(await n.save(submit: false), SaveOutcome.queued);
+        expect((await _only(w)).fields.accuracyM, isNull);
+      },
+    );
+  });
+
+  test('step-up in the spot picker flow loads the picked spot', () async {
+    const args = CaptureArgs();
+    final w = CaptureWorld();
+    final c = ProviderContainer(overrides: w.overrides);
+    addTearDown(() {
+      c.dispose();
+      w.dispose();
+    });
+    c.listen(captureControllerProvider(args), (_, _) {});
+    final n = c.read(captureControllerProvider(args).notifier);
+    await n.load();
+    expect(_s(c, args).spot, isNull);
+    w.staff.failNext('layout', const ApiException(403, 'mfa_required'));
+    await n.selectSpot(
+      const ViewpointSpotRef(
+        id: 's1',
+        name: 'Bà Nà Hills',
+        center: capturePoint,
+        radiusM: 1000,
+      ),
+    );
+    expect(_s(c, args).needsStepUp, isTrue);
+    expect(_s(c, args).load, CaptureLoad.loading);
+    n.clearStepUp();
+    await n.load();
+    expect(_s(c, args).load, CaptureLoad.ready);
+    expect(_s(c, args).layout, isNotNull);
+  });
+
+  test('removed photos are only deleted after the item is on disk', () async {
+    late _FailingStore broken;
+    final w = CaptureWorld(makeStore: (d) => broken = _FailingStore(d));
+    final item = QueueItem(
+      clientId: 'c-photos',
+      ownerUid: 'u-me',
+      kind: QueueKind.create,
+      spotId: 's1',
+      spotName: 'Bà Nà Hills',
+      fields: ViewpointFields(
+        name: 'Hai ảnh',
+        point: capturePoint,
+        capturedAt: DateTime.utc(2026, 11, 28, 9),
+      ),
+      photos: [
+        QueuedPhoto(
+          n: 1,
+          fileName: 'p1.jpg',
+          sizeBytes: 3,
+          capturedAt: DateTime.utc(2026, 11, 28, 9),
+          fileId: 'srv1',
+          uploaded: true,
+          completed: true,
+        ),
+        QueuedPhoto(
+          n: 2,
+          fileName: 'p2.jpg',
+          sizeBytes: 3,
+          capturedAt: DateTime.utc(2026, 11, 28, 9),
+        ),
+      ],
+      submit: true,
+      step: QueueStep.photos,
+      state: QueueState.needsFix,
+      lastError: const QueueError('photo_failed', field: 'photos.2'),
+      nextAttemptAt: DateTime.utc(2026, 12, 1),
+      createdAt: DateTime.utc(2026, 12, 1),
+      updatedAt: DateTime.utc(2026, 12, 1),
+    );
+    await broken.put(item);
+    for (final p in item.photos) {
+      broken.photoFile(item, p).writeAsBytesSync([1, 2, 3]);
+    }
+    const args = CaptureArgs(viewpointId: 'c-photos');
+    final c = ProviderContainer(overrides: w.overrides);
+    addTearDown(() {
+      c.dispose();
+      w.dispose();
+    });
+    c.listen(captureControllerProvider(args), (_, _) {});
+    final n = c.read(captureControllerProvider(args).notifier);
+    await n.load();
+    n.removePhoto(0);
+    final firstFile = broken.photoFile(item, item.photos.first);
+    await expectLater(n.save(submit: true), throwsA(isA<StateError>()));
+    expect(firstFile.existsSync(), isTrue, reason: 'enqueue failed: keep it');
+    expect(w.staff.calls.where((x) => x.contains('DELETE')), isEmpty);
+    broken.fail = false;
+    expect(await n.save(submit: true), SaveOutcome.queued);
+    expect(firstFile.existsSync(), isFalse);
   });
 
   group('edit', () {

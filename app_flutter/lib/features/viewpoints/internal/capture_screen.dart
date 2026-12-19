@@ -138,7 +138,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
     final s = ref.read(captureControllerProvider(_args));
     final p = s.point;
     final centre = v.bounds.center;
-    if (p == null || distanceM(centre, p) < _dragSlackM) return;
+    // Without a usable fix the pin starts at the spot centre: moving the map
+    // away from it places the pin (no GPS accuracy is sent).
+    final from = p ?? s.spot?.center;
+    if (from == null || distanceM(centre, from) < _dragSlackM) return;
     _c.dragPinTo(centre);
   }
 

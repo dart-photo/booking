@@ -14,8 +14,8 @@ import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
-import 'package:photobooking/data/media/jpeg_tools.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/media/viewpoint_image_picker.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
@@ -379,7 +379,9 @@ class CaptureController extends Notifier<CaptureState> {
     final id = args.viewpointId;
     final spotId = args.spotId;
     if (id == null && spotId == null) {
-      // Step 0: the spot picker; nothing to load yet.
+      // Step 0: the spot picker. After a step-up the picked spot loads again.
+      final picked = state.spot;
+      if (picked != null) await selectSpot(picked);
       return;
     }
     _started = true;
@@ -829,7 +831,9 @@ class CaptureController extends Notifier<CaptureState> {
       state = state.copyWith(photoProblem: PhotoProblem.full);
       return;
     }
-    final picked = await ref.read(imagePickerProvider).pickImages(max: room);
+    final picked = await ref
+        .read(viewpointImagePickerProvider)
+        .pickImages(max: room);
     for (final p in picked) {
       if (state.photos.length >= ViewpointLimits.photosMax) {
         state = state.copyWith(photoProblem: PhotoProblem.full);
@@ -850,7 +854,8 @@ class CaptureController extends Notifier<CaptureState> {
 
   Future<double?> _exifDistance(PickedImage p, MapPoint here) async {
     try {
-      final at = jpegGps(await File(p.path).readAsBytes());
+      // Read from the original by the picker: the pre-pass would strip it.
+      final at = p.exifGps;
       return at == null ? null : distanceM(at, here);
     } on Object {
       return null;
@@ -1058,24 +1063,6 @@ class CaptureController extends Notifier<CaptureState> {
         notReadyCount: 0,
         updatedAt: now,
       );
-      // Photos the user removed from a queued item.
-      final api = ref.read(staffViewpointsRepositoryProvider);
-      for (final entry in _queued.entries) {
-        if (keepPaths.contains(entry.key)) continue;
-        try {
-          await File(entry.key).delete();
-        } on Object {
-          // Gone already.
-        }
-        final id = entry.value.fileId;
-        if (id != null) {
-          try {
-            await api.deleteFile(id);
-          } on Object {
-            // Best effort: an orphan file is cleaned up by the server.
-          }
-        }
-      }
     } else {
       final row = _row;
       item = QueueItem(
@@ -1098,6 +1085,25 @@ class CaptureController extends Notifier<CaptureState> {
       );
     }
     await store.enqueue(item, files);
+    // Only now that the item is safely on disk: the photos the user removed
+    // from a queued item.
+    final api = ref.read(staffViewpointsRepositoryProvider);
+    for (final entry in _queued.entries) {
+      if (keepPaths.contains(entry.key)) continue;
+      try {
+        await File(entry.key).delete();
+      } on Object {
+        // Gone already.
+      }
+      final id = entry.value.fileId;
+      if (id != null) {
+        try {
+          await api.deleteFile(id);
+        } on Object {
+          // Best effort: an orphan file is cleaned up by the server.
+        }
+      }
+    }
     _temps.removeAll([for (final f in files) f.path]);
     if (itemState == QueueState.queued) {
       ref.read(viewpointSyncEngineProvider).poke();
