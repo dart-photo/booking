@@ -61,6 +61,9 @@ class _GreedyPicker implements ImagePickerPort {
 
   @override
   Future<List<PickedImage>> pickImages({required int max}) async => answer;
+
+  @override
+  Future<PickedImage?> takePhoto() async => null;
 }
 
 /// Bounded frames: the sheet animates in and uploads tick through microtasks.

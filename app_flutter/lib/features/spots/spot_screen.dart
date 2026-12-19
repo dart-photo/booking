@@ -28,6 +28,7 @@ import 'package:photobooking/features/spots/spot_format.dart';
 import 'package:photobooking/features/spots/spot_posts_controller.dart';
 import 'package:photobooking/features/spots/widgets/spot_offer_card.dart';
 import 'package:photobooking/features/spots/widgets/spot_provider_card.dart';
+import 'package:photobooking/features/viewpoints/viewpoints_block.dart';
 
 /// S29.02: Detailed photo spot screen with hero cover, season tag, tips,
 /// map directions, providers for chosen date, slot offers, events, and photos.
@@ -423,8 +424,11 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                           ),
                           const SizedBox(height: AppSpace.s3),
                         ],
-                        // 5. Map & Directions
-                        Row(
+                        // 5. Map & Directions (S29.02 viewpoints block
+                        // replaces it when the spot has approved viewpoints)
+                        ViewpointsBlock(
+                          spot: spot,
+                          fallback: Row(
                           children: [
                             Expanded(
                               child: Container(
@@ -484,6 +488,7 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                               label: Text(l.spotDirections),
                             ),
                           ],
+                        ),
                         ),
                       ],
                     ),

@@ -52,6 +52,13 @@ enum ImagePurpose {
     quality: 85,
     maxBytes: 10 * 1024 * 1024,
     publicCache: false,
+  ),
+  viewpointPhoto(
+    'viewpoint_photo',
+    longSide: 2048,
+    quality: 82,
+    maxBytes: 12 * 1024 * 1024,
+    publicCache: true,
   );
 
   const ImagePurpose(

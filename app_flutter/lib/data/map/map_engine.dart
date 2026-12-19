@@ -1,7 +1,11 @@
 // lib/data/map/map_engine.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:photobooking/data/checkins/checkin_repository.dart';
+import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/map/map_scene.dart';
+
+export 'package:photobooking/data/map/geo.dart';
+export 'package:photobooking/data/map/map_scene.dart';
 
 /// Where the camera looks: a centre and a zoom level (MapLibre's, 0..22).
 @immutable
@@ -11,22 +15,6 @@ class MapCamera {
   final double lat;
   final double lng;
   final double zoom;
-}
-
-/// A place on the map, in degrees.
-@immutable
-class MapPoint {
-  const MapPoint({required this.lat, required this.lng});
-
-  final double lat;
-  final double lng;
-
-  @override
-  bool operator ==(Object other) =>
-      other is MapPoint && other.lat == lat && other.lng == lng;
-
-  @override
-  int get hashCode => Object.hash(lat, lng);
 }
 
 /// What the map shows after the camera stopped: the visible box and zoom.
@@ -90,14 +78,49 @@ class MapMarker {
   final VoidCallback onTap;
 }
 
-/// Moves the camera of the map built with it (e.g. "Vị trí của tôi").
+/// Moves the camera of the map built with it (e.g. "Vị trí của tôi") and, on a
+/// scene map, drives the camera the way the viewpoints screens need.
 class MapEngineController {
   void Function(MapCamera camera)? _move;
+  Future<void> Function(GeoBounds bounds, EdgeInsets padding)? _fit;
+  Future<void> Function(MapPoint at)? _zoomIn;
+  Future<void> Function(bool tilted)? _setTilted;
+  MapPoint? Function()? _center;
 
   /// Called by the engine once its map is ready.
   void attach(void Function(MapCamera camera) move) => _move = move;
 
+  /// Called by the engine of [MapEngine.scene] once its map is ready.
+  void attachScene({
+    required void Function(MapCamera camera) move,
+    required Future<void> Function(GeoBounds bounds, EdgeInsets padding) fit,
+    required Future<void> Function(MapPoint at) zoomIn,
+    required Future<void> Function(bool tilted) setTilted,
+    required MapPoint? Function() center,
+  }) {
+    _move = move;
+    _fit = fit;
+    _zoomIn = zoomIn;
+    _setTilted = setTilted;
+    _center = center;
+  }
+
   void moveTo(MapCamera camera) => _move?.call(camera);
+
+  /// Frames [bounds] inside [padding].
+  Future<void> fit(
+    GeoBounds bounds, {
+    EdgeInsets padding = const EdgeInsets.all(48),
+  }) async => _fit?.call(bounds, padding);
+
+  /// Zooms in on [at] (a cluster expands to where it splits).
+  Future<void> zoomIn(MapPoint at) async => _zoomIn?.call(at);
+
+  /// Tilts the camera (60 degrees) or levels it.
+  Future<void> setTilted(bool tilted) async => _setTilted?.call(tilted);
+
+  /// The camera centre, null until the map is ready.
+  MapPoint? get center => _center?.call();
 }
 
 /// The map port (spec 12-12 §4.3): the only place that knows the map SDK is
@@ -125,6 +148,22 @@ abstract class MapEngine {
     required List<MapPoint> path,
     required Color lineColor,
     List<MapMarker> markers = const [],
+    VoidCallback? onMapError,
+  });
+
+  /// A full-size map of a viewpoints [scene] (pins, areas, lines, circles,
+  /// optional clusters, hillshade and tilt) framed on [initial]; the engine
+  /// redraws whenever [scene] changes. [controller] is attached once the map
+  /// is ready. [onTap] reports taps on a pin, a cluster or the bare map;
+  /// [onCameraIdle] the camera once it stops; [onMapError] as for [heatmap].
+  /// With [interactive] false the map cannot be moved by the user.
+  Widget scene({
+    required MapScene scene,
+    required GeoBounds initial,
+    bool interactive = true,
+    MapEngineController? controller,
+    ValueChanged<MapTap>? onTap,
+    ValueChanged<MapViewport>? onCameraIdle,
     VoidCallback? onMapError,
   });
 }

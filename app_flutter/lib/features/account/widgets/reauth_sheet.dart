@@ -6,6 +6,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_error.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/features/auth/totp_sheet.dart';
 
 /// Asks the user to sign in again before a sensitive account action (S22.02
 /// account deletion on `reauth_required`): the password for email accounts,
@@ -54,6 +55,16 @@ class _ReauthBodyState extends ConsumerState<_ReauthBody> {
           .read(authRepositoryProvider)
           .reauthenticate(password: usesPassword ? _password.text : null);
       if (mounted) Navigator.of(context).pop(true);
+    } on SecondFactorRequired catch (e) {
+      // A TOTP account: the code finishes the re-authentication.
+      if (!mounted) return;
+      final done = await showTotpSheet(context, e.challenge);
+      if (!mounted) return;
+      if (done) {
+        Navigator.of(context).pop(true);
+      } else {
+        setState(() => _busy = false);
+      }
     } catch (e) {
       if (!mounted) return;
       final error = mapAuthException(e);

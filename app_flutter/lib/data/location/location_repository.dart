@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:photobooking/core/core.dart';
 
 /// Where the OS permission stands, as the UI needs to tell the cases apart.
@@ -48,11 +50,16 @@ class LocationFix {
     required this.lat,
     required this.lng,
     required this.accuracyM,
+    this.at,
   });
 
   final double lat;
   final double lng;
   final double accuracyM;
+
+  /// When the platform took the fix; null when it does not say (a one-shot
+  /// fix is read as fresh).
+  final DateTime? at;
 
   @override
   String toString() => 'LocationFix(<redacted>)';
@@ -88,6 +95,20 @@ abstract class LocationRepository {
     Duration timeout = const Duration(seconds: 10),
   });
 
+  /// A stream of GPS-grade fixes (about one a second) for the collector's
+  /// capture screen (S29.09); ends when the subscription is cancelled. Empty
+  /// when permission is not granted. [highAccuracy] false asks for the
+  /// balanced level.
+  Stream<LocationFix> watchFixes({bool highAccuracy = true});
+
+  /// Whether the fixes are precise. When the user only allowed approximate
+  /// location (iOS "Precise Location" off, Android 12+ "Approximate"), asks
+  /// the OS once for a temporary full-accuracy grant (iOS 14+ dialog, purpose
+  /// `viewpointCapture`) and answers whether the position is precise now.
+  /// The app keeps asking for reduced accuracy by default (customers'
+  /// privacy); only the collector's capture screen (S29.09) calls this.
+  Future<bool> ensurePreciseAccuracy();
+
   /// Opens the OS settings page of this app.
   Future<void> openSettings();
 
@@ -122,6 +143,14 @@ class FakeLocationRepository implements LocationRepository {
   int openLocationSettingsCalls = 0;
   int fixCalls = 0;
   int highAccuracyFixCalls = 0;
+
+  /// What [ensurePreciseAccuracy] finds before asking, and after asking.
+  bool preciseNow = true;
+  bool preciseAfterAsk = true;
+  int preciseAsks = 0;
+
+  /// When set, [ensurePreciseAccuracy] waits for it (the OS alert is open).
+  Completer<void>? preciseGate;
 
   @override
   Future<LocationPermissionStatus> permissionStatus() async {
@@ -170,6 +199,26 @@ class FakeLocationRepository implements LocationRepository {
       return null;
     }
     return LocationFix(lat: p.lat, lng: p.lng, accuracyM: accuracyM);
+  }
+
+  final _fixes = StreamController<LocationFix>.broadcast();
+  int watchCalls = 0;
+
+  /// Sends [fix] to every open [watchFixes] listener.
+  void emit(LocationFix fix) => _fixes.add(fix);
+
+  @override
+  Stream<LocationFix> watchFixes({bool highAccuracy = true}) {
+    watchCalls++;
+    return _fixes.stream;
+  }
+
+  @override
+  Future<bool> ensurePreciseAccuracy() async {
+    preciseAsks++;
+    await preciseGate?.future;
+    if (!preciseNow) preciseNow = preciseAfterAsk;
+    return preciseNow;
   }
 
   @override

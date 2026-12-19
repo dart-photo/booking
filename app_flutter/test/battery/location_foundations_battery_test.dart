@@ -16,6 +16,10 @@ class _CountingGateway implements LocationGateway {
   Duration? lastTimeout;
 
   @override
+  Future<bool> isPrecise() async => true;
+  @override
+  Future<void> requestTemporaryFullAccuracy(String purposeKey) async {}
+  @override
   Future<bool> serviceEnabled() async => true;
   @override
   Future<RawPermission> checkPermission() async => RawPermission.granted;
@@ -42,6 +46,10 @@ class _CountingGateway implements LocationGateway {
     final p = await lowAccuracyPosition(timeout);
     return (lat: p.lat, lng: p.lng, accuracyM: 50.0);
   }
+
+  @override
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy}) => const Stream.empty();
 
   @override
   Future<bool> openAppSettings() async => true;
@@ -182,8 +190,8 @@ void main() {
     );
 
     test(
-      'the adapter source has no stream, no default high accuracy, no '
-      'background',
+      'the adapter source has one stream (S29.09), no default high accuracy, '
+      'no background',
       () {
         final src = File(
           'lib/data/location/geolocator_location_repository.dart',
@@ -200,13 +208,15 @@ void main() {
         );
         expect(
           src,
-          contains('highAccuracy ? LocationAccuracy.high : LocationAccuracy.low'),
+          contains(
+            'highAccuracy ? LocationAccuracy.high : LocationAccuracy.low',
+          ),
         );
+        // One exception (#362): the collector's capture screen (S29.09) reads a
+        // position stream while it is open (watchFixes); no other stream.
+        expect('getPositionStream'.allMatches(src).length, 1);
         for (final banned in [
-          'getPositionStream',
           'getServiceStatusStream',
-          'LocationAccuracy.best',
-          'LocationAccuracy.medium',
           'requestAlways',
           'foregroundNotificationConfig',
           'Timer.periodic',
@@ -229,20 +239,20 @@ void main() {
       expect('highAccuracy: true'.allMatches(src).length, 1);
     });
 
-    test('the port has no stream either', () {
+    test('the port has exactly one stream, for the collector', () {
       final src = File('lib/data/location/location_repository.dart')
           .readAsStringSync();
-      expect(src, isNot(contains('Stream<')));
+      // The port and its fake.
+      expect('Stream<LocationFix> watchFixes'.allMatches(src).length, 2);
+      expect('Stream<'.allMatches(src).length, 2);
     });
 
-    test('Android asks for approximate location only', () {
+    test('Android asks for foreground location only (fine for S29.09)', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml')
           .readAsStringSync();
       expect(manifest, contains('ACCESS_COARSE_LOCATION'));
-      for (final banned in [
-        'ACCESS_FINE_LOCATION',
-        'ACCESS_BACKGROUND_LOCATION',
-      ]) {
+      expect(manifest, contains('ACCESS_FINE_LOCATION'));
+      for (final banned in ['ACCESS_BACKGROUND_LOCATION']) {
         expect(manifest, isNot(contains(banned)), reason: banned);
       }
       // The foreground-service permission may only appear to be removed
@@ -269,15 +279,27 @@ void main() {
         final reason = RegExp(
           r'<key>NSLocationWhenInUseUsageDescription</key>\s*<string>([^<]+)</string>',
         ).firstMatch(plist)!.group(1)!;
-        expect(reason, contains('vị trí gần đúng'));
-        expect(reason, contains('không được lưu lên máy chủ'));
+        // #362: collectors store the coordinates of a viewpoint (O2).
+        expect(reason, contains('gợi ý sự kiện quanh đây'));
+        expect(reason, contains('toạ độ chỗ đứng chụp'));
         for (final banned in [
           'NSLocationAlwaysAndWhenInUseUsageDescription',
           'NSLocationAlwaysUsageDescription',
-          'NSLocationTemporaryUsageDescriptionDictionary',
         ]) {
           expect(plist, isNot(contains(banned)), reason: banned);
         }
+        // Customers keep the reduced default; the collector's capture screen
+        // asks for one temporary full-accuracy grant (#362, purpose key of
+        // GeolocatorLocationRepository.purposeKey) and nothing else may.
+        expect(plist, contains('<key>NSLocationDefaultAccuracyReduced</key>'));
+        final temp = RegExp(
+          r'<key>NSLocationTemporaryUsageDescriptionDictionary</key>\s*<dict>(.*?)</dict>',
+          dotAll: true,
+        ).firstMatch(plist)!.group(1)!;
+        expect(
+          RegExp('<key>([^<]+)</key>').allMatches(temp).map((m) => m.group(1)),
+          [GeolocatorLocationRepository.purposeKey],
+        );
         // No background mode may include location.
         final modes = RegExp(
           r'<key>UIBackgroundModes</key>\s*<array>(.*?)</array>',

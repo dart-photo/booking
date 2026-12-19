@@ -47,7 +47,12 @@ enum SelfhostedRepo {
   /// quotes. One code per cluster. The job references upload through the
   /// `platform` uploader: select `instant,platform` (or leave
   /// SELFHOSTED_REPOS empty).
-  instant('instant');
+  instant('instant'),
+
+  /// #362: viewpoints on the spot map (S29) and the staff collector API.
+  /// Photos upload through the `platform` file API, so no extra uploader is
+  /// selected.
+  viewpoints('viewpoints');
 
   const SelfhostedRepo(this.code);
   final String code;

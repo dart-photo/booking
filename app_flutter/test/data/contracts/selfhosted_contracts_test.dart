@@ -58,6 +58,9 @@ import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/user/http_user_contact_repository.dart';
 import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/viewpoints/http_staff_viewpoints_repository.dart';
+import 'package:photobooking/data/viewpoints/http_viewpoints_repository.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_cache.dart';
 
 import 'account_repository_contract.dart';
 import 'addon_contract.dart';
@@ -93,6 +96,7 @@ import 'provider_repository_contract.dart';
 import 'safety_repository_contract.dart';
 import 'user_contact_contract.dart';
 import 'user_repository_contract.dart';
+import 'viewpoints_contract.dart';
 
 /// Needs the compose stack with AUTH_MODE=firebase-emulator and the contract
 /// world seeded:
@@ -231,6 +235,21 @@ void main() {
         viewer: viewer,
       );
     });
+
+    // be#77/#81/#82/#83: viewpoints of the seeded world; the create and update
+    // cases add rows (seed again for a clean run).
+    viewpointsContract(
+      'HTTP',
+      publicAs: (uid) => HttpViewpointsRepository(
+        api: _api(uid),
+        cache: ViewpointDiskCache(
+          Directory.systemTemp.createTempSync('vp_contract_'),
+        ),
+        channel: FakeRealtimeChannel(),
+      ),
+      staffAs: (uid) => HttpStaffViewpointsRepository(api: _api(uid)),
+      customer: ContactWorld.load().customer,
+    );
 
     // be#64: check-ins of the seeded content block; reads only.
     checkinRepositoryContract('HTTP', (uid) => HttpCheckinRepository(_api(uid)));

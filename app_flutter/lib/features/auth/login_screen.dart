@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/features/auth/auth_controller.dart';
 import 'package:photobooking/features/auth/auth_form_validators.dart';
+import 'package:photobooking/features/auth/totp_sheet.dart';
 
 enum _Method { email, google, facebook }
 
@@ -49,6 +50,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(authErrorMessage(err, l))));
       }
+    });
+    ref.listen(pendingSecondFactorProvider, (_, challenge) {
+      if (challenge == null) return;
+      ref.read(pendingSecondFactorProvider.notifier).set(null);
+      // A verified code finishes the sign-in; authStateChanges does the rest.
+      showTotpSheet(context, challenge);
     });
     final notifier = ref.read(authControllerProvider.notifier);
     final theme = Theme.of(context);

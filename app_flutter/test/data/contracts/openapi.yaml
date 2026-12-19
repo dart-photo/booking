@@ -428,6 +428,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: phone_required, or normalisation_required (be#67 the free orders are used up and the data is not standardised)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/bookings/{bookingId}:
     get:
       operationId: getBooking
@@ -1264,6 +1270,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: normalisation_required (be#67) on a studio accept whose free orders are used up and data is not standardised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/chats:
     get:
       operationId: listChats
@@ -1873,6 +1885,20 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/config:
+    get:
+      operationId: getAppConfig
+      summary: Server-decided flags the app reads (no token)
+      description: |
+        `monetization` (be#67): while `enabled` is false nothing in the app asks for money; the first `freeBookingsPerAccount` orders of an account carry no platform fee. A missing or malformed stored value reads the launch values.
+      security: []
+      responses:
+        "200":
+          description: The flags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfig"
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -3279,6 +3305,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: normalisation_required (be#67) on a studio accept whose free orders are used up and data is not standardised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/instant/presence:
     put:
       operationId: setLiveShutter
@@ -3388,6 +3420,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: normalisation_required (be#67) when the free orders are used up and the data is not standardised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/instant/requests/active:
     get:
       operationId: getMyActiveInstantRequest
@@ -4965,6 +5003,90 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/me/normalisation:
+    get:
+      operationId: getMyNormalisation
+      summary: The caller's free orders left and data-standardisation checklist
+      description: |
+        A studio's counter is the orders it is paid for; everyone else's the orders they pay for. When `gateActive` is true, creating (a customer) or accepting (a studio) a new order answers 422 `normalisation_required`; paying, cancelling and chatting are never refused. Changes are announced on topic `user:<uid>:normalisation`.
+      responses:
+        "200":
+          description: The checklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyNormalisation"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/normalisation/proposals:
+    get:
+      operationId: listMyNormalisationProposals
+      summary: Data staff entered for the caller, waiting for (or past) the caller's answer, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page; the entered values are shown masked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationProposalPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/normalisation/proposals/{proposalId}/confirm:
+    post:
+      operationId: confirmNormalisationProposal
+      summary: The owner confirms staff-entered data; it takes effect now
+      description: |
+        Someone else's or an unknown id is 404; a proposal no longer pending (answered, expired) is 403 `not_eligible`. A payout account entered by staff waits the 72 hours of any change. Takes `Idempotency-Key`.
+      parameters:
+        - name: proposalId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: The answered proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationProposal"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/me/normalisation/proposals/{proposalId}/reject:
+    post:
+      operationId: rejectNormalisationProposal
+      summary: The owner rejects staff-entered data; nothing about the account changes
+      parameters:
+        - name: proposalId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The answered proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationProposal"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/me/notification-prefs:
     get:
       operationId: getNotificationPrefs
@@ -5435,6 +5557,23 @@ paths:
                 $ref: "#/components/schemas/SocialCounts"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/staff-role:
+    get:
+      operationId: getMyStaffRole
+      summary: The caller's own staff role and second-factor state (no TOTP needed)
+      description: |
+        `role` is read from `staff_members` on every request, so a grant, change or removal shows on the next
+        read; null for a non-member (then both flags are false and Firebase is not asked). Never cached
+        (`cache-control: no-store`).
+      responses:
+        "200":
+          description: The caller's staff role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyStaffRole"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/studio-address:
     get:
       operationId: getMyStudioAddress
@@ -5740,6 +5879,55 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/me/violations:
+    get:
+      operationId: listMyViolations
+      summary: Current user's contact violations and active penalties
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: Violations and penalties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyViolationsPage"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/violations/{id}/appeal:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: appealViolation
+      summary: Appeal a contact violation within 14 days
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppealViolationRequest"
+      responses:
+        "200":
+          description: Updated violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactViolation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/BadRequest"
   /v1/notifications:
     get:
       operationId: listNotifications
@@ -6908,6 +7096,50 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/public/spots/tiles/{z}/{x}/{y}:
+    parameters:
+      - name: z
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+      - name: x
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+      - name: y
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+    get:
+      operationId: getSpotTile
+      summary: Public spot pins within one Web Mercator map tile
+      security: []
+      parameters:
+        - name: v
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 32
+      responses:
+        "200":
+          description: Active, non-hidden spots inside the tile (max 200)
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotTile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
   /v1/recruit-posts:
     get:
       operationId: listRecruitPosts
@@ -8970,6 +9202,21 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/image-flags:
+    get:
+      operationId: listImageFlags
+      summary: Pending appeals and unchecked_final image scans (support/admin)
+      responses:
+        "200":
+          description: Oldest first queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImageFlagsPage"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/staff/instant/requests:
     get:
       operationId: listStaffInstantRequests
@@ -9156,6 +9403,124 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/money/subsidy:
+    get:
+      operationId: getSubsidyReport
+      summary: What the platform bore in a Vietnam month (money.report)
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9]{4}-[0-9]{2}$
+      responses:
+        "200":
+          description: The month's totals, integer VND
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubsidyReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/normalisation:
+    get:
+      operationId: listNormalisationQueue
+      summary: Accounts whose free orders are used up and whose data is not standardised (normalisation.view)
+      description: Newest first by the payment of the order that used the last free slot.
+      parameters:
+        - name: missing
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{0,63}$
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - customer
+              - studio
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: One page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationQueuePage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/normalisation/{uid}:
+    get:
+      operationId: getNormalisationCase
+      summary: One account's checklist, proposals and history (normalisation.view); never an entered value
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: The case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationCase"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/normalisation/{uid}/proposals:
+    post:
+      operationId: proposeNormalisation
+      summary: Enter data for the account to confirm (normalisation.propose)
+      description: |
+        Admin and sales. Writes the proposal (value encrypted) and one `normalisation.propose` audit row (the item code, never the value) in one unit, and notifies the owner. A pending proposal for the same item is 409 `conflict`; an item staff cannot fill or a bad value is 400. Takes `Idempotency-Key`.
+      parameters:
+        - name: uid
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposeNormalisationRequest"
+      responses:
+        "201":
+          description: The proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalisationProposal"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/overview/queues:
     get:
       operationId: listStaffQueues
@@ -10113,7 +10478,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: conflict or same_person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "422":
           description: spot_archived
           content:
@@ -10815,6 +11184,14 @@ paths:
             enum:
               - newest
               - oldest
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - newest
+              - oldest
         - $ref: "#/components/parameters/PageAfter"
         - $ref: "#/components/parameters/PageLimit"
       responses:
@@ -10862,7 +11239,8 @@ paths:
         `version` is required (409 `conflict` when stale). The author may edit while `draft`, `submitted` or
         `rejected`; the result is `draft` (an edit of a rejected one clears `rejectReason`). A reviewer edits any
         non-archived viewpoint, status unchanged; an edit of an approved one republishes the photos. Another
-        user's viewpoint is 403 `permission_denied`.
+        user's viewpoint is 403 `permission_denied`. The creator of an approved viewpoint gets 409 `same_person`
+        while another admin is active; when they are the only admin the edit is allowed and audited with `selfReview`.
       requestBody:
         required: true
         content:
@@ -10885,7 +11263,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: conflict or same_person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "422":
           description: outside_spot, spot_archived, contact_leak
           content:
@@ -10917,7 +11299,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: conflict or same_person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/staff/viewpoints/{viewpointId}/review:
     parameters:
       - name: viewpointId
@@ -10932,7 +11318,8 @@ paths:
       description: |
         `approve`: every photo `ready`; sets `reviewedBy/At`, queues the photo publication and notifies realtime
         subscribers of the spot. `reject`: `reason` 5–300 characters. The author is notified of either result.
-        From any state but `submitted` it is 409 `conflict`.
+        From any state but `submitted` it is 409 `conflict`. The creator of the viewpoint gets 409 `same_person`
+        while another admin is active; when they are the only admin the review is allowed and audited with `selfReview`.
       requestBody:
         required: true
         content:
@@ -10955,7 +11342,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: conflict or same_person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "422":
           description: not_ready
           content:
@@ -10988,13 +11379,48 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/Conflict"
+          description: conflict or same_person
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "422":
           description: not_ready
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/staff/violations/{id}/decision:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: decideViolation
+      summary: Uphold or void a contact violation (support/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideViolationRequest"
+      responses:
+        "200":
+          description: Decided violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactViolation"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/studio/bookings:
     get:
       operationId: listStudioBookings
@@ -12397,6 +12823,21 @@ components:
       properties:
         happened:
           type: boolean
+    AppConfig:
+      type: object
+      additionalProperties: false
+      required:
+        - monetization
+      properties:
+        monetization:
+          $ref: "#/components/schemas/Monetization"
+    AppealViolationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          maxLength: 300
     ApplyRequest:
       type: object
       additionalProperties: false
@@ -14793,6 +15234,51 @@ components:
           $ref: "#/components/schemas/ContactChannels"
         numbers:
           $ref: "#/components/schemas/ContactNumbers"
+    ContactViolation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - createdAt
+        - source
+        - kind
+        - evidence
+        - level
+        - status
+        - appealStatus
+        - appealDeadline
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        createdAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum:
+            - image
+            - text
+        kind:
+          type: string
+        evidence:
+          type: string
+        level:
+          type: integer
+        status:
+          type: string
+          enum:
+            - active
+            - voided
+        appealStatus:
+          type: string
+          enum:
+            - none
+            - pending
+            - upheld
+            - voided
+        appealDeadline:
+          type: string
+          format: date-time
     CreateAlbumRequest:
       type: object
       additionalProperties: false
@@ -15134,6 +15620,11 @@ components:
           minLength: 1
           maxLength: 160
           description: 2–80 characters after trim; no phone, e-mail or link.
+        shortName:
+          type: string
+          nullable: true
+          maxLength: 60
+          description: 2–24 characters after trim for map pin labels; null falls back to name.
         description:
           type: string
           nullable: true
@@ -15275,6 +15766,20 @@ components:
           $ref: "#/components/schemas/StaffSuspensionLevel"
         reason:
           $ref: "#/components/schemas/StaffSuspensionReason"
+    DecideViolationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - uphold
+            - void
+        note:
+          type: string
+          maxLength: 300
     DeclineAssigneeChangeRequest:
       type: object
       additionalProperties: false
@@ -16043,6 +16548,7 @@ components:
         - fake_payments_disabled
         - outside_spot
         - account_suspended
+        - normalisation_required
         - internal
     EventAnnouncementRequest:
       type: object
@@ -17298,6 +17804,52 @@ components:
         method:
           type: string
           maxLength: 16
+    ImageFlagItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - userId
+        - evidence
+        - imageUrl
+        - createdAt
+        - violations90d
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - appeal
+            - unchecked_final
+        userId:
+          type: string
+        evidence:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        violations90d:
+          type: integer
+    ImageFlagsPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageFlagItem"
+        next:
+          type: string
+          nullable: true
     ImagePurpose:
       type: string
       enum:
@@ -18896,6 +19448,26 @@ components:
             - hide
             - show
             - approve
+    Monetization:
+      type: object
+      additionalProperties: false
+      required:
+        - enabled
+        - freeBookingsPerAccount
+        - verificationFeeRequired
+        - platformFeeBp
+      properties:
+        enabled:
+          type: boolean
+        freeBookingsPerAccount:
+          type: integer
+          minimum: 0
+        verificationFeeRequired:
+          type: boolean
+        platformFeeBp:
+          type: integer
+          minimum: 0
+          maximum: 10000
     MoneyAwaitingApproval:
       type: object
       additionalProperties: false
@@ -18973,6 +19545,32 @@ components:
           type: string
           nullable: true
           pattern: ^[A-Za-z0-9_-]{1,64}$
+    MyNormalisation:
+      type: object
+      additionalProperties: false
+      required:
+        - freeOrdersLeft
+        - freeOrdersTotal
+        - gateActive
+        - items
+        - standardisedAt
+      properties:
+        freeOrdersLeft:
+          type: integer
+          minimum: 0
+        freeOrdersTotal:
+          type: integer
+          minimum: 0
+        gateActive:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationItem"
+        standardisedAt:
+          type: string
+          format: date-time
+          nullable: true
     MyRegistration:
       type: object
       additionalProperties: false
@@ -18982,6 +19580,48 @@ components:
         registration:
           allOf:
             - $ref: "#/components/schemas/Registration"
+          nullable: true
+    MyStaffRole:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - mfaEnrolled
+        - stepUpRequired
+      properties:
+        role:
+          description: The caller's StaffRole from `staff_members`, read on every request; null for a non-member.
+          type: string
+          nullable: true
+          enum:
+            - admin
+            - finance
+            - support
+            - sales
+            - creator
+            - null
+        mfaEnrolled:
+          type: boolean
+          description: A TOTP factor is enrolled (Firebase Auth). False when role is null.
+        stepUpRequired:
+          type: boolean
+          description: "The staff gate would refuse this token: no TOTP second factor (and no MFA_DEV_BYPASS), or a sign-in at or before the member's sessions_valid_after. Sign in again with TOTP, then call again. False when role is null."
+    MyViolationsPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - penalties
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactViolation"
+        penalties:
+          $ref: "#/components/schemas/UserPenalties"
+        next:
+          type: string
           nullable: true
     NextInstantCandidatesRequest:
       type: object
@@ -19006,6 +19646,230 @@ components:
           type: integer
         status:
           $ref: "#/components/schemas/InstantStatus"
+    NormalisationCase:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - kind
+        - freeOrdersLeft
+        - freeOrdersTotal
+        - gateActive
+        - items
+        - standardisedAt
+        - standardisedBy
+        - proposals
+        - history
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        kind:
+          type: string
+          enum:
+            - customer
+            - studio
+        freeOrdersLeft:
+          type: integer
+          minimum: 0
+        freeOrdersTotal:
+          type: integer
+          minimum: 0
+        gateActive:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationItem"
+        standardisedAt:
+          type: string
+          format: date-time
+          nullable: true
+        standardisedBy:
+          type: string
+          nullable: true
+        proposals:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationStaffProposal"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationHistoryEntry"
+    NormalisationHistoryEntry:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - actorId
+        - actorRole
+        - action
+        - code
+      properties:
+        at:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+        actorRole:
+          type: string
+        action:
+          type: string
+        code:
+          type: string
+          nullable: true
+    NormalisationItem:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - met
+        - via
+      properties:
+        code:
+          type: string
+        met:
+          type: boolean
+        via:
+          type: string
+          enum:
+            - self
+            - staff
+          nullable: true
+    NormalisationProposal:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - status
+        - createdAt
+        - decidedAt
+        - expiresAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - rejected
+            - expired
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+        preview:
+          description: The owner's masked view of the entered value (e.g. bank, last 4 digits, holder); never for staff.
+          type: object
+          additionalProperties:
+            type: string
+    NormalisationProposalPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationProposal"
+        next:
+          type: string
+          nullable: true
+    NormalisationQueueItem:
+      type: object
+      additionalProperties: false
+      required:
+        - uid
+        - displayName
+        - kind
+        - countedOrders
+        - reachedAt
+        - missing
+        - pendingProposals
+      properties:
+        uid:
+          $ref: "#/components/schemas/Id"
+        displayName:
+          type: string
+          nullable: true
+        kind:
+          type: string
+          enum:
+            - customer
+            - studio
+        countedOrders:
+          type: integer
+          minimum: 0
+        reachedAt:
+          type: string
+          format: date-time
+        missing:
+          type: array
+          items:
+            type: string
+        pendingProposals:
+          type: integer
+          minimum: 0
+    NormalisationQueuePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NormalisationQueueItem"
+        next:
+          type: string
+          nullable: true
+    NormalisationStaffProposal:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - code
+        - status
+        - proposedBy
+        - createdAt
+        - decidedAt
+        - expiresAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        code:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - confirmed
+            - rejected
+            - expired
+        proposedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
     Notification:
       description: One inbox row (the app's AppNotification); a grouped row counts its events in `count`.
       type: object
@@ -19576,6 +20440,12 @@ components:
           minLength: 1
           maxLength: 120
           description: 1–60 characters after trim.
+        viewpointId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          nullable: true
+          description: Non-archived viewpoint of this spot that this path leads to (admin only).
         line:
           type: array
           minItems: 2
@@ -20913,6 +21783,24 @@ components:
         elevationM:
           type: number
           nullable: true
+    ProposeNormalisationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - payload
+        - reason
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z][a-z0-9_]{0,63}$
+        payload:
+          description: The item's value, e.g. `payout_account` → `{ bankCode, accountNumber, holderName }`.
+          type: object
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
     ProposeRescheduleRequest:
       type: object
       additionalProperties: false
@@ -20950,6 +21838,8 @@ components:
       required:
         - id
         - name
+        - shortName
+        - pinnedRank
         - description
         - point
         - elevationM
@@ -20967,6 +21857,12 @@ components:
           $ref: "#/components/schemas/Id"
         name:
           type: string
+        shortName:
+          type: string
+          nullable: true
+        pinnedRank:
+          type: integer
+          nullable: true
         description:
           type: string
           nullable: true
@@ -24143,6 +25039,7 @@ components:
         - name
         - line
         - profile
+        - viewpointId
       properties:
         id:
           $ref: "#/components/schemas/Id"
@@ -24152,11 +25049,42 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/LatLng"
+        viewpointId:
+          type: string
+          nullable: true
+          description: Viewpoint this path leads to; null on public responses when that viewpoint is not approved.
         profile:
           allOf:
             - $ref: "#/components/schemas/PathProfile"
           nullable: true
           description: Null until the elevation lookup succeeds (a `viewpoints.fillElevation` job is queued).
+    SpotPin:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - city
+        - lat
+        - lng
+        - coverThumbUrl
+        - inSeason
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        name:
+          type: string
+        city:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        coverThumbUrl:
+          type: string
+          nullable: true
+        inSeason:
+          type: boolean
     SpotRankings:
       type: object
       additionalProperties: false
@@ -24348,6 +25276,25 @@ components:
           type: integer
         providersWeekend:
           type: integer
+    SpotTile:
+      type: object
+      additionalProperties: false
+      required:
+        - z
+        - x
+        - y
+        - items
+      properties:
+        z:
+          type: integer
+        x:
+          type: integer
+        y:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotPin"
     SpotViewpoints:
       type: object
       additionalProperties: false
@@ -26617,6 +27564,8 @@ components:
         - id
         - spotId
         - name
+        - shortName
+        - pinnedRank
         - description
         - point
         - accuracyM
@@ -26641,6 +27590,7 @@ components:
         - createdAt
         - updatedAt
         - photos
+        - reviewableByMe
       properties:
         id:
           $ref: "#/components/schemas/Id"
@@ -26648,6 +27598,12 @@ components:
           $ref: "#/components/schemas/Id"
         name:
           type: string
+        shortName:
+          type: string
+          nullable: true
+        pinnedRank:
+          type: integer
+          nullable: true
         description:
           type: string
           nullable: true
@@ -26685,6 +27641,9 @@ components:
         accessNote:
           type: string
           nullable: true
+        reviewableByMe:
+          type: boolean
+          description: True when status is `submitted`, the caller may review, and it is not their own unless no other admin is active.
         status:
           $ref: "#/components/schemas/ViewpointStatus"
         source:
@@ -28031,6 +28990,31 @@ components:
         postId:
           type: string
           nullable: true
+    SubsidyReport:
+      type: object
+      additionalProperties: false
+      required:
+        - month
+        - freeOrders
+        - feeWaived
+        - gatewayFees
+        - total
+      properties:
+        month:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}$
+        freeOrders:
+          type: integer
+          minimum: 0
+        feeWaived:
+          type: integer
+          minimum: 0
+        gatewayFees:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
     SupportMessageList:
       type: object
       additionalProperties: false
@@ -28985,6 +29969,16 @@ components:
           type: string
           minLength: 1
           maxLength: 160
+        shortName:
+          type: string
+          nullable: true
+          maxLength: 60
+        pinnedRank:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 99
+          description: "Admin only: 1–99 to pin first on the public list, null to unpin."
         description:
           type: string
           nullable: true
@@ -29058,6 +30052,21 @@ components:
         updatedAt:
           type: string
           format: date-time
+    UserPenalties:
+      type: object
+      additionalProperties: false
+      required:
+        - uploadSuspendedUntil
+        - ordersPausedUntil
+      properties:
+        uploadSuspendedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        ordersPausedUntil:
+          type: string
+          format: date-time
+          nullable: true
     UserProfile:
       type: object
       additionalProperties: false

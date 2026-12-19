@@ -1,6 +1,7 @@
 // test/support/fake_map_engine.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/tile_packs.dart';
 
 /// A [MapEngine] for widget tests (platform views do not render there): it
 /// records what the layer hands it, lets the test move the camera with
@@ -20,12 +21,61 @@ class FakeMapEngine implements MapEngine {
   List<MapPoint> path = const [];
   Color? lineColor;
 
+  /// The scene maps (`scene`): every scene handed in, the first frame, the
+  /// controller calls (`fit`, `zoomIn:<lat>,<lng>`, `setTilted:<bool>`,
+  /// `move`) and the camera centre the controller reports.
+  final scenes = <MapScene>[];
+  GeoBounds? sceneInitial;
+  bool? sceneInteractive;
+  final controllerCalls = <String>[];
+  MapPoint? sceneCenter;
+  ValueChanged<MapTap>? _onTap;
+  ValueChanged<MapViewport>? _onSceneIdle;
+
+  MapScene get lastScene => scenes.last;
+
+  /// Reports a tap on the scene map.
+  void tapScene(MapTap tap) => _onTap!(tap);
+
+  /// Reports the scene camera as stopped at [viewport].
+  void sceneIdle(MapViewport viewport) => _onSceneIdle!(viewport);
+
   /// Reports the camera as stopped at [viewport], as the map does after a
   /// drag or zoom.
   void idle(MapViewport viewport) => _onIdle!(viewport);
 
   /// Reports that the style or its tiles could not be loaded.
   void failMap() => _onError!();
+
+  @override
+  Widget scene({
+    required MapScene scene,
+    required GeoBounds initial,
+    bool interactive = true,
+    MapEngineController? controller,
+    ValueChanged<MapTap>? onTap,
+    ValueChanged<MapViewport>? onCameraIdle,
+    VoidCallback? onMapError,
+  }) {
+    builds++;
+    scenes.add(scene);
+    sceneInitial ??= initial;
+    sceneInteractive = interactive;
+    _onTap = onTap;
+    _onSceneIdle = onCameraIdle;
+    _onError = onMapError;
+    controller?.attachScene(
+      move: (c) {
+        controllerCalls.add('move');
+        moves.add(c);
+      },
+      fit: (b, p) async => controllerCalls.add('fit'),
+      zoomIn: (at) async => controllerCalls.add('zoomIn:${at.lat},${at.lng}'),
+      setTilted: (t) async => controllerCalls.add('setTilted:$t'),
+      center: () => sceneCenter,
+    );
+    return const SizedBox.expand(key: Key('fake-map'));
+  }
 
   @override
   Widget route({
@@ -69,16 +119,35 @@ class FakeMapEngine implements MapEngine {
       // Centred, clear of the chips and cards the layer puts on top.
       child: Center(
         child: Wrap(
-        children: [
-          for (final m in markers)
-            GestureDetector(
-              key: Key('marker-${m.id}'),
-              onTap: m.onTap,
-              child: SizedBox(width: 40, height: 40, child: m.child),
-            ),
+          children: [
+            for (final m in markers)
+              GestureDetector(
+                key: Key('marker-${m.id}'),
+                onTap: m.onTap,
+                child: SizedBox(width: 40, height: 40, child: m.child),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// A [TilePackStore] that records the spots it was asked to keep.
+class FakeTilePacks implements TilePackStore {
+  final ensured = <String>[];
+  final bounds = <GeoBounds>[];
+  var inits = 0;
+
+  @override
+  Future<void> init() async => inits++;
+
+  @override
+  Future<void> ensurePack(String spotId, GeoBounds b) async {
+    ensured.add(spotId);
+    bounds.add(b);
+  }
+
+  @override
+  Future<List<TilePack>> packs() async => const [];
 }

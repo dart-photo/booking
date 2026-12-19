@@ -138,3 +138,5 @@ Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-
 
 - **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
 - **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa.
+
+- **S29 viewpoints (#362)**: the strings and analytics events of S29.07–S29.11 live in the plan of #362 (in the GitHub issue); the Decision D17 copy (new strings not in the mock) is listed there for the owner.

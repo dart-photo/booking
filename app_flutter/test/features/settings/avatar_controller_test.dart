@@ -71,6 +71,9 @@ class _BrokenPicker implements ImagePickerPort {
   @override
   Future<List<PickedImage>> pickImages({required int max}) =>
       Future.error(StateError('already_active'));
+
+  @override
+  Future<PickedImage?> takePhoto() async => null;
 }
 
 void main() {

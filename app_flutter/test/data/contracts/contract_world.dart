@@ -134,7 +134,11 @@ class DeliveryWorld {
   /// (`owner` | `staff`).
   List<({String id, String body, String from})> get helpMessages => [
     for (final m in (_help['messages'] as List).cast<Map<String, dynamic>>())
-      (id: m['id'] as String, body: m['body'] as String, from: m['from'] as String),
+      (
+        id: m['id'] as String,
+        body: m['body'] as String,
+        from: m['from'] as String,
+      ),
   ];
 }
 
@@ -227,4 +231,53 @@ class EventWorld {
     'otherCustomer' => otherCustomer,
     _ => throw ArgumentError.value(key, 'author'),
   };
+}
+
+/// The `viewpoints` block of the world (be#77): one spot with two zones, two
+/// floors, one path and five viewpoints. The seed has no `shortName`,
+/// `pinnedRank` or path `viewpointId` yet (be#81), so those read null.
+class ViewpointWorld {
+  ViewpointWorld._(
+    this.spotId,
+    this.creator,
+    this.reviewer,
+    this.items,
+    this.zoneCount,
+    this.floorCount,
+    this.pathCount,
+  );
+
+  static ViewpointWorld load() {
+    final j = jsonDecode(
+      File(contractWorldPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final v = j['viewpoints'] as Map<String, dynamic>;
+    return ViewpointWorld._(
+      v['spotId'] as String,
+      v['creator'] as String,
+      v['reviewer'] as String,
+      {
+        for (final i in (v['items'] as List).cast<Map<String, dynamic>>())
+          i['id'] as String: i['status'] as String,
+      },
+      (v['zones'] as List).length,
+      (v['floors'] as List).length,
+      (v['paths'] as List).length,
+    );
+  }
+
+  final String spotId;
+  final String creator;
+  final String reviewer;
+
+  /// Viewpoint id to its status.
+  final Map<String, String> items;
+  final int zoneCount;
+  final int floorCount;
+  final int pathCount;
+
+  List<String> idsWith(String status) => [
+    for (final e in items.entries)
+      if (e.value == status) e.key,
+  ];
 }

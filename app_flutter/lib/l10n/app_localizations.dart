@@ -23870,6 +23870,1230 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tìm thợ ảnh'**
   String get s2912_findPhotographer;
+
+  /// Scene map attribution line, base map only (S29 viewpoints maps).
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap'**
+  String get mapCreditShort;
+
+  /// Scene map attribution line with the tile host.
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap · OpenFreeMap'**
+  String get mapCreditBase;
+
+  /// Scene map attribution line when hillshade (elevation tiles) is drawn.
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap · OpenFreeMap · độ cao Terrarium'**
+  String get mapCreditTerrain;
+
+  /// Full map credits shown in the sheet that opens from the attribution line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap'**
+  String get mapCreditFull;
+
+  /// S29.02 (#362) title of the viewpoints block.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng chụp đẹp'**
+  String get s2902_vpTitle;
+
+  /// S29.02 (#362) link in the block title, opens the map S29.07.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ'**
+  String s2902_vpCount(int n);
+
+  /// S29.02 (#362) small button on the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bản đồ'**
+  String get s2902_vpOpenMap;
+
+  /// S29.02 (#362) screen reader label of the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ chỗ đứng'**
+  String get s2902_vpMapLabel;
+
+  /// S29.02 (#362) viewpoint card line outdoors.
+  ///
+  /// In vi, this message translates to:
+  /// **'{elevation} · {time}'**
+  String s2902_vpCardOutdoor(String elevation, String time);
+
+  /// S29.02 (#362) viewpoint card line indoors.
+  ///
+  /// In vi, this message translates to:
+  /// **'{floor} · {time}'**
+  String s2902_vpCardFloor(String floor, String time);
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình minh'**
+  String get vpBestTime_sunrise;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get vpBestTime_morning;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa'**
+  String get vpBestTime_noon;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều'**
+  String get vpBestTime_afternoon;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàng hôn'**
+  String get vpBestTime_sunset;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get vpBestTime_night;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắc'**
+  String get vpHeading_n;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông bắc'**
+  String get vpHeading_ne;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông'**
+  String get vpHeading_e;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông nam'**
+  String get vpHeading_se;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nam'**
+  String get vpHeading_s;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây nam'**
+  String get vpHeading_sw;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây'**
+  String get vpHeading_w;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây bắc'**
+  String get vpHeading_nw;
+
+  /// Best months of a viewpoint, e.g. Tháng 1–4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {list}'**
+  String vpMonths(String list);
+
+  /// S29.07 (#362) top bar, next to the spot name.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {n} chỗ đứng'**
+  String s2907_count(int n);
+
+  /// S29.07 top bar on a floored spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {floor}'**
+  String s2907_floorTitle(String floor);
+
+  /// S29.07 chip and floor rail entry showing everything.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get s2907_all;
+
+  /// S29.07 list sheet header.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng'**
+  String s2907_sheetCount(int n);
+
+  /// S29.07 elevation range of the list.
+  ///
+  /// In vi, this message translates to:
+  /// **'{min}–{max} m'**
+  String s2907_range(String min, String max);
+
+  /// S29.07 sheet header for the selected floor.
+  ///
+  /// In vi, this message translates to:
+  /// **'{floor} · {n} chỗ đứng'**
+  String s2907_floorCount(String floor, int n);
+
+  /// S29.07 sheet header: viewpoints of the whole building.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ ở cả toà'**
+  String s2907_buildingCount(int n);
+
+  /// S29.07 sort chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cao nhất'**
+  String get s2907_sortHighest;
+
+  /// S29.07 sort chip (needs location).
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần tôi'**
+  String get s2907_sortNear;
+
+  /// S29.07 sort chip (best time matches now).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đẹp lúc này'**
+  String get s2907_sortNow;
+
+  /// S29.07 strip when the list comes from the device copy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ngoại tuyến'**
+  String get s2907_offline;
+
+  /// S29.07 3D button label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem 3D'**
+  String get s2907_tilt;
+
+  /// S29.07 row line of an outdoor viewpoint on a floored spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thuộc tầng nào'**
+  String get s2907_noFloor;
+
+  /// S29.07 shown when the spot has no approved viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm này chưa có chỗ đứng nào'**
+  String get s2907_empty;
+
+  /// S29.07 floor rail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tầng'**
+  String get s2907_rail;
+
+  /// S29.07 zone chips label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo khu'**
+  String get s2907_zoneFilter;
+
+  /// S29.07 map button centring on the device position.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí của tôi'**
+  String get s2907_myLocation;
+
+  /// S29.08 tile label of an outdoor viewpoint's elevation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ cao'**
+  String get s2908_elevation;
+
+  /// S29.08 tile label of the shooting direction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hướng chụp'**
+  String get s2908_heading;
+
+  /// S29.08 tile label of the first best time.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ đẹp'**
+  String get s2908_bestTime;
+
+  /// S29.08 tile label of an indoor viewpoint's floor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng'**
+  String get s2908_floor;
+
+  /// S29.08 chip when the viewpoint needs an entry ticket.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần vé vào cổng'**
+  String get s2908_ticket;
+
+  /// S29.08 secondary button: walking route or the device maps app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi'**
+  String get s2908_path;
+
+  /// S29.08 primary button back to the S29.02 providers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm thợ chụp ở đây'**
+  String get s2908_findProviders;
+
+  /// S29.08 badge on the photo grid when there are more photos.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{n}'**
+  String s2908_morePhotos(int n);
+
+  /// S29.08 full-screen photo pager counter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {i}/{n}'**
+  String s2908_photoCount(int i, int n);
+
+  /// S29.08 share action tooltip (copies the link).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ chỗ đứng'**
+  String get s2908_share;
+
+  /// S29.08-route title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi tới chỗ đứng'**
+  String get s2908_routeTitle;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quãng đường'**
+  String get s2908_distance;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên dốc'**
+  String get s2908_ascent;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi bộ'**
+  String get s2908_walk;
+
+  /// S29.08-route estimated walking time.
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {n} phút'**
+  String s2908_walkMinutes(int n);
+
+  /// S29.08-route chart label at the highest sample.
+  ///
+  /// In vi, this message translates to:
+  /// **'cao nhất {m}'**
+  String s2908_highest(String m);
+
+  /// S29.08-route start pin label.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {m}'**
+  String s2908_start(String name, String m);
+
+  /// S29.08-route button opening the device maps app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trong app bản đồ'**
+  String get s2908_openMaps;
+
+  /// S29.08-route chart accessibility label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặt cắt độ cao: từ {start} lên cao nhất {max}, tới {end}'**
+  String s2908_profileLabel(String start, String max, String end);
+
+  /// S29.08-route shown when the viewpoint has no path.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đường đi tới chỗ đứng này'**
+  String get s2908_noPath;
+
+  /// S29.07 (#362) badge on the map for staff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội bộ'**
+  String get s2907_internal;
+
+  /// S29.07 (#362) top bar count in internal mode.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {approved} đã duyệt · {drafts} nháp'**
+  String s2907_internalCount(int approved, int drafts);
+
+  /// S29.07 (#362) internal draft pin label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp · {name}'**
+  String s2907_draftPin(String name);
+
+  /// S29.07 (#362) internal pin of a submitted viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2907_pendingPin;
+
+  /// S29.07 (#362) offline queue strip title.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng chờ mạng'**
+  String s2907_queueTitle(int n);
+
+  /// S29.07 (#362) offline queue strip subtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự gửi khi có mạng'**
+  String get s2907_queueSub;
+
+  /// S29.07 (#362) offline queue strip action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get s2907_queueView;
+
+  /// S29.07 (#362) internal primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chỗ đứng'**
+  String get s2907_add;
+
+  /// S29.02 (#362) collector button in the viewpoints block header.
+  ///
+  /// In vi, this message translates to:
+  /// **'+ Thêm'**
+  String get s2902_vpAdd;
+
+  /// Hồ sơ row (#362) for creator or admin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ nội bộ · Chỗ đứng chụp'**
+  String get profileInternalViewpoints;
+
+  /// Hồ sơ row (#362) subtitle for staff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu thập và duyệt chỗ đứng'**
+  String get profileInternalSub;
+
+  /// Hồ sơ row (#362) subtitle when the TOTP code is needed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực hai bước để mở'**
+  String get profileInternalNeedsTotp;
+
+  /// Hồ sơ row (#362) subtitle when TOTP is not enrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật xác thực hai bước trên trang quản trị để mở'**
+  String get profileInternalEnrolTotp;
+
+  /// Hồ sơ row (#362) subtitle when the role was removed but items are queued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không còn quyền gửi'**
+  String get profileInternalRevoked;
+
+  /// Second factor sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực hai bước'**
+  String get totpTitle;
+
+  /// Second factor sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã 6 số trong ứng dụng xác thực.'**
+  String get totpBody;
+
+  /// Second factor sheet button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get totpConfirm;
+
+  /// Second factor sheet wrong code.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã không đúng'**
+  String get totpWrong;
+
+  /// S29.07 (#362) screen reader label of the internal list button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng của tôi'**
+  String get s2907_myList;
+
+  /// S29.09 (#362) top bar, new viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chỗ đứng'**
+  String get s2909_title;
+
+  /// S29.09 top bar when editing a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa chỗ đứng'**
+  String get s2909_editTitle;
+
+  /// S29.09 step 0 title when opened outside a spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn điểm chụp'**
+  String get s2909_pickSpot;
+
+  /// S29.09 step 0 search field hint (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm điểm chụp'**
+  String get s2909_searchSpot;
+
+  /// S29.09 green chip, accuracy 15 m or better.
+  ///
+  /// In vi, this message translates to:
+  /// **'GPS ±{n} m'**
+  String s2909_gpsGood(int n);
+
+  /// S29.09 orange chip, accuracy worse than 15 m.
+  ///
+  /// In vi, this message translates to:
+  /// **'GPS ±{n} m · kéo bản đồ để đặt đúng chỗ'**
+  String s2909_gpsWeak(int n);
+
+  /// S29.09 range chip, inside the spot radius + 300 m.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong phạm vi {spot}'**
+  String s2909_inRange(String spot);
+
+  /// S29.09 red range chip: cannot be sent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài phạm vi {spot}'**
+  String s2909_outRange(String spot);
+
+  /// S29.09 zone chip (tap to change).
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu: {zone}'**
+  String s2909_zone(String zone);
+
+  /// S29.09 floor chip on a floored spot (tap to change).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng: {floor}'**
+  String s2909_floor(String floor);
+
+  /// S29.09 elevation preview chip (the server looks it up and stores it).
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {m}'**
+  String s2909_elev(String m);
+
+  /// S29.09 shooting direction chip (tap to take it again).
+  ///
+  /// In vi, this message translates to:
+  /// **'Hướng {deg}° · {dir}'**
+  String s2909_heading(int deg, String dir);
+
+  /// S29.09 map label of the nearest approved viewpoint within 30 m.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có · {m} m'**
+  String s2909_existing(int m);
+
+  /// S29.09 duplicate warning (the name is shown in bold).
+  ///
+  /// In vi, this message translates to:
+  /// **'Có chỗ đứng đã duyệt cách {m} m: {name}. Thêm nếu đây là góc khác.'**
+  String s2909_duplicate(int m, String name);
+
+  /// S29.09 photo strip title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh'**
+  String get s2909_photos;
+
+  /// S29.09 photo counter.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}/6'**
+  String s2909_photoCount(int n);
+
+  /// S29.09 add photo tile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp thêm'**
+  String get s2909_addPhoto;
+
+  /// S29.09 add photo sheet: camera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get s2909_camera;
+
+  /// S29.09 add photo sheet: gallery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn từ thư viện'**
+  String get s2909_gallery;
+
+  /// S29.09 photo EXIF position more than 100 m from the pin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh này chụp cách ghim {m} m. Vẫn dùng ảnh này?'**
+  String s2909_exifAsk(int m);
+
+  /// S29.09 EXIF question, keep the photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn dùng'**
+  String get s2909_exifKeep;
+
+  /// S29.09 EXIF question, drop the photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ảnh'**
+  String get s2909_exifDrop;
+
+  /// S29.09 a photo that cannot be read or stays above 12 MB (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng được ảnh này. Chọn ảnh khác.'**
+  String get s2909_photoFailed;
+
+  /// S29.09 name field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chỗ đứng'**
+  String get s2909_name;
+
+  /// S29.09 description field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get s2909_description;
+
+  /// S29.09 best times label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ đẹp'**
+  String get s2909_bestTimes;
+
+  /// S29.09 best months label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng đẹp'**
+  String get s2909_months;
+
+  /// S29.09 best months hint.
+  ///
+  /// In vi, this message translates to:
+  /// **'· bỏ trống là cả năm'**
+  String get s2909_monthsHint;
+
+  /// S29.09 ticket switch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần vé vào cổng'**
+  String get s2909_ticket;
+
+  /// S29.09 access note field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lối đi · không bắt buộc'**
+  String get s2909_access;
+
+  /// S29.09 access note hint.
+  ///
+  /// In vi, this message translates to:
+  /// **'VD: đi qua cổng hầm rượu Debay'**
+  String get s2909_accessHint;
+
+  /// S29.09 privacy line, always shown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tránh chụp rõ mặt người khác. Khách chỉ thấy sau khi admin duyệt.'**
+  String get s2909_privacy;
+
+  /// S29.09 secondary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu nháp'**
+  String get s2909_saveDraft;
+
+  /// S29.09 primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi duyệt'**
+  String get s2909_submit;
+
+  /// S29.09 toast: reached the server at once.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi duyệt'**
+  String get s2909_sent;
+
+  /// S29.09 toast: kept in the offline queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu, sẽ gửi khi có mạng'**
+  String get s2909_queued;
+
+  /// S29.09 toast: a draft reached the server (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu nháp'**
+  String get s2909_draftSaved;
+
+  /// S29.09 toast: a draft kept on the device only (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu nháp trên máy, chưa gửi'**
+  String get s2909_savedLocal;
+
+  /// S29.09 toast: an admin edit before approval (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi'**
+  String get s2909_updated;
+
+  /// S29.09 hint when the OS only gives approximate location (iOS Precise Location off, Android Approximate) even after asking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.'**
+  String get s2909_reducedAccuracy;
+
+  /// S29.09 an item the sync engine may be sending cannot be edited (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng này đang được gửi. Đợi gửi xong rồi sửa.'**
+  String get s2909_locked;
+
+  /// S29.09 the spot or the viewpoint could not be loaded (new copy, D17).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được điểm chụp này'**
+  String get s2909_loadFailed;
+
+  /// S29.09 back button label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get s2909_back;
+
+  /// S29.09 remove-photo button label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ảnh này'**
+  String get s2909_removePhoto;
+
+  /// S29.09 name error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên từ 2 đến 80 ký tự.'**
+  String get s2909_errName;
+
+  /// S29.09 description error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả tối đa 500 ký tự.'**
+  String get s2909_errDescription;
+
+  /// S29.09 access note error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lối đi tối đa 200 ký tự.'**
+  String get s2909_errAccess;
+
+  /// S29.09 contact detail in a text field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi số điện thoại, email, link hay Zalo.'**
+  String get s2909_errContact;
+
+  /// S29.09 no photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần ít nhất 1 ảnh.'**
+  String get s2909_errPhotos;
+
+  /// S29.09 seventh photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 6 ảnh.'**
+  String get s2909_errMaxPhotos;
+
+  /// S29.09 unknown floor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng không thuộc điểm này.'**
+  String get s2909_errFloor;
+
+  /// S29.09 unknown zone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu không thuộc điểm này.'**
+  String get s2909_errZone;
+
+  /// S29.10 (#362) title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng chụp'**
+  String get s2910_title;
+
+  /// S29.10 (#362) tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get s2910_mine;
+
+  /// S29.10 (#362) admin tab with the count.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt · {n}'**
+  String s2910_pending(int n);
+
+  /// S29.10 (#362) admin tab while the count loads.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2910_pendingTab;
+
+  /// S29.10 (#362) empty review tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn chỗ đứng chờ duyệt.'**
+  String get s2910_reviewEmpty;
+
+  /// S29.10 (#362) own submitted row an admin cannot review.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của bạn, cần admin khác duyệt'**
+  String get s2910_ownBlocked;
+
+  /// S29.10 (#362) queue banner title.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng chờ mạng'**
+  String s2910_queueTitle(int n);
+
+  /// S29.10 (#362) queue banner sub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ app mở để gửi; ảnh đã nằm trên máy.'**
+  String get s2910_queueSub;
+
+  /// S29.10 (#362) queue banner action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get s2910_retry;
+
+  /// S29.10 (#362) queued row, photos step.
+  ///
+  /// In vi, this message translates to:
+  /// **'ảnh {i}/{n} đã tải'**
+  String s2910_stepPhotos(int i, int n);
+
+  /// S29.10 (#362) queued row, create step.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang tạo'**
+  String get s2910_stepCreate;
+
+  /// S29.10 (#362) queued row, submit step.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang gửi'**
+  String get s2910_stepSubmit;
+
+  /// S29.10 (#362) submitted row.
+  ///
+  /// In vi, this message translates to:
+  /// **'gửi {time}'**
+  String s2910_sentAt(String time);
+
+  /// S29.10 (#362) approved row.
+  ///
+  /// In vi, this message translates to:
+  /// **'duyệt {date}'**
+  String s2910_approvedAt(String date);
+
+  /// S29.10 (#362) yesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'hôm qua'**
+  String get s2910_yesterday;
+
+  /// S29.10 (#362) submit waits for the server to process photos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ xử lý ảnh'**
+  String get s2910_waitingPhotos;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ mạng'**
+  String get s2910_statusQueued;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get s2910_statusDraft;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2910_statusSubmitted;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get s2910_statusRejected;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get s2910_statusApproved;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ'**
+  String get s2910_statusArchived;
+
+  /// S29.10 (#362) status chip of a queued item the server refused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần sửa'**
+  String get s2910_statusNeedsFix;
+
+  /// S29.10 (#362) rejected row action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa và gửi lại'**
+  String get s2910_fixResubmit;
+
+  /// S29.10 (#362) needs-fix row action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get s2910_fix;
+
+  /// S29.10 (#362) queue paused, signed out.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đăng nhập lại để gửi'**
+  String get s2910_pausedAuth;
+
+  /// S29.10 (#362) queue paused, step-up.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác thực hai bước'**
+  String get s2910_pausedMfa;
+
+  /// S29.10 (#362) queue paused, role lost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không còn quyền gửi'**
+  String get s2910_forbidden;
+
+  /// S29.10 (#362) queue row menu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá khỏi máy'**
+  String get s2910_delete;
+
+  /// S29.10 (#362) confirm sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản này chưa được gửi. Xoá khỏi máy?'**
+  String get s2910_deleteConfirm;
+
+  /// S29.10 (#362) confirm sheet when the item already created its draft on the server.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp đã có trên máy chủ và vẫn còn ở đó. Xoá khỏi máy?'**
+  String get s2910_deleteConfirmServer;
+
+  /// S29.10 (#362) confirm sheet keep button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lại'**
+  String get s2910_keep;
+
+  /// S29.10 (#362) row menu label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get s2910_menu;
+
+  /// S29.10 (#362) needs-fix, version conflict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng đã được sửa ở nơi khác.'**
+  String get s2910_errConflict;
+
+  /// S29.10 (#362) needs-fix, row gone or locked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng này không còn sửa được.'**
+  String get s2910_errGone;
+
+  /// S29.10 (#362) needs-fix, other server refusal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ không nhận nội dung này.'**
+  String get s2910_errGeneric;
+
+  /// S29.11 (#362) review screen title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt chỗ đứng'**
+  String get s2911_title;
+
+  /// S29.11 position in the review walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'{i}/{n}'**
+  String s2911_counter(int i, int n);
+
+  /// S29.11 sender line.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {role} · gửi {time} · {spot}'**
+  String s2911_sender(String name, String role, String time, String spot);
+
+  /// S29.11 sender role.
+  ///
+  /// In vi, this message translates to:
+  /// **'Creator'**
+  String get s2911_roleCreator;
+
+  /// S29.11 sender role.
+  ///
+  /// In vi, this message translates to:
+  /// **'Admin'**
+  String get s2911_roleAdmin;
+
+  /// S29.11 GPS accuracy chip on the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'GPS ±{n} m'**
+  String s2911_gps(int n);
+
+  /// S29.11 green range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong phạm vi'**
+  String get s2911_inRange;
+
+  /// S29.11 red range chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài phạm vi'**
+  String get s2911_outRange;
+
+  /// S29.11 zone chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu: {zone}'**
+  String s2911_zone(String zone);
+
+  /// S29.11 floor chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng: {floor}'**
+  String s2911_floor(String floor);
+
+  /// S29.11 photo count chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} ảnh'**
+  String s2911_photoCount(int n);
+
+  /// S29.11 chip when the server has no elevation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có độ cao'**
+  String get s2911_noElevation;
+
+  /// S29.11 orange duplicate warning (<= 30 m).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách chỗ đứng đã duyệt \"{name}\" {n} m, có thể trùng.'**
+  String s2911_duplicate(String name, int n);
+
+  /// S29.11 secondary button and the red button of the reject sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get s2911_reject;
+
+  /// S29.11 primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt'**
+  String get s2911_approve;
+
+  /// S29.11 text button to the admin edit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa trước khi duyệt'**
+  String get s2911_editFirst;
+
+  /// S29.11 label of the disabled approve button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đang xử lý'**
+  String get s2911_processing;
+
+  /// S29.11 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get s2911_approved;
+
+  /// S29.11 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối'**
+  String get s2911_rejected;
+
+  /// S29.11 own item an admin cannot decide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần admin khác duyệt'**
+  String get s2911_needsOtherAdmin;
+
+  /// S29.11 toast when the server answers 409 conflict: another admin decided the item first.
+  ///
+  /// In vi, this message translates to:
+  /// **'Admin khác đã xử lý bản này'**
+  String get s2911_decidedElsewhere;
+
+  /// S29.11 move on from a blocked item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get s2911_next;
+
+  /// S29.11-reject sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối \"{name}\"?'**
+  String s2911_rejectTitle(String name);
+
+  /// S29.11-reject sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} sẽ thấy lý do và có thể sửa rồi gửi lại.'**
+  String s2911_rejectBody(String name);
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh mờ hoặc ngược sáng'**
+  String get s2911_reasonBlur;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai vị trí'**
+  String get s2911_reasonPlace;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng chỗ đã có'**
+  String get s2911_reasonDuplicate;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lộ mặt người lạ'**
+  String get s2911_reasonFace;
+
+  /// S29.11-reject quick reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu mô tả'**
+  String get s2911_reasonText;
+
+  /// S29.11-reject field label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do · 5–300 ký tự'**
+  String get s2911_reasonLabel;
+
+  /// S29.11-reject character counter.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}/300'**
+  String s2911_reasonCount(int n);
+
+  /// S29.11-reject cancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get s2911_cancel;
+
+  /// S29.11 empty state after the last item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn chỗ đứng chờ duyệt'**
+  String get s2911_done;
+
+  /// S29.11 full-screen photo close button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng ảnh'**
+  String get s2911_photoClose;
+
+  /// S29.11 placeholder of a photo the server has not finished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh chưa sẵn sàng'**
+  String get s2911_photoPending;
 }
 
 class _AppLocalizationsDelegate

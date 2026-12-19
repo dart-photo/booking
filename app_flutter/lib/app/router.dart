@@ -4,10 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/data/account/account_providers.dart';
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
+import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/account/delete_account_screen.dart';
 import 'package:photobooking/features/account/privacy_screen.dart';
 import 'package:photobooking/features/account/restore_account_screen.dart';
@@ -104,6 +108,12 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
+import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/review_screen.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_route_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
 import 'package:photobooking/features/verification/verify_fee_screen.dart';
 import 'package:photobooking/features/verification/verify_identity_screen.dart';
@@ -194,12 +204,123 @@ String? studioRecruitRedirect(UserRole? role) =>
 String? instantCustomerRedirect({required bool enabled, UserRole? role}) =>
     !enabled || role == UserRole.photographer ? AppTab.home.path : null;
 
+/// S29.07 exists only while the viewpoints slice is on; otherwise the spot
+/// page.
+String? viewpointMapRedirect({required bool enabled, required String spotId}) =>
+    enabled ? null : '/spots/${Uri.encodeComponent(spotId)}';
+
+/// S29.08-route needs the slice on and a `?vp=`; without one it falls back to
+/// the map (a bare link), without the slice to the spot page.
+String? viewpointRouteRedirect({
+  required bool enabled,
+  required String spotId,
+  String? vp,
+}) {
+  if (!enabled) return '/spots/${Uri.encodeComponent(spotId)}';
+  return vp == null || vp.isEmpty
+      ? '/spots/${Uri.encodeComponent(spotId)}/map'
+      : null;
+}
+
+/// Items of the signed-in user still queued on this device (D18); false
+/// while the slice is off or the queue has not been read yet.
+bool hasLocalViewpointQueue(Ref ref) {
+  if (!ref.read(viewpointsEnabledProvider)) return false;
+  final uid = ref.read(authStateProvider).value?.uid;
+  if (uid == null) return false;
+  return (ref.read(queueItemsProvider(uid)).value ?? const []).isNotEmpty;
+}
+
+/// While the staff role is loading, `/internal/*` shows a wait screen at this
+/// path instead of the real screen (a customer must never build it).
+const internalWaitPath = '/internal/wait';
+
+/// The guard of every `/internal/viewpoints*` route: the wait screen while
+/// the staff role is unknown, then [internalRedirect].
+String? internalGuard(
+  Ref ref,
+  GoRouterState state, {
+  bool adminOnly = false,
+  bool localQueue = false,
+}) {
+  final access = ref.read(staffAccessProvider);
+  if (staffAccessPending(access, ref.read(authStateProvider).value?.uid)) {
+    return '$internalWaitPath?from=${Uri.encodeQueryComponent(state.uri.toString())}';
+  }
+  return internalRedirect(
+    access.value ?? const StaffAccess.none(),
+    adminOnly: adminOnly,
+    localQueue: localQueue ? hasLocalViewpointQueue(ref) : false,
+  );
+}
+
+/// S29.09 .. S29.11 internal collector (#362): staff only; a customer or an
+/// account without the role goes home. S29.10 stays open for a user who lost
+/// the role while items are queued on the device (D18). While the role is
+/// loading every route waits on [internalWaitPath].
+List<RouteBase> internalViewpointRoutes(Ref ref) => [
+  GoRoute(
+    path: internalWaitPath,
+    redirect: (_, state) {
+      final access = ref.read(staffAccessProvider);
+      if (staffAccessPending(access, ref.read(authStateProvider).value?.uid)) {
+        return null;
+      }
+      final from = state.uri.queryParameters['from'];
+      return from != null && from.startsWith('/internal/')
+          ? from
+          : AppTab.home.path;
+    },
+    builder: (_, _) => const Scaffold(
+      key: Key('internal-wait'),
+      body: Center(child: SignatureLoader()),
+    ),
+  ),
+  GoRoute(
+    path: '/internal/viewpoints',
+    redirect: (_, state) => internalGuard(ref, state, localQueue: true),
+    builder: (_, state) => MyViewpointsScreen(
+      reviewTab: state.uri.queryParameters['tab'] == 'review',
+    ),
+    routes: [
+      GoRoute(
+        path: 'new',
+        redirect: (_, state) => internalGuard(ref, state),
+        builder: (_, state) {
+          final args = CaptureArgs(spotId: state.uri.queryParameters['spot']);
+          return CaptureScreen(key: ValueKey(args), args: args);
+        },
+      ),
+      GoRoute(
+        path: ':id/edit',
+        redirect: (_, state) => internalGuard(ref, state),
+        builder: (_, state) {
+          final args = CaptureArgs(
+            viewpointId: state.pathParameters['id'],
+            spotId: state.uri.queryParameters['spot'],
+            asReviewer: state.uri.queryParameters['review'] == '1',
+          );
+          return CaptureScreen(key: ValueKey(args), args: args);
+        },
+      ),
+      GoRoute(
+        path: ':id/review',
+        redirect: (_, state) => internalGuard(ref, state, adminOnly: true),
+        builder: (_, state) =>
+            ReviewScreen(startId: state.pathParameters['id']),
+      ),
+    ],
+  ),
+];
+
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
   RouterNotifier(this.ref) {
     ref.listen(authStateProvider, (_, _) => notifyListeners());
     ref.listen(currentProfileProvider, (_, _) => notifyListeners());
     ref.listen(accountLockProvider, (_, _) => notifyListeners());
+    // /internal/* waits for the staff role; redirect again when it arrives.
+    ref.listen(staffAccessProvider, (_, _) => notifyListeners());
   }
   final Ref ref;
 
@@ -446,6 +567,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => SpotScreen(
           spotId: state.pathParameters['spotId']!,
           date: state.uri.queryParameters['date'],
+        ),
+      ),
+      // S29.07: the viewpoints map; the spot page while the slice is off.
+      GoRoute(
+        path: '/spots/:spotId/map',
+        redirect: (_, state) => viewpointMapRedirect(
+          enabled: ref.read(viewpointsEnabledProvider),
+          spotId: state.pathParameters['spotId']!,
+        ),
+        builder: (_, state) => ViewpointMapScreen(
+          spotId: state.pathParameters['spotId']!,
+          focusViewpointId: state.uri.queryParameters['vp'],
+        ),
+      ),
+      ...internalViewpointRoutes(ref),
+      // S29.08-route: the walking path to one viewpoint (`?vp=`).
+      GoRoute(
+        path: '/spots/:spotId/map/route',
+        redirect: (_, state) => viewpointRouteRedirect(
+          enabled: ref.read(viewpointsEnabledProvider),
+          spotId: state.pathParameters['spotId']!,
+          vp: state.uri.queryParameters['vp'],
+        ),
+        builder: (_, state) => ViewpointRouteScreen(
+          spotId: state.pathParameters['spotId']!,
+          viewpointId: state.uri.queryParameters['vp']!,
         ),
       ),
       // S30.05: entry tickets of a spot for one visit day.

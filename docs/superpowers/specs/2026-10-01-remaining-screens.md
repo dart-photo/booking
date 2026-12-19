@@ -261,7 +261,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S29.05 | Gói chia suất (sheet) | — (sheet) | thợ ảnh · studio | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
 | S29.06 | Chọn suất (sheet, phía khách) | — (sheet) | khách | spec 10-08 điểm chụp | [#194](https://github.com/dart-photo/booking/issues/194) | — |
 | S29.07 | Bản đồ chỗ đứng chụp: khu, độ cao hoặc tầng (biến thể nội bộ cho creator/admin: S29.07-internal) | `/spots/:spotId/map` | khách · thợ ảnh · studio · creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
-| S29.08 | Chỗ đứng chụp (sheet) và đường đi có mặt cắt độ cao (S29.08-route) | — (sheet), `/spots/:spotId/map?vp=:id` | khách · thợ ảnh · studio | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
+| S29.08 | Chỗ đứng chụp (sheet) và đường đi có mặt cắt độ cao (S29.08-route) | — (sheet), `/spots/:spotId/map?vp=:id`; S29.08-route `/spots/:spotId/map/route?vp=:id` | khách · thợ ảnh · studio | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
 | S29.09 | Thêm / sửa chỗ đứng: vị trí GPS, ảnh, mô tả (nội bộ) | `/internal/viewpoints/new`, `/internal/viewpoints/:id/edit` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
 | S29.10 | Chỗ đứng của tôi · Chờ duyệt (nội bộ) | `/internal/viewpoints` | creator · admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
 | S29.11 | Duyệt chỗ đứng, từ chối kèm lý do (nội bộ) | `/internal/viewpoints/:id/review` | admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |

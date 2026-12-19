@@ -1,0 +1,35 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/map/map_config.dart';
+
+void main() {
+  test('empty defines give the defaults', () {
+    final c = MapConfig.parse(releaseMode: true);
+    expect(c.styleUrl, 'https://tiles.openfreemap.org/styles/liberty');
+    expect(
+      c.demTileUrl,
+      'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+    );
+  });
+
+  test('release mode refuses http', () {
+    expect(
+      () => MapConfig.parse(style: 'http://x', releaseMode: true),
+      throwsArgumentError,
+    );
+    expect(
+      () => MapConfig.parse(dem: 'http://x/{z}/{x}/{y}.png', releaseMode: true),
+      throwsArgumentError,
+    );
+    expect(
+      MapConfig.parse(style: 'http://x', releaseMode: false).styleUrl,
+      'http://x',
+    );
+  });
+
+  test('the DEM template needs {z}/{x}/{y}', () {
+    expect(
+      () => MapConfig.parse(dem: 'https://x/{z}/{x}.png', releaseMode: false),
+      throwsArgumentError,
+    );
+  });
+}

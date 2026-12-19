@@ -6,14 +6,17 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:photobooking/app/app.dart';
 import 'package:photobooking/app/router.dart';
+import 'package:photobooking/app/viewpoint_sync_host.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/passes/pass_providers.dart';
 import 'package:photobooking/data/push/push_providers.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/notifications/push_open_handler.dart';
 import 'package:photobooking/features/settings/button_style_controller.dart';
 import 'package:photobooking/features/settings/show_screen_codes_controller.dart';
@@ -22,15 +25,19 @@ import 'package:photobooking/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final (_, prefs) = await (
+  final (_, prefs, supportDir) = await (
     Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     SharedPreferences.getInstance(),
+    getApplicationSupportDirectory(),
   ).wait;
   final emulators = emulatorConfigFromEnvironment();
   if (emulators != null) await _connectEmulators(emulators);
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        appSupportDirProvider.overrideWithValue(supportDir),
+      ],
       child: const _Root(),
     ),
   );
@@ -76,13 +83,15 @@ class _Root extends ConsumerWidget {
     ref.watch(passCacheGuardProvider);
     // A tap on a push opens its target (marks the inbox row read first).
     ref.watch(pushOpenHandlerProvider);
-    return MyApp(
-      router: router,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
-      themeMode: ref.watch(themeModeProvider),
-      ctaAvatar: ref.watch(ctaAvatarProvider),
-      showScreenCodes: kDebugMode && ref.watch(showScreenCodesProvider),
+    return ViewpointSyncHost(
+      child: MyApp(
+        router: router,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        themeMode: ref.watch(themeModeProvider),
+        ctaAvatar: ref.watch(ctaAvatarProvider),
+        showScreenCodes: kDebugMode && ref.watch(showScreenCodesProvider),
+      ),
     );
   }
 }

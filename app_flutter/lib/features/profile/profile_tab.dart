@@ -11,6 +11,7 @@ import 'package:photobooking/data/notifications/notification_providers.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/content/saved_follow_providers.dart';
+import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
 import 'package:photobooking/features/awards/award_nudge.dart';
 import 'package:photobooking/features/profile/profile_posts_controller.dart';
 import 'package:photobooking/features/settings/settings_links.dart';
@@ -190,6 +191,12 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                           if (ref.watch(checkinsAvailableProvider)) ...[
                             gap,
                             const _CheckinTimelineRow(),
+                          ],
+                          if (ref.watch(
+                            internalViewpointsRowVisibleProvider,
+                          )) ...[
+                            gap,
+                            const InternalViewpointsRow(),
                           ],
                           if (setupOpen) ...[gap, const _SetupCard()],
                           if (isPhotographer) ...[

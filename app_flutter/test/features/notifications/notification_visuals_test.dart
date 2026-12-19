@@ -96,6 +96,9 @@ final Map<String, _Visual> _contract = {
   // be#63: a saved spot came into season; photographers open its weekend.
   'spot_in_season': (AppIcons.eco, NotificationTone.neutral),
   'spot_weekend_providers': (AppIcons.calendarCheck, NotificationTone.neutral),
+  // S29 viewpoints (#362, be#80).
+  'viewpoint_approved': (AppIcons.place, NotificationTone.success),
+  'viewpoint_rejected': (AppIcons.place, NotificationTone.danger),
 };
 
 /// Every key of `NOTIFICATION_TYPES` in packages/domain/src/notification.ts
@@ -187,6 +190,8 @@ const _serverTypes = [
   'event_venue_answered',
   'spot_in_season',
   'spot_weekend_providers',
+  'viewpoint_approved',
+  'viewpoint_rejected',
   'chat_message',
 ];
 
@@ -287,7 +292,10 @@ void main() {
       notificationVisualOf('collab_pay_disputed').tone,
       NotificationTone.danger,
     );
-    expect(notificationVisualOf('collab_pay_due').tone, NotificationTone.action);
+    expect(
+      notificationVisualOf('collab_pay_due').tone,
+      NotificationTone.action,
+    );
     expect(notificationVisualOf('collab_pay_due').icon, AppIcons.payment);
   });
 

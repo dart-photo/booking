@@ -13,7 +13,7 @@ When the backend contract changes, copy both files again and make the app follow
 repository; `test/data/pricing/price_rules_test.dart` runs every section of it against the Dart port
 (`lib/core/lunar.dart`, `lib/data/pricing/price_rules.dart`). Copy it again when it changes.
 
-`upload-policy.json` is a copy of `src/modules/files/upload-policy.json` in the backend repository;
+`upload-policy.json` is a copy of `test/fixtures/upload-policy.json` in the backend repository;
 `test/data/media/image_purpose_sync_test.dart` verifies `ImagePurpose` stays in sync with it. Copy it again
 when it changes.
 
@@ -66,3 +66,6 @@ and share photos) and the worker.
 `job_contract.dart` (#57) reads the two seeded jobs of the same block (`ctr_job_hn`, open to all with An's quote of 1 800 000; `ctr_job_hue`, artists only, Dũng is the artist) and runs against the HTTP adapter only (`--tags selfhosted`). Its cases read who sees what (An, Dũng, Cúc, the customer) and run one round trip that leaves the world as it was: Dũng (`ctr_collab`, a Hà Nội artist) submits a quote on the Hà Nội job and withdraws it; a withdrawn quote can be submitted again, so it runs any number of times. Cúc cannot take the round trip: her service area is TP.HCM, so a quote on the Hà Nội job is `not_eligible` for her. Run only these: `--name "JobRepository contract"`.
 
 `checkin_contract.dart` (be#64) reads the `content` block (posts at spots are the photographer's check-ins, one at the hidden spot; `checkinSettings`) and runs against the Fake (`fakeCheckinRepos`, seeded the way the server seeds) and, with `--tags selfhosted`, the HTTP adapter. It only reads (density cells and spots, both timelines, the settings), so it runs again without a new seed. Run only these: `--name "CheckinRepository contract"`.
+
+`viewpoints_contract.dart` (#362) reads the `viewpoints` block of `contract-world.json` (`ViewpointWorld`) and runs with
+`--tags selfhosted` against a stack with `MFA_DEV_BYPASS=1`. Its create and update cases add rows: seed again to re-run.

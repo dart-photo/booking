@@ -139,4 +139,7 @@ class QueuePicker implements ImagePickerPort {
     calls++;
     return answers.isEmpty ? const [] : answers.removeAt(0).take(max).toList();
   }
+
+  @override
+  Future<PickedImage?> takePhoto() async => null;
 }

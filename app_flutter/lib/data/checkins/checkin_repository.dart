@@ -1,35 +1,9 @@
 // lib/data/checkins/checkin_repository.dart
 import 'package:flutter/foundation.dart';
+import 'package:photobooking/data/map/geo.dart' show GeoBounds;
 
-/// A map viewport in degrees, sent as `bbox=west,south,east,north`.
-@immutable
-class GeoBounds {
-  const GeoBounds({
-    required this.west,
-    required this.south,
-    required this.east,
-    required this.north,
-  });
-
-  final double west;
-  final double south;
-  final double east;
-  final double north;
-
-  @override
-  bool operator ==(Object other) =>
-      other is GeoBounds &&
-      other.west == west &&
-      other.south == south &&
-      other.east == east &&
-      other.north == north;
-
-  @override
-  int get hashCode => Object.hash(west, south, east, north);
-
-  @override
-  String toString() => 'GeoBounds($west,$south,$east,$north)';
-}
+// GeoBounds moved to data/map (one class for check-ins and the map scene).
+export 'package:photobooking/data/map/geo.dart' show GeoBounds;
 
 /// Check-ins summed over one geohash cell; [lat]/[lng] is the cell centre.
 @immutable
@@ -146,7 +120,11 @@ abstract class CheckinRepository {
   Future<TimelinePage> myCheckins({String? cursor, int limit = 20});
 
   /// Throws `CheckinError('not_found')` when the timeline is private.
-  Future<TimelinePage> userCheckins(String uid, {String? cursor, int limit = 20});
+  Future<TimelinePage> userCheckins(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  });
 
   Future<bool> timelinePublic();
 
