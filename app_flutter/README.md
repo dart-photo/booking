@@ -86,6 +86,7 @@ Run the debug app against it (from `app_flutter/`):
 | Real Android via USB | `adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080 && adb reverse tcp:5001 tcp:5001 && adb reverse tcp:9199 tcp:9199`, then `--dart-define=EMULATOR_HOST=127.0.0.1` | — |
 
 Only debug builds honour `USE_EMULATORS`; the app logs `Firebase: using local emulators at <host>`.
+`REAL_PAYMENTS=true` turns off the fake transfer UI in debug/profile builds; release builds always use real payments and never contain the fake UI (be#25, CI job `release-guard`).
 When switching an installed app between the cloud and the emulators, clear its data first
 (`adb shell pm clear com.thanhbk.photobooking`) so a cloud sign-in is not reused. App Check is not
 enforced locally. Inside the Claude Code sandbox the Functions emulator cannot open its Unix socket;
