@@ -80,8 +80,8 @@ class ReportController extends Notifier<ReportState> {
     } on SafetyError catch (e) {
       state = state.copyWith(submitting: false, error: e);
       rethrow;
-    } catch (e) {
-      final err = SafetyError('unknown', e.toString());
+    } catch (_) {
+      const err = SafetyError('unknown');
       state = state.copyWith(submitting: false, error: err);
       rethrow;
     }

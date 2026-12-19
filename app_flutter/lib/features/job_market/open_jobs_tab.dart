@@ -13,6 +13,7 @@ import 'package:photobooking/data/jobs/job_repository.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 
 class OpenJobsTab extends ConsumerStatefulWidget {
   const OpenJobsTab({super.key});
@@ -198,7 +199,12 @@ class _OpenJobsTabState extends ConsumerState<OpenJobsTab> {
                     child: JobCard.skeleton(variant: JobCardVariant.photographer),
                   ),
                 ),
-                error: (_, err, _) => Center(child: Text(err.toString())),
+                error: (_, err, _) => Center(
+                  child: ErrorState(
+                    message: jobErrorText(err, l),
+                    onRetry: () => ref.invalidate(openJobsProvider(filter)),
+                  ),
+                ),
               ),
             ),
           ),
