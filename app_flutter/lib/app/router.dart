@@ -110,6 +110,7 @@ import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_route_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
@@ -286,7 +287,9 @@ List<RouteBase> internalViewpointRoutes(Ref ref) => [
   GoRoute(
     path: '/internal/viewpoints',
     redirect: (_, state) => internalGuard(ref, state, localQueue: true),
-    builder: (_, _) => const InternalPlaceholder(ScreenCodes.myViewpoints),
+    builder: (_, state) => MyViewpointsScreen(
+      reviewTab: state.uri.queryParameters['tab'] == 'review',
+    ),
     routes: [
       GoRoute(
         path: 'new',

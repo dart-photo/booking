@@ -24662,6 +24662,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khu không thuộc điểm này.'**
   String get s2909_errZone;
+
+  /// S29.10 (#362) title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng chụp'**
+  String get s2910_title;
+
+  /// S29.10 (#362) tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get s2910_mine;
+
+  /// S29.10 (#362) admin tab with the count.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt · {n}'**
+  String s2910_pending(int n);
+
+  /// S29.10 (#362) admin tab while the count loads.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2910_pendingTab;
+
+  /// S29.10 (#362) empty review tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn chỗ đứng chờ duyệt.'**
+  String get s2910_reviewEmpty;
+
+  /// S29.10 (#362) own submitted row an admin cannot review.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của bạn, cần admin khác duyệt'**
+  String get s2910_ownBlocked;
+
+  /// S29.10 (#362) queue banner title.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng chờ mạng'**
+  String s2910_queueTitle(int n);
+
+  /// S29.10 (#362) queue banner sub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ app mở để gửi; ảnh đã nằm trên máy.'**
+  String get s2910_queueSub;
+
+  /// S29.10 (#362) queue banner action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get s2910_retry;
+
+  /// S29.10 (#362) queued row, photos step.
+  ///
+  /// In vi, this message translates to:
+  /// **'ảnh {i}/{n} đã tải'**
+  String s2910_stepPhotos(int i, int n);
+
+  /// S29.10 (#362) queued row, create step.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang tạo'**
+  String get s2910_stepCreate;
+
+  /// S29.10 (#362) queued row, submit step.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang gửi'**
+  String get s2910_stepSubmit;
+
+  /// S29.10 (#362) submitted row.
+  ///
+  /// In vi, this message translates to:
+  /// **'gửi {time}'**
+  String s2910_sentAt(String time);
+
+  /// S29.10 (#362) approved row.
+  ///
+  /// In vi, this message translates to:
+  /// **'duyệt {date}'**
+  String s2910_approvedAt(String date);
+
+  /// S29.10 (#362) yesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'hôm qua'**
+  String get s2910_yesterday;
+
+  /// S29.10 (#362) submit waits for the server to process photos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ xử lý ảnh'**
+  String get s2910_waitingPhotos;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ mạng'**
+  String get s2910_statusQueued;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get s2910_statusDraft;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2910_statusSubmitted;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get s2910_statusRejected;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get s2910_statusApproved;
+
+  /// S29.10 (#362) status chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ'**
+  String get s2910_statusArchived;
+
+  /// S29.10 (#362) status chip of a queued item the server refused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần sửa'**
+  String get s2910_statusNeedsFix;
+
+  /// S29.10 (#362) rejected row action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa và gửi lại'**
+  String get s2910_fixResubmit;
+
+  /// S29.10 (#362) needs-fix row action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get s2910_fix;
+
+  /// S29.10 (#362) queue paused, signed out.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đăng nhập lại để gửi'**
+  String get s2910_pausedAuth;
+
+  /// S29.10 (#362) queue paused, step-up.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác thực hai bước'**
+  String get s2910_pausedMfa;
+
+  /// S29.10 (#362) queue paused, role lost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không còn quyền gửi'**
+  String get s2910_forbidden;
+
+  /// S29.10 (#362) queue row menu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá khỏi máy'**
+  String get s2910_delete;
+
+  /// S29.10 (#362) confirm sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản này chưa được gửi. Xoá khỏi máy?'**
+  String get s2910_deleteConfirm;
+
+  /// S29.10 (#362) confirm sheet keep button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lại'**
+  String get s2910_keep;
+
+  /// S29.10 (#362) row menu label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get s2910_menu;
+
+  /// S29.10 (#362) needs-fix, version conflict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng đã được sửa ở nơi khác.'**
+  String get s2910_errConflict;
+
+  /// S29.10 (#362) needs-fix, row gone or locked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng này không còn sửa được.'**
+  String get s2910_errGone;
+
+  /// S29.10 (#362) needs-fix, other server refusal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chủ không nhận nội dung này.'**
+  String get s2910_errGeneric;
 }
 
 class _AppLocalizationsDelegate

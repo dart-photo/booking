@@ -14519,4 +14519,119 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2909_errZone => 'Khu không thuộc điểm này.';
+
+  @override
+  String get s2910_title => 'Chỗ đứng chụp';
+
+  @override
+  String get s2910_mine => 'Của tôi';
+
+  @override
+  String s2910_pending(int n) {
+    return 'Chờ duyệt · $n';
+  }
+
+  @override
+  String get s2910_pendingTab => 'Chờ duyệt';
+
+  @override
+  String get s2910_reviewEmpty => 'Không còn chỗ đứng chờ duyệt.';
+
+  @override
+  String get s2910_ownBlocked => 'Của bạn, cần admin khác duyệt';
+
+  @override
+  String s2910_queueTitle(int n) {
+    return '$n chỗ đứng chờ mạng';
+  }
+
+  @override
+  String get s2910_queueSub => 'Giữ app mở để gửi; ảnh đã nằm trên máy.';
+
+  @override
+  String get s2910_retry => 'Gửi lại';
+
+  @override
+  String s2910_stepPhotos(int i, int n) {
+    return 'ảnh $i/$n đã tải';
+  }
+
+  @override
+  String get s2910_stepCreate => 'đang tạo';
+
+  @override
+  String get s2910_stepSubmit => 'đang gửi';
+
+  @override
+  String s2910_sentAt(String time) {
+    return 'gửi $time';
+  }
+
+  @override
+  String s2910_approvedAt(String date) {
+    return 'duyệt $date';
+  }
+
+  @override
+  String get s2910_yesterday => 'hôm qua';
+
+  @override
+  String get s2910_waitingPhotos => 'Đang chờ xử lý ảnh';
+
+  @override
+  String get s2910_statusQueued => 'Chờ mạng';
+
+  @override
+  String get s2910_statusDraft => 'Nháp';
+
+  @override
+  String get s2910_statusSubmitted => 'Chờ duyệt';
+
+  @override
+  String get s2910_statusRejected => 'Bị từ chối';
+
+  @override
+  String get s2910_statusApproved => 'Đã duyệt';
+
+  @override
+  String get s2910_statusArchived => 'Đã gỡ';
+
+  @override
+  String get s2910_statusNeedsFix => 'Cần sửa';
+
+  @override
+  String get s2910_fixResubmit => 'Sửa và gửi lại';
+
+  @override
+  String get s2910_fix => 'Sửa';
+
+  @override
+  String get s2910_pausedAuth => 'Cần đăng nhập lại để gửi';
+
+  @override
+  String get s2910_pausedMfa => 'Cần xác thực hai bước';
+
+  @override
+  String get s2910_forbidden => 'Tài khoản không còn quyền gửi';
+
+  @override
+  String get s2910_delete => 'Xoá khỏi máy';
+
+  @override
+  String get s2910_deleteConfirm => 'Bản này chưa được gửi. Xoá khỏi máy?';
+
+  @override
+  String get s2910_keep => 'Giữ lại';
+
+  @override
+  String get s2910_menu => 'Tuỳ chọn';
+
+  @override
+  String get s2910_errConflict => 'Chỗ đứng đã được sửa ở nơi khác.';
+
+  @override
+  String get s2910_errGone => 'Chỗ đứng này không còn sửa được.';
+
+  @override
+  String get s2910_errGeneric => 'Máy chủ không nhận nội dung này.';
 }

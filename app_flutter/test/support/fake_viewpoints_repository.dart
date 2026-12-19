@@ -133,9 +133,12 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
 
   bool get _isAdmin => myRole.collectorRole == CollectorRole.admin;
 
+  /// What the caller sees: the stored row with `reviewableByMe`; looking at a
+  /// row does not touch it.
   StaffViewpoint _view(StaffViewpoint r) => _copy(
     r,
     reviewableByMe: _isAdmin && !(r.createdBy == uid && otherAdmins > 0),
+    touch: false,
   );
 
   StaffViewpoint _copy(
@@ -148,6 +151,7 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     DateTime? reviewedAt,
     List<StaffPhoto>? photos,
     bool? reviewableByMe,
+    bool touch = true,
   }) => StaffViewpoint(
     id: r.id,
     spotId: r.spotId,
@@ -176,7 +180,7 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     capturedAt: r.capturedAt,
     version: version ?? r.version,
     createdAt: r.createdAt,
-    updatedAt: _now().toUtc(),
+    updatedAt: touch ? _now().toUtc() : r.updatedAt,
     photos: photos ?? r.photos,
     reviewableByMe: reviewableByMe ?? r.reviewableByMe,
   );
