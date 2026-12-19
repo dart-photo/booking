@@ -228,4 +228,10 @@ void main() {
     expect(instantCustomerRedirect(enabled: true), isNull);
     expect(instantCustomerRedirect(enabled: false), '/home');
   });
+
+  test('the viewpoint map is open while the slice is on', () {
+    expect(viewpointMapRedirect(enabled: true, spotId: 's1'), isNull);
+    expect(viewpointMapRedirect(enabled: false, spotId: 's1'), '/spots/s1');
+    expect(viewpointMapRedirect(enabled: false, spotId: 'a b'), '/spots/a%20b');
+  });
 }

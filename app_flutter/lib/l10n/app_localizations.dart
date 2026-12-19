@@ -24020,6 +24020,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tháng {list}'**
   String vpMonths(String list);
+
+  /// S29.07 (#362) top bar, next to the spot name.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {n} chỗ đứng'**
+  String s2907_count(int n);
+
+  /// S29.07 top bar on a floored spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {floor}'**
+  String s2907_floorTitle(String floor);
+
+  /// S29.07 chip and floor rail entry showing everything.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get s2907_all;
+
+  /// S29.07 list sheet header.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng'**
+  String s2907_sheetCount(int n);
+
+  /// S29.07 elevation range of the list.
+  ///
+  /// In vi, this message translates to:
+  /// **'{min}–{max} m'**
+  String s2907_range(String min, String max);
+
+  /// S29.07 sheet header for the selected floor.
+  ///
+  /// In vi, this message translates to:
+  /// **'{floor} · {n} chỗ đứng'**
+  String s2907_floorCount(String floor, int n);
+
+  /// S29.07 sheet header: viewpoints of the whole building.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ ở cả toà'**
+  String s2907_buildingCount(int n);
+
+  /// S29.07 sort chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cao nhất'**
+  String get s2907_sortHighest;
+
+  /// S29.07 sort chip (needs location).
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần tôi'**
+  String get s2907_sortNear;
+
+  /// S29.07 sort chip (best time matches now).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đẹp lúc này'**
+  String get s2907_sortNow;
+
+  /// S29.07 strip when the list comes from the device copy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ngoại tuyến'**
+  String get s2907_offline;
+
+  /// S29.07 3D button label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem 3D'**
+  String get s2907_tilt;
+
+  /// S29.07 row line of an outdoor viewpoint on a floored spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thuộc tầng nào'**
+  String get s2907_noFloor;
+
+  /// S29.07 shown when the spot has no approved viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm này chưa có chỗ đứng nào'**
+  String get s2907_empty;
+
+  /// S29.07 floor rail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tầng'**
+  String get s2907_rail;
+
+  /// S29.07 zone chips label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo khu'**
+  String get s2907_zoneFilter;
+
+  /// S29.07 map button centring on the device position.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí của tôi'**
+  String get s2907_myLocation;
 }
 
 class _AppLocalizationsDelegate

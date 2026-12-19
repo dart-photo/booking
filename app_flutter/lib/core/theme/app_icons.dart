@@ -61,6 +61,10 @@ abstract final class AppIcons {
   static const IconData landscape = Symbols.landscape_rounded;
   static const IconData eco = Symbols.eco_rounded;
   static const IconData pinDrop = Symbols.pin_drop_rounded;
+  static const IconData threeDRotation = Symbols.threed_rotation_rounded;
+  static const IconData layers = Symbols.layers_rounded;
+  static const IconData listAlt = Symbols.list_alt_rounded;
+  static const IconData addLocationAlt = Symbols.add_location_alt_rounded;
   static const IconData lightbulb = Symbols.lightbulb_rounded;
   static const IconData eventBusy = Symbols.event_busy_rounded;
   static const IconData timer = Symbols.timer_rounded;

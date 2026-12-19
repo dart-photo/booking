@@ -8,6 +8,7 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/account/delete_account_screen.dart';
 import 'package:photobooking/features/account/privacy_screen.dart';
 import 'package:photobooking/features/account/restore_account_screen.dart';
@@ -104,6 +105,7 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
 import 'package:photobooking/features/verification/verify_fee_screen.dart';
 import 'package:photobooking/features/verification/verify_identity_screen.dart';
@@ -193,6 +195,11 @@ String? studioRecruitRedirect(UserRole? role) =>
 /// on /splash until the profile is there).
 String? instantCustomerRedirect({required bool enabled, UserRole? role}) =>
     !enabled || role == UserRole.photographer ? AppTab.home.path : null;
+
+/// S29.07 exists only while the viewpoints slice is on; otherwise the spot
+/// page.
+String? viewpointMapRedirect({required bool enabled, required String spotId}) =>
+    enabled ? null : '/spots/${Uri.encodeComponent(spotId)}';
 
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
@@ -446,6 +453,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => SpotScreen(
           spotId: state.pathParameters['spotId']!,
           date: state.uri.queryParameters['date'],
+        ),
+      ),
+      // S29.07: the viewpoints map; the spot page while the slice is off.
+      GoRoute(
+        path: '/spots/:spotId/map',
+        redirect: (_, state) => viewpointMapRedirect(
+          enabled: ref.read(viewpointsEnabledProvider),
+          spotId: state.pathParameters['spotId']!,
+        ),
+        builder: (_, state) => ViewpointMapScreen(
+          spotId: state.pathParameters['spotId']!,
+          focusViewpointId: state.uri.queryParameters['vp'],
         ),
       ),
       // S30.05: entry tickets of a spot for one visit day.

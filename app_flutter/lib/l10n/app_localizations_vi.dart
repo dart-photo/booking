@@ -14140,4 +14140,67 @@ class AppLocalizationsVi extends AppLocalizations {
   String vpMonths(String list) {
     return 'Tháng $list';
   }
+
+  @override
+  String s2907_count(int n) {
+    return '· $n chỗ đứng';
+  }
+
+  @override
+  String s2907_floorTitle(String floor) {
+    return '· $floor';
+  }
+
+  @override
+  String get s2907_all => 'Tất cả';
+
+  @override
+  String s2907_sheetCount(int n) {
+    return '$n chỗ đứng';
+  }
+
+  @override
+  String s2907_range(String min, String max) {
+    return '$min–$max m';
+  }
+
+  @override
+  String s2907_floorCount(String floor, int n) {
+    return '$floor · $n chỗ đứng';
+  }
+
+  @override
+  String s2907_buildingCount(int n) {
+    return '$n chỗ ở cả toà';
+  }
+
+  @override
+  String get s2907_sortHighest => 'Cao nhất';
+
+  @override
+  String get s2907_sortNear => 'Gần tôi';
+
+  @override
+  String get s2907_sortNow => 'Đẹp lúc này';
+
+  @override
+  String get s2907_offline => 'Đang ngoại tuyến';
+
+  @override
+  String get s2907_tilt => 'Xem 3D';
+
+  @override
+  String get s2907_noFloor => 'Không thuộc tầng nào';
+
+  @override
+  String get s2907_empty => 'Điểm này chưa có chỗ đứng nào';
+
+  @override
+  String get s2907_rail => 'Chọn tầng';
+
+  @override
+  String get s2907_zoneFilter => 'Lọc theo khu';
+
+  @override
+  String get s2907_myLocation => 'Vị trí của tôi';
 }
