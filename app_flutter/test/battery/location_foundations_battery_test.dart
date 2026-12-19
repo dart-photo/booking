@@ -16,6 +16,10 @@ class _CountingGateway implements LocationGateway {
   Duration? lastTimeout;
 
   @override
+  Future<bool> isPrecise() async => true;
+  @override
+  Future<void> requestTemporaryFullAccuracy(String purposeKey) async {}
+  @override
   Future<bool> serviceEnabled() async => true;
   @override
   Future<RawPermission> checkPermission() async => RawPermission.granted;
@@ -186,8 +190,8 @@ void main() {
     );
 
     test(
-      'the adapter source has one stream (S29.09), no default high accuracy, no '
-      'background',
+      'the adapter source has one stream (S29.09), no default high accuracy, '
+      'no background',
       () {
         final src = File(
           'lib/data/location/geolocator_location_repository.dart',
@@ -204,7 +208,9 @@ void main() {
         );
         expect(
           src,
-          contains('highAccuracy ? LocationAccuracy.high : LocationAccuracy.low'),
+          contains(
+            'highAccuracy ? LocationAccuracy.high : LocationAccuracy.low',
+          ),
         );
         // One exception (#362): the collector's capture screen (S29.09) reads a
         // position stream while it is open (watchFixes); no other stream.
@@ -246,9 +252,7 @@ void main() {
           .readAsStringSync();
       expect(manifest, contains('ACCESS_COARSE_LOCATION'));
       expect(manifest, contains('ACCESS_FINE_LOCATION'));
-      for (final banned in [
-        'ACCESS_BACKGROUND_LOCATION',
-      ]) {
+      for (final banned in ['ACCESS_BACKGROUND_LOCATION']) {
         expect(manifest, isNot(contains(banned)), reason: banned);
       }
       // The foreground-service permission may only appear to be removed
@@ -281,10 +285,21 @@ void main() {
         for (final banned in [
           'NSLocationAlwaysAndWhenInUseUsageDescription',
           'NSLocationAlwaysUsageDescription',
-          'NSLocationTemporaryUsageDescriptionDictionary',
         ]) {
           expect(plist, isNot(contains(banned)), reason: banned);
         }
+        // Customers keep the reduced default; the collector's capture screen
+        // asks for one temporary full-accuracy grant (#362, purpose key of
+        // GeolocatorLocationRepository.purposeKey) and nothing else may.
+        expect(plist, contains('<key>NSLocationDefaultAccuracyReduced</key>'));
+        final temp = RegExp(
+          r'<key>NSLocationTemporaryUsageDescriptionDictionary</key>\s*<dict>(.*?)</dict>',
+          dotAll: true,
+        ).firstMatch(plist)!.group(1)!;
+        expect(
+          RegExp('<key>([^<]+)</key>').allMatches(temp).map((m) => m.group(1)),
+          [GeolocatorLocationRepository.purposeKey],
+        );
         // No background mode may include location.
         final modes = RegExp(
           r'<key>UIBackgroundModes</key>\s*<array>(.*?)</array>',

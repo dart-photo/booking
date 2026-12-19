@@ -247,6 +247,68 @@ void main() {
     expect(find.byKey(const Key('chip-gps')), findsOneWidget);
   });
 
+  testWidgets('an idle that follows our own GPS camera move is not a drag', (
+    tester,
+  ) async {
+    final w = await _pump(tester);
+    // The map is framed once its first idle came.
+    w.map.sceneIdle(
+      MapViewport(bounds: GeoBounds.around(capturePoint, 60), zoom: 18),
+    );
+    await _frames(tester, 2);
+    final first = northOf(capturePoint, 3);
+    final second = northOf(capturePoint, 9);
+    w.location.emit(fixAt(first, 6));
+    await _frames(tester, 2);
+    // A newer fix moves the pin on before the first move has settled.
+    w.location.emit(fixAt(second, 6));
+    await _frames(tester, 2);
+    expect(w.map.moves, hasLength(2));
+    // The idle of the first move arrives: the pin is 6 m from its centre.
+    w.map.sceneIdle(MapViewport(bounds: GeoBounds.around(first, 20), zoom: 18));
+    await _frames(tester, 2);
+    expect(_state(tester).pinMoved, isFalse);
+    expect(_state(tester).accuracyM, isNotNull);
+    expect(find.byKey(const Key('chip-gps')), findsOneWidget);
+    // A real drag away still counts.
+    w.map.sceneIdle(
+      MapViewport(
+        bounds: GeoBounds.around(northOf(capturePoint, 40), 20),
+        zoom: 18,
+      ),
+    );
+    await _frames(tester, 2);
+    expect(_state(tester).pinMoved, isTrue);
+  });
+
+  testWidgets('approximate location: asks for full accuracy, then hints', (
+    tester,
+  ) async {
+    final w = await _pump(
+      tester,
+      seed: (w) => w.location
+        ..preciseNow = false
+        ..preciseAfterAsk = false,
+    );
+    expect(w.location.preciseAsks, 1);
+    expect(find.byKey(const Key('capture-reduced')), findsOneWidget);
+    expect(
+      find.textContaining('Vị trí chính xác', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('full accuracy granted by the ask: no hint', (tester) async {
+    final w = await _pump(tester, seed: (w) => w.location.preciseNow = false);
+    expect(w.location.preciseAsks, 1);
+    expect(find.byKey(const Key('capture-reduced')), findsNothing);
+  });
+
+  testWidgets('precise location: no hint', (tester) async {
+    await _pump(tester);
+    expect(find.byKey(const Key('capture-reduced')), findsNothing);
+  });
+
   testWidgets('outside range shows Ngoài phạm vi and Gửi duyệt is off', (
     tester,
   ) async {

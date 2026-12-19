@@ -14,6 +14,20 @@ class _Gateway implements LocationGateway {
   int settingsCalls = 0;
   int locationSettingsCalls = 0;
 
+  bool precise = true;
+  bool preciseAfterAsk = true;
+  Object? askError;
+  final asked = <String>[];
+
+  @override
+  Future<bool> isPrecise() async => precise;
+  @override
+  Future<void> requestTemporaryFullAccuracy(String purposeKey) async {
+    asked.add(purposeKey);
+    if (askError != null) throw askError!;
+    precise = preciseAfterAsk;
+  }
+
   @override
   Future<bool> serviceEnabled() async => service;
   @override
@@ -47,9 +61,10 @@ class _Gateway implements LocationGateway {
     return (lat: p.lat, lng: p.lng, accuracyM: accuracyM);
   }
 
-  final stream = StreamController<
-    ({double lat, double lng, double accuracyM, DateTime? at})
-  >.broadcast();
+  final stream =
+      StreamController<
+        ({double lat, double lng, double accuracyM, DateTime? at})
+      >.broadcast();
   bool? streamHighAccuracy;
 
   @override
@@ -329,6 +344,37 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
       expect(got, hasLength(1));
+    });
+  });
+
+  group('ensurePreciseAccuracy', () {
+    test('precise already: no question to the OS', () async {
+      final (repo, gateway, _) = await _make();
+      expect(await repo.ensurePreciseAccuracy(), isTrue);
+      expect(gateway.asked, isEmpty);
+    });
+
+    test('approximate: asks once with the plist purpose key', () async {
+      final (repo, gateway, _) = await _make();
+      gateway.precise = false;
+      expect(await repo.ensurePreciseAccuracy(), isTrue);
+      expect(gateway.asked, ['viewpointCapture']);
+    });
+
+    test('still approximate after the ask (refused, or Android)', () async {
+      final (repo, gateway, _) = await _make();
+      gateway
+        ..precise = false
+        ..preciseAfterAsk = false;
+      expect(await repo.ensurePreciseAccuracy(), isFalse);
+    });
+
+    test('a platform error answers not precise', () async {
+      final (repo, gateway, _) = await _make();
+      gateway
+        ..precise = false
+        ..askError = StateError('no plist key');
+      expect(await repo.ensurePreciseAccuracy(), isFalse);
     });
   });
 

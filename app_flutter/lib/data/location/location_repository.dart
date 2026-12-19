@@ -101,6 +101,14 @@ abstract class LocationRepository {
   /// balanced level.
   Stream<LocationFix> watchFixes({bool highAccuracy = true});
 
+  /// Whether the fixes are precise. When the user only allowed approximate
+  /// location (iOS "Precise Location" off, Android 12+ "Approximate"), asks
+  /// the OS once for a temporary full-accuracy grant (iOS 14+ dialog, purpose
+  /// `viewpointCapture`) and answers whether the position is precise now.
+  /// The app keeps asking for reduced accuracy by default (customers'
+  /// privacy); only the collector's capture screen (S29.09) calls this.
+  Future<bool> ensurePreciseAccuracy();
+
   /// Opens the OS settings page of this app.
   Future<void> openSettings();
 
@@ -135,6 +143,11 @@ class FakeLocationRepository implements LocationRepository {
   int openLocationSettingsCalls = 0;
   int fixCalls = 0;
   int highAccuracyFixCalls = 0;
+
+  /// What [ensurePreciseAccuracy] finds before asking, and after asking.
+  bool preciseNow = true;
+  bool preciseAfterAsk = true;
+  int preciseAsks = 0;
 
   @override
   Future<LocationPermissionStatus> permissionStatus() async {
@@ -195,6 +208,13 @@ class FakeLocationRepository implements LocationRepository {
   Stream<LocationFix> watchFixes({bool highAccuracy = true}) {
     watchCalls++;
     return _fixes.stream;
+  }
+
+  @override
+  Future<bool> ensurePreciseAccuracy() async {
+    preciseAsks++;
+    if (!preciseNow) preciseNow = preciseAfterAsk;
+    return preciseNow;
   }
 
   @override

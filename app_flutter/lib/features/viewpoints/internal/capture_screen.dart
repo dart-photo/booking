@@ -53,6 +53,12 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   StreamSubscription<LocationFix>? _fixes;
   StreamSubscription<int?>? _headings;
   var _framed = false;
+
+  /// The OS still gives only approximate positions after we asked.
+  var _reduced = false;
+
+  /// Camera targets we moved to for a GPS fix whose idle has not come yet.
+  final _ownMoves = <MapPoint>[];
   final _packed = <String>{};
 
   CaptureArgs get _args => widget.args;
@@ -99,6 +105,13 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
       }
     }
     if (!mounted || _fixes != null) return;
+    if (status == LocationPermissionStatus.granted) {
+      // iOS "Precise Location" off / Android "Approximate": ask once for a
+      // full-accuracy grant, else the pin would never follow the GPS.
+      final precise = await repo.ensurePreciseAccuracy();
+      if (!mounted || _fixes != null) return;
+      if (_reduced == precise) setState(() => _reduced = !precise);
+    }
     _fixes = repo.watchFixes().listen(_c.onFix);
     _headings = ref.read(compassProvider).headings().listen(_c.onHeading);
   }
@@ -145,7 +158,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
     // Without a usable fix the pin starts at the spot centre: moving the map
     // away from it places the pin (no GPS accuracy is sent).
     final from = p ?? s.spot?.center;
+    // The idle that ends a camera move of ours (the GPS follow) is not a
+    // drag, even when a newer fix has already moved the pin on.
+    if (_ownMoves.any((t) => distanceM(centre, t) < _dragSlackM)) {
+      _ownMoves.clear();
+      return;
+    }
     if (from == null || distanceM(centre, from) < _dragSlackM) return;
+    _ownMoves.clear();
     _c.dragPinTo(centre);
   }
 
@@ -154,6 +174,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   void _follow(MapPoint? before, CaptureState s) {
     final p = s.point;
     if (p == null || p == before || s.pinMoved || !_framed) return;
+    if (_ownMoves.length >= 8) _ownMoves.removeAt(0);
+    _ownMoves.add(p);
     _handle.moveTo(MapCamera(lat: p.lat, lng: p.lng, zoom: _gpsZoom));
   }
 
@@ -386,6 +408,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
                         data: (context, s) => _Body(
                           args: _args,
                           state: s,
+                          reducedAccuracy: _reduced,
                           handle: _handle,
                           onFramed: () => _framed = true,
                           onIdle: _onIdle,
@@ -460,6 +483,7 @@ class _Body extends ConsumerWidget {
   const _Body({
     required this.args,
     required this.state,
+    required this.reducedAccuracy,
     required this.handle,
     required this.onFramed,
     required this.onIdle,
@@ -471,6 +495,7 @@ class _Body extends ConsumerWidget {
 
   final CaptureArgs args;
   final CaptureState state;
+  final bool reducedAccuracy;
   final MapEngineController handle;
   final VoidCallback onFramed;
   final ValueChanged<MapViewport> onIdle;
@@ -505,6 +530,17 @@ class _Body extends ConsumerWidget {
                 key: const Key('capture-locked'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
+                ),
+              ),
+            ),
+          if (reducedAccuracy)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpace.s2),
+              child: Text(
+                l.s2909_reducedAccuracy,
+                key: const Key('capture-reduced'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
