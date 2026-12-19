@@ -14275,4 +14275,68 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2908_noPath => 'Chưa có đường đi tới chỗ đứng này';
+
+  @override
+  String get s2907_internal => 'Nội bộ';
+
+  @override
+  String s2907_internalCount(int approved, int drafts) {
+    return '· $approved đã duyệt · $drafts nháp';
+  }
+
+  @override
+  String s2907_draftPin(String name) {
+    return 'Nháp · $name';
+  }
+
+  @override
+  String get s2907_pendingPin => 'Chờ duyệt';
+
+  @override
+  String s2907_queueTitle(int n) {
+    return '$n chỗ đứng chờ mạng';
+  }
+
+  @override
+  String get s2907_queueSub => 'Tự gửi khi có mạng';
+
+  @override
+  String get s2907_queueView => 'Xem';
+
+  @override
+  String get s2907_add => 'Thêm chỗ đứng';
+
+  @override
+  String get s2902_vpAdd => '+ Thêm';
+
+  @override
+  String get profileInternalViewpoints => 'Công cụ nội bộ · Chỗ đứng chụp';
+
+  @override
+  String get profileInternalSub => 'Thu thập và duyệt chỗ đứng';
+
+  @override
+  String get profileInternalNeedsTotp => 'Xác thực hai bước để mở';
+
+  @override
+  String get profileInternalEnrolTotp =>
+      'Bật xác thực hai bước trên trang quản trị để mở';
+
+  @override
+  String get profileInternalRevoked => 'Tài khoản không còn quyền gửi';
+
+  @override
+  String get totpTitle => 'Xác thực hai bước';
+
+  @override
+  String get totpBody => 'Nhập mã 6 số trong ứng dụng xác thực.';
+
+  @override
+  String get totpConfirm => 'Xác nhận';
+
+  @override
+  String get totpWrong => 'Mã không đúng';
+
+  @override
+  String get s2907_myList => 'Chỗ đứng của tôi';
 }

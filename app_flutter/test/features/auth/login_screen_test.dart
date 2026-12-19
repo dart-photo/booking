@@ -28,6 +28,26 @@ class _PendingGoogle extends FakeAuthRepository {
 }
 
 void main() {
+  testWidgets('a TOTP account signs in after the code', (tester) async {
+    final repo = FakeAuthRepository();
+    await repo.registerWithEmail('a@b.vn', 'password1', 'Lan');
+    await repo.signOut();
+    repo.totpCode = '123456';
+    await tester.pumpWidget(_wrap(const LoginScreen(), repo));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('email')), 'a@b.vn');
+    await tester.enterText(find.byKey(const Key('password')), 'password1');
+    await tester.ensureVisible(find.byKey(const Key('login')));
+    await tester.tap(find.byKey(const Key('login')));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Xác thực hai bước'), findsOneWidget);
+    expect(repo.currentUser, isNull);
+    await tester.enterText(find.byKey(const Key('totp-code')), '123456');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(repo.currentUser?.email, 'a@b.vn');
+    expect(find.text('Xác thực hai bước'), findsNothing);
+  });
+
   testWidgets('wrong password shows the specific Vietnamese message', (
     tester,
   ) async {

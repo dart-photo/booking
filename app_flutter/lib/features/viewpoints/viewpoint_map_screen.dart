@@ -8,27 +8,38 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/floor_rail.dart';
+import 'package:photobooking/features/viewpoints/internal/internal_map_layer.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_list_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_scene.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_sheet.dart';
 
 /// S29.07: the viewpoints of one spot on a real map (zones, clustered pins,
-/// 3D, floors) with a draggable list. Customers only; the collector's tools
-/// are added around it by the internal layer (Task 7).
+/// 3D, floors) with a draggable list. A collector (staff `creator` or
+/// `admin`) gets the internal layer around it: draft pins, the offline queue
+/// strip, the list and the "Thêm chỗ đứng" button (S29.07-internal); nobody
+/// else reads a staff route here.
 class ViewpointMapScreen extends ConsumerStatefulWidget {
   const ViewpointMapScreen({
     super.key,
     required this.spotId,
     this.focusViewpointId,
+    this.internalLayerBuilder,
   });
 
   final String spotId;
+
+  /// The collector's tools over the map; defaults to [InternalMapLayer].
+  final Widget Function(BuildContext context, SpotViewpoints data)?
+  internalLayerBuilder;
 
   /// Opens this viewpoint's sheet after the first frame (`?vp=`).
   final String? focusViewpointId;
@@ -127,7 +138,10 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     switch (tap) {
       case PinTapped(:final pinId):
         final v = data.viewpoints.where((v) => v.id == pinId).firstOrNull;
-        if (v == null) return;
+        if (v == null) {
+          _openInternalPin(pinId);
+          return;
+        }
         final floor = selectedFloor(data, _filter);
         final code = v.floorCode;
         final known = data.layout.floors.any((f) => f.code == code);
@@ -141,6 +155,24 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       case MapTapped():
         break;
     }
+  }
+
+  // A draft or waiting pin of the collector: an own row is edited, another
+  // creator's waiting row is reviewed (admin only; the pins only exist then).
+  void _openInternalPin(String id) {
+    final access = ref.read(staffAccessProvider).value;
+    if (access == null || !access.isCollector) return;
+    final row = ref
+        .read(internalSpotRowsProvider(widget.spotId))
+        .value
+        ?.where((r) => r.id == id)
+        .firstOrNull;
+    if (row == null) return;
+    final uid = ref.read(authStateProvider).value?.uid;
+    final mine = row.createdBy == uid;
+    final path = mine ? 'edit' : 'review';
+    if (!mine && !access.isAdmin) return;
+    unawaited(context.push('/internal/viewpoints/${row.id}/$path'));
   }
 
   Future<void> _sortBy(VpSort s) async {
@@ -239,6 +271,9 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     final l = context.l10n;
     final async = ref.watch(spotViewpointsProvider(widget.spotId));
     final spotName = ref.watch(spotProvider(widget.spotId)).value?.name ?? '';
+    final isCollector =
+        ref.watch(viewpointsEnabledProvider) &&
+        ref.watch(staffAccessProvider).value?.isCollector == true;
     return ScreenCode(
       ScreenCodes.viewpointMap,
       child: Scaffold(
@@ -267,6 +302,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                     data,
                     spotName,
                     offline: data.fromDisk && (async.hasError || _graceOver),
+                    internal: isCollector,
                   );
                 },
               ),
@@ -307,12 +343,41 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     SpotViewpoints data,
     String spotName, {
     required bool offline,
+    required bool internal,
   }) {
     final l = context.l10n;
     final size = MediaQuery.sizeOf(context);
     final floors = data.layout.floors;
     final floor = selectedFloor(data, _filter);
-    final scene = buildCustomerScene(data, _filter, tilted: _tilted);
+    var scene = buildCustomerScene(data, _filter, tilted: _tilted);
+    // Internal mode: the caller's drafts and waiting rows join the pins (the
+    // server decides what a creator or admin may see; a failed read just
+    // shows none).
+    var drafts = 0;
+    if (internal) {
+      final rows =
+          ref.watch(internalSpotRowsProvider(widget.spotId)).value ?? const [];
+      final pending = internalPendingRows(
+        rows,
+        uid: ref.watch(authStateProvider).value?.uid ?? '',
+        admin: ref.watch(staffAccessProvider).value?.isAdmin ?? false,
+      );
+      drafts = pending.length;
+      scene = MapScene(
+        areas: scene.areas,
+        pins: [
+          ...scene.pins,
+          ...internalPins(
+            pending,
+            l,
+            zoneColor: (zoneId) => zoneColor(data, zoneId),
+          ),
+        ],
+        clusterPins: scene.clusterPins,
+        hillshade: scene.hillshade,
+        tilted: scene.tilted,
+      );
+    }
     final rows = sortViewpoints(
       listedViewpoints(data, _filter),
       _sort,
@@ -320,7 +385,11 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       nowUtc: _nowUtc,
       floors: floors,
     );
-    final sheetTop = size.height * vpSheetCollapsed;
+    // Internal mode has no list sheet: the queue strip and the primary button
+    // sit at the bottom instead (mock S29.07-internal).
+    final sheetTop = internal
+        ? internalMapDock
+        : size.height * vpSheetCollapsed;
     return Stack(
       children: [
         Positioned.fill(
@@ -329,7 +398,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
             initial: _initial(data),
             credit: MapCredit.terrain,
             fullCredit: data.layout.attribution,
-            attributionBottom: sheetTop + AppSpace.s1,
+            attributionBottom: internal ? AppSpace.s5 : sheetTop + AppSpace.s1,
             controller: _handle,
             onTap: (t) => _onTap(data, t),
           ),
@@ -351,7 +420,9 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                 children: [
                   _TitlePill(
                     name: spotName,
-                    suffix: floor != null
+                    suffix: internal
+                        ? l.s2907_internalCount(data.viewpoints.length, drafts)
+                        : floor != null
                         ? l.s2907_floorTitle(floor.name)
                         : l.s2907_count(data.viewpoints.length),
                   ),
@@ -427,16 +498,23 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
               onLater: () => setState(() => _prompt = false),
             ),
           ),
-        Positioned.fill(
-          child: ViewpointListSheet(
-            data: data,
-            filter: _filter,
-            rows: rows,
-            sort: _sort,
-            onSort: (s) => unawaited(_sortBy(s)),
-            onOpen: (v) => _open(data, v),
+        if (internal)
+          Positioned.fill(
+            child:
+                widget.internalLayerBuilder?.call(context, data) ??
+                InternalMapLayer(spotId: widget.spotId),
+          )
+        else
+          Positioned.fill(
+            child: ViewpointListSheet(
+              data: data,
+              filter: _filter,
+              rows: rows,
+              sort: _sort,
+              onSort: (s) => unawaited(_sortBy(s)),
+              onOpen: (v) => _open(data, v),
+            ),
           ),
-        ),
       ],
     );
   }

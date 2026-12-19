@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:photobooking/app/app.dart';
 import 'package:photobooking/app/router.dart';
+import 'package:photobooking/app/viewpoint_sync_host.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/passes/pass_providers.dart';
@@ -82,13 +83,15 @@ class _Root extends ConsumerWidget {
     ref.watch(passCacheGuardProvider);
     // A tap on a push opens its target (marks the inbox row read first).
     ref.watch(pushOpenHandlerProvider);
-    return MyApp(
-      router: router,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
-      themeMode: ref.watch(themeModeProvider),
-      ctaAvatar: ref.watch(ctaAvatarProvider),
-      showScreenCodes: kDebugMode && ref.watch(showScreenCodesProvider),
+    return ViewpointSyncHost(
+      child: MyApp(
+        router: router,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        themeMode: ref.watch(themeModeProvider),
+        ctaAvatar: ref.watch(ctaAvatarProvider),
+        showScreenCodes: kDebugMode && ref.watch(showScreenCodesProvider),
+      ),
     );
   }
 }

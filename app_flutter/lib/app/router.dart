@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/data/account/account_providers.dart';
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
+import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/account/delete_account_screen.dart';
 import 'package:photobooking/features/account/privacy_screen.dart';
@@ -215,12 +218,34 @@ String? viewpointRouteRedirect({
       : null;
 }
 
+/// Items of the signed-in user still queued on this device (D18); false
+/// while the slice is off or the queue has not been read yet.
+bool hasLocalViewpointQueue(Ref ref) {
+  if (!ref.read(viewpointsEnabledProvider)) return false;
+  final uid = ref.read(authStateProvider).value?.uid;
+  if (uid == null) return false;
+  return (ref.read(queueItemsProvider(uid)).value ?? const []).isNotEmpty;
+}
+
+/// The internal collector screens are built by tasks 8-10; until then the
+/// guarded routes lead to an empty screen.
+class _InternalPlaceholder extends StatelessWidget {
+  const _InternalPlaceholder(this.code);
+  final String code;
+
+  @override
+  Widget build(BuildContext context) =>
+      ScreenCode(code, child: const Scaffold());
+}
+
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
   RouterNotifier(this.ref) {
     ref.listen(authStateProvider, (_, _) => notifyListeners());
     ref.listen(currentProfileProvider, (_, _) => notifyListeners());
     ref.listen(accountLockProvider, (_, _) => notifyListeners());
+    // /internal/* waits for the staff role; redirect again when it arrives.
+    ref.listen(staffAccessProvider, (_, _) => notifyListeners());
   }
   final Ref ref;
 
@@ -478,6 +503,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         builder: (_, state) => ViewpointMapScreen(
           spotId: state.pathParameters['spotId']!,
+      // S29.09 .. S29.11 internal collector (#362): staff only; a customer or
+      // an account without the role goes home. S29.10 stays open for a user
+      // who lost the role while items are queued on the device (D18).
+      GoRoute(
+        path: '/internal/viewpoints',
+        redirect: (_, _) => internalRedirect(
+          ref.read(staffAccessProvider).value,
+          localQueue: hasLocalViewpointQueue(ref),
+        ),
+        builder: (_, _) => const _InternalPlaceholder(ScreenCodes.myViewpoints),
+        routes: [
+          GoRoute(
+            path: 'new',
+            redirect: (_, _) =>
+                internalRedirect(ref.read(staffAccessProvider).value),
+            builder: (_, _) =>
+                const _InternalPlaceholder(ScreenCodes.viewpointCapture),
+          ),
+          GoRoute(
+            path: ':id/edit',
+            redirect: (_, _) =>
+                internalRedirect(ref.read(staffAccessProvider).value),
+            builder: (_, _) =>
+                const _InternalPlaceholder(ScreenCodes.viewpointCapture),
+          ),
+          GoRoute(
+            path: ':id/review',
+            redirect: (_, _) => internalRedirect(
+              ref.read(staffAccessProvider).value,
+              adminOnly: true,
+            ),
+            builder: (_, _) =>
+                const _InternalPlaceholder(ScreenCodes.viewpointReview),
+          ),
+        ],
+      ),
           focusViewpointId: state.uri.queryParameters['vp'],
         ),
       ),

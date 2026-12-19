@@ -25,6 +25,29 @@ class AuthUser {
       AuthUser(uid: uid, email: email, displayName: name, photoUrl: photoUrl);
 }
 
+/// The second step of a sign-in (or re-authentication) for an account with a
+/// TOTP factor.
+abstract class SecondFactorChallenge {
+  /// Finishes the sign-in with the 6-digit [code]; throws
+  /// `AuthException(AuthError.invalidCode)` when it is wrong.
+  Future<AuthUser> verify(String code);
+}
+
+/// Thrown by a sign-in or [AuthRepository.reauthenticate] when Firebase wants
+/// the TOTP code before it finishes.
+class SecondFactorRequired implements Exception {
+  const SecondFactorRequired(this.challenge);
+  final SecondFactorChallenge challenge;
+  @override
+  String toString() => 'SecondFactorRequired';
+}
+
+/// Builds the assertion for the enrolled TOTP factor [enrollmentId].
+typedef TotpAssertionFactory = Future<fb.MultiFactorAssertion> Function(
+  String enrollmentId,
+  String code,
+);
+
 /// How the current user proves who they are again before a sensitive change.
 enum ReauthMethod { password, google, facebook }
 
@@ -62,14 +85,37 @@ class FirebaseAuthRepository implements AuthRepository {
     fb.FirebaseAuth? auth,
     GoogleSignIn? google,
     FacebookAuth? facebook,
+    TotpAssertionFactory? totpAssertion,
   }) : _auth = auth ?? fb.FirebaseAuth.instance,
        _google = google ?? GoogleSignIn.instance,
-       _facebook = facebook ?? FacebookAuth.instance;
+       _facebook = facebook ?? FacebookAuth.instance,
+       _totpAssertion =
+           totpAssertion ?? fb.TotpMultiFactorGenerator.getAssertionForSignIn;
 
   final fb.FirebaseAuth _auth;
   final GoogleSignIn _google;
   final FacebookAuth _facebook;
+  final TotpAssertionFactory _totpAssertion;
   bool _googleReady = false;
+
+  /// The TOTP challenge of [e]; a phone-only account cannot continue here.
+  SecondFactorRequired _secondFactor(
+    fb.FirebaseAuthMultiFactorException e, {
+    Future<void> Function(fb.UserCredential)? afterResolved,
+  }) {
+    final resolver = e.resolver;
+    final hint = resolver.hints.where((h) => h.factorId == 'totp').firstOrNull;
+    if (hint == null) throw const AuthException(AuthError.unknown);
+    return SecondFactorRequired(
+      _TotpChallenge(
+        resolver: resolver,
+        enrollmentId: hint.uid,
+        assertion: _totpAssertion,
+        map: _map,
+        afterResolved: afterResolved,
+      ),
+    );
+  }
 
   AuthUser _map(fb.User u) => AuthUser(
     uid: u.uid,
@@ -96,6 +142,8 @@ class FirebaseAuthRepository implements AuthRepository {
         password: password,
       );
       return _map(c.user!);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(e);
     } catch (e) {
       throw AuthException(mapAuthException(e));
     }
@@ -144,6 +192,8 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       final c = await _auth.signInWithCredential(cred);
       return _map(c.user!);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(e);
     } catch (e) {
       throw AuthException(mapAuthException(e));
     }
@@ -174,6 +224,8 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       final c = await _auth.signInWithCredential(cred);
       return _map(c.user!);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(e);
     } catch (e) {
       throw AuthException(mapAuthException(e));
     }
@@ -234,6 +286,13 @@ class FirebaseAuthRepository implements AuthRepository {
       await user.reauthenticateWithCredential(cred);
       // A fresh token carries the new auth_time the callable checks.
       await user.getIdToken(true);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(
+        e,
+        afterResolved: (c) async {
+          await c.user?.getIdToken(true);
+        },
+      );
     } catch (e) {
       throw AuthException(mapAuthException(e));
     }
@@ -253,6 +312,34 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 }
 
+class _TotpChallenge implements SecondFactorChallenge {
+  _TotpChallenge({
+    required this.resolver,
+    required this.enrollmentId,
+    required this.assertion,
+    required this.map,
+    this.afterResolved,
+  });
+
+  final fb.MultiFactorResolver resolver;
+  final String enrollmentId;
+  final TotpAssertionFactory assertion;
+  final AuthUser Function(fb.User) map;
+  final Future<void> Function(fb.UserCredential)? afterResolved;
+
+  @override
+  Future<AuthUser> verify(String code) async {
+    try {
+      final a = await assertion(enrollmentId, code);
+      final credential = await resolver.resolveSignIn(a);
+      await afterResolved?.call(credential);
+      return map(credential.user!);
+    } catch (e) {
+      throw AuthException(mapAuthException(e));
+    }
+  }
+}
+
 /// In-memory implementation for tests and widget previews.
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
@@ -268,6 +355,10 @@ class FakeAuthRepository implements AuthRepository {
 
   /// How many times [reauthenticate] succeeded.
   int reauthentications = 0;
+
+  /// Non-null: sign-in and [reauthenticate] throw [SecondFactorRequired] and
+  /// the challenge accepts only this code.
+  String? totpCode;
 
   /// The role [staffRole] answers while signed in.
   StaffRole? staff;
@@ -300,6 +391,12 @@ class FakeAuthRepository implements AuthRepository {
     if (rec == null) throw const AuthException(AuthError.userNotFound);
     if (rec.password != password) {
       throw const AuthException(AuthError.wrongPassword);
+    }
+    final code = totpCode;
+    if (code != null) {
+      throw SecondFactorRequired(
+        _FakeChallenge(code, () => _emit(rec.user), rec.user),
+      );
     }
     _emit(rec.user);
     return rec.user;
@@ -336,6 +433,10 @@ class FakeAuthRepository implements AuthRepository {
       email: '$provider@example.com',
       displayName: 'Người dùng $provider',
     );
+    final code = totpCode;
+    if (code != null) {
+      throw SecondFactorRequired(_FakeChallenge(code, () => _emit(user), user));
+    }
     _emit(user);
     return user;
   }
@@ -374,9 +475,29 @@ class FakeAuthRepository implements AuthRepository {
     } else if (cancelSocial) {
       throw const AuthException(AuthError.cancelled);
     }
+    final code = totpCode;
+    if (code != null) {
+      throw SecondFactorRequired(
+        _FakeChallenge(code, () => reauthentications++, u),
+      );
+    }
     reauthentications++;
   }
 
   @override
   Future<StaffRole?> staffRole() async => _current == null ? null : staff;
+}
+
+class _FakeChallenge implements SecondFactorChallenge {
+  _FakeChallenge(this._code, this._done, this._user);
+  final String _code;
+  final void Function() _done;
+  final AuthUser _user;
+
+  @override
+  Future<AuthUser> verify(String code) async {
+    if (code != _code) throw const AuthException(AuthError.invalidCode);
+    _done();
+    return _user;
+  }
 }

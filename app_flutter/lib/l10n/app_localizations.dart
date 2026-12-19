@@ -24242,6 +24242,120 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có đường đi tới chỗ đứng này'**
   String get s2908_noPath;
+
+  /// S29.07 (#362) badge on the map for staff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội bộ'**
+  String get s2907_internal;
+
+  /// S29.07 (#362) top bar count in internal mode.
+  ///
+  /// In vi, this message translates to:
+  /// **'· {approved} đã duyệt · {drafts} nháp'**
+  String s2907_internalCount(int approved, int drafts);
+
+  /// S29.07 (#362) internal draft pin label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp · {name}'**
+  String s2907_draftPin(String name);
+
+  /// S29.07 (#362) internal pin of a submitted viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2907_pendingPin;
+
+  /// S29.07 (#362) offline queue strip title.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ đứng chờ mạng'**
+  String s2907_queueTitle(int n);
+
+  /// S29.07 (#362) offline queue strip subtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự gửi khi có mạng'**
+  String get s2907_queueSub;
+
+  /// S29.07 (#362) offline queue strip action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get s2907_queueView;
+
+  /// S29.07 (#362) internal primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chỗ đứng'**
+  String get s2907_add;
+
+  /// S29.02 (#362) collector button in the viewpoints block header.
+  ///
+  /// In vi, this message translates to:
+  /// **'+ Thêm'**
+  String get s2902_vpAdd;
+
+  /// Hồ sơ row (#362) for creator or admin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công cụ nội bộ · Chỗ đứng chụp'**
+  String get profileInternalViewpoints;
+
+  /// Hồ sơ row (#362) subtitle for staff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu thập và duyệt chỗ đứng'**
+  String get profileInternalSub;
+
+  /// Hồ sơ row (#362) subtitle when the TOTP code is needed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực hai bước để mở'**
+  String get profileInternalNeedsTotp;
+
+  /// Hồ sơ row (#362) subtitle when TOTP is not enrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật xác thực hai bước trên trang quản trị để mở'**
+  String get profileInternalEnrolTotp;
+
+  /// Hồ sơ row (#362) subtitle when the role was removed but items are queued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không còn quyền gửi'**
+  String get profileInternalRevoked;
+
+  /// Second factor sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực hai bước'**
+  String get totpTitle;
+
+  /// Second factor sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã 6 số trong ứng dụng xác thực.'**
+  String get totpBody;
+
+  /// Second factor sheet button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get totpConfirm;
+
+  /// Second factor sheet wrong code.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã không đúng'**
+  String get totpWrong;
+
+  /// S29.07 (#362) screen reader label of the internal list button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng của tôi'**
+  String get s2907_myList;
 }
 
 class _AppLocalizationsDelegate

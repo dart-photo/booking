@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/app/router.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
+import 'package:photobooking/data/viewpoints/viewpoint.dart';
 
 void main() {
   test('a malformed splash `from` goes home instead of throwing', () {
@@ -233,5 +235,28 @@ void main() {
     expect(viewpointMapRedirect(enabled: true, spotId: 's1'), isNull);
     expect(viewpointMapRedirect(enabled: false, spotId: 's1'), '/spots/s1');
     expect(viewpointMapRedirect(enabled: false, spotId: 'a b'), '/spots/a%20b');
+  });
+
+  test('internal routes send a customer home', () {
+    for (final adminOnly in [false, true]) {
+      expect(
+        internalRedirect(const StaffAccess.none(), adminOnly: adminOnly),
+        '/home',
+      );
+    }
+    // Still loading: the router asks again when the role arrives.
+    expect(internalRedirect(null), isNull);
+  });
+
+  test('the review route sends a creator to /internal/viewpoints', () {
+    const creator = StaffAccess.staff(CollectorRole.creator);
+    expect(internalRedirect(creator, adminOnly: true), '/internal/viewpoints');
+    expect(
+      internalRedirect(
+        const StaffAccess.staff(CollectorRole.admin),
+        adminOnly: true,
+      ),
+      isNull,
+    );
   });
 }

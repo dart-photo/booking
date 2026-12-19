@@ -6,10 +6,12 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/spots/spot.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/spots/spot_format.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
+import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 
 /// S29.02 block "Chỗ đứng chụp đẹp": a real mini map with a pin per approved
@@ -27,7 +29,8 @@ class ViewpointsBlock extends ConsumerWidget {
   final Spot spot;
   final Widget fallback;
 
-  /// Shown next to the count (internal staff: "+ Thêm").
+  /// Shown next to the count; defaults to the collector's "+ Thêm"
+  /// ([InternalAddButton], which hides itself for everyone else).
   final Widget? addAction;
 
   static const double mapHeight = 132;
@@ -37,9 +40,36 @@ class ViewpointsBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(viewpointsEnabledProvider)) return fallback;
     final data = ref.watch(spotViewpointsProvider(spot.id)).value;
-    if (data == null || data.viewpoints.isEmpty) return fallback;
     final l = context.l10n;
     final theme = Theme.of(context);
+    final add = addAction ?? InternalAddButton(spotId: spot.id);
+    if (data == null || data.viewpoints.isEmpty) {
+      // A collector can add the first viewpoint from here: the title row
+      // with "+ Thêm" stays above today's static row.
+      final collector =
+          ref.watch(staffAccessProvider).value?.isCollector == true;
+      if (!collector) return fallback;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.s2902_vpTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              add,
+            ],
+          ),
+          const SizedBox(height: AppSpace.s2),
+          fallback,
+        ],
+      );
+    }
     final ordered = orderViewpoints(data.viewpoints, data.layout.floors);
     void openMap([String? vp]) =>
         context.push(viewpointMapLink(spot.id, vp: vp));
@@ -57,7 +87,7 @@ class ViewpointsBlock extends ConsumerWidget {
                 ),
               ),
             ),
-            ?addAction,
+            add,
             GestureDetector(
               key: const Key('vp-count'),
               behavior: HitTestBehavior.opaque,

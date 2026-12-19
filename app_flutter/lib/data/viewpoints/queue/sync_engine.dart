@@ -207,12 +207,14 @@ class ViewpointSyncEngine {
     unawaited(_safeRun(uid));
   }
 
-  /// After a successful sign-in or step-up: items paused for auth or MFA
-  /// are queued again and sent.
+  /// After a successful sign-in, step-up or role refresh: items paused for
+  /// auth, MFA or a lost role are queued again and sent (a role that is
+  /// still missing pauses them again on the first call).
   Future<void> resume(String uid) async {
     for (final item in await _store.list(uid)) {
       if (item.state == QueueState.pausedAuth ||
-          item.state == QueueState.pausedMfa) {
+          item.state == QueueState.pausedMfa ||
+          item.state == QueueState.pausedForbidden) {
         await _store.put(
           item.copyWith(
             state: QueueState.queued,
@@ -338,6 +340,18 @@ class ViewpointSyncEngine {
       return _Outcome.next;
     } on ApiException catch (e) {
       return _fail(uid, job, e);
+    } on Object catch (e) {
+      if (e is! FormatException &&
+          e is! TypeError &&
+          e is! StateError &&
+          e is! ArgumentError) {
+        rethrow;
+      }
+      // A corrupt item (e.g. a frozen body that no longer parses) must not
+      // block the queue behind it.
+      debugPrint('viewpoint queue item ${job.item.clientId}: $e');
+      await _needsFix(job, const QueueError('client_error'));
+      return _Outcome.next;
     }
   }
 

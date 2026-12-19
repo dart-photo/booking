@@ -463,8 +463,37 @@ void main() {
       expect(i.state, QueueState.pausedForbidden);
     }
     expect((await e.status(_uid).first).pause, QueuePause.forbidden);
+    // The role is back (resume follows a role refresh): the queue runs.
     await e.resume(_uid);
+    await e.runOnce(_uid);
+    expect(await store.list(_uid), isEmpty);
+  });
+
+  test('staff_forbidden again after resume pauses once more', () async {
+    await enqueue('c1');
+    api.failNext('createPhotoFile', const ApiException(403, 'staff_forbidden'));
+    final e = engine();
+    await e.runOnce(_uid);
+    api.failNext('createPhotoFile', const ApiException(403, 'staff_forbidden'));
+    await e.resume(_uid);
+    await e.runOnce(_uid);
     expect((await stored('c1'))!.state, QueueState.pausedForbidden);
+  });
+
+  test('a corrupt item becomes needsFix client_error and the next one '
+      'still runs', () async {
+    final bad = await enqueue('c1', age: const Duration(minutes: 2));
+    await store.put(
+      bad.copyWith(step: QueueStep.create, frozenBody: {'photos': 'oops'}),
+    );
+    await enqueue('c2');
+    final e = engine();
+    final run = await e.runOnce(_uid) as SyncDone;
+    final one = (await stored('c1'))!;
+    expect(one.state, QueueState.needsFix);
+    expect(one.lastError!.code, 'client_error');
+    expect(run.sent, 1);
+    expect(await stored('c2'), isNull);
   });
 
   test('items go oldest first and item 2 waits while item 1 is in network '
