@@ -66,6 +66,7 @@ dependencies:
   material_ui: ^1.11.1
   cupertino_ui: ^1.1.7
   maplibre_gl: ^0.28.1
+  sensors_plus: 7.1.1
 
 dev_dependencies:
   flutter_test:

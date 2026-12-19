@@ -7,9 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/app/router.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/sensors/compass.dart';
 import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 import '../support/fake_viewpoints_repository.dart';
@@ -60,6 +63,8 @@ void main() {
         viewpointsEnabledProvider.overrideWithValue(true),
         staffViewpointsRepositoryProvider.overrideWithValue(staff),
         ...world.authOverrides,
+        locationRepositoryProvider.overrideWithValue(world.location),
+        compassProvider.overrideWithValue(FakeCompass()),
       ],
     );
     addTearDown(container.dispose);
@@ -134,7 +139,9 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byKey(const Key('internal-placeholder')), findsOneWidget);
+    // S29.09 opened outside a spot starts with the spot picker.
+    expect(find.byType(CaptureScreen), findsOneWidget);
+    expect(find.text('Chọn điểm chụp'), findsOneWidget);
     router.go('/internal/viewpoints/vp1/review');
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));

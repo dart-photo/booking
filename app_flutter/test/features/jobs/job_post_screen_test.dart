@@ -43,6 +43,9 @@ class _FakeImagePicker implements ImagePickerPort {
   Future<List<PickedImage>> pickImages({required int max}) async => [
     const PickedImage(path: 'img1.jpg', name: 'img1.jpg'),
   ];
+
+  @override
+  Future<PickedImage?> takePhoto() async => null;
 }
 
 void main() {

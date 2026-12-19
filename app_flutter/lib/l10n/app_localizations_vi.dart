@@ -14339,4 +14339,184 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2907_myList => 'Chỗ đứng của tôi';
+
+  @override
+  String get s2909_title => 'Thêm chỗ đứng';
+
+  @override
+  String get s2909_editTitle => 'Sửa chỗ đứng';
+
+  @override
+  String get s2909_pickSpot => 'Chọn điểm chụp';
+
+  @override
+  String get s2909_searchSpot => 'Tìm điểm chụp';
+
+  @override
+  String s2909_gpsGood(int n) {
+    return 'GPS ±$n m';
+  }
+
+  @override
+  String s2909_gpsWeak(int n) {
+    return 'GPS ±$n m · kéo bản đồ để đặt đúng chỗ';
+  }
+
+  @override
+  String s2909_inRange(String spot) {
+    return 'Trong phạm vi $spot';
+  }
+
+  @override
+  String s2909_outRange(String spot) {
+    return 'Ngoài phạm vi $spot';
+  }
+
+  @override
+  String s2909_zone(String zone) {
+    return 'Khu: $zone';
+  }
+
+  @override
+  String s2909_floor(String floor) {
+    return 'Tầng: $floor';
+  }
+
+  @override
+  String s2909_elev(String m) {
+    return '≈ $m';
+  }
+
+  @override
+  String s2909_heading(int deg, String dir) {
+    return 'Hướng $deg° · $dir';
+  }
+
+  @override
+  String s2909_existing(int m) {
+    return 'Đã có · $m m';
+  }
+
+  @override
+  String s2909_duplicate(int m, String name) {
+    return 'Có chỗ đứng đã duyệt cách $m m: $name. Thêm nếu đây là góc khác.';
+  }
+
+  @override
+  String get s2909_photos => 'Ảnh';
+
+  @override
+  String s2909_photoCount(int n) {
+    return '$n/6';
+  }
+
+  @override
+  String get s2909_addPhoto => 'Chụp thêm';
+
+  @override
+  String get s2909_camera => 'Chụp ảnh';
+
+  @override
+  String get s2909_gallery => 'Chọn từ thư viện';
+
+  @override
+  String s2909_exifAsk(int m) {
+    return 'Ảnh này chụp cách ghim $m m. Vẫn dùng ảnh này?';
+  }
+
+  @override
+  String get s2909_exifKeep => 'Vẫn dùng';
+
+  @override
+  String get s2909_exifDrop => 'Bỏ ảnh';
+
+  @override
+  String get s2909_photoFailed => 'Không dùng được ảnh này. Chọn ảnh khác.';
+
+  @override
+  String get s2909_name => 'Tên chỗ đứng';
+
+  @override
+  String get s2909_description => 'Mô tả';
+
+  @override
+  String get s2909_bestTimes => 'Giờ đẹp';
+
+  @override
+  String get s2909_months => 'Tháng đẹp';
+
+  @override
+  String get s2909_monthsHint => '· bỏ trống là cả năm';
+
+  @override
+  String get s2909_ticket => 'Cần vé vào cổng';
+
+  @override
+  String get s2909_access => 'Lối đi · không bắt buộc';
+
+  @override
+  String get s2909_accessHint => 'VD: đi qua cổng hầm rượu Debay';
+
+  @override
+  String get s2909_privacy =>
+      'Tránh chụp rõ mặt người khác. Khách chỉ thấy sau khi admin duyệt.';
+
+  @override
+  String get s2909_saveDraft => 'Lưu nháp';
+
+  @override
+  String get s2909_submit => 'Gửi duyệt';
+
+  @override
+  String get s2909_sent => 'Đã gửi duyệt';
+
+  @override
+  String get s2909_queued => 'Đã lưu, sẽ gửi khi có mạng';
+
+  @override
+  String get s2909_draftSaved => 'Đã lưu nháp';
+
+  @override
+  String get s2909_savedLocal => 'Đã lưu nháp trên máy, chưa gửi';
+
+  @override
+  String get s2909_updated => 'Đã lưu thay đổi';
+
+  @override
+  String get s2909_locked =>
+      'Chỗ đứng này đang được gửi. Đợi gửi xong rồi sửa.';
+
+  @override
+  String get s2909_loadFailed => 'Không mở được điểm chụp này';
+
+  @override
+  String get s2909_back => 'Quay lại';
+
+  @override
+  String get s2909_removePhoto => 'Bỏ ảnh này';
+
+  @override
+  String get s2909_errName => 'Tên từ 2 đến 80 ký tự.';
+
+  @override
+  String get s2909_errDescription => 'Mô tả tối đa 500 ký tự.';
+
+  @override
+  String get s2909_errAccess => 'Lối đi tối đa 200 ký tự.';
+
+  @override
+  String get s2909_errContact =>
+      'Không ghi số điện thoại, email, link hay Zalo.';
+
+  @override
+  String get s2909_errPhotos => 'Cần ít nhất 1 ảnh.';
+
+  @override
+  String get s2909_errMaxPhotos => 'Tối đa 6 ảnh.';
+
+  @override
+  String get s2909_errFloor => 'Tầng không thuộc điểm này.';
+
+  @override
+  String get s2909_errZone => 'Khu không thuộc điểm này.';
 }

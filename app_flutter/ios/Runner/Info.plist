@@ -78,6 +78,8 @@
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Chúng tôi dùng vị trí gần đúng của bạn để gợi ý sự kiện quanh đây. Vị trí không được lưu lên máy chủ.</string>
+	<string>Chúng tôi dùng vị trí của bạn để gợi ý sự kiện quanh đây và, với nhân sự thu thập, để ghi toạ độ chỗ đứng chụp.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Chụp ảnh chỗ đứng chụp để gửi duyệt.</string>
 </dict>
 </plist>

@@ -22,6 +22,10 @@ abstract class LocationGateway {
   });
   Future<bool> openAppSettings();
 
+  /// The platform's position stream (no timeout; ends on cancel).
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy});
+
   /// The system's location switch page.
   Future<bool> openLocationSettings();
 }
@@ -74,6 +78,25 @@ class GeolocatorGateway implements LocationGateway {
     );
     return (lat: p.latitude, lng: p.longitude, accuracyM: p.accuracy);
   }
+
+  @override
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy}) =>
+      Geolocator.getPositionStream(
+        locationSettings: LocationSettings(
+          accuracy: highAccuracy
+              ? LocationAccuracy.best
+              : LocationAccuracy.medium,
+          distanceFilter: 0,
+        ),
+      ).map(
+        (p) => (
+          lat: p.latitude,
+          lng: p.longitude,
+          accuracyM: p.accuracy,
+          at: p.timestamp,
+        ),
+      );
 
   @override
   Future<bool> openAppSettings() => Geolocator.openAppSettings();
@@ -170,6 +193,21 @@ class GeolocatorLocationRepository implements LocationRepository {
     } on Exception catch (_) {
       return null;
     }
+  }
+
+  @override
+  Stream<LocationFix> watchFixes({bool highAccuracy = true}) async* {
+    if (await permissionStatus() != LocationPermissionStatus.granted) return;
+    yield* _gateway
+        .positionStream(highAccuracy: highAccuracy)
+        .map(
+          (p) => LocationFix(
+            lat: p.lat,
+            lng: p.lng,
+            accuracyM: p.accuracyM,
+            at: p.at,
+          ),
+        );
   }
 
   @override

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:photobooking/data/map/geo.dart';
+
 /// Drops APP1 (Exif, XMP), APP3–APP15, COM, and APP2 unless it starts with
 /// "ICC_PROFILE\0", in every part of the file: before the first scan, between
 /// the scans of a progressive/multi-scan JPEG, and everything after EOI
@@ -143,4 +145,110 @@ bool _ascii(Uint8List bytes, int at, String text) {
     if (bytes[at + k] != text.codeUnitAt(k)) return false;
   }
   return true;
+}
+
+/// The position in the Exif GPS IFD of [bytes] (APP1, tags 1 to 4), or null
+/// when there is none or the data is malformed. Never throws.
+MapPoint? jpegGps(Uint8List bytes) {
+  try {
+    return _jpegGps(bytes);
+  } on Object {
+    return null;
+  }
+}
+
+MapPoint? _jpegGps(Uint8List b) {
+  if (b.length < 4 || b[0] != 0xFF || b[1] != 0xD8) return null;
+  var i = 2;
+  while (i + 4 <= b.length) {
+    if (b[i] != 0xFF) return null;
+    final marker = b[i + 1];
+    if (marker == 0xFF) {
+      i++;
+      continue;
+    }
+    if (marker == 0xDA || marker == 0xD9) return null;
+    final len = (b[i + 2] << 8) | b[i + 3];
+    if (len < 2) return null;
+    if (marker == 0xE1 && _ascii(b, i + 4, 'Exif\u0000\u0000')) {
+      final end = i + 2 + len;
+      if (end > b.length) return null;
+      return _gpsFromTiff(Uint8List.sublistView(b, i + 10, end));
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+
+MapPoint? _gpsFromTiff(Uint8List t) {
+  if (t.length < 8) return null;
+  final little = t[0] == 0x49 && t[1] == 0x49;
+  if (!little && !(t[0] == 0x4D && t[1] == 0x4D)) return null;
+  final d = ByteData.sublistView(t);
+  final endian = little ? Endian.little : Endian.big;
+  if (d.getUint16(2, endian) != 42) return null;
+  final gpsAt = _ifdValue(d, endian, d.getUint32(4, endian), 0x8825);
+  if (gpsAt == null) return null;
+  final latRef = _ifdAscii(d, endian, gpsAt, 1);
+  final lat = _ifdDms(d, endian, gpsAt, 2);
+  final lngRef = _ifdAscii(d, endian, gpsAt, 3);
+  final lng = _ifdDms(d, endian, gpsAt, 4);
+  if (latRef == null || lat == null || lngRef == null || lng == null) {
+    return null;
+  }
+  final la = latRef == 'S' ? -lat : lat;
+  final lo = lngRef == 'W' ? -lng : lng;
+  if (la.abs() > 90 || lo.abs() > 180) return null;
+  return MapPoint(lat: la, lng: lo);
+}
+
+/// The entry of [tag] in the IFD at [ifd] as (type, count, valueOffsetPos).
+({int type, int count, int at})? _ifdEntry(
+  ByteData d,
+  Endian e,
+  int ifd,
+  int tag,
+) {
+  if (ifd < 8 || ifd + 2 > d.lengthInBytes) return null;
+  final n = d.getUint16(ifd, e);
+  for (var k = 0; k < n; k++) {
+    final at = ifd + 2 + k * 12;
+    if (at + 12 > d.lengthInBytes) return null;
+    if (d.getUint16(at, e) == tag) {
+      return (
+        type: d.getUint16(at + 2, e),
+        count: d.getUint32(at + 4, e),
+        at: at + 8,
+      );
+    }
+  }
+  return null;
+}
+
+int? _ifdValue(ByteData d, Endian e, int ifd, int tag) {
+  final entry = _ifdEntry(d, e, ifd, tag);
+  return entry == null ? null : d.getUint32(entry.at, e);
+}
+
+String? _ifdAscii(ByteData d, Endian e, int ifd, int tag) {
+  final entry = _ifdEntry(d, e, ifd, tag);
+  if (entry == null || entry.type != 2 || entry.count < 1) return null;
+  // Up to four characters live in the value field itself.
+  final at = entry.count <= 4 ? entry.at : d.getUint32(entry.at, e);
+  if (at + 1 > d.lengthInBytes) return null;
+  return String.fromCharCode(d.getUint8(at));
+}
+
+double? _ifdDms(ByteData d, Endian e, int ifd, int tag) {
+  final entry = _ifdEntry(d, e, ifd, tag);
+  if (entry == null || entry.type != 5 || entry.count != 3) return null;
+  final at = d.getUint32(entry.at, e);
+  if (at + 24 > d.lengthInBytes) return null;
+  double r(int k) {
+    final den = d.getUint32(at + k * 8 + 4, e);
+    if (den == 0) throw const FormatException('rational');
+    return d.getUint32(at + k * 8, e) / den;
+  }
+
+  return r(0) + r(1) / 60 + r(2) / 3600;
 }

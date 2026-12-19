@@ -65,6 +65,9 @@ class RecordingSyncEngine extends ViewpointSyncEngine {
   void stop() => calls.add('stop');
 
   @override
+  void poke() => calls.add('poke');
+
+  @override
   Future<void> resume(String uid) async => calls.add('resume $uid');
 }
 

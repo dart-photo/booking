@@ -47,6 +47,18 @@ class _Gateway implements LocationGateway {
     return (lat: p.lat, lng: p.lng, accuracyM: accuracyM);
   }
 
+  final stream = StreamController<
+    ({double lat, double lng, double accuracyM, DateTime? at})
+  >.broadcast();
+  bool? streamHighAccuracy;
+
+  @override
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy}) {
+    streamHighAccuracy = highAccuracy;
+    return stream.stream;
+  }
+
   @override
   Future<bool> openAppSettings() async {
     settingsCalls++;
@@ -284,6 +296,39 @@ void main() {
       gateway.raw = RawPermission.granted;
       gateway.positionError = Exception('device GPS failed');
       expect(await repo.currentFix(), isNull);
+    });
+  });
+
+  group('watchFixes', () {
+    test('streams fixes with their accuracy and time while granted', () async {
+      final (repo, gateway, _) = await _make();
+      gateway.raw = RawPermission.granted;
+      final got = <LocationFix>[];
+      final sub = repo.watchFixes().listen(got.add);
+      await Future<void>.delayed(Duration.zero);
+      final at = DateTime.utc(2026, 10, 1, 5, 0, 3);
+      gateway.stream.add((lat: 1.0, lng: 2.0, accuracyM: 7.0, at: at));
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(got, hasLength(1));
+      expect(got.single.accuracyM, 7);
+      expect(got.single.at, at);
+      expect(gateway.streamHighAccuracy, isTrue);
+    });
+
+    test('is empty without permission', () async {
+      final (repo, _, _) = await _make();
+      expect(await repo.watchFixes().toList(), isEmpty);
+    });
+
+    test('FakeLocationRepository.emit reaches listeners', () async {
+      final fake = FakeLocationRepository();
+      final got = <LocationFix>[];
+      final sub = fake.watchFixes().listen(got.add);
+      fake.emit(const LocationFix(lat: 1, lng: 2, accuracyM: 3));
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+      expect(got, hasLength(1));
     });
   });
 

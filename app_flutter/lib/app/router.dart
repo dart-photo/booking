@@ -108,6 +108,8 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
+import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_route_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
@@ -289,14 +291,22 @@ List<RouteBase> internalViewpointRoutes(Ref ref) => [
       GoRoute(
         path: 'new',
         redirect: (_, state) => internalGuard(ref, state),
-        builder: (_, _) =>
-            const InternalPlaceholder(ScreenCodes.viewpointCapture),
+        builder: (_, state) {
+          final args = CaptureArgs(spotId: state.uri.queryParameters['spot']);
+          return CaptureScreen(key: ValueKey(args), args: args);
+        },
       ),
       GoRoute(
         path: ':id/edit',
         redirect: (_, state) => internalGuard(ref, state),
-        builder: (_, _) =>
-            const InternalPlaceholder(ScreenCodes.viewpointCapture),
+        builder: (_, state) {
+          final args = CaptureArgs(
+            viewpointId: state.pathParameters['id'],
+            spotId: state.uri.queryParameters['spot'],
+            asReviewer: state.uri.queryParameters['review'] == '1',
+          );
+          return CaptureScreen(key: ValueKey(args), args: args);
+        },
       ),
       GoRoute(
         path: ':id/review',

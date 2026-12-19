@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:photobooking/core/core.dart';
 
 /// Where the OS permission stands, as the UI needs to tell the cases apart.
@@ -48,11 +50,16 @@ class LocationFix {
     required this.lat,
     required this.lng,
     required this.accuracyM,
+    this.at,
   });
 
   final double lat;
   final double lng;
   final double accuracyM;
+
+  /// When the platform took the fix; null when it does not say (a one-shot
+  /// fix is read as fresh).
+  final DateTime? at;
 
   @override
   String toString() => 'LocationFix(<redacted>)';
@@ -87,6 +94,12 @@ abstract class LocationRepository {
     bool highAccuracy = false,
     Duration timeout = const Duration(seconds: 10),
   });
+
+  /// A stream of GPS-grade fixes (about one a second) for the collector's
+  /// capture screen (S29.09); ends when the subscription is cancelled. Empty
+  /// when permission is not granted. [highAccuracy] false asks for the
+  /// balanced level.
+  Stream<LocationFix> watchFixes({bool highAccuracy = true});
 
   /// Opens the OS settings page of this app.
   Future<void> openSettings();
@@ -170,6 +183,18 @@ class FakeLocationRepository implements LocationRepository {
       return null;
     }
     return LocationFix(lat: p.lat, lng: p.lng, accuracyM: accuracyM);
+  }
+
+  final _fixes = StreamController<LocationFix>.broadcast();
+  int watchCalls = 0;
+
+  /// Sends [fix] to every open [watchFixes] listener.
+  void emit(LocationFix fix) => _fixes.add(fix);
+
+  @override
+  Stream<LocationFix> watchFixes({bool highAccuracy = true}) {
+    watchCalls++;
+    return _fixes.stream;
   }
 
   @override
