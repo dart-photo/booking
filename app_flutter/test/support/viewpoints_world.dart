@@ -101,6 +101,7 @@ class ViewpointsWorld {
   final queued = <QueueItem>[];
   final repo = FakeViewpointsRepository();
   final map = FakeMapEngine();
+  final tilePacks = FakeTilePacks();
   final staff = FakeStaffViewpointsRepository();
   final location = FakeLocationRepository();
 
@@ -125,6 +126,7 @@ class ViewpointsWorld {
     viewpointsRepositoryProvider.overrideWithValue(repo),
     staffViewpointsRepositoryProvider.overrideWithValue(staff),
     mapEngineProvider.overrideWithValue(map),
+    tilePackStoreProvider.overrideWithValue(tilePacks),
     queueItemsProvider.overrideWith(
       (ref, uid) => Stream.value([
         for (final i in queued)

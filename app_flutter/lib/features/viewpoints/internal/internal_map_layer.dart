@@ -1,11 +1,16 @@
 // lib/features/viewpoints/internal/internal_map_layer.dart
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/map/map_scene.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -73,6 +78,9 @@ int queuedForSpot(List<QueueItem> items, String spotId) => items
     )
     .length;
 
+/// The offline pack reaches this far (metres) beyond the spot radius.
+const double packMarginM = 300;
+
 const double _dock = 112;
 const double _fabBottom = 44;
 
@@ -83,7 +91,7 @@ const double internalMapDock = _dock;
 /// "Nội bộ" badge, the offline queue strip, the list button and the one
 /// primary button "Thêm chỗ đứng". The pins and the title count are part of
 /// the map itself (`ViewpointMapScreen`).
-class InternalMapLayer extends ConsumerWidget {
+class InternalMapLayer extends ConsumerStatefulWidget {
   const InternalMapLayer({super.key, required this.spotId});
 
   final String spotId;
@@ -93,7 +101,37 @@ class InternalMapLayer extends ConsumerWidget {
       _dock + AppSpace.s6 + 2 * AppSpace.s12 + 2 * AppSpace.s2;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InternalMapLayer> createState() => _InternalMapLayerState();
+}
+
+class _InternalMapLayerState extends ConsumerState<InternalMapLayer> {
+  String get spotId => widget.spotId;
+  var _packAsked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Internal mode keeps the tiles of the spot for offline use, once per open.
+    ref.listenManual(spotProvider(spotId), (_, next) {
+      final spot = next.value;
+      if (_packAsked || spot == null) return;
+      _packAsked = true;
+      unawaited(
+        ref
+            .read(tilePackStoreProvider)
+            .ensurePack(
+              spot.id,
+              GeoBounds.around(
+                MapPoint(lat: spot.lat, lng: spot.lng),
+                spot.radiusM + packMarginM,
+              ),
+            ),
+      );
+    }, fireImmediately: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final uid = ref.watch(authStateProvider).value?.uid;
@@ -146,7 +184,7 @@ class InternalMapLayer extends ConsumerWidget {
           ),
         Positioned(
           right: AppSpace.s3,
-          bottom: listButtonBottom,
+          bottom: InternalMapLayer.listButtonBottom,
           child: Material(
             color: theme.colorScheme.surface,
             shape: CircleBorder(

@@ -8,6 +8,7 @@ import 'package:photobooking/core/theme/tokens.g.dart';
 import 'package:photobooking/data/map/latest_runner.dart';
 import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/tile_packs.dart';
 
 /// [MapEngine] on `maplibre_gl` with OpenFreeMap vector tiles (owner,
 /// 2026-12-12: no API key, no tile contract). The only file that imports the
@@ -1056,5 +1057,156 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       onMapClick: (p, at) => unawaited(_onClick(p, at)),
       onCameraIdle: () => unawaited(_idle()),
     );
+  }
+}
+
+/// [TilePackStore] on MapLibre's offline regions. One region per spot, its
+/// metadata `{spotId, estBytes, lastUsed, complete}`. Every failure is logged
+/// and swallowed: a missing pack only means the map needs the network.
+class MaplibreTilePacks implements TilePackStore {
+  MaplibreTilePacks(this._config, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final MapConfig _config;
+  final DateTime Function() _now;
+  Future<void>? _init;
+  final _running = <String>{};
+
+  /// A region may hold this many tiles (the pack budget at the average tile).
+  static const tileCountLimit = kPackBudgetBytes ~/ kAvgTileBytes;
+
+  @override
+  Future<void> init() => _init ??= _initOnce();
+
+  Future<void> _initOnce() async {
+    try {
+      await setMaximumAmbientCacheSize(kAmbientCacheBytes);
+      await setOfflineTileCountLimit(tileCountLimit);
+    } on Object catch (e) {
+      debugPrint('tile packs init: $e');
+    }
+  }
+
+  @override
+  Future<List<TilePack>> packs() async {
+    try {
+      return [for (final r in await getListOfRegions()) ?_pack(r)];
+    } on Object catch (e) {
+      debugPrint('tile packs list: $e');
+      return const [];
+    }
+  }
+
+  TilePack? _pack(OfflineRegion r) {
+    final m = r.metadata;
+    final spotId = m['spotId'];
+    if (spotId is! String) return null;
+    return TilePack(
+      spotId: spotId,
+      regionId: r.id,
+      estBytes: (m['estBytes'] as num?)?.toInt() ?? 0,
+      lastUsed:
+          DateTime.tryParse('${m['lastUsed']}') ??
+          DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      complete: m['complete'] == true,
+    );
+  }
+
+  Map<String, dynamic> _meta(
+    String spotId,
+    int estBytes, {
+    required bool complete,
+  }) => {
+    'spotId': spotId,
+    'estBytes': estBytes,
+    'lastUsed': _now().toUtc().toIso8601String(),
+    'complete': complete,
+  };
+
+  @override
+  Future<void> ensurePack(String spotId, GeoBounds bounds) async {
+    if (!_running.add(spotId)) return;
+    var started = false;
+    try {
+      await init();
+      final all = await packs();
+      final mine = all.where((p) => p.spotId == spotId).toList();
+      final done = mine.where((p) => p.complete).firstOrNull;
+      if (done != null) {
+        await updateOfflineRegionMetadata(
+          done.regionId,
+          _meta(spotId, done.estBytes, complete: true),
+        );
+        return;
+      }
+      // An interrupted download never resumes by itself: start it again.
+      for (final p in mine) {
+        await deleteOfflineRegion(p.regionId);
+      }
+      final est = estimatePackBytes(bounds);
+      for (final p in packsToEvict(
+        [
+          for (final p in all)
+            if (p.spotId != spotId) p,
+        ],
+        keepSpotId: spotId,
+        incomingBytes: est,
+      )) {
+        await deleteOfflineRegion(p.regionId);
+      }
+      final end = Completer<DownloadRegionStatus>();
+      final region = await downloadOfflineRegion(
+        OfflineRegionDefinition(
+          bounds: LatLngBounds(
+            southwest: LatLng(bounds.south, bounds.west),
+            northeast: LatLng(bounds.north, bounds.east),
+          ),
+          mapStyleUrl: _config.styleUrl,
+          minZoom: kPackMinZoom.toDouble(),
+          maxZoom: kPackMaxZoom.toDouble(),
+        ),
+        metadata: _meta(spotId, est, complete: false),
+        onEvent: (e) {
+          if ((e is Success || e is Error) && !end.isCompleted) {
+            end.complete(e);
+          }
+        },
+      );
+      started = true;
+      unawaited(_finish(region.id, spotId, est, end.future));
+    } on Object catch (e) {
+      debugPrint('tile pack $spotId: $e');
+    } finally {
+      // A running download keeps its spot until it ends.
+      if (!started) _running.remove(spotId);
+    }
+  }
+
+  Future<void> _finish(
+    int regionId,
+    String spotId,
+    int est,
+    Future<DownloadRegionStatus> end,
+  ) async {
+    try {
+      final e = await end;
+      if (e is Success) {
+        await updateOfflineRegionMetadata(
+          regionId,
+          _meta(spotId, est, complete: true),
+        );
+      } else if (e is Error) {
+        final code = e.cause.code;
+        if (code == 'TILE_COUNT_LIMIT_EXCEEDED') {
+          debugPrint('tile pack $spotId: tile count limit exceeded');
+        } else if (code != 'REGION_DELETED' && code != 'REGION_REPLACED') {
+          await deleteOfflineRegion(regionId);
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('tile pack $spotId: $e');
+    } finally {
+      _running.remove(spotId);
+    }
   }
 }

@@ -1,6 +1,7 @@
 // test/support/fake_map_engine.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/tile_packs.dart';
 
 /// A [MapEngine] for widget tests (platform views do not render there): it
 /// records what the layer hands it, lets the test move the camera with
@@ -130,4 +131,23 @@ class FakeMapEngine implements MapEngine {
       ),
     );
   }
+}
+
+/// A [TilePackStore] that records the spots it was asked to keep.
+class FakeTilePacks implements TilePackStore {
+  final ensured = <String>[];
+  final bounds = <GeoBounds>[];
+  var inits = 0;
+
+  @override
+  Future<void> init() async => inits++;
+
+  @override
+  Future<void> ensurePack(String spotId, GeoBounds b) async {
+    ensured.add(spotId);
+    bounds.add(b);
+  }
+
+  @override
+  Future<List<TilePack>> packs() async => const [];
 }

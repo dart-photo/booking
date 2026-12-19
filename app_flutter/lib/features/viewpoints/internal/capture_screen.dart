@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/sensors/compass.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_rules.dart';
@@ -17,6 +18,8 @@ import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_form.dart';
 import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
+import 'package:photobooking/features/viewpoints/internal/internal_map_layer.dart'
+    show packMarginM;
 import 'package:photobooking/features/viewpoints/internal/spot_picker_step.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 
@@ -50,6 +53,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
   StreamSubscription<LocationFix>? _fixes;
   StreamSubscription<int?>? _headings;
   var _framed = false;
+  final _packed = <String>{};
 
   CaptureArgs get _args => widget.args;
   CaptureController get _c =>
@@ -267,6 +271,22 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
     final l = context.l10n;
     final s = ref.watch(captureControllerProvider(_args));
     ref
+      ..listen(captureControllerProvider(_args).select((x) => x.spot?.id), (
+        _,
+        id,
+      ) {
+        // The chosen spot's tiles are kept for offline use, once per spot.
+        final spot = ref.read(captureControllerProvider(_args)).spot;
+        if (id == null || spot == null || !_packed.add(id)) return;
+        unawaited(
+          ref
+              .read(tilePackStoreProvider)
+              .ensurePack(
+                id,
+                GeoBounds.around(spot.center, spot.radiusM + packMarginM),
+              ),
+        );
+      })
       ..listen(captureControllerProvider(_args).select((x) => x.needsStepUp), (
         _,
         need,
