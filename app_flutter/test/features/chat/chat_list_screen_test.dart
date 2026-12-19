@@ -20,6 +20,7 @@ import '../../support/screen_host.dart';
 final _testNow = DateTime.utc(2026, 10, 5, 10, 0);
 
 void main() {
+  group('group chats', groupListTests);
   late FakeChatRepository fakeChat;
   late FakeUserRepository fakeUsers;
   late FakeAuthRepository fakeAuth;
@@ -659,5 +660,93 @@ void main() {
     await settle(tester);
     expect(find.text('Minh Trí'), findsOneWidget);
     expect(find.text('CỘNG TÁC'), findsOneWidget);
+  });
+}
+
+void groupListTests() {
+  late FakeChatRepository fakeChat;
+  late FakeUserRepository fakeUsers;
+  late FakeAuthRepository fakeAuth;
+
+  setUp(() async {
+    fakeChat = FakeChatRepository(currentUserId: 'c1');
+    fakeUsers = FakeUserRepository();
+    fakeAuth = FakeAuthRepository();
+    await fakeUsers.ensureProfile(
+      const AuthUser(uid: 'c1', displayName: 'Khách A'),
+    );
+    await fakeUsers.setRole('c1', UserRole.customer);
+    await fakeUsers.ensureProfile(
+      const AuthUser(uid: 'm1', displayName: 'Nguyễn Hạnh'),
+    );
+    await fakeUsers.setRole('m1', UserRole.photographer);
+  });
+
+  testWidgets('S07.02 group row: title, "Nhóm · n" tag, sender-prefixed preview',
+      (tester) async {
+    fakeChat.seedThread(
+      ChatThread(
+        id: 'group_1',
+        kind: ChatKind.group,
+        customerId: '',
+        photographerId: 'p1',
+        title: 'Cưới Thu & Minh',
+        memberCount: 4,
+        lastSenderId: 'm1',
+        lastMessageAt: DateTime.utc(2026, 10, 5, 9, 30),
+        lastMessagePreview: 'Em gửi lịch quay thử váy chiều thứ 5.',
+      ),
+    );
+    fakeChat.seedThread(
+      ChatThread(
+        id: 'group_2',
+        kind: ChatKind.group,
+        customerId: '',
+        photographerId: 'p1',
+        title: 'Nhóm hai',
+        memberCount: 3,
+        lastSenderId: 'c1',
+        lastMessageAt: DateTime.utc(2026, 10, 5, 8, 30),
+        lastMessagePreview: 'Dạ vâng',
+      ),
+    );
+    final router = GoRouter(
+      initialLocation: '/chats',
+      routes: [
+        GoRoute(path: '/chats', builder: (_, _) => const ChatListScreen()),
+        GoRoute(
+          path: '/chat/:id',
+          builder: (_, s) => Scaffold(body: Text('chat ${s.pathParameters['id']}')),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      screenRouterApp(
+        router: router,
+        overrides: [
+          authRepositoryProvider.overrideWithValue(fakeAuth),
+          authStateProvider.overrideWith(
+            (ref) => Stream.value(const AuthUser(uid: 'c1')),
+          ),
+          currentProfileProvider.overrideWith((ref) => fakeUsers.watch('c1')),
+          userRepositoryProvider.overrideWithValue(fakeUsers),
+          clockProvider.overrideWithValue(() => _testNow),
+          chatRepositoryProvider.overrideWithValue(fakeChat),
+        ],
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(find.text('Cưới Thu & Minh'), findsOneWidget);
+    expect(find.text('NHÓM · 4'), findsOneWidget);
+    expect(find.text('Hạnh: Em gửi lịch quay thử váy chiều thứ 5.'),
+        findsOneWidget);
+    expect(find.text('Bạn: Dạ vâng'), findsOneWidget);
+
+    await tester.tap(find.text('Cưới Thu & Minh'));
+    await tester.pumpAndSettle();
+    expect(find.text('chat group_1'), findsOneWidget);
   });
 }

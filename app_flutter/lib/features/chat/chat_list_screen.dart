@@ -101,6 +101,7 @@ class _ChatRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thread = item.thread;
+    if (thread.kind == ChatKind.group) return _groupRow(context, ref);
     final counterpartId = thread.counterpartIdOf(currentUserId ?? '');
     final profileAsync = ref.watch(partyProfileProvider(counterpartId));
 
@@ -154,10 +155,44 @@ class _ChatRow extends ConsumerWidget {
       timeLabel: timeLabel,
       unread: item.unreadCount,
       badge: thread.kind == ChatKind.collab
-          ? _CollabTag(l10n.chatKindCollab)
+          ? _KindTag(l10n.chatKindCollab)
           : status == null
           ? null
           : StatusBadge(status),
+      onTap: () => context.push('/chat/${thread.id}'),
+    );
+  }
+
+  /// S07.02 group row (be#137): group avatar, title, "Nhóm · n" tag and the
+  /// preview prefixed by the sender's given name.
+  Widget _groupRow(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final thread = item.thread;
+    final text = thread.lastMessagePreview ?? '';
+    final senderId = thread.lastSenderId;
+    final String preview;
+    if (text.isEmpty) {
+      preview = '';
+    } else if (senderId != null && senderId == currentUserId) {
+      preview = l10n.chatsYouPrefix(text);
+    } else {
+      final name = senderId == null
+          ? null
+          : ref.watch(partyProfileProvider(senderId)).value?.displayName;
+      final given = name?.trim().split(RegExp(r'\s+')).last;
+      preview = given == null || given.isEmpty
+          ? text
+          : l10n.chatGroupPreview(given, text);
+    }
+    final count = thread.memberCount;
+    return ConversationRow(
+      name: thread.title ?? '',
+      preview: preview,
+      timeLabel: formatChatTime(thread.lastMessageAt, now),
+      unread: item.unreadCount,
+      badge: _KindTag(
+        count == null ? l10n.chatGroupTagPlain : l10n.chatGroupTag(count),
+      ),
       onTap: () => context.push('/chat/${thread.id}'),
     );
   }
@@ -165,8 +200,8 @@ class _ChatRow extends ConsumerWidget {
 
 /// "Cộng tác" on a studio–collaborator chat row (S27 Decision 16), where a
 /// booking chat shows its status.
-class _CollabTag extends StatelessWidget {
-  const _CollabTag(this.label);
+class _KindTag extends StatelessWidget {
+  const _KindTag(this.label);
 
   final String label;
 

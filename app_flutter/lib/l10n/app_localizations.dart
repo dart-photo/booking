@@ -25094,6 +25094,180 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ảnh chưa sẵn sàng'**
   String get s2911_photoPending;
+
+  /// S07.02 tag of a studio group chat row, with the member count.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm · {count}'**
+  String chatGroupTag(int count);
+
+  /// No description provided for @chatGroupTagPlain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm'**
+  String get chatGroupTagPlain;
+
+  /// S07.01 group app bar: member count.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người'**
+  String chatGroupPeople(int count);
+
+  /// S07.02 group preview prefixed by the sender's given name.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {text}'**
+  String chatGroupPreview(String name, String text);
+
+  /// S07.03 sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên · {count}'**
+  String chatGroupMembersTitle(int count);
+
+  /// No description provided for @chatGroupYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get chatGroupYou;
+
+  /// No description provided for @chatGroupRoleOwner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ studio'**
+  String get chatGroupRoleOwner;
+
+  /// No description provided for @chatGroupRoleStudio.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên studio'**
+  String get chatGroupRoleStudio;
+
+  /// No description provided for @chatGroupRoleCustomer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách'**
+  String get chatGroupRoleCustomer;
+
+  /// No description provided for @chatGroupSideStudio.
+  ///
+  /// In vi, this message translates to:
+  /// **'Studio'**
+  String get chatGroupSideStudio;
+
+  /// S07.01 group: sender label over the first bubble of a run.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {tag}'**
+  String chatGroupSender(String name, String tag);
+
+  /// No description provided for @chatGroupLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời nhóm'**
+  String get chatGroupLeave;
+
+  /// No description provided for @chatGroupLeaveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời nhóm?'**
+  String get chatGroupLeaveTitle;
+
+  /// No description provided for @chatGroupLeaveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ không đọc hay gửi tin trong nhóm này nữa. Studio có thể thêm bạn lại, khi đó bạn chỉ thấy tin từ lúc vào lại.'**
+  String get chatGroupLeaveBody;
+
+  /// No description provided for @chatGroupStay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get chatGroupStay;
+
+  /// No description provided for @chatGroupClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm đã đóng, chỉ để đọc.'**
+  String get chatGroupClosed;
+
+  /// No description provided for @chatGroupContactLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại, email và link chưa gửi được trong nhóm. Liên hệ mở sau khi bạn thanh toán.'**
+  String get chatGroupContactLocked;
+
+  /// No description provided for @chatErrContactLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.'**
+  String get chatErrContactLocked;
+
+  /// No description provided for @chatGroupRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không còn trong nhóm này'**
+  String get chatGroupRemoved;
+
+  /// No description provided for @chatGroupSysCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'{actor} đã tạo nhóm «{title}»'**
+  String chatGroupSysCreated(String actor, String title);
+
+  /// No description provided for @chatGroupSysJoined.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã vào nhóm'**
+  String chatGroupSysJoined(String name);
+
+  /// No description provided for @chatGroupSysJoinedYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã vào nhóm'**
+  String get chatGroupSysJoinedYou;
+
+  /// No description provided for @chatGroupSysLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã rời nhóm'**
+  String chatGroupSysLeft(String name);
+
+  /// No description provided for @chatGroupSysRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã bị xoá khỏi nhóm'**
+  String chatGroupSysRemoved(String name);
+
+  /// No description provided for @chatGroupSysRemovedYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã bị xoá khỏi nhóm'**
+  String get chatGroupSysRemovedYou;
+
+  /// No description provided for @chatGroupSysRenamed.
+  ///
+  /// In vi, this message translates to:
+  /// **'{actor} đã đổi tên nhóm thành «{title}»'**
+  String chatGroupSysRenamed(String actor, String title);
+
+  /// No description provided for @chatGroupMemberFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên'**
+  String get chatGroupMemberFallback;
+
+  /// No description provided for @chatGroupSysClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm đã đóng'**
+  String get chatGroupSysClosed;
+
+  /// No description provided for @chatGroupMembersError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách thành viên'**
+  String get chatGroupMembersError;
 }
 
 class _AppLocalizationsDelegate
