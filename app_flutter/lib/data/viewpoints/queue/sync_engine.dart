@@ -120,6 +120,11 @@ class _Fix implements Exception {
   final QueueError error;
 }
 
+/// The collector deleted the item while it was being sent.
+class _Gone implements Exception {
+  const _Gone();
+}
+
 /// A store or processing hiccup that is retried with the backoff.
 const _retry = ApiException(0, 'retry');
 
@@ -138,7 +143,7 @@ class _Job {
 
   Future<void> save(QueueItem next) async {
     item = next.copyWith(updatedAt: _now());
-    await _store.put(item);
+    if (!await _store.update(item)) throw const _Gone();
   }
 
   Future<void> photo(int i, QueuedPhoto p) =>
@@ -248,7 +253,7 @@ class ViewpointSyncEngine {
       if (item.state == QueueState.pausedAuth ||
           item.state == QueueState.pausedMfa ||
           item.state == QueueState.pausedForbidden) {
-        await _store.put(
+        await _store.update(
           item.copyWith(
             state: QueueState.queued,
             attempts: 0,
@@ -342,11 +347,12 @@ class ViewpointSyncEngine {
             return _Outcome.sent;
         }
       }
-    } on _Fix catch (f) {
-      await _needsFix(job, f.error);
+    } on _Gone {
       return _Outcome.next;
+    } on _Fix catch (f) {
+      return _fixed(job, f.error);
     } on ApiException catch (e) {
-      return _fail(uid, job, e);
+      return _failOrGone(uid, job, e);
     } on Object catch (e) {
       if (e is! FormatException &&
           e is! TypeError &&
@@ -357,7 +363,23 @@ class ViewpointSyncEngine {
       // A corrupt item (e.g. a frozen body that no longer parses) must not
       // block the queue behind it.
       debugPrint('viewpoint queue item ${job.item.clientId}: $e');
-      await _needsFix(job, const QueueError('client_error'));
+      return _fixed(job, const QueueError('client_error'));
+    }
+  }
+
+  Future<_Outcome> _fixed(_Job job, QueueError error) async {
+    try {
+      await _needsFix(job, error);
+    } on _Gone {
+      // Deleted meanwhile.
+    }
+    return _Outcome.next;
+  }
+
+  Future<_Outcome> _failOrGone(String uid, _Job job, ApiException e) async {
+    try {
+      return await _fail(uid, job, e);
+    } on _Gone {
       return _Outcome.next;
     }
   }
@@ -578,7 +600,7 @@ class ViewpointSyncEngine {
       );
       for (final other in await _store.list(uid)) {
         if (other.state == QueueState.queued) {
-          await _store.put(other.copyWith(state: pause, updatedAt: _now()));
+          await _store.update(other.copyWith(state: pause, updatedAt: _now()));
         }
       }
       return _Outcome.stop;

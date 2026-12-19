@@ -65,6 +65,50 @@ Future<void> _fillAndAddPhoto(CaptureWorld w, CaptureController n) async {
 }
 
 void main() {
+  test(
+    'waiting for the item to be sent leaves no store listener behind',
+    () async {
+      final w = CaptureWorld()..sentWait = const Duration(milliseconds: 30);
+      final c = ProviderContainer(overrides: w.overrides);
+      addTearDown(() {
+        c.dispose();
+        w.dispose();
+      });
+      c.listen(captureControllerProvider(_args), (_, _) {});
+      final n = c.read(captureControllerProvider(_args).notifier);
+      await n.load();
+      n.onFix(fixAt(capturePoint, 8));
+      await _fillAndAddPhoto(w, n);
+      expect(await n.save(submit: true), SaveOutcome.queued);
+      // The fake engine never sends: the wait timed out.
+      expect(_s(c).sentNow, isFalse);
+      expect(w.store.hasWatchers, isFalse);
+    },
+  );
+
+  test('an item sent within the wait reports sentNow', () async {
+    final w = CaptureWorld()..sentWait = const Duration(seconds: 5);
+    final c = ProviderContainer(overrides: w.overrides);
+    addTearDown(() {
+      c.dispose();
+      w.dispose();
+    });
+    c.listen(captureControllerProvider(_args), (_, _) {});
+    final n = c.read(captureControllerProvider(_args).notifier);
+    await n.load();
+    n.onFix(fixAt(capturePoint, 8));
+    await _fillAndAddPhoto(w, n);
+    final saving = n.save(submit: true);
+    // The engine finishes: the folder leaves the queue.
+    for (var i = 0; i < 100 && (await w.store.list('u-me')).isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await w.store.remove((await _only(w)).clientId);
+    expect(await saving, SaveOutcome.queued);
+    expect(_s(c).sentNow, isTrue);
+    expect(w.store.hasWatchers, isFalse);
+  });
+
   test('weak fix warns and saves accuracyM', () async {
     final (w, c, n) = await _open();
     n.onFix(fixAt(capturePoint, 32));

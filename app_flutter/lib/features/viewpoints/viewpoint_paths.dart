@@ -2,8 +2,9 @@
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 
-/// D15: the first path of the layout (in layout order) that names [v] as its
-/// target; null when none does, also when the server sends no `viewpointId`.
+/// D15: the first path that names [v] as its target, in the order the server
+/// sends them (the wire has no position field, so that order is all there
+/// is); null when none does, also when the server sends no `viewpointId`.
 SpotPath? pathTo(PublicViewpoint v, List<SpotPath> paths) {
   for (final p in paths) {
     if (p.viewpointId == v.id) return p;

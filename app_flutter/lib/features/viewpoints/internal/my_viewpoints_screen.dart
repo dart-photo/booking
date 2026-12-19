@@ -85,21 +85,27 @@ class _MyViewpointsScreenState extends ConsumerState<MyViewpointsScreen>
     final l = context.l10n;
     final ok = await showConfirmSheet(
       context,
-      title: l.s2910_deleteConfirm,
+      title: item?.viewpointId == null
+          ? l.s2910_deleteConfirm
+          : l.s2910_deleteConfirmServer,
       confirmLabel: l.s2910_delete,
       keepLabel: l.s2910_keep,
     );
     if (!ok || item == null) return;
-    // A photo that already reached the server is dropped there too; a failed
-    // call only leaves a file the server removes by itself.
-    final api = ref.read(staffViewpointsRepositoryProvider);
-    for (final p in item.photos) {
-      final id = p.fileId;
-      if (id == null) continue;
-      try {
-        await api.deleteFile(id);
-      } on Object {
-        // Best effort.
+    // Before the draft exists, a photo that already reached the server is
+    // dropped there too (a failed call only leaves a file the server removes
+    // by itself). Once the draft exists, its photos are attached to it: the
+    // server row keeps them.
+    if (item.viewpointId == null) {
+      final api = ref.read(staffViewpointsRepositoryProvider);
+      for (final p in item.photos) {
+        final id = p.fileId;
+        if (id == null) continue;
+        try {
+          await api.deleteFile(id);
+        } on Object {
+          // Best effort.
+        }
       }
     }
     await ref.read(viewpointQueueStoreProvider).remove(item.clientId);

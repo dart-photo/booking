@@ -134,6 +134,9 @@ class CaptureWorld {
   final compass = FakeCompass();
   DateTime now = DateTime.utc(2026, 12, 1, 7);
 
+  /// How long a save waits for the engine to send the item (zero: not at all).
+  Duration sentWait = Duration.zero;
+
   FakeStaffViewpointsRepository get staff => w.staff;
   FakeLocationRepository get location => w.location;
   FakeMapEngine get map => w.map;
@@ -147,7 +150,7 @@ class CaptureWorld {
     imageCompressorProvider.overrideWithValue(compressor),
     compassProvider.overrideWithValue(compass),
     viewpointQueueStoreProvider.overrideWithValue(store),
-    captureSentWaitProvider.overrideWithValue(Duration.zero),
+    captureSentWaitProvider.overrideWithValue(sentWait),
     clockProvider.overrideWithValue(() => now),
   ];
 

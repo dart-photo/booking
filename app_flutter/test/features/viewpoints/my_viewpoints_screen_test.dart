@@ -86,6 +86,7 @@ QueueItem _item(
   List<QueuedPhoto> photos = const [],
   int notReady = 0,
   QueueError? error,
+  String? viewpointId,
   required DateTime at,
 }) => QueueItem(
   clientId: clientId,
@@ -93,6 +94,7 @@ QueueItem _item(
   kind: QueueKind.create,
   spotId: 's1',
   spotName: 'Bà Nà Hills',
+  viewpointId: viewpointId,
   fields: ViewpointFields(
     name: name,
     point: const MapPoint(lat: 15.9979, lng: 107.9877),
@@ -509,6 +511,37 @@ void main() {
     // The photo that reached the server is dropped there too.
     expect(h.world.staff.calls, contains('DELETE /v1/files/f1'));
   });
+
+  testWidgets(
+    'Xoá khỏi máy keeps the photos of a draft already on the server',
+    (tester) async {
+      final h = _Host();
+      h.world.queued.add(
+        _item(
+          'c1',
+          'Đã có bản nháp',
+          step: QueueStep.submit,
+          viewpointId: 'vp-9',
+          photos: [_photo(1, done: true)],
+          at: _now,
+        ),
+      );
+      await h.pump(tester);
+      await tester.tap(find.byKey(const Key('my-vp-menu-c1')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('my-vp-delete-c1')));
+      await _settle(tester);
+      expect(_t('Bản này chưa được gửi. Xoá khỏi máy?'), findsNothing);
+      expect(
+        _t('Bản nháp đã có trên máy chủ và vẫn còn ở đó. Xoá khỏi máy?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Xoá khỏi máy').last);
+      await _settle(tester);
+      expect(h.store.removed, ['c1']);
+      expect(h.world.staff.calls.where((c) => c.startsWith('DELETE')), isEmpty);
+    },
+  );
 
   testWidgets('?tab=review lists the waiting rows and marks own rows', (
     tester,

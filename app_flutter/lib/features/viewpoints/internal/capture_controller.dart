@@ -1117,15 +1117,20 @@ class CaptureController extends Notifier<CaptureState> {
 
   Future<bool> _sentWithin(String uid, String clientId, Duration wait) async {
     if (wait == Duration.zero) return false;
+    final done = Completer<bool>();
+    final sub = ref.read(viewpointQueueStoreProvider).watch(uid).listen((l) {
+      if (!l.any((i) => i.clientId == clientId) && !done.isCompleted) {
+        done.complete(true);
+      }
+    });
+    final timer = Timer(wait, () {
+      if (!done.isCompleted) done.complete(false);
+    });
     try {
-      await ref
-          .read(viewpointQueueStoreProvider)
-          .watch(uid)
-          .firstWhere((l) => !l.any((i) => i.clientId == clientId))
-          .timeout(wait);
-      return true;
-    } on TimeoutException {
-      return false;
+      return await done.future;
+    } finally {
+      timer.cancel();
+      await sub.cancel();
     }
   }
 }

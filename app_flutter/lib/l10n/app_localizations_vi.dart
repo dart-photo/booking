@@ -14483,6 +14483,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2909_updated => 'Đã lưu thay đổi';
 
   @override
+  String get s2909_reducedAccuracy =>
+      'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.';
+
+  @override
   String get s2909_locked =>
       'Chỗ đứng này đang được gửi. Đợi gửi xong rồi sửa.';
 
@@ -14621,6 +14625,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2910_deleteConfirm => 'Bản này chưa được gửi. Xoá khỏi máy?';
 
   @override
+  String get s2910_deleteConfirmServer =>
+      'Bản nháp đã có trên máy chủ và vẫn còn ở đó. Xoá khỏi máy?';
+
+  @override
   String get s2910_keep => 'Giữ lại';
 
   @override
@@ -14708,6 +14716,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2911_needsOtherAdmin => 'Cần admin khác duyệt';
+
+  @override
+  String get s2911_decidedElsewhere => 'Admin khác đã xử lý bản này';
 
   @override
   String get s2911_next => 'Tiếp';

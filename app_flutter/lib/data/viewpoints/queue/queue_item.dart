@@ -251,7 +251,7 @@ class QueueItem {
   final bool submit;
 
   /// The create body exactly as first sent, so a replay of the same
-  /// `Idempotency-Key` sends the same bytes; cleared by [edited].
+  /// `Idempotency-Key` sends the same bytes.
   final Map<String, Object?>? frozenBody;
   final QueueStep step;
   final QueueState state;
@@ -284,28 +284,6 @@ class QueueItem {
           capturedAt: p.capturedAt,
         ),
   ];
-
-  /// The collector fixed the content of a `needsFix` (or local) item: new
-  /// [fields] are sent under the same [clientId], with a fresh body.
-  QueueItem edited(ViewpointFields fields, {required DateTime now}) =>
-      QueueItem(
-        clientId: clientId,
-        ownerUid: ownerUid,
-        kind: kind,
-        spotId: spotId,
-        spotName: spotName,
-        viewpointId: viewpointId,
-        version: version,
-        fields: fields,
-        keptPhotos: keptPhotos,
-        photos: photos,
-        submit: submit,
-        step: QueueStep.photos,
-        state: QueueState.queued,
-        nextAttemptAt: now,
-        createdAt: createdAt,
-        updatedAt: now,
-      );
 
   QueueItem copyWith({
     QueueKind? kind,

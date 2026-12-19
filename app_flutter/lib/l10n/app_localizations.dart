@@ -24591,6 +24591,12 @@ abstract class AppLocalizations {
   /// **'Đã lưu thay đổi'**
   String get s2909_updated;
 
+  /// S29.09 hint when the OS only gives approximate location (iOS Precise Location off, Android Approximate) even after asking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.'**
+  String get s2909_reducedAccuracy;
+
   /// S29.09 an item the sync engine may be sending cannot be edited (new copy, D17).
   ///
   /// In vi, this message translates to:
@@ -24843,6 +24849,12 @@ abstract class AppLocalizations {
   /// **'Bản này chưa được gửi. Xoá khỏi máy?'**
   String get s2910_deleteConfirm;
 
+  /// S29.10 (#362) confirm sheet when the item already created its draft on the server.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp đã có trên máy chủ và vẫn còn ở đó. Xoá khỏi máy?'**
+  String get s2910_deleteConfirmServer;
+
   /// S29.10 (#362) confirm sheet keep button.
   ///
   /// In vi, this message translates to:
@@ -24992,6 +25004,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cần admin khác duyệt'**
   String get s2911_needsOtherAdmin;
+
+  /// S29.11 toast when the server answers 409 conflict: another admin decided the item first.
+  ///
+  /// In vi, this message translates to:
+  /// **'Admin khác đã xử lý bản này'**
+  String get s2911_decidedElsewhere;
 
   /// S29.11 move on from a blocked item.
   ///

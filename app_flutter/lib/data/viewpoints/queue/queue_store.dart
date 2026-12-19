@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 
 /// The offline capture queue on disk (D8): one folder per capture,
@@ -16,6 +18,10 @@ class ViewpointQueueStore {
   final Directory _dir;
   final _changes = StreamController<String>.broadcast();
   Future<void> _tail = Future.value();
+
+  /// Whether a [watch] is still listening (tests assert none is leaked).
+  @visibleForTesting
+  bool get hasWatchers => _changes.hasListener;
 
   Directory _folder(String clientId) => Directory('${_dir.path}/$clientId');
 
@@ -38,6 +44,18 @@ class ViewpointQueueStore {
   });
 
   Future<void> put(QueueItem item) => _serial(() => _write(item));
+
+  /// Rewrites an item that is still queued; false (and nothing written) when
+  /// its `item.json` is gone, i.e. the collector deleted it meanwhile. Only
+  /// [enqueue] creates a folder, so a late write of the sync engine can not
+  /// bring a deleted capture back.
+  Future<bool> update(QueueItem item) => _serial(() async {
+    if (!File('${_folder(item.clientId).path}/item.json').existsSync()) {
+      return false;
+    }
+    await _write(item);
+    return true;
+  });
 
   /// The items of [uid], oldest first; unreadable folders are skipped.
   Future<List<QueueItem>> list(String uid) async {

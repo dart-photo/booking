@@ -43,9 +43,42 @@ class _KillingStore extends ViewpointQueueStore {
   }
 
   @override
+  Future<bool> update(QueueItem item) async {
+    _tick();
+    return super.update(item);
+  }
+
+  @override
   Future<void> remove(String clientId) async {
     _tick();
     await super.remove(clientId);
+  }
+}
+
+/// An api whose store POST and create wait for the test.
+class _GatedApi extends FakeStaffViewpointsRepository {
+  _GatedApi({required super.now});
+  Completer<void>? storeGate;
+  Completer<void>? createGate;
+  final reached = StreamController<String>.broadcast();
+
+  @override
+  Future<int> postToStore(FileTicket ticket, File jpeg) async {
+    reached.add('store');
+    await storeGate?.future;
+    return super.postToStore(ticket, jpeg);
+  }
+
+  @override
+  Future<StaffViewpoint> create(
+    String spotId,
+    ViewpointFields fields,
+    List<PhotoRef> photos, {
+    required String clientId,
+  }) async {
+    reached.add('create');
+    await createGate?.future;
+    return super.create(spotId, fields, photos, clientId: clientId);
   }
 }
 
@@ -406,7 +439,18 @@ void main() {
     expect(api.calls.where((c) => c == _createCall), hasLength(1));
 
     const moved = MapPoint(lat: 16.061, lng: 108.221);
-    await store.put(bad.edited(_fields(t, point: moved), now: t));
+    await store.put(
+      bad.copyWith(
+        fields: _fields(t, point: moved),
+        clearFrozenBody: true,
+        step: QueueStep.photos,
+        state: QueueState.queued,
+        attempts: 0,
+        nextAttemptAt: t,
+        clearLastError: true,
+        updatedAt: t,
+      ),
+    );
     await e.runOnce(_uid);
     expect(api.calls.where((c) => c == _createCall), hasLength(2));
     final resent = api.requests.lastWhere((r) => r.call == _createCall);
@@ -684,6 +728,53 @@ void main() {
     }
     e.stop();
     expect(folderGone('c1'), isTrue);
+  });
+
+  group('deleted while it is being sent', () {
+    late _GatedApi gated;
+    setUp(() => gated = _GatedApi(now: () => t));
+
+    test('during a slow store POST the item stays gone and nothing else is '
+        'sent', () async {
+      api = gated;
+      gated.storeGate = Completer<void>();
+      await enqueue('c1', photos: 1);
+      final reached = gated.reached.stream.firstWhere((r) => r == 'store');
+      final run = engine().runOnce(_uid);
+      await reached;
+      await store.remove('c1');
+      gated.storeGate!.complete();
+      await run;
+
+      expect(folderGone('c1'), isTrue);
+      expect(await store.list(_uid), isEmpty);
+      expect(gated.calls.where((c) => c == _createCall), isEmpty);
+      expect(gated.calls.where((c) => c.endsWith('/submit')), isEmpty);
+    });
+
+    test('during a pending create no submit follows and the item stays '
+        'gone', () async {
+      api = gated;
+      gated.createGate = Completer<void>();
+      await enqueue('c1', photos: 1);
+      final reached = gated.reached.stream.firstWhere((r) => r == 'create');
+      final run = engine().runOnce(_uid);
+      await reached;
+      await store.remove('c1');
+      gated.createGate!.complete();
+      final done = await run;
+
+      expect(folderGone('c1'), isTrue);
+      expect(gated.calls.where((c) => c.endsWith('/submit')), isEmpty);
+      expect((done as SyncDone).sent, 0);
+    });
+
+    test('update writes nothing for an item that is not on disk', () async {
+      final item = await enqueue('c1', photos: 1);
+      await store.remove('c1');
+      expect(await store.update(item), isFalse);
+      expect(folderGone('c1'), isTrue);
+    });
   });
 }
 
