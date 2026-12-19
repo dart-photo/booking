@@ -12,6 +12,7 @@ import 'package:photobooking/app/app.dart';
 import 'package:photobooking/app/router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
+import 'package:photobooking/data/passes/pass_providers.dart';
 import 'package:photobooking/data/push/push_providers.dart';
 import 'package:photobooking/features/notifications/push_open_handler.dart';
 import 'package:photobooking/features/settings/button_style_controller.dart';
@@ -71,6 +72,8 @@ class _Root extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     // Keeps this install's push token registered while signed in and allowed.
     ref.watch(pushRegistrationProvider);
+    // be#24: cached pass codes never outlive the account that read them.
+    ref.watch(passCacheGuardProvider);
     // A tap on a push opens its target (marks the inbox row read first).
     ref.watch(pushOpenHandlerProvider);
     return MyApp(

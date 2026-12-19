@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -82,3 +84,44 @@ Stream<String?> cachedPassStream(
   );
   return out.stream;
 }
+
+/// Prefix of the cached pass codes ([PassRef.cacheKey]).
+const passCachePrefix = 'pass.';
+
+/// Uid whose codes are in the cache. Must not start with [passCachePrefix].
+const passCacheOwnerKey = 'passCache.owner';
+
+/// Removes every cached pass code.
+Future<void> clearPassCache(SharedPreferences prefs) async {
+  final keys = prefs
+      .getKeys()
+      .where((k) => k.startsWith(passCachePrefix))
+      .toList();
+  for (final k in keys) {
+    await prefs.remove(k);
+  }
+}
+
+/// be#24: cached codes belong to the account that read them. Signed out
+/// (null) always clears; another uid than the recorded owner clears and
+/// records the new owner.
+Future<void> syncPassCacheOwner(SharedPreferences prefs, String? uid) async {
+  if (uid == null) {
+    await clearPassCache(prefs);
+    await prefs.remove(passCacheOwnerKey);
+    return;
+  }
+  if (prefs.getString(passCacheOwnerKey) == uid) return;
+  await clearPassCache(prefs);
+  await prefs.setString(passCacheOwnerKey, uid);
+}
+
+/// Watched by the app root: keeps the pass cache in step with sign-in.
+/// Acts only on a resolved auth value, never while auth is loading.
+final passCacheGuardProvider = Provider<void>((ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  ref.listen<AsyncValue<AuthUser?>>(authStateProvider, (_, next) {
+    if (next.isLoading || !next.hasValue) return;
+    unawaited(syncPassCacheOwner(prefs, next.value?.uid));
+  }, fireImmediately: true);
+});
