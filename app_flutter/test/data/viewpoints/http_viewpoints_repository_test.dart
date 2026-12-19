@@ -51,9 +51,20 @@ void main() {
     expect(events[0]!.viewpoints.single.id, 'old');
     expect(events[1]!.fromDisk, isFalse);
     expect(events[1]!.viewpoints.map((v) => v.id), ['v1', 'v2']);
-    await pumpEventQueue();
-    final stored = (await cache.read('s1'))!;
-    expect(stored.viewpoints.map((v) => v.id), ['v1', 'v2']);
+    // cache.write is unawaited so fakeAsync tests stay microtask-only; poll
+    // until real disk I/O finishes rewriting the cache file.
+    var stored = await cache.read('s1');
+    for (var i = 0; i < 200; i++) {
+      if (stored != null &&
+          stored.viewpoints.length == 2 &&
+          stored.viewpoints.first.id == 'v1') {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      stored = await cache.read('s1');
+    }
+    expect(stored, isNotNull);
+    expect(stored!.viewpoints.map((v) => v.id), ['v1', 'v2']);
     expect(stored.fetchedAt, clock);
   });
 
