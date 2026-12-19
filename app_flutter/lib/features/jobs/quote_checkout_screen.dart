@@ -9,6 +9,7 @@ import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 import 'package:photobooking/features/jobs/quote_checkout_controller.dart';
 import 'package:photobooking/features/payment/open_payment.dart';
 import 'package:photobooking/features/payment/pay_subject.dart';
@@ -80,7 +81,7 @@ class _QuoteCheckoutScreenState extends ConsumerState<QuoteCheckoutScreen> {
           );
         } else if (err.field != 'place') {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Lỗi: ${err.code}')),
+            SnackBar(content: Text(jobErrorText(err, l))),
           );
         }
       }
@@ -118,7 +119,12 @@ class _QuoteCheckoutScreenState extends ConsumerState<QuoteCheckoutScreen> {
               controller: controller,
             );
           },
-          error: (_, err, _) => Center(child: Text('Lỗi: $err')),
+          error: (_, err, _) => Center(
+            child: ErrorState(
+              message: jobErrorText(err, l),
+              onRetry: () => ref.invalidate(jobProvider(widget.jobId)),
+            ),
+          ),
         ),
       ),
     );

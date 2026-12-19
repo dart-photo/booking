@@ -9,6 +9,7 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/features/job_market/job_photographer_detail.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 import 'package:photobooking/features/jobs/job_owner_detail.dart';
 
 class JobScreen extends ConsumerWidget {
@@ -61,7 +62,12 @@ class JobScreen extends ConsumerWidget {
         appBar: AppBar(
           title: const Text('Chi tiết công việc'),
         ),
-        body: Center(child: Text('Lỗi: $err')),
+        body: Center(
+          child: ErrorState(
+            message: jobErrorText(err, context.l10n),
+            onRetry: () => ref.invalidate(jobProvider(jobId)),
+          ),
+        ),
       ),
     );
   }
