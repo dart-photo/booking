@@ -6,6 +6,7 @@ import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
 
 /// Public viewpoints for widget tests: [spots] answers [watchSpot]; [push]
@@ -39,8 +40,12 @@ class FakeViewpointsRepository implements ViewpointsRepository {
 
 /// An in-memory server for the collector with the be#77, be#81 and be#83
 /// rules: rows by id, both sort directions, R5 dedup by `(uid, clientId)`,
-/// `version` checks, `pinnedRank` refused for a creator, `reviewableByMe` and
-/// `same_person` from [otherAdmins], photos `not_ready` until [readyAfter].
+/// `version` checks, `reviewableByMe` and `same_person` from [otherAdmins],
+/// photos `not_ready` (422) until [readyAfter]. A PATCH follows the real one:
+/// an absent key keeps the stored value, an explicit null clears it; a
+/// creator's edit moves the row back to draft and clears `rejectReason`, a
+/// reviewer's keeps the status. `pinnedRank` is out of reach of the interface
+/// (the app never sends it), so its 403 is not modelled.
 class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
   FakeStaffViewpointsRepository({
     this.myRole = const MyStaffRole(
@@ -115,43 +120,116 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     ViewpointStatus? status,
     int? version,
     String? rejectReason,
+    bool clearRejectReason = false,
     String? reviewedBy,
     DateTime? reviewedAt,
-    ViewpointFields? fields,
     List<StaffPhoto>? photos,
     bool? reviewableByMe,
   }) => StaffViewpoint(
     id: r.id,
     spotId: r.spotId,
-    name: fields?.name ?? r.name,
+    name: r.name,
     shortName: r.shortName,
     pinnedRank: r.pinnedRank,
-    description: fields != null ? fields.description : r.description,
-    point: fields?.point ?? r.point,
-    accuracyM: fields?.accuracyM?.toDouble() ?? r.accuracyM,
+    description: r.description,
+    point: r.point,
+    accuracyM: r.accuracyM,
     elevationM: r.elevationM,
     groundElevationM: r.groundElevationM,
-    floorCode: fields != null ? fields.floorCode : r.floorCode,
-    zoneId: fields != null ? fields.zoneId : r.zoneId,
-    headingDeg: fields != null ? fields.headingDeg : r.headingDeg,
-    bestTimes: fields?.bestTimes ?? r.bestTimes,
-    bestMonths: fields?.bestMonths ?? r.bestMonths,
-    needsTicket: fields?.needsTicket ?? r.needsTicket,
-    accessNote: fields != null ? fields.accessNote : r.accessNote,
+    floorCode: r.floorCode,
+    zoneId: r.zoneId,
+    headingDeg: r.headingDeg,
+    bestTimes: r.bestTimes,
+    bestMonths: r.bestMonths,
+    needsTicket: r.needsTicket,
+    accessNote: r.accessNote,
     status: status ?? r.status,
     source: r.source,
     clientId: r.clientId,
     createdBy: r.createdBy,
     reviewedBy: reviewedBy ?? r.reviewedBy,
     reviewedAt: reviewedAt ?? r.reviewedAt,
-    rejectReason: rejectReason ?? r.rejectReason,
-    capturedAt: fields?.capturedAt ?? r.capturedAt,
+    rejectReason: clearRejectReason ? null : rejectReason ?? r.rejectReason,
+    capturedAt: r.capturedAt,
     version: version ?? r.version,
     createdAt: r.createdAt,
     updatedAt: _now().toUtc(),
     photos: photos ?? r.photos,
     reviewableByMe: reviewableByMe ?? r.reviewableByMe,
   );
+
+  /// Applies the body the real adapter sends: absent keys keep, nulls clear.
+  StaffViewpoint _patch(StaffViewpoint r, Map<String, Object?> body) {
+    T? opt<T>(String k, T? current, T? Function(Object?) read) =>
+        body.containsKey(k)
+        ? (body[k] == null ? null : read(body[k]))
+        : current;
+    final point = body['point'];
+    return StaffViewpoint(
+      id: r.id,
+      spotId: r.spotId,
+      name: (body['name'] as String?) ?? r.name,
+      shortName: r.shortName,
+      pinnedRank: r.pinnedRank,
+      description: opt<String>(
+        'description',
+        r.description,
+        (v) => v as String,
+      ),
+      point: point is Map
+          ? MapPoint(
+              lat: (point['lat']! as num).toDouble(),
+              lng: (point['lng']! as num).toDouble(),
+            )
+          : r.point,
+      accuracyM: opt<double>(
+        'accuracyM',
+        r.accuracyM,
+        (v) => (v! as num).toDouble(),
+      ),
+      elevationM: r.elevationM,
+      groundElevationM: r.groundElevationM,
+      floorCode: opt<String>('floorCode', r.floorCode, (v) => v as String),
+      zoneId: opt<String>('zoneId', r.zoneId, (v) => v as String),
+      headingDeg: opt<int>(
+        'headingDeg',
+        r.headingDeg,
+        (v) => (v! as num).toInt(),
+      ),
+      bestTimes: body['bestTimes'] is List
+          ? [
+              for (final c in body['bestTimes']! as List)
+                BestTime.values.firstWhere((t) => t.code == c),
+            ]
+          : r.bestTimes,
+      bestMonths: body['bestMonths'] is List
+          ? [for (final m in body['bestMonths']! as List) (m as num).toInt()]
+          : r.bestMonths,
+      needsTicket: (body['needsTicket'] as bool?) ?? r.needsTicket,
+      accessNote: opt<String>('accessNote', r.accessNote, (v) => v as String),
+      // A creator's edit puts the row back to draft and clears the reason
+      // (R6); a reviewer's keeps the status.
+      status: _isAdmin || r.status == ViewpointStatus.approved
+          ? r.status
+          : ViewpointStatus.draft,
+      source: r.source,
+      clientId: r.clientId,
+      createdBy: r.createdBy,
+      reviewedBy: r.reviewedBy,
+      reviewedAt: r.reviewedAt,
+      rejectReason: _isAdmin || r.status == ViewpointStatus.approved
+          ? r.rejectReason
+          : null,
+      capturedAt: body['capturedAt'] is String
+          ? DateTime.parse(body['capturedAt']! as String).toUtc()
+          : r.capturedAt,
+      version: r.version + 1,
+      createdAt: r.createdAt,
+      updatedAt: _now().toUtc(),
+      photos: r.photos,
+      reviewableByMe: r.reviewableByMe,
+    );
+  }
 
   List<StaffPhoto> _photos(List<PhotoRef> photos) => [
     for (var i = 0; i < photos.length; i++)
@@ -322,12 +400,8 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     _begin('update', 'PATCH /v1/staff/viewpoints/$id');
     final r = _row(id);
     if (version != r.version) throw const ApiException(409, 'conflict');
-    final next = _copy(
-      r,
-      fields: fields,
-      photos: _photos(photos),
-      version: r.version + 1,
-    );
+    final body = updateViewpointBody(fields, photos, version: version);
+    final next = _copy(_patch(r, body), photos: _photos(photos));
     rows[id] = next;
     return _end('update', _view(next));
   }
@@ -336,13 +410,12 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
   Future<StaffViewpoint> submit(String id) async {
     _begin('submit', 'POST /v1/staff/viewpoints/$id/submit');
     final r = _row(id);
-    if (r.status != ViewpointStatus.draft &&
-        r.status != ViewpointStatus.rejected) {
+    if (r.status != ViewpointStatus.draft) {
       throw const ApiException(409, 'conflict');
     }
     final ready = readyAfter;
     if (ready != null && _now().isBefore(ready)) {
-      throw const ApiException(409, 'not_ready');
+      throw const ApiException(422, 'not_ready');
     }
     final next = _copy(
       r,
@@ -370,7 +443,7 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     }
     final ready = readyAfter;
     if (approve && ready != null && _now().isBefore(ready)) {
-      throw const ApiException(409, 'not_ready');
+      throw const ApiException(422, 'not_ready');
     }
     final next = _copy(
       r,
@@ -379,6 +452,7 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
       reviewedBy: uid,
       reviewedAt: _now().toUtc(),
       rejectReason: approve ? null : reason?.trim(),
+      clearRejectReason: approve,
     );
     rows[id] = next;
     return _end('review', _view(next));

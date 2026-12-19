@@ -67,6 +67,7 @@ class HttpViewpointsRepository implements ViewpointsRepository {
     } on ApiException catch (e) {
       if (e.status == 404) {
         _memory.remove(spotId);
+        await cache.delete(spotId);
         return null;
       }
       // Offline or failing: the copy already shown stays, with no error.

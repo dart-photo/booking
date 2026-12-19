@@ -63,6 +63,18 @@ void main() {
       expect(() => spotViewpointsFromJson(json, _now), _malformed);
     });
 
+    test('a heading of 359.9 reads 0, never 360', () {
+      final json = spotViewpointsJson(
+        viewpoints: [
+          publicViewpointJson('v1', extra: {'headingDeg': 359.9}),
+        ],
+      );
+      expect(
+        spotViewpointsFromJson(json, _now).viewpoints.single.headingDeg,
+        0,
+      );
+    });
+
     test('a bad zone colour is malformed', () {
       final json = spotViewpointsJson();
       ((json['zones']! as List).first as Map)['color'] = 'red';
@@ -233,6 +245,37 @@ void main() {
       final body = updateViewpointBody(_minimal(), [photo], version: 4);
       expect(_keys(body), isNot(contains('pinnedRank')));
       expect(_keys(body), isNot(contains('shortName')));
+    });
+
+    test('updateViewpointBody sends explicit null for cleared optionals', () {
+      final body = updateViewpointBody(_minimal(), [photo], version: 4);
+      for (final k in [
+        'description',
+        'accuracyM',
+        'floorCode',
+        'zoneId',
+        'headingDeg',
+        'accessNote',
+      ]) {
+        expect(body.containsKey(k), isTrue, reason: k);
+        expect(body[k], isNull, reason: k);
+      }
+      final filled = updateViewpointBody(
+        ViewpointFields(
+          name: 'x',
+          point: const MapPoint(lat: 1, lng: 2),
+          capturedAt: DateTime.utc(2026),
+          floorCode: 'L1',
+        ),
+        [photo],
+        version: 4,
+      );
+      expect(filled['floorCode'], 'L1');
+      // create stays minimal: absent means no value.
+      expect(
+        createViewpointBody(_minimal(), [photo], clientId: 'c').keys,
+        isNot(contains('floorCode')),
+      );
     });
 
     test('reviewBody keeps the text and approve carries no reason', () {

@@ -32,6 +32,16 @@ class ViewpointDiskCache {
     }
   }
 
+  /// Drops the copy of [spotId] (the spot is gone).
+  Future<void> delete(String spotId) async {
+    try {
+      final file = _file(spotId);
+      if (file.existsSync()) await file.delete();
+    } on Object {
+      return;
+    }
+  }
+
   /// [rawJson] is the body the server sent. Failures are swallowed: the cache
   /// is an optimisation.
   Future<void> write(

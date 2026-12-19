@@ -94,7 +94,7 @@ void main() {
       final repo = FakeStaffViewpointsRepository(now: () => t)
         ..readyAfter = DateTime.utc(2026, 12, 1, 0, 5);
       final a = await repo.create('s1', _f(), _p, clientId: 'a');
-      await expectLater(repo.submit(a.id), _api(409, 'not_ready'));
+      await expectLater(repo.submit(a.id), _api(422, 'not_ready'));
       t = DateTime.utc(2026, 12, 1, 0, 6);
       repo.failNext(
         'submit',
@@ -105,6 +105,143 @@ void main() {
       expect(repo.rows[a.id]!.status, ViewpointStatus.submitted);
     },
   );
+
+  test(
+    'submit is allowed only from draft (rejected is 409 conflict)',
+    () async {
+      final repo = FakeStaffViewpointsRepository();
+      final a = await repo.create('s1', _f(), _p, clientId: 'a');
+      repo.seed(
+        StaffViewpoint(
+          id: a.id,
+          spotId: 's1',
+          name: 'A',
+          point: a.point,
+          status: ViewpointStatus.rejected,
+          source: 'app',
+          createdBy: 'u-me',
+          capturedAt: a.capturedAt,
+          version: 2,
+          createdAt: a.createdAt,
+          updatedAt: a.updatedAt,
+          rejectReason: 'Ảnh mờ',
+        ),
+      );
+      await expectLater(repo.submit(a.id), _api(409, 'conflict'));
+    },
+  );
+
+  test(
+    'a creator edit returns the row to draft and clears the reason',
+    () async {
+      final repo = FakeStaffViewpointsRepository();
+      final a = await repo.create('s1', _f(), _p, clientId: 'a');
+      final sub = await repo.submit(a.id);
+      final edited = await repo.update(a.id, _f('B'), _p, version: sub.version);
+      expect(edited.status, ViewpointStatus.draft);
+      repo.seed(
+        StaffViewpoint(
+          id: a.id,
+          spotId: 's1',
+          name: 'B',
+          point: a.point,
+          status: ViewpointStatus.rejected,
+          source: 'app',
+          createdBy: 'u-me',
+          capturedAt: a.capturedAt,
+          version: 5,
+          createdAt: a.createdAt,
+          updatedAt: a.updatedAt,
+          rejectReason: 'Ảnh mờ',
+        ),
+      );
+      final again = await repo.update(a.id, _f('C'), _p, version: 5);
+      expect(again.status, ViewpointStatus.draft);
+      expect(again.rejectReason, isNull);
+    },
+  );
+
+  test('a reviewer edit keeps the status', () async {
+    final repo = FakeStaffViewpointsRepository(
+      myRole: const MyStaffRole(
+        role: 'admin',
+        mfaEnrolled: true,
+        stepUpRequired: false,
+      ),
+    )..otherAdmins = 0;
+    final a = await repo.create('s1', _f(), _p, clientId: 'a');
+    final sub = await repo.submit(a.id);
+    final edited = await repo.update(a.id, _f('B'), _p, version: sub.version);
+    expect(edited.status, ViewpointStatus.submitted);
+    expect(edited.name, 'B');
+  });
+
+  test('approve after a rejection clears the reject reason', () async {
+    final repo = FakeStaffViewpointsRepository(
+      myRole: const MyStaffRole(
+        role: 'admin',
+        mfaEnrolled: true,
+        stepUpRequired: false,
+      ),
+    )..otherAdmins = 0;
+    final a = await repo.create('s1', _f(), _p, clientId: 'a');
+    await repo.submit(a.id);
+    final rejected = await repo.review(a.id, approve: false, reason: 'Ảnh mờ');
+    expect(rejected.rejectReason, 'Ảnh mờ');
+    // back to draft by an edit of the creator, then submitted again
+    repo.myRole = const MyStaffRole(
+      role: 'creator',
+      mfaEnrolled: true,
+      stepUpRequired: false,
+    );
+    final draft = await repo.update(a.id, _f(), _p, version: rejected.version);
+    expect(draft.rejectReason, isNull);
+    repo.myRole = const MyStaffRole(
+      role: 'admin',
+      mfaEnrolled: true,
+      stepUpRequired: false,
+    );
+    // a stale reason on a submitted row is wiped by approve
+    repo.seed(
+      StaffViewpoint(
+        id: a.id,
+        spotId: 's1',
+        name: 'A',
+        point: a.point,
+        status: ViewpointStatus.submitted,
+        source: 'app',
+        createdBy: 'u-me',
+        capturedAt: a.capturedAt,
+        version: 9,
+        createdAt: a.createdAt,
+        updatedAt: a.updatedAt,
+        rejectReason: 'old',
+      ),
+    );
+    final ok = await repo.review(a.id, approve: true);
+    expect(ok.rejectReason, isNull);
+    expect(ok.status, ViewpointStatus.approved);
+  });
+
+  test('PATCH keeps absent keys and clears explicit nulls', () async {
+    final repo = FakeStaffViewpointsRepository();
+    final full = ViewpointFields(
+      name: 'A',
+      description: 'd',
+      point: const MapPoint(lat: 1, lng: 2),
+      capturedAt: DateTime.utc(2026, 12, 1),
+      floorCode: 'L1',
+      headingDeg: 90,
+      accessNote: 'n',
+    );
+    final a = await repo.create('s1', full, _p, clientId: 'a');
+    expect(a.floorCode, 'L1');
+    final cleared = await repo.update(a.id, _f(), _p, version: a.version);
+    expect(cleared.floorCode, isNull);
+    expect(cleared.description, isNull);
+    expect(cleared.headingDeg, isNull);
+    expect(cleared.accessNote, isNull);
+  });
 }
 
 extension on StaffViewpoint {

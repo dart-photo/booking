@@ -107,6 +107,15 @@ void main() {
     });
   });
 
+  test('404 answers null and drops the disk copy', () async {
+    await cache.write('s1', spotViewpointsJson());
+    final mock = MockApi({_route: (_) => (404, apiError('not_found'))});
+    final events = await repo(mock).watchSpot('s1').take(2).toList();
+    expect(events[0]!.fromDisk, isTrue);
+    expect(events[1], isNull);
+    expect(await cache.read('s1'), isNull);
+  });
+
   test('404 answers null', () async {
     final mock = MockApi({_route: (_) => (404, apiError('not_found'))});
     expect(await repo(mock).watchSpot('s1').first, isNull);

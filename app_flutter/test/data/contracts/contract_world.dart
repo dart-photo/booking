@@ -134,7 +134,11 @@ class DeliveryWorld {
   /// (`owner` | `staff`).
   List<({String id, String body, String from})> get helpMessages => [
     for (final m in (_help['messages'] as List).cast<Map<String, dynamic>>())
-      (id: m['id'] as String, body: m['body'] as String, from: m['from'] as String),
+      (
+        id: m['id'] as String,
+        body: m['body'] as String,
+        from: m['from'] as String,
+      ),
   ];
 }
 
@@ -244,8 +248,9 @@ class ViewpointWorld {
   );
 
   static ViewpointWorld load() {
-    final j = jsonDecode(File(contractWorldPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final j = jsonDecode(
+      File(contractWorldPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final v = j['viewpoints'] as Map<String, dynamic>;
     return ViewpointWorld._(
       v['spotId'] as String,

@@ -61,6 +61,9 @@ class _J {
   int integer(String k) => number(k).round();
   int? optInt(String k) => m[k] == null ? null : integer(k);
 
+  /// A compass heading in 0..359 (359.9 rounds to 0, never 360).
+  int? optHeading(String k) => m[k] == null ? null : integer(k) % 360;
+
   bool boolean(String k) => m[k] is bool ? m[k] as bool : _malformed();
 
   DateTime time(String k) => _instant(m[k]);
@@ -168,7 +171,7 @@ PublicPhoto _publicPhoto(Object? json) {
     thumbUrl: j.optStr('thumbUrl') ?? url,
     width: j.optInt('width'),
     height: j.optInt('height'),
-    headingDeg: j.optInt('headingDeg'),
+    headingDeg: j.optHeading('headingDeg'),
   );
 }
 
@@ -185,7 +188,7 @@ PublicViewpoint _publicViewpoint(Object? json) {
     groundElevationM: j.optInt('groundElevationM'),
     floorCode: j.optStr('floorCode'),
     zoneId: j.optStr('zoneId'),
-    headingDeg: j.optInt('headingDeg'),
+    headingDeg: j.optHeading('headingDeg'),
     bestTimes: _bestTimes(j),
     bestMonths: _bestMonths(j),
     needsTicket: j.boolean('needsTicket'),
@@ -208,7 +211,7 @@ StaffPhoto _staffPhoto(Object? json) {
   return StaffPhoto(
     fileId: j.str('fileId'),
     position: j.integer('position'),
-    headingDeg: j.optInt('headingDeg'),
+    headingDeg: j.optHeading('headingDeg'),
     capturedAt: j.time('capturedAt'),
     url: j.optStr('url'),
     thumbUrl: j.optStr('thumbUrl'),
@@ -240,7 +243,7 @@ StaffViewpoint staffViewpointFromJson(Object? json) {
     groundElevationM: j.optInt('groundElevationM'),
     floorCode: j.optStr('floorCode'),
     zoneId: j.optStr('zoneId'),
-    headingDeg: j.optInt('headingDeg'),
+    headingDeg: j.optHeading('headingDeg'),
     bestTimes: _bestTimes(j),
     bestMonths: _bestMonths(j),
     needsTicket: j.boolean('needsTicket'),
@@ -355,14 +358,26 @@ Map<String, Object?> createViewpointBody(
   'photos': _photos(photos),
 };
 
-/// Never writes `pinnedRank` or `shortName`: the app has no UI for them, an
-/// absent key keeps the stored value, and a `pinnedRank` from a creator is
-/// 403 (be#81 R81.6).
+/// The PATCH body. On a PATCH an absent key keeps the stored value and an
+/// explicit null clears it, so every nullable field is written, as null when
+/// the form left it empty. Never writes `pinnedRank` or `shortName`: the app
+/// has no UI for them, an absent key keeps the stored value, and a
+/// `pinnedRank` from a creator is 403 (be#81 R81.6).
 Map<String, Object?> updateViewpointBody(
   ViewpointFields f,
   List<PhotoRef> photos, {
   required int version,
-}) => {'version': version, ...f.toJson(), 'photos': _photos(photos)};
+}) => {
+  'version': version,
+  'description': null,
+  'accuracyM': null,
+  'floorCode': null,
+  'zoneId': null,
+  'headingDeg': null,
+  'accessNote': null,
+  ...f.toJson(),
+  'photos': _photos(photos),
+};
 
 Map<String, Object?> reviewBody(bool approve, String? reason) => {
   'decision': approve ? 'approve' : 'reject',
