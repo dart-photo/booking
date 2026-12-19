@@ -40,14 +40,16 @@ class ViewpointListSheet extends StatelessWidget {
       maxChildSize: 0.9,
       snap: true,
       snapSizes: const [vpSheetCollapsed],
-      builder: (context, controller) => DecoratedBox(
+      // A Material, not a DecoratedBox, so the rows' ink splashes show.
+      builder: (context, controller) => Material(
         key: const Key('vp-list-sheet'),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
+        color: theme.colorScheme.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadius.xl),
           ),
-          border: Border.all(color: theme.colorScheme.outline),
+          side: BorderSide(color: theme.colorScheme.outline),
         ),
         child: ListView(
           controller: controller,

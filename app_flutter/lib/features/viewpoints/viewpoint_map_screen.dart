@@ -220,9 +220,10 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   void _focus(SpotViewpoints data) {
     final id = widget.focusViewpointId;
     if (id == null || _focused) return;
-    _focused = true;
+    // A disk copy may predate the viewpoint; wait for a copy that has it.
     final v = data.viewpoints.where((v) => v.id == id).firstOrNull;
     if (v == null) return;
+    _focused = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final code = v.floorCode;
@@ -362,6 +363,12 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                       onZone: (id) => _setFilter(data, MapFilter(zoneId: id)),
                     ),
                   ],
+                  // Under the title, so the attribution line above the sheet
+                  // stays visible.
+                  if (offline) ...[
+                    const SizedBox(height: AppSpace.s2),
+                    const OfflineStrip(),
+                  ],
                 ],
               ),
             ),
@@ -406,18 +413,12 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
             ],
           ),
         ),
-        if (offline)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: sheetTop,
-            child: const OfflineStrip(),
-          ),
         if (_prompt)
           Positioned(
             left: AppSpace.s3,
             right: AppSpace.s3,
-            bottom: sheetTop + (offline ? 44 : AppSpace.s2),
+            // Clear of the attribution line, which is always shown.
+            bottom: sheetTop + AppSpace.s8,
             child: LocationPromptCard(
               state: _requesting
                   ? LocationPromptState.requesting
@@ -441,7 +442,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   }
 }
 
-/// "Đang ngoại tuyến" over the map, above the collapsed sheet.
+/// "Đang ngoại tuyến" over the map, under the title.
 class OfflineStrip extends StatelessWidget {
   const OfflineStrip({super.key});
 

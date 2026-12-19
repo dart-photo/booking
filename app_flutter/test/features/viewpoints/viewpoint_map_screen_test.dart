@@ -351,6 +351,53 @@ void main() {
     expect(find.text('Linh Phong Bảo Tháp'), findsOneWidget);
   });
 
+  testWidgets('the offline strip leaves the attribution line visible', (
+    tester,
+  ) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s1'] = ViewpointsWorld.baNa().copyWith(fromDisk: true);
+    await _pump(tester, world: w);
+    await tester.pump(const Duration(seconds: 3));
+    final strip = tester.getRect(find.byKey(const Key('vp-offline')));
+    final credit = tester.getRect(find.byKey(const Key('map-attribution')));
+    expect(strip.overlaps(credit), isFalse);
+  });
+
+  testWidgets('the location prompt leaves the attribution line visible', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.widgetWithText(AppChip, 'Gần tôi'));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byType(LocationPromptCard));
+    final credit = tester.getRect(find.byKey(const Key('map-attribution')));
+    expect(card.overlaps(credit), isFalse);
+  });
+
+  testWidgets('?vp= missing from the disk copy opens once the fresh copy has '
+      'it', (tester) async {
+    final repo = _Stream();
+    addTearDown(() => unawaited(repo.c.close()));
+    await _pump(tester, repo: repo, vp: 'vp_saintdenis', settle: false);
+    final full = ViewpointsWorld.baNa();
+    repo.c.add(
+      SpotViewpoints(
+        layout: full.layout,
+        viewpoints: [
+          for (final v in full.viewpoints)
+            if (v.id != 'vp_saintdenis') v,
+        ],
+        fetchedAt: full.fetchedAt,
+        fromDisk: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vp-sheet')), findsNothing);
+    repo.c.add(full);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('vp-sheet')), findsOneWidget);
+  });
+
   testWidgets('a disk copy that stays shows Đang ngoại tuyến after a while', (
     tester,
   ) async {
