@@ -121,7 +121,20 @@ jobs:
            "configuration_version":"1"}
           JSON
       # No --dart-define on purpose: the guard must hold without REAL_PAYMENTS.
-      - run: flutter build apk --release --target-platform android-arm64
+      # be#16: release builds refuse the committed debug keystore, so generate an ephemeral one for this CI guard.
+      - name: Build release APK with ephemeral CI keystore
+        env:
+          ANDROID_UPLOAD_STORE_FILE: ${{ runner.temp }}/ci-release-guard.jks
+          ANDROID_UPLOAD_STORE_PASSWORD: ci-guard-password
+          ANDROID_UPLOAD_KEY_ALIAS: ci-guard
+          ANDROID_UPLOAD_KEY_PASSWORD: ci-guard-password
+        run: |
+          keytool -genkeypair -v -keystore "$ANDROID_UPLOAD_STORE_FILE" -storetype JKS \
+            -alias "$ANDROID_UPLOAD_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$ANDROID_UPLOAD_STORE_PASSWORD" -keypass "$ANDROID_UPLOAD_KEY_PASSWORD" \
+            -dname "CN=CI release guard"
+          flutter build apk --release --target-platform android-arm64
+          rm -f "$ANDROID_UPLOAD_STORE_FILE"
       - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
 
   # ── 2. Unit / widget tests — 8 shards in parallel ────────────────

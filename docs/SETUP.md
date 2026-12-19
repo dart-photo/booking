@@ -73,7 +73,7 @@ AVD nằm ở `.home/.android/avd/`. ABI theo máy: `arm64-v8a` trên Mac Apple 
 | `app_flutter/android/app/google-services.json` | Firebase console → Project settings → app Android `com.thanhbk.photobooking`. Hoặc đặt `FLUTTER_GOOGLE_SERVICES_JSON_B64` trong `.env`, `scripts/env.sh` sẽ ghi ra file. |
 | `app_flutter/lib/firebase_options.dart` | Sinh từ `google-services.json`: `docs/FIREBASE-SETUP.md` bước 7, cách B (không cần login). |
 
-**Khoá ký debug dùng chung**: mọi bản debug ký bằng `app_flutter/android/app/debug.keystore` (có trong git, mật khẩu chuẩn `android`, không phải bí mật), dù build từ VS Code hay terminal, trên máy nào. Nhờ vậy bản build của người này cài đè được lên bản của người khác trên cùng thiết bị. **Google Sign-In** cần SHA‑1 của khoá này trong Firebase (chỉ thêm một lần cho cả team, `docs/FIREBASE-SETUP.md` bước 3); xem SHA‑1 bằng `scripts/check-device.sh`. Chưa thêm thì đăng nhập Google báo `ApiException: 10`.
+**Khoá ký debug dùng chung**: mọi bản debug ký bằng `app_flutter/android/app/debug.keystore` (có trong git, mật khẩu chuẩn `android`, không phải bí mật), dù build từ VS Code hay terminal, trên máy nào. Nhờ vậy bản build của người này cài đè được lên bản của người khác trên cùng thiết bị. Bản release không bao giờ ký bằng khoá debug; xem `docs/RELEASE-SIGNING.md`. **Google Sign-In** cần SHA‑1 của khoá này trong Firebase (chỉ thêm một lần cho cả team, `docs/FIREBASE-SETUP.md` bước 3); xem SHA‑1 bằng `scripts/check-device.sh`. Chưa thêm thì đăng nhập Google báo `ApiException: 10`.
 
 ## 6. Kiểm tra
 

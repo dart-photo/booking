@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -14,6 +16,26 @@ fun secret(name: String): String {
         .firstOrNull { it.trim().startsWith("$name=") }
         ?.substringAfter('=')?.trim()?.trim('"', '\'')
         ?: ""
+}
+
+// be#16: release builds are signed only with the private upload key, from the environment
+// (CI) or android/key.properties (gitignored). The committed debug.keystore is public and
+// never signs a release; without the upload key a release build fails. docs/RELEASE-SIGNING.md
+data class ReleaseKey(val storeFile: String, val storePassword: String, val keyAlias: String, val keyPassword: String)
+
+val releaseKey: ReleaseKey? = run {
+    val props = Properties()
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { props.load(it) }
+    fun v(prop: String, env: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: props.getProperty(prop)?.takeIf { it.isNotBlank() }
+    val storeFile = v("storeFile", "ANDROID_UPLOAD_STORE_FILE")
+    val storePassword = v("storePassword", "ANDROID_UPLOAD_STORE_PASSWORD")
+    val keyAlias = v("keyAlias", "ANDROID_UPLOAD_KEY_ALIAS")
+    val keyPassword = v("keyPassword", "ANDROID_UPLOAD_KEY_PASSWORD")
+    if (storeFile != null && storePassword != null && keyAlias != null && keyPassword != null) {
+        ReleaseKey(storeFile, storePassword, keyAlias, keyPassword)
+    } else null
 }
 
 android {
@@ -47,8 +69,8 @@ android {
         resValue("string", "facebook_client_token", secret("FACEBOOK_CLIENT_TOKEN"))
     }
 
-    // One debug key for the whole team (app/debug.keystore, committed; not a secret), so a debug APK
-    // built on any machine, from VS Code or a terminal, installs over another one on the same device.
+    // One debug key for the whole team (app/debug.keystore, committed; debug builds only; this key is public),
+    // so a debug APK built on any machine, from VS Code or a terminal, installs over another one on the same device.
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
@@ -56,13 +78,39 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (releaseKey != null) {
+            create("release") {
+                // Relative paths are resolved from android/ (absolute paths are kept).
+                storeFile = rootProject.file(releaseKey.storeFile)
+                storePassword = releaseKey.storePassword
+                keyAlias = releaseKey.keyAlias
+                keyPassword = releaseKey.keyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = if (releaseKey != null) signingConfigs.getByName("release") else null
+        }
+        findByName("profile")?.apply {
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+// be#16: no silent unsigned or debug-signed release artifact.
+if (releaseKey == null) {
+    tasks.configureEach {
+        if (name == "packageRelease" || name == "signReleaseBundle") {
+            doFirst {
+                throw GradleException(
+                    "Release signing key missing. Create android/key.properties " +
+                        "(storeFile, storePassword, keyAlias, keyPassword) or set ANDROID_UPLOAD_STORE_FILE, " +
+                        "ANDROID_UPLOAD_STORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD. " +
+                        "See docs/RELEASE-SIGNING.md. The debug keystore never signs a release."
+                )
+            }
         }
     }
 }
