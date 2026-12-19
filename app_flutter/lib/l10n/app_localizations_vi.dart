@@ -14767,4 +14767,114 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2911_photoPending => 'Ảnh chưa sẵn sàng';
+
+  @override
+  String chatGroupTag(int count) {
+    return 'Nhóm · $count';
+  }
+
+  @override
+  String get chatGroupTagPlain => 'Nhóm';
+
+  @override
+  String chatGroupPeople(int count) {
+    return '$count người';
+  }
+
+  @override
+  String chatGroupPreview(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String chatGroupMembersTitle(int count) {
+    return 'Thành viên · $count';
+  }
+
+  @override
+  String get chatGroupYou => 'Bạn';
+
+  @override
+  String get chatGroupRoleOwner => 'Chủ studio';
+
+  @override
+  String get chatGroupRoleStudio => 'Thành viên studio';
+
+  @override
+  String get chatGroupRoleCustomer => 'Khách';
+
+  @override
+  String get chatGroupSideStudio => 'Studio';
+
+  @override
+  String chatGroupSender(String name, String tag) {
+    return '$name · $tag';
+  }
+
+  @override
+  String get chatGroupLeave => 'Rời nhóm';
+
+  @override
+  String get chatGroupLeaveTitle => 'Rời nhóm?';
+
+  @override
+  String get chatGroupLeaveBody =>
+      'Bạn sẽ không đọc hay gửi tin trong nhóm này nữa. Studio có thể thêm bạn lại, khi đó bạn chỉ thấy tin từ lúc vào lại.';
+
+  @override
+  String get chatGroupStay => 'Ở lại';
+
+  @override
+  String get chatGroupClosed => 'Nhóm đã đóng, chỉ để đọc.';
+
+  @override
+  String get chatGroupContactLocked =>
+      'Số điện thoại, email và link chưa gửi được trong nhóm. Liên hệ mở sau khi bạn thanh toán.';
+
+  @override
+  String get chatErrContactLocked =>
+      'Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get chatGroupRemoved => 'Bạn không còn trong nhóm này';
+
+  @override
+  String chatGroupSysCreated(String actor, String title) {
+    return '$actor đã tạo nhóm «$title»';
+  }
+
+  @override
+  String chatGroupSysJoined(String name) {
+    return '$name đã vào nhóm';
+  }
+
+  @override
+  String get chatGroupSysJoinedYou => 'Bạn đã vào nhóm';
+
+  @override
+  String chatGroupSysLeft(String name) {
+    return '$name đã rời nhóm';
+  }
+
+  @override
+  String chatGroupSysRemoved(String name) {
+    return '$name đã bị xoá khỏi nhóm';
+  }
+
+  @override
+  String get chatGroupSysRemovedYou => 'Bạn đã bị xoá khỏi nhóm';
+
+  @override
+  String chatGroupSysRenamed(String actor, String title) {
+    return '$actor đã đổi tên nhóm thành «$title»';
+  }
+
+  @override
+  String get chatGroupMemberFallback => 'Thành viên';
+
+  @override
+  String get chatGroupSysClosed => 'Nhóm đã đóng';
+
+  @override
+  String get chatGroupMembersError => 'Chưa tải được danh sách thành viên';
 }

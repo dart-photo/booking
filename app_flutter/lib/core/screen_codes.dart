@@ -53,6 +53,7 @@ abstract final class ScreenCodes {
   // S07 Hội thoại.
   static const chat = 'S07.01';
   static const chats = 'S07.02';
+  static const groupMembers = 'S07.03';
   // S08 Thiết lập hồ sơ nhiếp ảnh gia.
   static const setupProfile = 'S08.01';
   static const skillsPart1 = 'S08.02';
@@ -225,6 +226,7 @@ abstract final class ScreenCodes {
     submitDelivery,
     chat,
     chats,
+    groupMembers,
     setupProfile,
     skillsPart1,
     skillsPart2,

@@ -38,6 +38,8 @@ ChatBubbleContent bubbleContentOf(
   String? localPath,
   required AppLocalizations l,
   required String senderName,
+  String? currentUserId,
+  Map<String, String> memberNames = const {},
   List<Widget> systemActions = const [],
 }) {
   if (m.deletedAt != null) {
@@ -55,6 +57,8 @@ ChatBubbleContent bubbleContentOf(
     MessageType.system => _systemContentOf(
         m,
         l: l,
+        currentUserId: currentUserId,
+        memberNames: memberNames,
         systemActions: systemActions,
       ),
   };
@@ -63,11 +67,17 @@ ChatBubbleContent bubbleContentOf(
 SystemContent _systemContentOf(
   ChatMessage m, {
   required AppLocalizations l,
+  String? currentUserId,
+  Map<String, String> memberNames = const {},
   List<Widget> systemActions = const [],
 }) {
   final sys = m.system;
   if (sys == null) {
     return SystemContent(m.body ?? '', actions: systemActions);
+  }
+
+  if (sys.isGroupEvent) {
+    return SystemContent(groupEventText(m, sys, l, currentUserId, memberNames));
   }
 
   if (sys.kind == 'reschedule_proposal' && sys.proposal != null) {
@@ -96,4 +106,45 @@ SystemContent _systemContentOf(
   }
 
   return SystemContent(m.body ?? '', actions: systemActions);
+}
+
+/// The centred line for a group chat event (be#137 D7). Wire shape: the
+/// sender is the actor; `system.name` is the group title (only on
+/// `group_created` and `group_renamed`); `system.userId` is the member
+/// affected (`member_*`) and no name is sent, so names come from
+/// [memberNames] (userId to display name, former members included).
+String groupEventText(
+  ChatMessage m,
+  SystemPayload sys,
+  AppLocalizations l,
+  String? currentUserId,
+  Map<String, String> memberNames,
+) {
+  // Studio group: the member list. An event group sends `name` (the joiner)
+  // with `userId` and has no list; else a generic word.
+  String nameOf(String? id) =>
+      (id == null ? null : memberNames[id]) ??
+      (sys.kind.startsWith('member_') && (sys.name ?? '').isNotEmpty
+          ? sys.name!
+          : l.chatGroupMemberFallback);
+  final actor = m.senderId != null && m.senderId == currentUserId
+      ? l.chatGroupYou
+      : memberNames[m.senderId] ?? l.chatGroupMemberFallback;
+  final target = sys.userId;
+  final mine = target != null && target == currentUserId;
+  final title = sys.name ?? '';
+  final body = m.body ?? '';
+  return switch (sys.kind) {
+    'group_created' =>
+      title.isEmpty ? body : l.chatGroupSysCreated(actor, title),
+    'group_renamed' =>
+      title.isEmpty ? body : l.chatGroupSysRenamed(actor, title),
+    'member_joined' =>
+      mine ? l.chatGroupSysJoinedYou : l.chatGroupSysJoined(nameOf(target)),
+    'member_left' => l.chatGroupSysLeft(nameOf(target)),
+    'member_removed' =>
+      mine ? l.chatGroupSysRemovedYou : l.chatGroupSysRemoved(nameOf(target)),
+    'group_closed' => l.chatGroupSysClosed,
+    _ => body,
+  };
 }

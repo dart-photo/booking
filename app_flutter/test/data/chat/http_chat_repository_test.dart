@@ -126,6 +126,97 @@ void main() {
     await sub.cancel();
   });
 
+  test('list calls send includeGroups=true', () async {
+    final mock = MockApi({
+      'GET /v1/chats': (_) => (200, {'items': <Object?>[], 'next': null}),
+    });
+    await make(mock).watchMyChats().first;
+    expect(mock.requests.single.url.queryParameters['includeGroups'], 'true');
+  });
+
+  test('members GETs /members with includeFormer and parses the list', () async {
+    final mock = MockApi({
+      'GET /v1/chats/g1/members': (_) => (
+        200,
+        {
+          'items': [
+            {
+              'userId': 'u1',
+              'displayName': 'Lan',
+              'avatarUrl': null,
+              'role': 'owner',
+              'side': 'studio',
+              'joinedAt': '2026-11-01T00:00:00.000Z',
+              'removedAt': null,
+            },
+          ],
+        },
+      ),
+    });
+    final repo = make(mock);
+    final out = await repo.members('g1');
+    expect(out.single.displayName, 'Lan');
+    expect(out.single.role, ChatMemberRole.owner);
+    expect(mock.requests.single.url.queryParameters['includeFormer'], 'true');
+    await repo.members('g1', includeFormer: false);
+    expect(mock.requests.last.url.queryParameters['includeFormer'], 'false');
+  });
+
+  test('members of a chat the user left is permissionDenied', () async {
+    final mock = MockApi({
+      'GET /v1/chats/g1/members': (_) => (403, apiError('permission_denied')),
+    });
+    await expectLater(
+      make(mock).members('g1'),
+      throwsA(
+        isA<ChatException>().having(
+          (e) => e.code,
+          'code',
+          ChatErrorCode.permissionDenied,
+        ),
+      ),
+    );
+  });
+
+  test('leaveGroup POSTs /leave and accepts 204', () async {
+    final mock = MockApi({
+      'POST /v1/chats/g1/leave': (_) => (204, null),
+      'POST /v1/chats/g2/leave': (_) => (409, apiError('not_eligible')),
+    });
+    final repo = make(mock);
+    await repo.leaveGroup('g1');
+    expect(mock.calls, ['POST /v1/chats/g1/leave']);
+    await expectLater(
+      repo.leaveGroup('g2'),
+      throwsA(
+        isA<ChatException>().having(
+          (e) => e.code,
+          'code',
+          ChatErrorCode.notEligible,
+        ),
+      ),
+    );
+  });
+
+  test('a locked group refuses a phone number with contactLeak', () async {
+    final mock = MockApi({
+      'POST /v1/chats/g1/messages': (_) => (
+        422,
+        apiError('contact_leak'),
+      ),
+    });
+    await expectLater(
+      make(mock).sendText('g1', '0901', clientId: 'k'),
+      throwsA(
+        isA<ChatException>().having(
+          (e) => e.code,
+          'code',
+          ChatErrorCode.contactLeak,
+        ),
+      ),
+    );
+  });
+
   test(
     'watchMyChats of a signed-out user is empty and calls nothing',
     () async {

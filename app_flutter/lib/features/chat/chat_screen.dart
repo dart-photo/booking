@@ -15,6 +15,7 @@ import 'package:photobooking/features/booking/booking_features.dart';
 import 'package:photobooking/features/booking/booking_parties.dart';
 import 'package:photobooking/features/chat/chat_bubble_mapping.dart';
 import 'package:photobooking/features/chat/chat_controller.dart';
+import 'package:photobooking/features/chat/group_members_sheet.dart';
 import 'package:photobooking/features/chat/widgets/context_card.dart';
 import 'package:photobooking/features/chat/widgets/quick_actions.dart';
 import 'package:photobooking/features/chat/widgets/reschedule_sheet.dart';
@@ -43,6 +44,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _openedReschedule = false;
   bool _isLoadingOlder = false;
   final List<ChatMessage> _olderMessages = [];
+
+  /// The composer's text: a message refused as `contact_leak` is put back
+  /// here so the draft is not lost.
+  final TextEditingController _draft = TextEditingController();
+
+  /// Set once the thread was seen as a group chat (S07.01 group variant).
+  bool _isGroup = false;
+  bool _leaving = false;
 
   /// Who wrote a message that is not mine. A studio booking chat has three
   /// members (customer, studio, assignee): each message is named after its
@@ -80,6 +89,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -159,8 +169,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ref.listen(chatControllerProvider(widget.chatId), (prev, next) {
       final code = next.errorCode;
       if (code == null || next.errorSeq == prev?.errorSeq) return;
+      if (code == ChatErrorCode.contactLeak && next.rejectedText != null) {
+        _restoreDraft(next.rejectedText!);
+      }
       _showError(code);
     });
+
+    _isGroup = threadAsync.value?.kind == ChatKind.group || _isGroup;
+    if (_isGroup) {
+      // Removed or left: the next read answers 403 (be#137 D7).
+      void onRead(AsyncValue<Object?>? _, AsyncValue<Object?> next) {
+        if (next.hasError) _onGroupReadError(next.error);
+      }
+
+      ref.listen(chatMembersProvider(widget.chatId), onRead);
+      ref.listen(chatThreadProvider(widget.chatId), onRead);
+      ref.listen(chatMessagesProvider(widget.chatId), onRead);
+      // A member system line changes who the names belong to.
+      ref.listen(chatMessagesProvider(widget.chatId), (prev, next) {
+        int joins(AsyncValue<List<ChatMessage>> v) => [
+          for (final m in v.value ?? const <ChatMessage>[])
+            if (m.system?.isGroupEvent == true) m.id,
+        ].length;
+        if (prev != null && joins(prev) != joins(next)) {
+          ref.invalidate(chatMembersProvider(widget.chatId));
+        }
+      });
+    }
 
     return ScreenCode(
       ScreenCodes.chat,
@@ -223,10 +258,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             // Reverse for reverse ListView: newest is at index 0 (bottom)
             final reversedMessages = allMessages.reversed.toList();
 
-            final counterpartId = thread.counterpartIdOf(currentUserId);
-            final counterpartProfile = ref
-                .watch(partyProfileProvider(counterpartId))
-                .value;
+            final isGroup = thread.kind == ChatKind.group;
+            final membersById = {
+              for (final m
+                  in (isGroup
+                          ? ref.watch(chatMembersProvider(widget.chatId))
+                          : const AsyncValue<List<ChatMember>>.data([]))
+                      .value ??
+                      const <ChatMember>[])
+                m.userId: m,
+            };
+            final counterpartId = isGroup
+                ? ''
+                : thread.counterpartIdOf(currentUserId);
+            final counterpartProfile = isGroup
+                ? null
+                : ref.watch(partyProfileProvider(counterpartId)).value;
             final counterpartName =
                 counterpartProfile?.displayName ??
                 (thread.kind == ChatKind.collab
@@ -273,7 +320,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             return SafeArea(
               child: Column(
                 children: [
-                  ChatContextCard(thread: thread, serviceId: widget.serviceId),
+                  if (!isGroup)
+                    ChatContextCard(
+                      thread: thread,
+                      serviceId: widget.serviceId,
+                    ),
+                  if (!(isGroup && isReadOnly))
                   QuickActionsRow(
                     thread: thread,
                     booking: booking,
@@ -334,6 +386,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           .value
                                           ?.displayName ??
                                       l10n.chatMe)
+                                : isGroup
+                                ? (membersById[msg.senderId]?.displayName ??
+                                      msg.senderName ??
+                                      '')
                                 : _senderName(
                                     msg.senderId,
                                     thread,
@@ -381,20 +437,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               localPath: localPath,
                               l: l10n,
                               senderName: senderName,
+                              currentUserId: currentUserId,
+                              memberNames: {
+                                for (final e in membersById.entries)
+                                  e.key: e.value.displayName,
+                              },
                               systemActions: systemActions,
                             );
 
+                            final bubble = ChatBubble(
+                              content: content,
+                              mine: isMine,
+                              state: sendStateOf(msg.sendState),
+                              senderName: isMine || isGroup ? null : senderName,
+                              onRetry: () => controller.retryMessage(msg),
+                            );
+                            // index + 1 is the message before this one.
+                            final before = index + 1 < reversedMessages.length
+                                ? reversedMessages[index + 1]
+                                : null;
+                            final startsRun =
+                                before == null ||
+                                before.type == MessageType.system ||
+                                before.senderId != msg.senderId;
                             final bubbleWidget = Padding(
                               padding: const EdgeInsets.symmetric(
                                 vertical: AppSpace.s1,
                               ),
-                              child: ChatBubble(
-                                content: content,
-                                mine: isMine,
-                                state: sendStateOf(msg.sendState),
-                                senderName: isMine ? null : senderName,
-                                onRetry: () => controller.retryMessage(msg),
-                              ),
+                              child:
+                                  isGroup &&
+                                      !isMine &&
+                                      msg.type != MessageType.system
+                                  ? _GroupBubble(
+                                      bubble: bubble,
+                                      member: membersById[msg.senderId],
+                                      name: senderName,
+                                      startsRun: startsRun,
+                                    )
+                                  : bubble,
                             );
 
                             if (isMine || msg.type == MessageType.system || msg.deletedAt != null || msg.senderId == null) {
@@ -422,11 +502,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       },
                     ),
                   ),
+                  if (isGroup && !isReadOnly && thread.contactLocked == true)
+                    const _ContactLockBanner(),
                   if (isReadOnly)
                     Padding(
                       padding: const EdgeInsets.all(AppSpace.s3),
                       child: Text(
-                        l10n.chatReadOnly,
+                        isGroup ? l10n.chatGroupClosed : l10n.chatReadOnly,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
@@ -481,6 +563,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                       ),
                     ChatComposer(
+                      controller: _draft,
                       enabled: disabledReason == null,
                       disabledReason: disabledReason,
                       busy: controllerState.isUploadingImage,
@@ -505,6 +588,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   ) {
     if (thread == null) {
       return AppBar();
+    }
+    if (thread.kind == ChatKind.group) {
+      return _buildGroupAppBar(context, thread, l10n);
     }
 
     final counterpartId = thread.counterpartIdOf(currentUserId);
@@ -614,6 +700,103 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  /// S07.01 group variant: the title and member count open S07.03.
+  PreferredSizeWidget _buildGroupAppBar(
+    BuildContext context,
+    ChatThread thread,
+    AppLocalizations l10n,
+  ) {
+    final title = thread.title ?? '';
+    final count = thread.memberCount ?? 0;
+    final secondary = Theme.of(context).brightness == Brightness.dark
+        ? AppColorsDark.foregroundSecondary
+        : AppColors.foregroundSecondary;
+    return AppBar(
+      title: InkWell(
+        key: const Key('group-title'),
+        onTap: _openMembers,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppAvatar(name: title, size: AppAvatarSize.xs, decorative: true),
+            const SizedBox(width: AppSpace.s2),
+            Flexible(
+              child: Text(title, overflow: TextOverflow.ellipsis),
+            ),
+            if (count > 0) ...[
+              const SizedBox(width: AppSpace.s2),
+              Text(
+                l10n.chatGroupPeople(count),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: secondary,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        PopupMenuButton<String>(
+          key: const Key('chat-more'),
+          tooltip: l10n.photoMoreOptions,
+          icon: const AppIcon(AppIcons.more),
+          onSelected: (_) => _openMembers(),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: 'members',
+              child: Text(l10n.chatGroupMembersTitle(count)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _openMembers() async {
+    final left = await showGroupMembersSheet(
+      context,
+      chatId: widget.chatId,
+    );
+    if (left) _leaveScreen();
+  }
+
+  /// Back to S07.02: pops when the list is below, else opens it.
+  void _leaveScreen() {
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go('/chats');
+    }
+  }
+
+  void _onGroupReadError(Object? error) {
+    if (_leaving ||
+        error is! ChatException ||
+        error.code != ChatErrorCode.permissionDenied) {
+      return;
+    }
+    _leaving = true;
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).chatGroupRemoved)),
+      );
+    _leaveScreen();
+  }
+
+  /// Puts a refused message back in the composer unless the user already
+  /// typed something new.
+  void _restoreDraft(String text) {
+    if (_draft.text.isNotEmpty) return;
+    _draft.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
   /// The snackbar for a refusal reported by the controller.
   void _showError(ChatErrorCode code) {
     if (!mounted) return;
@@ -622,6 +805,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final now = ref.read(clockProvider)();
     final message = switch (code) {
       ChatErrorCode.blocked => l10n.chatErrBlocked,
+      ChatErrorCode.contactLeak => l10n.chatErrContactLocked,
       ChatErrorCode.notEligible
           when thread != null && thread.isClosedInquiryAt(now) =>
         l10n.chatInquiriesOff,
@@ -703,5 +887,114 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         },
       ),
     ];
+  }
+}
+
+/// A group bubble of someone else (S07.01 group variant): the avatar and the
+/// "name · tag" label sit on the first bubble of each run, later bubbles of
+/// the run line up under it.
+class _GroupBubble extends StatelessWidget {
+  const _GroupBubble({
+    required this.bubble,
+    required this.member,
+    required this.name,
+    required this.startsRun,
+  });
+
+  final Widget bubble;
+  final ChatMember? member;
+  final String name;
+  final bool startsRun;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final secondary = theme.brightness == Brightness.dark
+        ? AppColorsDark.foregroundSecondary
+        : AppColors.foregroundSecondary;
+    final m = member;
+    final label = name.isEmpty
+        ? null
+        : m == null
+        ? name
+        : l10n.chatGroupSender(
+            name,
+            m.role == ChatMemberRole.owner
+                ? l10n.chatGroupRoleOwner
+                : m.side == ChatMemberSide.studio
+                ? l10n.chatGroupSideStudio
+                : l10n.chatGroupRoleCustomer,
+          );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: AppAvatarSize.xs.dimension,
+          child: startsRun
+              ? AppAvatar(
+                  key: const Key('group-sender-avatar'),
+                  url: m?.avatarUrl,
+                  name: name,
+                  size: AppAvatarSize.xs,
+                  decorative: true,
+                )
+              : null,
+        ),
+        const SizedBox(width: AppSpace.s2),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (startsRun && label != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(
+                    label,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                      fontSize: AppText.xs,
+                    ),
+                  ),
+                ),
+              bubble,
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Phone numbers, e-mail and links are refused while the customer in the
+/// group has not paid (be#137 D5).
+class _ContactLockBanner extends StatelessWidget {
+  const _ContactLockBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secondary = theme.brightness == Brightness.dark
+        ? AppColorsDark.foregroundSecondary
+        : AppColors.foregroundSecondary;
+    return Padding(
+      key: const Key('group-contact-lock'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s3,
+        vertical: AppSpace.s1,
+      ),
+      child: Row(
+        children: [
+          AppIcon(AppIcons.lock, size: 16, color: secondary),
+          const SizedBox(width: AppSpace.s2),
+          Expanded(
+            child: Text(
+              context.l10n.chatGroupContactLocked,
+              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

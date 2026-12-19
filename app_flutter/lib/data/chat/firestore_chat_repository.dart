@@ -159,6 +159,7 @@ class FirestoreChatRepository implements ChatRepository {
           'invalid_argument' ||
           'invalid-argument' => ChatErrorCode.invalidArgument,
           'blocked' => ChatErrorCode.blocked,
+          'contact_leak' => ChatErrorCode.contactLeak,
           'unavailable' || 'deadline-exceeded' => ChatErrorCode.network,
           _ => null,
         };
@@ -462,4 +463,41 @@ class FirestoreChatRepository implements ChatRepository {
       throw ChatException(mapFunctionsError(e), e.toString());
     }
   }
+
+  /// The two parties of a 1-1 chat (no groups on Firebase): the photographer
+  /// side as owner/studio, the customer as customer. Names are not on the chat
+  /// document, so [ChatMember.displayName] is ''.
+  @override
+  Future<List<ChatMember>> members(
+    String chatId, {
+    bool includeFormer = true,
+  }) async {
+    final doc = await _firestore.collection('chats').doc(chatId).get();
+    if (!doc.exists) {
+      throw const ChatException(ChatErrorCode.notFound, 'Chat not found');
+    }
+    final thread = chatThreadFromFirestore(doc);
+    final joinedAt =
+        thread.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    return [
+      ChatMember(
+        userId: thread.photographerId,
+        displayName: '',
+        role: ChatMemberRole.owner,
+        side: ChatMemberSide.studio,
+        joinedAt: joinedAt,
+      ),
+      ChatMember(
+        userId: thread.customerId,
+        displayName: '',
+        role: ChatMemberRole.member,
+        side: ChatMemberSide.customer,
+        joinedAt: joinedAt,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> leaveGroup(String chatId) =>
+      throw UnsupportedError('Group chats exist only on the API backend');
 }

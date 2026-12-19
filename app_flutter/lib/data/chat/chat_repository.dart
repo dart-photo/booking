@@ -10,6 +10,10 @@ enum ChatErrorCode {
   dayTaken,
   invalidArgument,
   blocked,
+
+  /// A message or title in a contact-locked group carries a phone number or
+  /// link (be#137 D5, wire `contact_leak`); nothing was stored.
+  contactLeak,
   network,
   unknown,
 }
@@ -81,4 +85,14 @@ abstract class ChatRepository {
     String messageId, {
     required bool accept,
   });
+
+  /// Members of a group chat with public name and avatar (be#137). With
+  /// [includeFormer] those who left or were removed are listed too (their
+  /// `removedAt` is set), so past messages keep a name. A user who is no
+  /// longer in the group gets [ChatErrorCode.permissionDenied].
+  Future<List<ChatMember>> members(String chatId, {bool includeFormer = true});
+
+  /// A non-owner leaves a group chat; the next read answers 403. The owner
+  /// gets [ChatErrorCode.notEligible]. Only the API has groups.
+  Future<void> leaveGroup(String chatId);
 }

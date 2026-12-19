@@ -177,7 +177,10 @@ class HttpChatRepository implements ChatRepository {
       channel: channel,
       fetch: () => _guard(() async {
         final page = await _object(
-          api.get(ApiPaths.chats, query: {'limit': '$limit'}),
+          api.get(
+            ApiPaths.chats,
+            query: {'limit': '$limit', 'includeGroups': 'true'},
+          ),
         );
         return listFromJson(page['items'], chatListItemFromJson);
       }),
@@ -283,5 +286,24 @@ class HttpChatRepository implements ChatRepository {
     await api.post(ApiPaths.chatMessageAnswer(chatId, messageId), {
       'accept': accept,
     });
+  });
+
+  @override
+  Future<List<ChatMember>> members(
+    String chatId, {
+    bool includeFormer = true,
+  }) => _guard(() async {
+    final page = await _object(
+      api.get(
+        ApiPaths.chatMembers(chatId),
+        query: {'includeFormer': '$includeFormer'},
+      ),
+    );
+    return listFromJson(page['items'], chatMemberFromJson);
+  });
+
+  @override
+  Future<void> leaveGroup(String chatId) => _guard(() async {
+    await api.post(ApiPaths.chatLeave(chatId), const {});
   });
 }

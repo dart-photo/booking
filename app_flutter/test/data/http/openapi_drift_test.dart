@@ -201,6 +201,8 @@ void main() {
         ApiPaths.chatMessages('id1'),
         ApiPaths.chatPins('id1'),
         ApiPaths.chatRead('id1'),
+        ApiPaths.chatMembers('id1'),
+        ApiPaths.chatLeave('id1'),
         ApiPaths.notifications,
         ApiPaths.unreadNotificationCount,
         ApiPaths.notificationsRead,

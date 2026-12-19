@@ -22,7 +22,12 @@ DateTime? _time(Object? v) =>
 ChatThread chatThreadFromJson(Object? json) {
   final m = _map(json);
   final id = _nonEmpty(m['id']);
-  final customerId = _str(m['customerId']);
+  final isGroup = m['kind'] == 'group';
+  // A group has no customer slot (null on the wire); keep the model's id
+  // non-null with ''.
+  final customerId = isGroup
+      ? (_str(m['customerId']) ?? '')
+      : _str(m['customerId']);
   final photographerId = _str(m['photographerId']);
   if (id == null || customerId == null || photographerId == null) {
     _malformed();
@@ -32,6 +37,7 @@ ChatThread chatThreadFromJson(Object? json) {
     kind: switch (m['kind']) {
       'booking' => ChatKind.booking,
       'collab' => ChatKind.collab,
+      'group' => ChatKind.group,
       _ => ChatKind.inquiry,
     },
     customerId: customerId,
@@ -51,6 +57,45 @@ ChatThread chatThreadFromJson(Object? json) {
     bookingStatus: _str(m['bookingStatus']),
     assigneeId: _nonEmpty(m['assigneeId']),
     jobId: _str(m['jobId']),
+    title: _nonEmpty(m['title']),
+    memberCount: (m['memberCount'] as num?)?.toInt(),
+    contactLocked: m['contactLocked'] is bool
+        ? m['contactLocked'] as bool
+        : null,
+  );
+}
+
+/// A `ChatMember` of the contract.
+ChatMember chatMemberFromJson(Object? json) {
+  final m = _map(json);
+  final userId = _nonEmpty(m['userId']);
+  final displayName = _str(m['displayName']);
+  final joinedAt = _time(m['joinedAt']);
+  final role = switch (m['role']) {
+    'owner' => ChatMemberRole.owner,
+    'member' => ChatMemberRole.member,
+    _ => null,
+  };
+  final side = switch (m['side']) {
+    'studio' => ChatMemberSide.studio,
+    'customer' => ChatMemberSide.customer,
+    _ => null,
+  };
+  if (userId == null ||
+      displayName == null ||
+      joinedAt == null ||
+      role == null ||
+      side == null) {
+    _malformed();
+  }
+  return ChatMember(
+    userId: userId,
+    displayName: displayName,
+    avatarUrl: _nonEmpty(m['avatarUrl']),
+    role: role,
+    side: side,
+    joinedAt: joinedAt,
+    removedAt: _time(m['removedAt']),
   );
 }
 
@@ -134,6 +179,7 @@ ChatErrorCode chatErrorCodeOf(String code) => switch (code) {
   'day_taken' => ChatErrorCode.dayTaken,
   'invalid_argument' => ChatErrorCode.invalidArgument,
   'blocked' => ChatErrorCode.blocked,
+  'contact_leak' => ChatErrorCode.contactLeak,
   ApiException.network => ChatErrorCode.network,
   _ => ChatErrorCode.unknown,
 };

@@ -29,7 +29,7 @@ Thanh bên `StudioShell` nhóm "Kinh doanh": Gói dịch vụ · Báo giá · Th
 
 ### Màn, operation và đường dẫn `/v1`
 
-Ba bản đọc `/v1/studio/*` đứng sau `studioOwnerGate()` (không phải chủ studio: 403 `permission_denied`, không có dữ liệu) và trả `cache-control: no-store`. Các operation còn lại là của app, tự kiểm người gọi.
+Các đường dẫn `/v1/studio/*` (ba bản đọc của S28.06, S28.08, S28.09 và hai operation của S28.10 ở §6.1) đứng sau `studioOwnerGate()` (không phải chủ studio: 403 `permission_denied`, không có dữ liệu) và trả `cache-control: no-store`. Các operation còn lại là của app, tự kiểm người gọi.
 
 | Màn | Operation (`operationId`) | Method và đường dẫn | Ghi chú |
 |---|---|---|---|
@@ -49,6 +49,15 @@ Ba bản đọc `/v1/studio/*` đứng sau `studioOwnerGate()` (không phải ch
 | S28.10 | `sendMessage` | `POST /v1/chats/{chatId}/messages` | `clientId` là khoá chống ghi hai lần |
 | S28.10 | `markChatRead` | `PUT /v1/chats/{chatId}/read` | mở hội thoại thì đánh dấu đã đọc |
 | S28.10 | `createFile`, `completeFile` | `POST /v1/files`, `POST /v1/files/{fileId}/complete` | purpose `chat`, ảnh đính kèm |
+| S28.10 | `createGroupChat` | `POST /v1/chats/groups` | tạo nhóm `{title, memberIds}`; có `Idempotency-Key`; §6.1 |
+| S28.10 | `listChatMembers` | `GET /v1/chats/{chatId}/members?includeFormer` | thành viên (tên, ảnh, vai, phía), không có liên hệ |
+| S28.10 | `addGroupChatMembers` | `POST /v1/chats/{chatId}/members` | chủ nhóm thêm 1–19 người |
+| S28.10 | `removeGroupChatMember` | `DELETE /v1/chats/{chatId}/members/{userId}` | chủ nhóm xoá một người |
+| S28.10 | `leaveGroupChat` | `POST /v1/chats/{chatId}/leave` | thành viên (trừ chủ nhóm) rời nhóm |
+| S28.10 | `updateGroupChat` | `PATCH /v1/chats/{chatId}` | đổi tên nhóm `{title}` |
+| S28.10 | `closeGroupChat` | `POST /v1/chats/{chatId}/close` | đóng nhóm, cuối cùng |
+| S28.10 | `openStudioChat` | `POST /v1/studio/chats` | `{customerId}` → `{chatId}`: mở hoặc tạo chat 1-1 do studio bắt đầu (sau `studioOwnerGate()`) |
+| S28.10 | `listStudioChatCandidates` | `GET /v1/studio/chat-candidates?q&side&limit` | người có thể chọn trong hộp "Tin nhắn mới" (sau `studioOwnerGate()`) |
 
 ### Quyết định cài đặt (booking-be#46)
 
@@ -103,9 +112,39 @@ Luật của #139: ai thấy việc, một báo giá mỗi (việc, thợ), gi�
 - **Làm mới:** như S23.06 (danh sách 30 giây, hội thoại đang mở 10 giây chỉ lấy tin mới). Đánh dấu đã đọc qua `markChatRead` (R1).
 - **Chấp nhận:** tin gửi từ web hiện ngay trên app của khách; ảnh tải bằng presigned POST không lớn hơn giới hạn ảnh chat của #147; hội thoại đã đóng không gửi được.
 
+### 6.1 Nhóm chat và nhắn tin chủ động
+
+Issue booking-be#137. Chủ studio bắt đầu hội thoại từ web (mở chat 1-1 với khách của studio, hoặc tạo nhóm). Nhóm gồm chủ studio, thành viên studio đang hoạt động và tối đa một khách. Mock: `dashboard-mock.html` (`#S28.10`, `#S28.10-new-customer`, `#S28.10-new-group`, `#S28.10-group`, `#S28.10-contact-leak`, `#S28.10-closed`); phía app: S07.01 (nhóm), S07.02, S07.03 trong `ui-mock.html`.
+
+- **D1 Loại chat và id.** `kind = 'group'`, id `group_<ULID>`. Chủ nhóm là studio (`chats.photographer_id`), `customer_id` rỗng, có `title` 1–60 ký tự sau khi cắt khoảng trắng.
+- **D2 Ai tạo.** Chỉ chủ studio (`photographers.provider_type = 'studio'`) và chỉ khi `CHAT_GROUPS_ENABLED=true`. Thợ tự do, khách và thành viên: `permission_denied`.
+- **D3 Ai được vào nhóm.** Chủ nhóm cộng tối đa 19 người khác (`GROUP_CHAT_MAX_MEMBERS = 20` thành viên hiện tại). Người được mời là **thành viên studio đang hoạt động** (`studio_members.status = 'active'`), hoặc **khách của studio**: có booking không phải nháp với studio, hoặc có chat `inquiry` / `booking` với studio đã có ít nhất một tin. **Tối đa một khách mỗi nhóm** (`GROUP_CHAT_MAX_CUSTOMERS = 1`): khách không bao giờ thấy tên khách khác hay biết có khách khác làm việc với studio. Cộng tác viên (S27) và người khác bị từ chối (cộng tác viên vào nhóm để sau).
+- **D4 Không tiết lộ việc chặn.** Người được mời có quan hệ chặn (hai chiều) với chủ nhóm hoặc thành viên hiện tại bị từ chối bằng đúng `not_eligible` như người không đủ điều kiện (cùng trạng thái, mã, thông điệp, không có `details`). Hai thành viên chặn nhau về sau vẫn ở trong nhóm; máy chủ ẩn tin của cặp bị chặn như nhóm sự kiện (be#13).
+- **D5 Khoá liên hệ (quy tắc bảo mật).** Nhóm **bị khoá liên hệ** trừ khi khách của nhóm có booking với studio mà `bookingContactUnlocked(booking, now)` đúng. Nhóm không có khách (chỉ đội studio) thì không khoá. Khi khoá: tin văn bản mà `findContactLeak` bắt được (số điện thoại, email, link, mạng xã hội) bị từ chối `contact_leak` (422), không lưu gì, với mọi người gửi kể cả phía studio; ảnh tải lên kèm `chatId` để quét ảnh (be#84, purpose `chat` quét khi khoá); tin vị trí được gửi. **Tên nhóm** luôn bị lọc (`contact_leak`, field `title`) dù khoá hay không, vì khách vào sau sẽ đọc tên. Trạng thái khoá tính lại mỗi lần gửi từ khách hiện tại, không lưu. Banner: "Chưa mở liên hệ: số điện thoại, email và link sẽ bị chặn cho tới khi khách thanh toán".
+- **D6 Lịch sử.** Thành viên chỉ đọc tin gửi từ lúc `joined_at` (người bị xoá rồi thêm lại bắt đầu lại, như chat 1-1 đã có). Khách không bao giờ đọc tin cũ của đội studio.
+- **D7 Thành viên.** Chủ nhóm thêm, xoá, đổi tên và đóng nhóm (`read_only_at = now`, cuối cùng, không mở lại). Thành viên (trừ chủ nhóm) được rời. Người bị xoá hoặc đã rời mất quyền đọc ngay. Mỗi thay đổi ghi một dòng hệ thống: `group_created`, `member_joined`, `member_left`, `member_removed`, `group_renamed`, `group_closed`. App v1 không có hành động nào cho chủ nhóm; khách và thành viên chỉ có "Rời nhóm" (nút đỏ trong sheet xác nhận, S07.03).
+- **D8 Tên, không liên hệ.** Thành viên hiện `displayName` và `avatarUrl` của hồ sơ công khai. Không có số điện thoại, email, Zalo, WhatsApp trong DTO, log, nội dung thông báo hay payload realtime.
+- **D9 Chat 1-1 do studio bắt đầu.** `POST /v1/studio/chats` với `customerId` trả chat `customer_studio` đã có của khách của studio (định nghĩa ở D3); chưa có thì tạo chat `inquiry` với `startedBy = 'photographer'` (bộ đếm #139: studio gửi tối đa 3 tin khi khách chưa trả lời). Người khác: `not_eligible`. Không mở khoá liên hệ, không vượt qua `closed`, `read_only` hay `blocked`.
+- **D10 Bản app cũ.** `listChats` bỏ chat `group` trừ khi `includeGroups=true`. `getChat` của nhóm chỉ trả cho thành viên. Thông báo đẩy của tin nhóm dùng route `/chat/<id>` như chat 1-1. Khi cờ tắt thì không có nhóm nào; chỉ bật cờ sau bản app đã có S07.03.
+
+**Mã lỗi** (đều có sẵn trong `ERROR_CODES` / `HTTP_STATUS`):
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `permission_denied` | 403 | không phải thành viên, không phải chủ nhóm, không phải studio; chat không tồn tại trả như chat của người khác |
+| `not_eligible` | 409 | người mời không đủ điều kiện hoặc bị chặn, chủ nhóm rời nhóm, nhóm đã đóng, cờ tắt |
+| `limit_exceeded` | 409 | quá 20 thành viên hoặc quá 1 khách |
+| `contact_leak` | 422 | D5 |
+| `invalid_argument` | 400 | tên sai, danh sách thành viên rỗng hoặc trùng, quá 19 id một yêu cầu |
+
+**Giao diện web:** nút phụ "Tin nhắn mới" ở đầu trang (nút chính duy nhất vẫn là Gửi). Hộp thoại có hai tab: **Khách** (tìm và chọn một khách → mở hội thoại) và **Nhóm** (tên, "Thành viên studio", "Khách (tối đa 1)", bộ đếm n/20, "Tạo nhóm"). Hàng nhóm trong danh sách: ảnh xếp chồng, tên, nhãn "Nhóm", số người, xem trước "Tên: nội dung". Nhóm đang mở: tiêu đề, nút "Thành viên" mở panel (Chủ studio / Thành viên studio / Khách; Thêm người, xoá × có xác nhận, Đổi tên, Đóng nhóm màu đỏ có xác nhận). Mỗi cụm tin có ảnh và tên người gửi; dòng hệ thống căn giữa; lỗi `contact_leak` hiện thông báo và giữ nguyên nội dung ô nhập; nhóm đã đóng ghi "Nhóm đã đóng, chỉ để đọc".
+
+**Chấp nhận:** tin chứa số điện thoại gửi vào nhóm có khách chưa thanh toán bị 422 và không có tin, thông báo hay sự kiện realtime nào; sau khi booking của khách ở `requested` thì gửi được; tên nhóm "Nhóm zalo minhtri" bị 422; người ngoài nhóm đọc nhóm nhận 403 giống như id không có; `listChats` không `includeGroups` không bao giờ trả nhóm.
+
 ## 7. Backend
 
-- Chỉ thêm ba bản đọc `GET /v1/studio/packages`, `/v1/studio/earnings`, `/v1/studio/reviews` (bảng ở §1) sau `studioOwnerGate()`; mọi thao tác ghi và các danh sách khác dùng operation của app nguyên trạng. Không có callable mới (R1, R2).
+- Nhóm chat và chat do studio bắt đầu (§6.1): `POST /v1/chats/groups`, `GET|POST /v1/chats/{chatId}/members`, `DELETE /v1/chats/{chatId}/members/{userId}`, `POST /v1/chats/{chatId}/leave`, `PATCH /v1/chats/{chatId}`, `POST /v1/chats/{chatId}/close` (app và web, tự kiểm người gọi); `POST /v1/studio/chats` và `GET /v1/studio/chat-candidates` sau `studioOwnerGate()`. `listChats` thêm `includeGroups`. Luật ở `packages/domain` (`group_chat.ts`), cờ `CHAT_GROUPS_ENABLED`.
+- Ngoài phần trên, chỉ thêm ba bản đọc `GET /v1/studio/packages`, `/v1/studio/earnings`, `/v1/studio/reviews` (bảng ở §1) sau `studioOwnerGate()`; mọi thao tác ghi và các danh sách khác dùng operation của app nguyên trạng. Không có callable mới (R1, R2).
 - Mọi truy vấn lọc theo id studio lấy từ token; luật tiền lấy từ `packages/domain` (R5), web không tính lại.
 - Route handler `GET /studio/earnings/export?month=YYYY-MM` (BFF, chỉ chủ studio) trả CSV UTF-8 có BOM, CRLF, 9 cột, chuỗi bắt đầu bằng `=`, `+`, `-`, `@` được chặn công thức; không ghi gì và không có số tài khoản.
 - Chỉ mục: `ix_reviews_via_studio` (R6); `payments` dùng `ix_payments_payee`, `jobs` dùng truy vấn của #139.

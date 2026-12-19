@@ -3,8 +3,77 @@ import 'package:photobooking/data/booking/booking_status.dart';
 
 /// `chats.kind`. `collab` (S27 Decision 16) is a studio–collaborator chat:
 /// the studio sits in the `customerId` slot, the collaborator in
-/// `photographerId`. An unknown kind reads as [inquiry].
-enum ChatKind { inquiry, booking, collab }
+/// `photographerId`. `group` (be#137) is a studio group chat: the studio owns
+/// it, `customerId` is '' and the members come from `ChatRepository.members`.
+/// An unknown kind reads as [inquiry].
+enum ChatKind { inquiry, booking, collab, group }
+
+/// `ChatMember.role`: the studio owns the group, everyone else is a member.
+enum ChatMemberRole { owner, member }
+
+/// `ChatMember.side`: which party the member speaks for.
+enum ChatMemberSide { studio, customer }
+
+/// Group chat system line kinds (be#137 D7).
+const groupSystemKinds = {
+  'group_created',
+  'member_joined',
+  'member_left',
+  'member_removed',
+  'group_renamed',
+  'group_closed',
+};
+
+/// A member of a group chat as the others see them: a public name and avatar,
+/// never a phone or e-mail.
+@immutable
+class ChatMember {
+  const ChatMember({
+    required this.userId,
+    required this.displayName,
+    this.avatarUrl,
+    required this.role,
+    required this.side,
+    required this.joinedAt,
+    this.removedAt,
+  });
+
+  final String userId;
+  final String displayName;
+  final String? avatarUrl;
+  final ChatMemberRole role;
+  final ChatMemberSide side;
+  final DateTime joinedAt;
+
+  /// Set for a member who left or was removed (only listed with
+  /// `includeFormer`).
+  final DateTime? removedAt;
+
+  bool get isFormer => removedAt != null;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatMember &&
+          userId == other.userId &&
+          displayName == other.displayName &&
+          avatarUrl == other.avatarUrl &&
+          role == other.role &&
+          side == other.side &&
+          joinedAt == other.joinedAt &&
+          removedAt == other.removedAt;
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    displayName,
+    avatarUrl,
+    role,
+    side,
+    joinedAt,
+    removedAt,
+  );
+}
 
 enum MessageType { text, image, location, system }
 
@@ -71,6 +140,10 @@ class SystemPayload {
   /// `member_joined` (event group chat): who joined.
   final String? name;
   final String? userId;
+
+  /// `group_created`, `member_joined`, `member_left`, `member_removed`,
+  /// `group_renamed` or `group_closed` (be#137).
+  bool get isGroupEvent => groupSystemKinds.contains(kind);
   final String? status;
   final RescheduleProposal? proposal;
   final String? answer;
@@ -157,14 +230,29 @@ class ChatThread {
     this.bookingStatus,
     this.assigneeId,
     this.jobId,
+    this.title,
+    this.memberCount,
+    this.contactLocked,
   });
 
   final String id;
   final ChatKind kind;
+
+  /// '' for a group chat (it has no customer slot).
   final String customerId;
   final String photographerId;
   final String? bookingId;
   final String? jobId;
+
+  /// Group chats: the name given by the owner.
+  final String? title;
+
+  /// Group chats: current members.
+  final int? memberCount;
+
+  /// Group chats read with `getChat`: customer contact is still locked, so a
+  /// phone number is refused (`contact_leak`). Null in lists and 1-1 chats.
+  final bool? contactLocked;
   final DateTime? photographerRepliedAt;
   final int customerMessagesBeforeReply;
   final DateTime? lastMessageAt;
@@ -216,6 +304,9 @@ class ChatThread {
     String? bookingStatus,
     String? assigneeId,
     String? jobId,
+    String? title,
+    int? memberCount,
+    bool? contactLocked,
   }) {
     return ChatThread(
       id: id ?? this.id,
@@ -238,6 +329,9 @@ class ChatThread {
       updatedAt: updatedAt ?? this.updatedAt,
       bookingStatus: bookingStatus ?? this.bookingStatus,
       assigneeId: assigneeId ?? this.assigneeId,
+      title: title ?? this.title,
+      memberCount: memberCount ?? this.memberCount,
+      contactLocked: contactLocked ?? this.contactLocked,
     );
   }
 
@@ -263,10 +357,13 @@ class ChatThread {
           updatedAt == other.updatedAt &&
           bookingStatus == other.bookingStatus &&
           assigneeId == other.assigneeId &&
-          jobId == other.jobId;
+          jobId == other.jobId &&
+          title == other.title &&
+          memberCount == other.memberCount &&
+          contactLocked == other.contactLocked;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     kind,
     customerId,
@@ -285,7 +382,10 @@ class ChatThread {
     bookingStatus,
     assigneeId,
     jobId,
-  );
+    title,
+    memberCount,
+    contactLocked,
+  ]);
 }
 
 /// Days of silence after which an inquiry is closed (domain

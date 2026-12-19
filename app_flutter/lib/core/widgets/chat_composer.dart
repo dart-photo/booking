@@ -20,9 +20,14 @@ class ChatComposer extends StatefulWidget {
     this.disabledReason,
     this.busy = false,
     this.hint,
+    this.controller,
   });
 
   final ValueChanged<String> onSend;
+
+  /// The screen's own text controller, when it must put a rejected draft
+  /// back; the composer then does not dispose it.
+  final TextEditingController? controller;
 
   /// Placeholder while the composer is on; defaults to the 1-1 chat's.
   final String? hint;
@@ -40,18 +45,24 @@ class ChatComposer extends StatefulWidget {
 
 class _ChatComposerState extends State<ChatComposer> {
   late final TextEditingController _controller;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? TextEditingController();
+    _controller.addListener(_onText);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller.removeListener(_onText);
+    if (_ownsController) _controller.dispose();
     super.dispose();
   }
+
+  void _onText() => setState(() {});
 
   void _handleSend() {
     if (!widget.enabled) return;
