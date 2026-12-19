@@ -1206,5 +1206,18 @@
     "hue": {
       "id": "ctr_job_hue"
     }
+  },
+  "launchPricing": {
+    "comment": "be#67: a customer whose 3 free orders are used and whose phone is not verified (gated), one with 1 order (2 left), and the studio they bought from (4 sales, no payout account) with a pending staff proposal to confirm.",
+    "gatedCustomer": "seed-customer-lan",
+    "freeCustomer": "seed-customer-minh",
+    "gatedStudio": "seed-studio-sang",
+    "proposal": {
+      "id": "seed_np_sang_payout",
+      "proposedBy": "seed-staff-sales",
+      "code": "payout_account",
+      "payload": { "bankCode": "TCB", "accountNumber": "19034567890123", "holderName": "CONG TY ANH SANG" }
+    },
+    "amount": 800000
   }
 }

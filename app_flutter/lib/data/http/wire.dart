@@ -27,10 +27,13 @@ import 'package:photobooking/data/studio/studio_relation.dart';
 import 'package:photobooking/data/support/support_thread.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_wire.dart'
+    show viewpointOperations;
 
 /// Paths of the booking-be contract. Ids are opaque [A-Za-z0-9_-].
 abstract final class ApiPaths {
   static const me = '/v1/me';
+  static const myStaffRole = '/v1/me/staff-role';
   static String user(String id) => '/v1/users/${Uri.encodeComponent(id)}';
   static String userRole(String id) => '${user(id)}/role';
   static String userContact(String id) => '${user(id)}/contact';
@@ -430,6 +433,7 @@ abstract final class ApiPaths {
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
   ('PUT', '/v1/me'),
+  ('GET', '/v1/me/staff-role'),
   ('GET', '/v1/users/{userId}'),
   ('PATCH', '/v1/users/{userId}'),
   ('PUT', '/v1/users/{userId}/role'),
@@ -752,6 +756,7 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/jobs/{jobId}/quotes-seen'),
   ('POST', '/v1/jobs/{jobId}/invites/me/seen'),
   ('POST', '/v1/jobs/{jobId}/views'),
+  ...viewpointOperations,
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

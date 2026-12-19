@@ -170,6 +170,7 @@ void main() {
       'portfolio 2048 82 3145728 public, max-age=31536000',
       'document 2048 85 3145728 private, max-age=31536000',
       'claim_proof 2048 85 10485760 private, max-age=31536000',
+      'viewpoint_photo 2048 82 12582912 public, max-age=31536000',
     ]);
   });
 

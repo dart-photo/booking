@@ -27,6 +27,9 @@ import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/checkins/checkin_wire.dart';
 import 'package:photobooking/data/checkins/http_checkin_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
+import 'package:photobooking/data/map/geo.dart' show MapPoint;
+import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
 import 'package:photobooking/data/content/post_summary.dart';
@@ -68,6 +71,20 @@ class _FileIdUploader implements MediaUploader {
   @override
   Future<void> delete(String storagePath) async {}
 }
+
+/// Every path [ViewpointPaths] builds, with ids filled in.
+final viewpointPaths = {
+  ViewpointPaths.spotViewpoints('id1'),
+  ViewpointPaths.staffMembers,
+  ViewpointPaths.staffSpotSearch,
+  ViewpointPaths.staffLayout('id1'),
+  ViewpointPaths.staffSpotViewpoints('id1'),
+  ViewpointPaths.staffViewpoints,
+  ViewpointPaths.staffViewpoint('id1'),
+  ViewpointPaths.staffSubmit('id1'),
+  ViewpointPaths.staffReview('id1'),
+  ViewpointPaths.staffElevation,
+};
 
 /// The hand-written client against the booking-be contract (snapshot in
 /// test/data/contracts/openapi.yaml): if the contract changes, this fails
@@ -367,6 +384,8 @@ void main() {
         ApiPaths.myCheckins,
         ApiPaths.userCheckins('id1'),
         ApiPaths.checkinSettings,
+        ApiPaths.myStaffRole,
+        ...viewpointPaths,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );
@@ -1176,7 +1195,7 @@ void main() {
       {
         for (final (m, p) in apiOperations)
           if (p.contains('/delivery/') ||
-              p.endsWith('/review') ||
+              (p.endsWith('/review') && !p.startsWith('/v1/staff/')) ||
               p.endsWith('/reviews') ||
               p.startsWith('/v1/disputes') ||
               p.startsWith('/v1/support/'))
@@ -1436,5 +1455,127 @@ void main() {
       checkinSettingsBody(true).keys.toSet(),
       (settings['properties'] as YamlMap).keys.toSet(),
     );
+  });
+
+  group('viewpoints (be#77, be#81, be#82, be#83)', () {
+    Set<String> props(String schema) =>
+        (resolve(schemas[schema])['properties'] as YamlMap).keys
+            .cast<String>()
+            .toSet();
+    Set<String> required(String schema) =>
+        ((resolve(schemas[schema])['required'] ?? YamlList()) as YamlList)
+            .cast<String>()
+            .toSet();
+    Set<String> keysOf(Object? node) => {
+      if (node is Map)
+        for (final e in node.entries) ...{e.key as String, ...keysOf(e.value)},
+      if (node is List) for (final v in node) ...keysOf(v),
+    };
+
+    test('every viewpoint operation is in apiOperations, each method on its path', () {
+      for (final call in viewpointOperations) {
+        expect(apiOperations, contains(call));
+      }
+      expect(viewpointOperations, hasLength(11));
+    });
+
+    test('ViewpointPaths builds exactly the viewpoint paths', () {
+      String fill(String template) =>
+          template.replaceAll(RegExp(r'\{\w+\}'), 'id1');
+      expect(viewpointPaths, {
+        for (final (_, p) in viewpointOperations) fill(p),
+      });
+    });
+
+    test('CreateViewpointRequest has no elevationM and takes a clientId', () {
+      expect(props('CreateViewpointRequest'), isNot(contains('elevationM')));
+      expect(props('CreateViewpointRequest'), contains('clientId'));
+      final pattern = (resolve(schemas['CreateViewpointRequest'])['properties']
+          as YamlMap)['clientId']['pattern'] as String;
+      expect(newUlid(), matches(RegExp(pattern)));
+    });
+
+    final fields = ViewpointFields(
+      name: 'n',
+      description: 'd',
+      point: const MapPoint(lat: 1, lng: 2),
+      capturedAt: DateTime.utc(2026),
+      accuracyM: 3,
+      floorCode: 'L1',
+      zoneId: 'z',
+      headingDeg: 4,
+      bestTimes: const [BestTime.sunset],
+      bestMonths: const [5],
+      needsTicket: true,
+      accessNote: 'a',
+    );
+    final photos = [PhotoRef(fileId: 'f', headingDeg: 1, capturedAt: DateTime.utc(2026))];
+
+    test('every key createViewpointBody writes is a CreateViewpointRequest property', () {
+      final body = createViewpointBody(fields, photos, clientId: 'c');
+      expect(body.keys.toSet().difference(props('CreateViewpointRequest')), isEmpty);
+      expect(required('CreateViewpointRequest').difference(body.keys.toSet()), isEmpty);
+      final photo = (body['photos']! as List).single as Map;
+      expect(photo.keys.toSet().difference(props('ViewpointPhotoInput')), isEmpty);
+      expect(required('ViewpointPhotoInput').difference(photo.keys.toSet()), isEmpty);
+      expect(keysOf(body), isNot(contains('elevationM')));
+    });
+
+    test('every key updateViewpointBody writes is an UpdateViewpointRequest property', () {
+      final body = updateViewpointBody(fields, photos, version: 2);
+      expect(body.keys.toSet().difference(props('UpdateViewpointRequest')), isEmpty);
+      expect(required('UpdateViewpointRequest').difference(body.keys.toSet()), isEmpty);
+      expect(body.keys, isNot(contains('pinnedRank')));
+      expect(body.keys, isNot(contains('shortName')));
+    });
+
+    test('every key reviewBody writes is a ReviewViewpointRequest property', () {
+      for (final body in [reviewBody(true, null), reviewBody(false, 'Ảnh mờ')]) {
+        expect(body.keys.toSet().difference(props('ReviewViewpointRequest')), isEmpty);
+        expect(required('ReviewViewpointRequest').difference(body.keys.toSet()), isEmpty);
+      }
+    });
+
+    test('listStaffViewpoints has a sort query parameter with oldest and newest', () {
+      final op = (paths['/v1/staff/viewpoints'] as YamlMap)['get'] as YamlMap;
+      final sort = (op['parameters'] as YamlList).cast<YamlMap>().firstWhere(
+        (p) => p['name'] == 'sort',
+      );
+      expect((sort['schema'] as YamlMap)['enum'], ['newest', 'oldest']);
+      expect(ListSort.values.map((s) => s.code), ['newest', 'oldest']);
+    });
+
+    test('StaffViewpoint requires reviewableByMe, shortName and pinnedRank; public and path fields', () {
+      expect(
+        required('StaffViewpoint'),
+        containsAll(['reviewableByMe', 'shortName', 'pinnedRank']),
+      );
+      expect(props('PublicViewpoint'), containsAll(['shortName', 'pinnedRank']));
+      expect(props('SpotPath'), contains('viewpointId'));
+    });
+
+    test('getMyStaffRole exists at GET /v1/me/staff-role; MyStaffRole has exactly its three fields', () {
+      final op = (paths['/v1/me/staff-role'] as YamlMap)['get'] as YamlMap;
+      expect(op['operationId'], 'getMyStaffRole');
+      expect(props('MyStaffRole'), {'role', 'mfaEnrolled', 'stepUpRequired'});
+      expect(
+        (resolve(schemas['MyStaffRole'])['properties'] as YamlMap)['role']['enum'],
+        containsAll(['creator', 'admin']),
+      );
+    });
+
+    test('the parsers read every required field the schemas list', () {
+      expect(required('SpotViewpoints'), containsAll(['zones', 'floors', 'paths', 'viewpoints']));
+      expect(required('PathProfile'), {'samples', 'stats'});
+      expect(
+        props('PublicViewpointPhoto'),
+        containsAll(['url', 'thumbUrl', 'width', 'height', 'headingDeg']),
+      );
+    });
+
+    test('ImagePurpose enum of the contract has viewpoint_photo', () {
+      final purposes = (resolve(schemas['ImagePurpose'])['enum'] as YamlList);
+      expect(purposes, contains('viewpoint_photo'));
+    });
   });
 }
