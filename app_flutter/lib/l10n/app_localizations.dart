@@ -394,6 +394,12 @@ abstract class AppLocalizations {
   /// **'Đăng nhập không thành công. Thử lại sau.'**
   String get authErrorUnknown;
 
+  /// No description provided for @errorGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có lỗi xảy ra. Thử lại sau nhé.'**
+  String get errorGeneric;
+
   /// No description provided for @roleTitle.
   ///
   /// In vi, this message translates to:

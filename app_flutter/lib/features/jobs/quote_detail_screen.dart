@@ -11,6 +11,7 @@ import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/features/jobs/decline_quote_sheet.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 
 class QuoteDetailScreen extends ConsumerStatefulWidget {
   const QuoteDetailScreen({
@@ -118,7 +119,12 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
               },
             );
           },
-          error: (_, err, _) => Center(child: Text('Lỗi: $err')),
+          error: (_, err, _) => Center(
+            child: ErrorState(
+              message: jobErrorText(err, l),
+              onRetry: () => ref.invalidate(jobProvider(widget.jobId)),
+            ),
+          ),
         ),
       ),
     );
@@ -392,7 +398,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Lỗi: $e')),
+                      SnackBar(content: Text(jobErrorText(e, l))),
                     );
                   }
                 }

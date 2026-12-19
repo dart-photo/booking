@@ -162,6 +162,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authErrorUnknown => 'Đăng nhập không thành công. Thử lại sau.';
 
   @override
+  String get errorGeneric => 'Có lỗi xảy ra. Thử lại sau nhé.';
+
+  @override
   String get roleTitle => 'Bạn muốn làm gì?';
 
   @override

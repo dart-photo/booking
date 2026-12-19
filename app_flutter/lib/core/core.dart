@@ -21,6 +21,7 @@ export 'package:photobooking/core/review_meta.dart';
 export 'package:photobooking/core/screen_codes.dart';
 export 'package:photobooking/core/text_fold.dart';
 export 'package:photobooking/core/ulid.dart';
+export 'package:photobooking/core/user_facing_error.dart';
 export 'package:photobooking/core/vnd_input.dart';
 export 'package:photobooking/core/theme/app_icons.dart';
 export 'package:photobooking/core/theme/app_theme.dart';

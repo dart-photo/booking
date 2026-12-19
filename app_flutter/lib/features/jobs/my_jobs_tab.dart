@@ -11,6 +11,7 @@ import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_card_data_of.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/features/jobs/job_entry.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 
 class MyJobsTab extends ConsumerWidget {
   const MyJobsTab({super.key});
@@ -101,7 +102,10 @@ class MyJobsTab extends ConsumerWidget {
           ],
         ),
         error: (_, err, _) => Center(
-          child: Text('Lỗi: $err'),
+          child: ErrorState(
+            message: jobErrorText(err, l),
+            onRetry: () => ref.invalidate(myJobsProvider),
+          ),
         ),
       ),
     );

@@ -11,6 +11,7 @@ import 'package:photobooking/data/jobs/job_card_data_of.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/features/jobs/invite_sheet.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 
 class QuotesScreen extends ConsumerStatefulWidget {
   const QuotesScreen({
@@ -79,7 +80,12 @@ class _QuotesScreenState extends ConsumerState<QuotesScreen> {
               now: now,
             );
           },
-          error: (_, err, _) => Center(child: Text('Lỗi: $err')),
+          error: (_, err, _) => Center(
+            child: ErrorState(
+              message: jobErrorText(err, l),
+              onRetry: () => ref.invalidate(jobProvider(widget.jobId)),
+            ),
+          ),
         ),
       ),
     );

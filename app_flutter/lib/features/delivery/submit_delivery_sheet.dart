@@ -302,7 +302,7 @@ class _SubmitDeliverySheetState extends ConsumerState<SubmitDeliverySheet> {
     final errCode = deliveryErrorOf(error);
     final String msg = errCode == DeliveryErrorCode.notReady
         ? l10n.deliveryNotReady
-        : error.toString();
+        : errorMessage(error, l10n);
 
     return Container(
       padding: const EdgeInsets.all(AppSpace.s2),

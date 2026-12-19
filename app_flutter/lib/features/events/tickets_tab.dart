@@ -520,10 +520,14 @@ class _TicketTile extends ConsumerWidget {
 }
 
 /// Error whose text is already the friendly message (the confirm sheet shows
-/// `toString()` in a SnackBar).
-class _TicketError implements Exception {
+/// [userMessage] in a SnackBar).
+class _TicketError implements UserFacingError {
   const _TicketError(this.message);
   final String message;
+
+  @override
+  String get userMessage => message;
+
   @override
   String toString() => message;
 }

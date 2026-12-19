@@ -11,6 +11,18 @@ import 'package:photobooking/l10n/app_localizations.dart';
 import '../../support/booking_fixtures.dart';
 import '../../support/fake_delivery_repository.dart';
 
+class _ThrowingDeliveryRepo extends FakeDeliveryRepository {
+  @override
+  Future<void> requestRevision({
+    required String bookingId,
+    String? note,
+    List<DeliveryPhotoNote> photoNotes = const [],
+    bool extra = false,
+  }) async {
+    throw Exception('E/internal: /srv/delivery.ts:42');
+  }
+}
+
 void main() {
   late FakeDeliveryRepository fakeRepo;
 
@@ -264,5 +276,48 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('unknown error shows errorGeneric SnackBar instead of raw text', (
+    tester,
+  ) async {
+    final throwingRepo = _ThrowingDeliveryRepo();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deliveryRepositoryProvider.overrideWithValue(throwingRepo),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) => ElevatedButton(
+                onPressed: () => showRevisionSheet(
+                  ctx,
+                  booking: testBooking,
+                  round: testRound,
+                  providerName: 'Minh Trí',
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Chỉnh màu ấm hơn');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(AppButton, 'Gửi yêu cầu'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('/srv/delivery.ts'), findsNothing);
+    expect(find.text('Có lỗi xảy ra. Thử lại sau nhé.'), findsOneWidget);
   });
 }

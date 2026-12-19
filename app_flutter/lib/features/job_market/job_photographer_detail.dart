@@ -17,6 +17,7 @@ import 'package:photobooking/data/recommendation/recommendation_providers.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
 import 'package:photobooking/features/awards/my_awards_controller.dart';
 import 'package:photobooking/features/job_market/quote_sheet.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 class JobPhotographerDetail extends ConsumerStatefulWidget {
@@ -114,7 +115,7 @@ class _JobPhotographerDetailState extends ConsumerState<JobPhotographerDetail> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
+          SnackBar(content: Text(jobErrorText(e, context.l10n))),
         );
       }
     }

@@ -206,9 +206,12 @@ String collabErrorText(
 }
 
 /// Thrown inside a [showConfirmSheet] action so its SnackBar shows [text].
-class CollabFailure implements Exception {
+class CollabFailure implements UserFacingError {
   const CollabFailure(this.text);
   final String text;
+
+  @override
+  String get userMessage => text;
 
   @override
   String toString() => text;

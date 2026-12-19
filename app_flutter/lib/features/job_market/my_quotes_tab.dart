@@ -6,6 +6,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
+import 'package:photobooking/features/jobs/job_errors.dart';
 
 class MyQuotesTab extends ConsumerWidget {
   const MyQuotesTab({super.key});
@@ -59,7 +60,12 @@ class MyQuotesTab extends ConsumerWidget {
             ],
           );
         },
-        error: (_, err, _) => Center(child: Text(err.toString())),
+        error: (_, err, _) => Center(
+          child: ErrorState(
+            message: jobErrorText(err, l),
+            onRetry: () => ref.invalidate(myQuotesProvider),
+          ),
+        ),
       ),
     );
   }
