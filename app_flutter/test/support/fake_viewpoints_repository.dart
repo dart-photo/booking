@@ -44,8 +44,12 @@ class FakeViewpointsRepository implements ViewpointsRepository {
 /// photos `not_ready` (422) until [readyAfter]. A PATCH follows the real one:
 /// an absent key keeps the stored value, an explicit null clears it; a
 /// creator's edit moves the row back to draft and clears `rejectReason`, a
-/// reviewer's keeps the status. `pinnedRank` is out of reach of the interface
-/// (the app never sends it), so its 403 is not modelled.
+/// reviewer's keeps the status, and a creator's body carrying `pinnedRank` is
+/// 403 `permission_denied` (R81.6). Files: `POST /v1/files` replays the stored
+/// ticket for a known idempotency key; the store answers 403 once a ticket is
+/// older than [presignTtl] (or the next of [storeStatuses]); `complete` is 422
+/// `not_ready` until the object is in the store. [requests] logs the wire body
+/// and `Idempotency-Key` of every write.
 class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
   FakeStaffViewpointsRepository({
     this.myRole = const MyStaffRole(
@@ -84,6 +88,25 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
   int _seq = 0;
   final Map<String, String> _byClient = {};
   final Map<String, ({ApiException error, bool afterCommit})> _failNext = {};
+
+  /// Every write as the HTTP adapter would send it.
+  final List<({String call, Map<String, Object?>? body, String? key})>
+  requests = [];
+
+  /// Idempotency keys of `POST /v1/files`, in call order.
+  final List<String> fileKeys = [];
+
+  /// File ids of every store POST that answered 2xx, in call order.
+  final List<String> storePosts = [];
+
+  /// The next store answers, before the expiry check.
+  final List<int> storeStatuses = [];
+  Duration presignTtl = const Duration(seconds: 600);
+  final Map<String, ({String fileId, DateTime issuedAt})> _tickets = {};
+  final Set<String> _inStore = {};
+
+  /// Files whose processing fails (`complete` answers `failed`).
+  final Set<String> failingFiles = {};
 
   /// The next call of [op] (the method name, e.g. `create`) throws [e]; with
   /// [afterCommit] the effect is applied first (a lost response).
@@ -355,6 +378,11 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     required String clientId,
   }) async {
     _begin('create', 'POST /v1/staff/spots/$spotId/viewpoints');
+    requests.add((
+      call: 'POST /v1/staff/spots/$spotId/viewpoints',
+      body: createViewpointBody(fields, photos, clientId: clientId),
+      key: clientId,
+    ));
     final key = '$uid/$clientId';
     final existing = _byClient[key];
     if (existing != null) return _end('create', _view(_row(existing)));
@@ -398,9 +426,17 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     required int version,
   }) async {
     _begin('update', 'PATCH /v1/staff/viewpoints/$id');
-    final r = _row(id);
-    if (version != r.version) throw const ApiException(409, 'conflict');
     final body = updateViewpointBody(fields, photos, version: version);
+    requests.add((
+      call: 'PATCH /v1/staff/viewpoints/$id',
+      body: body,
+      key: null,
+    ));
+    final r = _row(id);
+    if (body.containsKey('pinnedRank') && !_isAdmin) {
+      throw const ApiException(403, 'permission_denied');
+    }
+    if (version != r.version) throw const ApiException(409, 'conflict');
     final next = _copy(_patch(r, body), photos: _photos(photos));
     rows[id] = next;
     return _end('update', _view(next));
@@ -476,12 +512,22 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
     required String idempotencyKey,
   }) async {
     _begin('createPhotoFile', 'POST /v1/files');
+    fileKeys.add(idempotencyKey);
+    requests.add((
+      call: 'POST /v1/files',
+      body: {'size': sizeBytes},
+      key: idempotencyKey,
+    ));
+    final t = _tickets[idempotencyKey] ??= (
+      fileId: 'file_$idempotencyKey',
+      issuedAt: _now(),
+    );
     return _end(
       'createPhotoFile',
       FileTicket(
-        fileId: 'file_$idempotencyKey',
+        fileId: t.fileId,
         url: Uri.parse('https://store.fake/up'),
-        fields: const {'key': 'k'},
+        fields: {'key': t.fileId},
       ),
     );
   }
@@ -489,13 +535,33 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
   @override
   Future<int> postToStore(FileTicket ticket, File jpeg) async {
     _begin('postToStore', 'POST ${ticket.url}');
-    return _end('postToStore', 204);
+    await jpeg.length();
+    final issued = _tickets.values
+        .where((t) => t.fileId == ticket.fileId)
+        .firstOrNull
+        ?.issuedAt;
+    final status = storeStatuses.isNotEmpty
+        ? storeStatuses.removeAt(0)
+        : issued == null || _now().difference(issued) > presignTtl
+        ? 403
+        : 204;
+    if (status ~/ 100 == 2) {
+      _inStore.add(ticket.fileId);
+      storePosts.add(ticket.fileId);
+    }
+    return _end('postToStore', status);
   }
 
   @override
   Future<FileState> completeFile(String fileId) async {
     _begin('completeFile', 'POST /v1/files/$fileId/complete');
+    if (!_inStore.contains(fileId)) {
+      throw const ApiException(422, 'not_ready');
+    }
     filesCompleted.add(fileId);
+    if (failingFiles.contains(fileId)) {
+      return _end('completeFile', FileState.failed);
+    }
     final ready = readyAfter;
     return _end(
       'completeFile',
