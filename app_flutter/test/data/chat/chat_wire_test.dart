@@ -91,6 +91,97 @@ void main() {
     expect(t.kind, ChatKind.inquiry);
   });
 
+  test('a group chat: title, memberCount, contactLocked, no customer', () {
+    final t = chatThreadFromJson({
+      ...serverChat(),
+      'id': 'group_01',
+      'kind': 'group',
+      'customerId': null,
+      'bookingId': null,
+      'title': 'Ekip cưới',
+      'memberCount': 4,
+      'contactLocked': true,
+    });
+    expect(t.kind, ChatKind.group);
+    expect(t.customerId, '');
+    expect(t.title, 'Ekip cưới');
+    expect(t.memberCount, 4);
+    expect(t.contactLocked, isTrue);
+    expect(chatThreadFromJson(serverChat()).title, isNull);
+    expect(chatThreadFromJson(serverChat()).contactLocked, isNull);
+  });
+
+  test('a 1-1 chat without a customer is still malformed', () {
+    expect(
+      () => chatThreadFromJson({...serverChat(), 'customerId': null}),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
+  test('ChatMember: role, side, joinedAt, removedAt', () {
+    final m = chatMemberFromJson({
+      'userId': 'u1',
+      'displayName': 'Lan',
+      'avatarUrl': null,
+      'role': 'owner',
+      'side': 'studio',
+      'joinedAt': t0.toIso8601String(),
+      'removedAt': t1.toIso8601String(),
+    });
+    expect(m.userId, 'u1');
+    expect(m.displayName, 'Lan');
+    expect(m.avatarUrl, isNull);
+    expect(m.role, ChatMemberRole.owner);
+    expect(m.side, ChatMemberSide.studio);
+    expect(m.joinedAt, t0);
+    expect(m.removedAt, t1);
+    expect(m.isFormer, isTrue);
+    final c = chatMemberFromJson({
+      'userId': 'u2',
+      'displayName': 'Khách',
+      'avatarUrl': 'https://cdn.test/a.jpg',
+      'role': 'member',
+      'side': 'customer',
+      'joinedAt': t0.toIso8601String(),
+    });
+    expect(c.role, ChatMemberRole.member);
+    expect(c.side, ChatMemberSide.customer);
+    expect(c.avatarUrl, 'https://cdn.test/a.jpg');
+    expect(c.isFormer, isFalse);
+    expect(
+      () => chatMemberFromJson({'userId': 'u3'}),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
+  test('group system kinds are kept as payload kinds', () {
+    for (final kind in [
+      'group_created',
+      'member_joined',
+      'member_left',
+      'member_removed',
+      'group_renamed',
+      'group_closed',
+    ]) {
+      final m = chatMessageFromJson({
+        'id': 'm',
+        'senderId': null,
+        'type': 'system',
+        'system': {'kind': kind, 'name': 'Lan', 'userId': 'u1'},
+        'createdAt': t0.toIso8601String(),
+      });
+      expect(m.system!.kind, kind);
+      expect(m.system!.name, 'Lan');
+      expect(m.system!.userId, 'u1');
+      expect(m.system!.isGroupEvent, isTrue, reason: kind);
+    }
+    expect(const SystemPayload(kind: 'booking_status').isGroupEvent, isFalse);
+  });
+
+  test('contact_leak maps to ChatErrorCode.contactLeak', () {
+    expect(chatErrorCodeOf('contact_leak'), ChatErrorCode.contactLeak);
+  });
+
   test('ChatMessage: text, image with url, location, system', () {
     final text = chatMessageFromJson({
       'id': 'm1',

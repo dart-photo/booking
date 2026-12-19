@@ -153,6 +153,8 @@ abstract final class ApiPaths {
   static String chatMessages(String id) => '${chat(id)}/messages';
   static String chatPins(String id) => '${chat(id)}/pins';
   static String chatRead(String id) => '${chat(id)}/read';
+  static String chatMembers(String id) => '${chat(id)}/members';
+  static String chatLeave(String id) => '${chat(id)}/leave';
   static const notifications = '/v1/notifications';
   static const unreadNotificationCount = '/v1/notifications/unread-count';
   static const notificationsRead = '/v1/notifications/read';
@@ -543,6 +545,8 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/chats/{chatId}/messages'),
   ('GET', '/v1/chats/{chatId}/pins'),
   ('PUT', '/v1/chats/{chatId}/read'),
+  ('GET', '/v1/chats/{chatId}/members'),
+  ('POST', '/v1/chats/{chatId}/leave'),
   ('POST', '/v1/bookings/{bookingId}/reschedule-proposals'),
   ('POST', '/v1/chats/{chatId}/messages/{messageId}/answer'),
   ('GET', '/v1/notifications'),

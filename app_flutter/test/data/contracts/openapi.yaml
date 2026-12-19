@@ -8,7 +8,8 @@ info:
     vertical slice: profile, private customer contact, photographer contact channels/numbers
     and get_contact_link. Conventions (README §2): camelCase JSON, ISO-8601 UTC instants,
     integer VND, string enum codes, opaque ids. Every error uses the Error schema; clients
-    branch on `code`, never on `message`. Phone numbers appear only in owner-only operations.
+    branch on `code`, never on `message`. Every operation may answer `429` with `code: 'resource_exhausted'`
+    (per-IP or per-user throttle; header `retry-after`). Phone numbers appear only in owner-only operations.
     The server builds its routes and validators from this file.
 servers:
   - url: http://localhost:8787
@@ -351,6 +352,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/badges:
     get:
       operationId: listBadges
@@ -1280,9 +1283,21 @@ paths:
     get:
       operationId: listChats
       summary: The caller's chats with a message, newest first, with the caller's unread count (event groups left out)
+      description: |
+        Studio group chats (`kind: group`) are left out unless `includeGroups=true`, so an old app build never sees them (be#137 D10).
+        A group item carries `title` and `memberCount`; `contactLocked` is null in a list (read it with `getChat`).
       parameters:
         - $ref: "#/components/parameters/PageAfter"
         - $ref: "#/components/parameters/PageLimit"
+        - name: includeGroups
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+            default: "false"
       responses:
         "200":
           description: One page
@@ -1294,6 +1309,55 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/chats/groups:
+    post:
+      operationId: createGroupChat
+      summary: A studio owner starts a group chat with studio members and at most one customer of the studio
+      description: |
+        Takes `Idempotency-Key`. Only a studio owner (provider type `studio`) may call it and only while group chats are
+        enabled, else `permission_denied` / `not_eligible`. The group is owned by the studio; the owner is a member and `memberIds`
+        are the others (1-19, unique, the owner excluded). An invitee is an active member of the studio, or a customer of the studio
+        (a non-draft booking, or an inquiry or booking chat with a message); at most one customer per group and 20 members in
+        all (`limit_exceeded`, 429). An invitee who is ineligible, or who has a block with the owner or a member, is refused with the
+        same `not_eligible` (403) and no `details`. `title` (1-60 characters after trimming) is checked for contact data (`contact_leak` 422,
+        field `title`). Writes a `group_created` system line.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGroupChatRequest"
+      responses:
+        "201":
+          description: The new group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: limit_exceeded (over 20 members or over 1 customer)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/chats/inquiries:
     post:
       operationId: openInquiry
@@ -1325,6 +1389,10 @@ paths:
     get:
       operationId: getChat
       summary: One chat the caller is a member of
+      description: |
+        A group chat answers only its current members (a stranger, a removed member and an unknown id all get the same 403).
+        For a group, `contactLocked` is true while its customer (at most one) has no booking with the studio whose contact is
+        unlocked; it is computed on every read and is null for any other chat.
       parameters:
         - name: chatId
           in: path
@@ -1347,10 +1415,224 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateGroupChat
+      summary: Rename a studio group chat (its owner only)
+      description: |
+        `title` is 1-60 characters after trimming and is always checked for contact data (`contact_leak` 422, field `title`),
+        locked or not, because a customer added later reads it. A closed group or a non-group chat is `not_eligible` (403);
+        a member who is not the owner is `permission_denied`. Writes a `group_renamed` system line.
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGroupChatRequest"
+      responses:
+        "200":
+          description: The chat after the rename
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/chats/{chatId}/close:
+    post:
+      operationId: closeGroupChat
+      summary: The owner closes a group chat; it stays readable but nobody can send, and it is final
+      description: Sets `readOnlyAt`; a closed group cannot be reopened, renamed or changed (`not_eligible`). Writes a `group_closed` system line.
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      responses:
+        "200":
+          description: The closed group
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/chats/{chatId}/leave:
+    post:
+      operationId: leaveGroupChat
+      summary: A member other than the owner leaves a group chat
+      description: The owner cannot leave (`not_eligible`; close the group instead). Access ends at once and a `member_left` system line is written.
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      responses:
+        "204":
+          description: Left
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/chats/{chatId}/members:
+    get:
+      operationId: listChatMembers
+      summary: The members of a group chat (names and avatars only), for a current member
+      description: |
+        A customer member reads only the studio side and themselves, never another customer (a group holds at most one).
+        `includeFormer=true` also lists members who left or were removed (with `removedAt`), so old messages keep their sender names.
+        A stranger, a removed member and an unknown id get the same 403. A chat that is not a group is `not_eligible`.
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+        - name: includeFormer
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+            default: "false"
+      responses:
+        "200":
+          description: The members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMemberList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    post:
+      operationId: addGroupChatMembers
+      summary: The owner adds members to a group chat
+      description: |
+        Same invitee rules as `createGroupChat` (studio member or customer of the studio, at most one customer, 20 members
+        in all, a block never disclosed). `memberIds` is 1-19 unique ids; an id already in the group is ignored. A member added
+        reads only what is sent from then on. Writes a `member_joined` system line per new member.
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddGroupChatMembersRequest"
+      responses:
+        "200":
+          description: The current members
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMemberList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "429":
+          description: limit_exceeded (over 20 members or over 1 customer)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/chats/{chatId}/members/{userId}:
+    delete:
+      operationId: removeGroupChatMember
+      summary: The owner removes a member from a group chat
+      description: The member loses read access at once and a `member_removed` system line is written. The owner cannot be removed (`invalid_argument`).
+      parameters:
+        - name: chatId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,160}$
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "204":
+          description: Removed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/chats/{chatId}/messages:
     get:
       operationId: listChatMessages
       summary: Messages newest first; `after` pages back, `since` returns only newer ones (oldest of them first)
+      description: A group member reads only the messages sent at or after the time they joined (a member added again starts over).
       parameters:
         - name: chatId
           in: path
@@ -1384,6 +1666,10 @@ paths:
     post:
       operationId: sendMessage
       summary: Send a text, image or location message; `clientId` makes a retry return the same message
+      description: |
+        In a contact-locked group chat (see `getChat`) a text that carries a phone number, e-mail, link or social account is
+        refused with `contact_leak` (422) for every sender, the studio side included, and nothing is stored. A closed group is
+        `not_eligible` (403).
       parameters:
         - name: chatId
           in: path
@@ -1414,6 +1700,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `body`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/chats/{chatId}/messages/{messageId}/answer:
     post:
       operationId: answerReschedule
@@ -2385,6 +2677,7 @@ paths:
     patch:
       operationId: updateEvent
       summary: Edits a published event (host or staff manager)
+      description: Changing the price to > 0 follows the same rule as `publishEvent` (`not_eligible`).
       parameters:
         - name: eventId
           in: path
@@ -2683,6 +2976,8 @@ paths:
     post:
       operationId: publishEvent
       summary: Publishes a draft (or asks the venue spot's manager first)
+      description: |
+        A priced event whose photographer host does not accept orders (identity not verified, not onboarded or suspended) is `not_eligible` (be#15); an organizer host that cannot sell is `business_required`.
       parameters:
         - name: eventId
           in: path
@@ -2745,7 +3040,7 @@ paths:
       operationId: registerEvent
       summary: Takes 1 to 4 tickets; a free ticket is paid at once, a paid one is held 10 minutes while the customer pays
       description: |
-        Takes `Idempotency-Key`: a retry returns the first answer. A second registration of the same customer returns their live ticket. The last seat goes to one caller; the others are `sold_out`. More than 4 tickets is `limit_exceeded`; after the deadline `deadline_passed`; a blocked pair `blocked`.
+        Takes `Idempotency-Key`: a retry returns the first answer. A second registration of the same customer returns their live ticket. The last seat goes to one caller; the others are `sold_out`. More than 4 tickets is `limit_exceeded`; after the deadline `deadline_passed`; a blocked pair `blocked`. A paid ticket of a photographer host who no longer accepts orders is `not_eligible`.
       parameters:
         - name: eventId
           in: path
@@ -3394,7 +3689,7 @@ paths:
       operationId: createInstantRequest
       summary: "S13.01 to S13.02: a request in choosing with up to 5 candidates"
       description: |
-        Takes `Idempotency-Key`. Refuses `not_eligible`, `phone_required`, `outside_service_area`, and `conflict` while another request is active.
+        Takes `Idempotency-Key`. Refuses `not_eligible`, `phone_required`, `outside_service_area`, `conflict` while another request is active, and `rate_limited` (429) past 5 creates in an hour or 20 in 24 hours (be#14).
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -3422,6 +3717,12 @@ paths:
           $ref: "#/components/responses/Conflict"
         "422":
           description: normalisation_required (be#67) when the free orders are used up and the data is not standardised
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: rate_limited (5 creates per hour, 20 per 24 hours)
           content:
             application/json:
               schema:
@@ -11559,6 +11860,75 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/studio/chat-candidates:
+    get:
+      operationId: listStudioChatCandidates
+      summary: People the studio can start a chat or add to a group with, by name (studio owner)
+      description: |
+        `side=studio` lists the studio's active members, `side=customer` its customers (never another studio's, never a pair
+        with a block). `q` matches the display name as a literal substring (at most 60 characters). Names and avatars only,
+        never a phone number or e-mail.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 60
+        - name: side
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - customer
+              - studio
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: The candidates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatCandidateList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/studio/chats:
+    post:
+      operationId: openStudioChat
+      summary: The studio opens (or finds) its 1-1 chat with one of its customers (studio owner)
+      description: |
+        `customerId` must be a customer of the studio (a non-draft booking, or an inquiry or booking chat with a message), else
+        `not_eligible` (403); a customer with a block either way answers the same `not_eligible`. Returns the existing chat; when none
+        exists yet it creates an inquiry started by the studio (the studio may then send 3 messages until the customer answers).
+        It never unlocks contact and never reopens a closed, read-only or blocked chat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenStudioChatRequest"
+      responses:
+        "200":
+          description: The chat id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenStudioChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/studio/earnings:
     get:
       operationId: getStudioEarnings
@@ -12367,7 +12737,7 @@ components:
     firebaseIdToken:
       type: http
       scheme: bearer
-      bearerFormat: Firebase ID token (Auth emulator tokens when AUTH_MODE=firebase-emulator)
+      bearerFormat: Firebase ID token (Auth emulator tokens when AUTH_MODE=firebase-emulator and ALLOW_UNSIGNED_TOKENS=true, development/test only)
   parameters:
     UserId:
       name: userId
@@ -12423,6 +12793,12 @@ components:
             $ref: "#/components/schemas/Error"
     Unauthenticated:
       description: unauthenticated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: resource_exhausted (per-IP or per-user throttle; header retry-after)
       content:
         application/json:
           schema:
@@ -12527,6 +12903,21 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccountBlocker"
+    AddGroupChatMembersRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - memberIds
+      properties:
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 19
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
     AddPartnerLineRequest:
       type: object
       additionalProperties: false
@@ -13301,12 +13692,14 @@ components:
         - exhibited
     AwardStatus:
       type: string
+      description: "`withdrawn` (be#29) is seen only by staff: the owner deleted a reviewed award; its proof is kept until the purge."
       enum:
         - pending
         - needs_info
         - approved
         - rejected
         - revoked
+        - withdrawn
     BadgeCatalog:
       type: object
       additionalProperties: false
@@ -13462,15 +13855,13 @@ components:
     BlockIndex:
       type: object
       additionalProperties: false
+      description: |
+        The users the caller blocked. Who blocked the caller is never sent (be#13); the server hides that
+        content itself and refuses contact with `blocked` / `not_found`.
       required:
         - blockedIds
-        - blockedByIds
       properties:
         blockedIds:
-          type: array
-          items:
-            $ref: "#/components/schemas/Id"
-        blockedByIds:
           type: array
           items:
             $ref: "#/components/schemas/Id"
@@ -14325,7 +14716,8 @@ components:
         inApp:
           type: boolean
     Chat:
-      description: A chat thread (the app's ChatThread). Never carries members' phone numbers.
+      description: |
+        A chat thread (the app's ChatThread). Never carries members' phone numbers. A `group` is owned by a studio (`photographerId`), has no customer (`customerId` null) and carries `title`, `memberCount` and (from `getChat`) `contactLocked`; all three are null for other kinds.
       type: object
       additionalProperties: false
       required:
@@ -14348,6 +14740,9 @@ components:
         - rescheduleUsed
         - createdAt
         - updatedAt
+        - title
+        - memberCount
+        - contactLocked
       properties:
         id:
           type: string
@@ -14357,6 +14752,7 @@ components:
         customerId:
           type: string
           maxLength: 128
+          nullable: true
         photographerId:
           type: string
           maxLength: 128
@@ -14416,6 +14812,57 @@ components:
         updatedAt:
           type: string
           format: date-time
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+          nullable: true
+          description: The group title; null for other kinds
+        memberCount:
+          type: integer
+          minimum: 1
+          maximum: 20
+          nullable: true
+          description: Current members of a group; null for other kinds
+        contactLocked:
+          type: boolean
+          nullable: true
+          description: "Group only, from getChat: true while the group customer has no booking with unlocked contact; null for other kinds and in listChats"
+    ChatCandidate:
+      description: A person the studio can chat with. Name and avatar only, never a phone, e-mail or external channel.
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - displayName
+        - avatarUrl
+        - side
+      properties:
+        userId:
+          type: string
+          maxLength: 128
+        displayName:
+          type: string
+          maxLength: 160
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        side:
+          type: string
+          enum:
+            - studio
+            - customer
+    ChatCandidateList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatCandidate"
     ChatImage:
       type: object
       additionalProperties: false
@@ -14438,6 +14885,7 @@ components:
         - booking
         - collab
         - event_group
+        - group
     ChatListItem:
       type: object
       additionalProperties: false
@@ -14464,6 +14912,57 @@ components:
         next:
           type: string
           nullable: true
+    ChatMember:
+      description: A group member as others see them. Never a phone, e-mail or external channel.
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - displayName
+        - avatarUrl
+        - role
+        - side
+        - joinedAt
+        - removedAt
+      properties:
+        userId:
+          type: string
+          maxLength: 128
+        displayName:
+          type: string
+          maxLength: 160
+        avatarUrl:
+          type: string
+          maxLength: 4096
+          nullable: true
+        role:
+          type: string
+          enum:
+            - owner
+            - member
+        side:
+          type: string
+          enum:
+            - studio
+            - customer
+        joinedAt:
+          type: string
+          format: date-time
+        removedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set for a member who left or was removed (only with includeFormer)
+    ChatMemberList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMember"
     ChatMessage:
       type: object
       additionalProperties: false
@@ -15412,6 +15911,7 @@ components:
           $ref: "#/components/schemas/ImagePurpose"
         contentType:
           type: string
+          maxLength: 100
         size:
           type: integer
           minimum: 1
@@ -15435,6 +15935,28 @@ components:
               type: object
               additionalProperties:
                 type: string
+    CreateGroupChatRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - memberIds
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Trimmed; never contact data (contact_leak)
+        memberIds:
+          type: array
+          minItems: 1
+          maxItems: 19
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+          description: Studio members and at most one customer of the studio; the owner is implicit
     CreateInstantRequest:
       type: object
       additionalProperties: false
@@ -16381,6 +16903,7 @@ components:
           type: string
           format: uri
           maxLength: 2048
+          description: The sign-in provider photo (Firebase Auth photoURL); any other host is ignored (be#20).
     EntryDayView:
       type: object
       additionalProperties: false
@@ -16548,7 +17071,11 @@ components:
         - fake_payments_disabled
         - outside_spot
         - account_suspended
+        - account_deletion_pending
         - normalisation_required
+        - upload_suspended
+        - orders_paused
+        - resource_exhausted
         - internal
     EventAnnouncementRequest:
       type: object
@@ -17393,6 +17920,7 @@ components:
       properties:
         ids:
           type: array
+          maxItems: 1000
           items:
             $ref: "#/components/schemas/Id"
     FollowingPage:
@@ -17543,6 +18071,7 @@ components:
       properties:
         kind:
           type: string
+          pattern: ^[a-z_]{1,40}$
         entityId:
           $ref: "#/components/schemas/Id"
         fileId:
@@ -20160,6 +20689,25 @@ components:
         next:
           type: string
           nullable: true
+    OpenStudioChatRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - customerId
+      properties:
+        customerId:
+          type: string
+          minLength: 1
+          maxLength: 128
+    OpenStudioChatResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+      properties:
+        chatId:
+          type: string
+          maxLength: 160
     Organizer:
       type: object
       additionalProperties: false
@@ -23195,6 +23743,7 @@ components:
       properties:
         ids:
           type: array
+          maxItems: 1000
           items:
             $ref: "#/components/schemas/Id"
     ReportCollabPaidRequest:
@@ -23731,6 +24280,8 @@ components:
           maxItems: 8
           items:
             type: string
+            minLength: 1
+            maxLength: 60
     SavePhotographerSkillsRequest:
       type: object
       additionalProperties: true
@@ -28920,7 +29471,7 @@ components:
           type: string
           maxLength: 500
         chatId:
-          type: string
+          $ref: "#/components/schemas/Id"
         blockUser:
           type: boolean
     SubmitReportResponse:
@@ -29156,6 +29707,11 @@ components:
             - booking_status
             - reschedule_proposal
             - member_joined
+            - group_created
+            - member_left
+            - member_removed
+            - group_renamed
+            - group_closed
         userId:
           type: string
           maxLength: 128
@@ -29757,6 +30313,17 @@ components:
           nullable: true
         refundCutoffHours:
           type: integer
+    UpdateGroupChatRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Trimmed; never contact data (contact_leak)
     UpdateInstantJobRequest:
       type: object
       additionalProperties: false

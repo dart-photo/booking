@@ -457,4 +457,28 @@ class FakeChatRepository implements ChatRepository {
     _notifyMessages(chatId);
     _notifyThread(chatId);
   }
+
+  /// Members per group chat id, seeded by tests.
+  final Map<String, List<ChatMember>> groupMembers = {};
+
+  /// Chat ids passed to [leaveGroup], in order.
+  final List<String> leftGroups = [];
+
+  @override
+  Future<List<ChatMember>> members(
+    String chatId, {
+    bool includeFormer = true,
+  }) async {
+    _checkPreconditions();
+    return [
+      for (final m in groupMembers[chatId] ?? const <ChatMember>[])
+        if (includeFormer || !m.isFormer) m,
+    ];
+  }
+
+  @override
+  Future<void> leaveGroup(String chatId) async {
+    _checkPreconditions();
+    leftGroups.add(chatId);
+  }
 }
