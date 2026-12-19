@@ -1,9 +1,11 @@
 // lib/data/map/maplibre_map_engine.dart
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
-import 'package:photobooking/data/checkins/checkin_repository.dart';
+import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 
 /// [MapEngine] on `maplibre_gl` with OpenFreeMap vector tiles (owner,
@@ -14,12 +16,22 @@ import 'package:photobooking/data/map/map_engine.dart';
 class MapLibreMapEngine implements MapEngine {
   const MapLibreMapEngine({
     this.styleUrl = openFreeMapStyle,
+    this.demTileUrl = MapConfig.defaultDemTileUrl,
     this.styleTimeout = const Duration(seconds: 12),
   });
 
-  static const openFreeMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
+  static const openFreeMapStyle = MapConfig.defaultStyleUrl;
+
+  /// Builds the engine from build-time [MapConfig].
+  MapLibreMapEngine.fromConfig(MapConfig config)
+    : styleUrl = config.styleUrl,
+      demTileUrl = config.demTileUrl,
+      styleTimeout = const Duration(seconds: 12);
 
   final String styleUrl;
+
+  /// Terrarium DEM tile template for the scene map's hillshade.
+  final String demTileUrl;
 
   /// A style that has not loaded by then counts as a tile failure.
   final Duration styleTimeout;
@@ -58,6 +70,28 @@ class MapLibreMapEngine implements MapEngine {
     path: path,
     lineColor: lineColor,
     markers: markers,
+  );
+
+  @override
+  Widget scene({
+    required MapScene scene,
+    required GeoBounds initial,
+    bool interactive = true,
+    MapEngineController? controller,
+    ValueChanged<MapTap>? onTap,
+    ValueChanged<MapViewport>? onCameraIdle,
+    VoidCallback? onMapError,
+  }) => _MapLibreScene(
+    styleUrl: styleUrl,
+    demTileUrl: demTileUrl,
+    styleTimeout: styleTimeout,
+    scene: scene,
+    initial: initial,
+    interactive: interactive,
+    controller: controller,
+    onTap: onTap,
+    onCameraIdle: onCameraIdle,
+    onMapError: onMapError,
   );
 }
 
@@ -116,6 +150,7 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
     _failed = true;
     widget.onMapError?.call();
   }
+
   List<Offset?> _marks = const [];
 
   @override
@@ -232,9 +267,7 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
     ]);
     if (!mounted || !identical(markers, widget.markers)) return;
     setState(() {
-      _marks = [
-        for (final p in points) Offset(p.x.toDouble(), p.y.toDouble()),
-      ];
+      _marks = [for (final p in points) Offset(p.x.toDouble(), p.y.toDouble())];
     });
   }
 
@@ -448,9 +481,7 @@ class _MapLibreRouteState extends State<_MapLibreRoute> {
     ]);
     if (!mounted || !identical(markers, widget.markers)) return;
     setState(() {
-      _marks = [
-        for (final p in points) Offset(p.x.toDouble(), p.y.toDouble()),
-      ];
+      _marks = [for (final p in points) Offset(p.x.toDouble(), p.y.toDouble())];
     });
   }
 
@@ -489,6 +520,539 @@ class _MapLibreRouteState extends State<_MapLibreRoute> {
                 ),
               ),
       ],
+    );
+  }
+}
+
+/// The viewpoints scene map (S29.07+): hillshade, areas, lines, circles and
+/// pins (optionally clustered, optionally extruded when tilted) drawn from a
+/// [MapScene] through GeoJSON sources that are refreshed on every change.
+class _MapLibreScene extends StatefulWidget {
+  const _MapLibreScene({
+    required this.styleUrl,
+    required this.demTileUrl,
+    required this.styleTimeout,
+    required this.scene,
+    required this.initial,
+    required this.interactive,
+    required this.controller,
+    required this.onTap,
+    required this.onCameraIdle,
+    required this.onMapError,
+  });
+
+  final String styleUrl;
+  final String demTileUrl;
+  final Duration styleTimeout;
+  final MapScene scene;
+  final GeoBounds initial;
+  final bool interactive;
+  final MapEngineController? controller;
+  final ValueChanged<MapTap>? onTap;
+  final ValueChanged<MapViewport>? onCameraIdle;
+  final VoidCallback? onMapError;
+
+  @override
+  State<_MapLibreScene> createState() => _MapLibreSceneState();
+}
+
+class _MapLibreSceneState extends State<_MapLibreScene> {
+  static const _dem = 'dem';
+  static const _hillshade = 'vp-hillshade';
+  static const _areas = 'vp-areas';
+  static const _lines = 'vp-lines';
+  static const _circles = 'vp-circles';
+  static const _pins = 'vp-pins';
+  static const _extrude = 'vp-extrude';
+  static const _tappable = ['vp-cluster', 'vp-pin', 'vp-pin-label'];
+  static const _pinLayers = [
+    'vp-pin-label',
+    'vp-pin',
+    'vp-cluster-count',
+    'vp-cluster',
+  ];
+  static const _font = ['Noto Sans Regular'];
+
+  MapLibreMapController? _map;
+  var _ready = false;
+  var _failed = false;
+  late bool _clustered = widget.scene.clusterPins;
+  late bool _tilted = widget.scene.tilted;
+  Timer? _styleTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _styleTimer = Timer(widget.styleTimeout, _fail);
+  }
+
+  @override
+  void dispose() {
+    _styleTimer?.cancel();
+    super.dispose();
+  }
+
+  void _fail() {
+    if (_ready || _failed || !mounted) return;
+    _failed = true;
+    widget.onMapError?.call();
+  }
+
+  static String _hex(Color c) =>
+      '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
+
+  static List<double> _pt(MapPoint p) => [p.lng, p.lat];
+
+  static Map<String, dynamic> _collection(List<Map<String, dynamic>> f) => {
+    'type': 'FeatureCollection',
+    'features': f,
+  };
+
+  static Map<String, dynamic> _feature(
+    Map<String, dynamic> geometry,
+    Map<String, dynamic> properties,
+  ) => {'type': 'Feature', 'geometry': geometry, 'properties': properties};
+
+  static Map<String, dynamic> _polygon(List<MapPoint> ring) => {
+    'type': 'Polygon',
+    'coordinates': [
+      [for (final p in ring) _pt(p), if (ring.isNotEmpty) _pt(ring.first)],
+    ],
+  };
+
+  static Map<String, dynamic> _areasJson(MapScene s) => _collection([
+    for (final a in s.areas)
+      _feature(_polygon(a.ring), {'id': a.id, 'color': _hex(a.color)}),
+  ]);
+
+  static Map<String, dynamic> _linesJson(MapScene s) => _collection([
+    for (final l in s.lines)
+      _feature(
+        {
+          'type': 'LineString',
+          'coordinates': [for (final p in l.points) _pt(p)],
+        },
+        {'id': l.id, 'color': _hex(l.color), 'dashed': l.dashed},
+      ),
+  ]);
+
+  /// A circle of [radiusM] metres as a 64-gon.
+  static List<MapPoint> _circleRing(MapPoint c, double radiusM) {
+    final dLat = radiusM / GeoBounds.metersPerDegree;
+    final cos = math.max(math.cos(c.lat * math.pi / 180), 0.01);
+    return [
+      for (var i = 0; i < 64; i++)
+        MapPoint(
+          lat: c.lat + dLat * math.sin(2 * math.pi * i / 64),
+          lng: c.lng + dLat / cos * math.cos(2 * math.pi * i / 64),
+        ),
+    ];
+  }
+
+  static List<MapPoint> _square(MapPoint c, double halfM) {
+    final d = halfM / GeoBounds.metersPerDegree;
+    final dLng = d / math.max(math.cos(c.lat * math.pi / 180), 0.01);
+    return [
+      MapPoint(lat: c.lat - d, lng: c.lng - dLng),
+      MapPoint(lat: c.lat - d, lng: c.lng + dLng),
+      MapPoint(lat: c.lat + d, lng: c.lng + dLng),
+      MapPoint(lat: c.lat + d, lng: c.lng - dLng),
+    ];
+  }
+
+  static Map<String, dynamic> _circlesJson(MapScene s) => _collection([
+    for (final c in s.circles)
+      _feature(_polygon(_circleRing(c.center, c.radiusM)), {
+        'color': _hex(c.color),
+      }),
+  ]);
+
+  static Map<String, dynamic> _pinsJson(MapScene s) => _collection([
+    for (final p in s.pins)
+      _feature(
+        {'type': 'Point', 'coordinates': _pt(p.at)},
+        {
+          'id': p.id,
+          'label': p.label,
+          'color': _hex(p.color),
+          'style': p.style.name,
+        },
+      ),
+  ]);
+
+  /// A 6 m square around each pin that has an [ScenePin.extrudeM].
+  static Map<String, dynamic> _extrudeJson(MapScene s) => _collection([
+    for (final p in s.pins)
+      if (p.extrudeM != null)
+        _feature(_polygon(_square(p.at, 3)), {
+          'h': p.extrudeM,
+          'color': _hex(p.color),
+        }),
+  ]);
+
+  Future<void> _onStyleLoaded() async {
+    final map = _map;
+    if (map == null || _failed || _ready) return;
+    _styleTimer?.cancel();
+    final scene = widget.scene;
+    try {
+      await map.addSource(
+        _dem,
+        RasterDemSourceProperties(
+          tiles: [widget.demTileUrl],
+          encoding: 'terrarium',
+          tileSize: 256,
+        ),
+      );
+      await map.addHillshadeLayer(
+        _dem,
+        _hillshade,
+        HillshadeLayerProperties(
+          hillshadeExaggeration: 0.5,
+          visibility: scene.hillshade ? 'visible' : 'none',
+        ),
+      );
+      await map.addGeoJsonSource(_areas, _areasJson(scene));
+      await map.addFillLayer(
+        _areas,
+        'vp-areas-fill',
+        const FillLayerProperties(
+          fillColor: ['get', 'color'],
+          fillOpacity: 0.18,
+        ),
+        enableInteraction: false,
+      );
+      await map.addLineLayer(
+        _areas,
+        'vp-areas-line',
+        const LineLayerProperties(lineColor: ['get', 'color'], lineWidth: 2),
+        enableInteraction: false,
+      );
+      await map.addGeoJsonSource(_circles, _circlesJson(scene));
+      await map.addFillLayer(
+        _circles,
+        'vp-circles-fill',
+        const FillLayerProperties(
+          fillColor: ['get', 'color'],
+          fillOpacity: 0.15,
+        ),
+        enableInteraction: false,
+      );
+      await map.addGeoJsonSource(_lines, _linesJson(scene));
+      await map.addLineLayer(
+        _lines,
+        'vp-lines-solid',
+        const LineLayerProperties(
+          lineColor: ['get', 'color'],
+          lineWidth: 3,
+          lineCap: 'round',
+        ),
+        filter: [
+          '!',
+          ['get', 'dashed'],
+        ],
+        enableInteraction: false,
+      );
+      await map.addLineLayer(
+        _lines,
+        'vp-lines-dashed',
+        const LineLayerProperties(
+          lineColor: ['get', 'color'],
+          lineWidth: 3,
+          lineDasharray: [2, 2],
+        ),
+        filter: ['get', 'dashed'],
+        enableInteraction: false,
+      );
+      await map.addGeoJsonSource(_extrude, _extrudeJson(scene));
+      await map.addFillExtrusionLayer(
+        _extrude,
+        'vp-extrude',
+        FillExtrusionLayerProperties(
+          fillExtrusionHeight: ['get', 'h'],
+          fillExtrusionColor: ['get', 'color'],
+          fillExtrusionOpacity: 0.85,
+          visibility: scene.tilted ? 'visible' : 'none',
+        ),
+        enableInteraction: false,
+      );
+      await _addPins(scene);
+    } catch (_) {
+      _fail();
+      return;
+    }
+    _ready = true;
+    await _fit(widget.initial, const EdgeInsets.all(48));
+    if (scene.tilted) await _tilt(true);
+    await _idle();
+  }
+
+  Future<void> _addPins(MapScene scene) async {
+    final map = _map!;
+    await map.addSource(
+      _pins,
+      GeojsonSourceProperties(
+        data: _pinsJson(scene),
+        cluster: scene.clusterPins,
+        clusterRadius: 40,
+        clusterMaxZoom: 17,
+      ),
+    );
+    final single = [
+      '!',
+      ['has', 'point_count'],
+    ];
+    await map.addCircleLayer(
+      _pins,
+      'vp-cluster',
+      CircleLayerProperties(
+        circleRadius: 18,
+        circleColor: _hex(AppColors.accent),
+        circleStrokeWidth: 2,
+        circleStrokeColor: _hex(AppColors.surface),
+      ),
+      filter: ['has', 'point_count'],
+    );
+    await map.addSymbolLayer(
+      _pins,
+      'vp-cluster-count',
+      SymbolLayerProperties(
+        textField: ['get', 'point_count_abbreviated'],
+        textFont: _font,
+        textSize: 13,
+        textColor: _hex(AppColors.accentForeground),
+        textAllowOverlap: true,
+      ),
+      filter: ['has', 'point_count'],
+      enableInteraction: false,
+    );
+    await map.addCircleLayer(
+      _pins,
+      'vp-pin',
+      CircleLayerProperties(
+        circleRadius: 9,
+        circleColor: ['get', 'color'],
+        circleOpacity: [
+          'case',
+          [
+            '==',
+            ['get', 'style'],
+            'dimmed',
+          ],
+          0.45,
+          1,
+        ],
+        circleStrokeWidth: [
+          'case',
+          [
+            '==',
+            ['get', 'style'],
+            'draft',
+          ],
+          3,
+          2,
+        ],
+        circleStrokeColor: [
+          'case',
+          [
+            '==',
+            ['get', 'style'],
+            'draft',
+          ],
+          _hex(AppColors.warning),
+          _hex(AppColors.surface),
+        ],
+      ),
+      filter: single,
+    );
+    await map.addSymbolLayer(
+      _pins,
+      'vp-pin-label',
+      SymbolLayerProperties(
+        textField: ['get', 'label'],
+        textFont: _font,
+        textSize: 12,
+        textMaxWidth: 10,
+        textOffset: [0, 1.4],
+        textAnchor: 'top',
+        textColor: _hex(AppColors.foreground),
+        textHaloColor: _hex(AppColors.background),
+        textHaloWidth: 1.5,
+      ),
+      filter: single,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_MapLibreScene old) {
+    super.didUpdateWidget(old);
+    if (!_ready || identical(old.scene, widget.scene)) return;
+    unawaited(_refresh(widget.scene));
+  }
+
+  Future<void> _refresh(MapScene scene) async {
+    final map = _map;
+    if (map == null) return;
+    try {
+      if (scene.clusterPins != _clustered) {
+        _clustered = scene.clusterPins;
+        for (final id in _pinLayers) {
+          await map.removeLayer(id);
+        }
+        await map.removeSource(_pins);
+        await _addPins(scene);
+      } else {
+        await map.setGeoJsonSource(_pins, _pinsJson(scene));
+      }
+      await map.setGeoJsonSource(_areas, _areasJson(scene));
+      await map.setGeoJsonSource(_lines, _linesJson(scene));
+      await map.setGeoJsonSource(_circles, _circlesJson(scene));
+      await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
+      await map.setLayerVisibility(_hillshade, scene.hillshade);
+      if (scene.tilted != _tilted) await _tilt(scene.tilted);
+    } catch (_) {
+      // A refresh that races a style reload is redrawn by the next change.
+    }
+  }
+
+  Future<void> _tilt(bool tilted) async {
+    final map = _map;
+    if (map == null) return;
+    _tilted = tilted;
+    await map.setLayerVisibility('vp-extrude', tilted);
+    await map.animateCamera(CameraUpdate.tiltTo(tilted ? 60 : 0));
+  }
+
+  Future<void> _fit(GeoBounds b, EdgeInsets padding) async {
+    final map = _map;
+    if (map == null) return;
+    await map.moveCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(b.south, b.west),
+          northeast: LatLng(b.north, b.east),
+        ),
+        left: padding.left,
+        top: padding.top,
+        right: padding.right,
+        bottom: padding.bottom,
+      ),
+    );
+  }
+
+  void _move(MapCamera c) => unawaited(
+    _map?.animateCamera(
+      CameraUpdate.newLatLngZoom(LatLng(c.lat, c.lng), c.zoom),
+    ),
+  );
+
+  MapPoint? _centre() {
+    final t = _map?.cameraPosition?.target;
+    return t == null ? null : MapPoint(lat: t.latitude, lng: t.longitude);
+  }
+
+  Future<void> _zoomIn(MapPoint at) async {
+    final map = _map;
+    if (map == null) return;
+    final here = _map?.cameraPosition?.zoom ?? 14;
+    var zoom = here + 2;
+    try {
+      final screen = await map.toScreenLocation(LatLng(at.lat, at.lng));
+      final hits = await map.queryRenderedFeatures(
+        math.Point(screen.x.toDouble(), screen.y.toDouble()),
+        ['vp-cluster'],
+        null,
+      );
+      final props = hits.isEmpty
+          ? null
+          : (hits.first as Map)['properties'] as Map?;
+      final id = props?['cluster_id'];
+      if (id is num) {
+        zoom = (await map.getClusterExpansionZoom(_pins, id.toInt())) + 0.5;
+      }
+    } catch (_) {
+      // Fall back to a plain zoom step.
+    }
+    await map.animateCamera(
+      CameraUpdate.newLatLngZoom(LatLng(at.lat, at.lng), zoom),
+    );
+  }
+
+  Future<void> _onClick(math.Point<double> point, LatLng at) async {
+    final onTap = widget.onTap;
+    if (onTap == null) return;
+    final map = _map;
+    MapTap tap = MapTapped(MapPoint(lat: at.latitude, lng: at.longitude));
+    if (map != null && _ready) {
+      try {
+        final hits = await map.queryRenderedFeatures(point, _tappable, null);
+        if (hits.isNotEmpty) {
+          final props = (hits.first as Map)['properties'] as Map? ?? const {};
+          if (props['point_count'] != null) {
+            tap = ClusterTapped(MapPoint(lat: at.latitude, lng: at.longitude));
+          } else if (props['id'] != null) {
+            tap = PinTapped(props['id'].toString());
+          }
+        }
+      } catch (_) {
+        // The bare map tap is still reported.
+      }
+    }
+    if (mounted) onTap(tap);
+  }
+
+  Future<void> _idle() async {
+    final map = _map;
+    final cb = widget.onCameraIdle;
+    if (map == null || !_ready || cb == null) return;
+    final region = await map.getVisibleRegion();
+    final zoom = map.cameraPosition?.zoom ?? 14;
+    if (!mounted) return;
+    cb(
+      MapViewport(
+        bounds: GeoBounds(
+          west: region.southwest.longitude,
+          south: region.southwest.latitude,
+          east: region.northeast.longitude,
+          north: region.northeast.latitude,
+        ),
+        zoom: zoom,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.initial.center;
+    final i = widget.interactive;
+    return MapLibreMap(
+      styleString: widget.styleUrl,
+      initialCameraPosition: CameraPosition(
+        target: LatLng(c.lat, c.lng),
+        zoom: 14,
+      ),
+      trackCameraPosition: true,
+      compassEnabled: false,
+      rotateGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      scrollGesturesEnabled: i,
+      zoomGesturesEnabled: i,
+      attributionEnabled: true,
+      attributionButtonPosition: AttributionButtonPosition.bottomRight,
+      featureTapsTriggersMapClick: true,
+      onMapCreated: (map) {
+        _map = map;
+        widget.controller?.attachScene(
+          move: _move,
+          fit: _fit,
+          zoomIn: _zoomIn,
+          setTilted: _tilt,
+          center: _centre,
+        );
+      },
+      onStyleLoadedCallback: () => unawaited(_onStyleLoaded()),
+      onMapClick: (p, at) => unawaited(_onClick(p, at)),
+      onCameraIdle: () => unawaited(_idle()),
     );
   }
 }

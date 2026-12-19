@@ -14055,4 +14055,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2912_findPhotographer => 'Tìm thợ ảnh';
+
+  @override
+  String get mapCreditShort => '© OpenStreetMap';
+
+  @override
+  String get mapCreditBase => '© OpenStreetMap · OpenFreeMap';
+
+  @override
+  String get mapCreditTerrain =>
+      '© OpenStreetMap · OpenFreeMap · độ cao Terrarium';
+
+  @override
+  String get mapCreditFull =>
+      'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap';
 }

@@ -23870,6 +23870,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tìm thợ ảnh'**
   String get s2912_findPhotographer;
+
+  /// Scene map attribution line, base map only (S29 viewpoints maps).
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap'**
+  String get mapCreditShort;
+
+  /// Scene map attribution line with the tile host.
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap · OpenFreeMap'**
+  String get mapCreditBase;
+
+  /// Scene map attribution line when hillshade (elevation tiles) is drawn.
+  ///
+  /// In vi, this message translates to:
+  /// **'© OpenStreetMap · OpenFreeMap · độ cao Terrarium'**
+  String get mapCreditTerrain;
+
+  /// Full map credits shown in the sheet that opens from the attribution line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap'**
+  String get mapCreditFull;
 }
 
 class _AppLocalizationsDelegate

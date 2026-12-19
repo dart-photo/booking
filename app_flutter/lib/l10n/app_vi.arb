@@ -9086,5 +9086,13 @@
   "s2912_emptyCustomer": "Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.",
   "@s2912_emptyCustomer": {"description": "S29.12 (be#64) empty state of a customer's own timeline (check-ins come from approved handovers)."},
   "s2912_findPhotographer": "Tìm thợ ảnh",
-  "@s2912_findPhotographer": {"description": "S29.12 (be#64) customer empty state button to the Action tab (find a photographer)."}
+  "@s2912_findPhotographer": {"description": "S29.12 (be#64) customer empty state button to the Action tab (find a photographer)."},
+  "mapCreditShort": "© OpenStreetMap",
+  "@mapCreditShort": {"description": "Scene map attribution line, base map only (S29 viewpoints maps)."},
+  "mapCreditBase": "© OpenStreetMap · OpenFreeMap",
+  "@mapCreditBase": {"description": "Scene map attribution line with the tile host."},
+  "mapCreditTerrain": "© OpenStreetMap · OpenFreeMap · độ cao Terrarium",
+  "@mapCreditTerrain": {"description": "Scene map attribution line when hillshade (elevation tiles) is drawn."},
+  "mapCreditFull": "Bản đồ © OpenStreetMap contributors, nền OpenFreeMap",
+  "@mapCreditFull": {"description": "Full map credits shown in the sheet that opens from the attribution line."}
 }
