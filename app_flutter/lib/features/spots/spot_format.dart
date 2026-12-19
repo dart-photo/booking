@@ -113,3 +113,8 @@ String? spotHasBookingsText(AppLocalizations l, Map<String, int> counts) {
     date == null ? days.first : formatDay(date),
   );
 }
+
+/// S29.07 `/spots/<id>/map`, with `?vp=<id>` opening that viewpoint's sheet
+/// (S29.08).
+String viewpointMapLink(String spotId, {String? vp}) =>
+    vp == null ? '/spots/$spotId/map' : '/spots/$spotId/map?vp=$vp';

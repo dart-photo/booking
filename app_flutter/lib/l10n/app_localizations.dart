@@ -23894,6 +23894,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap'**
   String get mapCreditFull;
+
+  /// S29.02 (#362) title of the viewpoints block.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỗ đứng chụp đẹp'**
+  String get s2902_vpTitle;
+
+  /// S29.02 (#362) link in the block title, opens the map S29.07.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} chỗ'**
+  String s2902_vpCount(int n);
+
+  /// S29.02 (#362) small button on the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bản đồ'**
+  String get s2902_vpOpenMap;
+
+  /// S29.02 (#362) screen reader label of the mini map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ chỗ đứng'**
+  String get s2902_vpMapLabel;
+
+  /// S29.02 (#362) viewpoint card line outdoors.
+  ///
+  /// In vi, this message translates to:
+  /// **'{elevation} · {time}'**
+  String s2902_vpCardOutdoor(String elevation, String time);
+
+  /// S29.02 (#362) viewpoint card line indoors.
+  ///
+  /// In vi, this message translates to:
+  /// **'{floor} · {time}'**
+  String s2902_vpCardFloor(String floor, String time);
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình minh'**
+  String get vpBestTime_sunrise;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get vpBestTime_morning;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa'**
+  String get vpBestTime_noon;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều'**
+  String get vpBestTime_afternoon;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàng hôn'**
+  String get vpBestTime_sunset;
+
+  /// Best time of a viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get vpBestTime_night;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắc'**
+  String get vpHeading_n;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông bắc'**
+  String get vpHeading_ne;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông'**
+  String get vpHeading_e;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đông nam'**
+  String get vpHeading_se;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nam'**
+  String get vpHeading_s;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây nam'**
+  String get vpHeading_sw;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây'**
+  String get vpHeading_w;
+
+  /// Shooting direction (8 points).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây bắc'**
+  String get vpHeading_nw;
+
+  /// Best months of a viewpoint, e.g. Tháng 1–4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {list}'**
+  String vpMonths(String list);
 }
 
 class _AppLocalizationsDelegate

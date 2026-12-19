@@ -27,6 +27,7 @@ import '../../support/discovery_world.dart';
 import '../../support/fake_safety_repository.dart';
 import '../../support/fake_spot_repository.dart';
 import '../../support/screen_host.dart';
+import '../../support/viewpoints_world.dart';
 
 final fixedClock = DateTime.utc(2026, 10, 15, 7); // Thursday 15 Oct 2026
 
@@ -233,6 +234,43 @@ void main() {
     expect(providersY, lessThan(offersY));
     expect(offersY, lessThan(eventsY));
     expect(eventsY, lessThan(photosY));
+  });
+
+  testWidgets('S29.02 shows ViewpointsBlock after the tips', (tester) async {
+    final world = await _makeWorld();
+    final fakeSpots = FakeSpotRepository()..seedSpot(_spot());
+    final vw = ViewpointsWorld();
+    vw.repo.spots['spot1'] = ViewpointsWorld.baNa();
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/spots/:spotId',
+          builder: (_, state) =>
+              SpotScreen(spotId: state.pathParameters['spotId']!),
+        ),
+      ],
+      initialLocation: '/spots/spot1',
+    );
+    tester.view.physicalSize = const Size(390, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      screenRouterApp(
+        router: router,
+        overrides: [
+          ...world.overrides,
+          spotRepositoryProvider.overrideWithValue(fakeSpots),
+          ...vw.withoutLocation,
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tipsY = tester.getTopLeft(find.text('Mẹo chụp')).dy;
+    final blockY = tester.getTopLeft(find.text('Chỗ đứng chụp đẹp')).dy;
+    final providersY = tester.getTopLeft(find.text('Thợ nhận chụp ở đây')).dy;
+    expect(tipsY, lessThan(blockY));
+    expect(blockY, lessThan(providersY));
+    expect(find.text('8 chỗ'), findsOneWidget);
   });
 
   testWidgets('date chips: Hôm nay + days with schedules within 14 days + Chọn ngày', (tester) async {

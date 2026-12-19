@@ -14069,4 +14069,75 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get mapCreditFull =>
       'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap';
+
+  @override
+  String get s2902_vpTitle => 'Chỗ đứng chụp đẹp';
+
+  @override
+  String s2902_vpCount(int n) {
+    return '$n chỗ';
+  }
+
+  @override
+  String get s2902_vpOpenMap => 'Xem bản đồ';
+
+  @override
+  String get s2902_vpMapLabel => 'Mở bản đồ chỗ đứng';
+
+  @override
+  String s2902_vpCardOutdoor(String elevation, String time) {
+    return '$elevation · $time';
+  }
+
+  @override
+  String s2902_vpCardFloor(String floor, String time) {
+    return '$floor · $time';
+  }
+
+  @override
+  String get vpBestTime_sunrise => 'Bình minh';
+
+  @override
+  String get vpBestTime_morning => 'Sáng';
+
+  @override
+  String get vpBestTime_noon => 'Trưa';
+
+  @override
+  String get vpBestTime_afternoon => 'Chiều';
+
+  @override
+  String get vpBestTime_sunset => 'Hoàng hôn';
+
+  @override
+  String get vpBestTime_night => 'Tối';
+
+  @override
+  String get vpHeading_n => 'Bắc';
+
+  @override
+  String get vpHeading_ne => 'Đông bắc';
+
+  @override
+  String get vpHeading_e => 'Đông';
+
+  @override
+  String get vpHeading_se => 'Đông nam';
+
+  @override
+  String get vpHeading_s => 'Nam';
+
+  @override
+  String get vpHeading_sw => 'Tây nam';
+
+  @override
+  String get vpHeading_w => 'Tây';
+
+  @override
+  String get vpHeading_nw => 'Tây bắc';
+
+  @override
+  String vpMonths(String list) {
+    return 'Tháng $list';
+  }
 }
