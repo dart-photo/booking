@@ -227,16 +227,86 @@ bool hasLocalViewpointQueue(Ref ref) {
   return (ref.read(queueItemsProvider(uid)).value ?? const []).isNotEmpty;
 }
 
+/// While the staff role is loading, `/internal/*` shows a wait screen at this
+/// path instead of the real screen (a customer must never build it).
+const internalWaitPath = '/internal/wait';
+
+/// The guard of every `/internal/viewpoints*` route: the wait screen while
+/// the staff role is unknown, then [internalRedirect].
+String? internalGuard(
+  Ref ref,
+  GoRouterState state, {
+  bool adminOnly = false,
+  bool localQueue = false,
+}) {
+  final access = ref.read(staffAccessProvider);
+  if (!access.hasValue && !access.hasError) {
+    return '$internalWaitPath?from=${Uri.encodeQueryComponent(state.uri.toString())}';
+  }
+  return internalRedirect(
+    access.value ?? const StaffAccess.none(),
+    adminOnly: adminOnly,
+    localQueue: localQueue ? hasLocalViewpointQueue(ref) : false,
+  );
+}
+
 /// The internal collector screens are built by tasks 8-10; until then the
 /// guarded routes lead to an empty screen.
-class _InternalPlaceholder extends StatelessWidget {
-  const _InternalPlaceholder(this.code);
+class InternalPlaceholder extends StatelessWidget {
+  const InternalPlaceholder(this.code, {super.key});
   final String code;
 
   @override
   Widget build(BuildContext context) =>
-      ScreenCode(code, child: const Scaffold());
+      ScreenCode(code, child: const Scaffold(key: Key('internal-placeholder')));
 }
+
+/// S29.09 .. S29.11 internal collector (#362): staff only; a customer or an
+/// account without the role goes home. S29.10 stays open for a user who lost
+/// the role while items are queued on the device (D18). While the role is
+/// loading every route waits on [internalWaitPath].
+List<RouteBase> internalViewpointRoutes(Ref ref) => [
+  GoRoute(
+    path: internalWaitPath,
+    redirect: (_, state) {
+      final access = ref.read(staffAccessProvider);
+      if (!access.hasValue && !access.hasError) return null;
+      final from = state.uri.queryParameters['from'];
+      return from != null && from.startsWith('/internal/')
+          ? from
+          : AppTab.home.path;
+    },
+    builder: (_, _) => const Scaffold(
+      key: Key('internal-wait'),
+      body: Center(child: SignatureLoader()),
+    ),
+  ),
+  GoRoute(
+    path: '/internal/viewpoints',
+    redirect: (_, state) => internalGuard(ref, state, localQueue: true),
+    builder: (_, _) => const InternalPlaceholder(ScreenCodes.myViewpoints),
+    routes: [
+      GoRoute(
+        path: 'new',
+        redirect: (_, state) => internalGuard(ref, state),
+        builder: (_, _) =>
+            const InternalPlaceholder(ScreenCodes.viewpointCapture),
+      ),
+      GoRoute(
+        path: ':id/edit',
+        redirect: (_, state) => internalGuard(ref, state),
+        builder: (_, _) =>
+            const InternalPlaceholder(ScreenCodes.viewpointCapture),
+      ),
+      GoRoute(
+        path: ':id/review',
+        redirect: (_, state) => internalGuard(ref, state, adminOnly: true),
+        builder: (_, _) =>
+            const InternalPlaceholder(ScreenCodes.viewpointReview),
+      ),
+    ],
+  ),
+];
 
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
@@ -503,45 +573,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         builder: (_, state) => ViewpointMapScreen(
           spotId: state.pathParameters['spotId']!,
-      // S29.09 .. S29.11 internal collector (#362): staff only; a customer or
-      // an account without the role goes home. S29.10 stays open for a user
-      // who lost the role while items are queued on the device (D18).
-      GoRoute(
-        path: '/internal/viewpoints',
-        redirect: (_, _) => internalRedirect(
-          ref.read(staffAccessProvider).value,
-          localQueue: hasLocalViewpointQueue(ref),
-        ),
-        builder: (_, _) => const _InternalPlaceholder(ScreenCodes.myViewpoints),
-        routes: [
-          GoRoute(
-            path: 'new',
-            redirect: (_, _) =>
-                internalRedirect(ref.read(staffAccessProvider).value),
-            builder: (_, _) =>
-                const _InternalPlaceholder(ScreenCodes.viewpointCapture),
-          ),
-          GoRoute(
-            path: ':id/edit',
-            redirect: (_, _) =>
-                internalRedirect(ref.read(staffAccessProvider).value),
-            builder: (_, _) =>
-                const _InternalPlaceholder(ScreenCodes.viewpointCapture),
-          ),
-          GoRoute(
-            path: ':id/review',
-            redirect: (_, _) => internalRedirect(
-              ref.read(staffAccessProvider).value,
-              adminOnly: true,
-            ),
-            builder: (_, _) =>
-                const _InternalPlaceholder(ScreenCodes.viewpointReview),
-          ),
-        ],
-      ),
           focusViewpointId: state.uri.queryParameters['vp'],
         ),
       ),
+      ...internalViewpointRoutes(ref),
       // S29.08-route: the walking path to one viewpoint (`?vp=`).
       GoRoute(
         path: '/spots/:spotId/map/route',
