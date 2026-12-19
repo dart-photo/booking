@@ -118,3 +118,8 @@ String? spotHasBookingsText(AppLocalizations l, Map<String, int> counts) {
 /// (S29.08).
 String viewpointMapLink(String spotId, {String? vp}) =>
     vp == null ? '/spots/$spotId/map' : '/spots/$spotId/map?vp=$vp';
+
+Future<void> copyViewpointLink(String spotId, String viewpointId) =>
+    Clipboard.setData(
+      ClipboardData(text: viewpointMapLink(spotId, vp: viewpointId)),
+    );

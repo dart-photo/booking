@@ -58,6 +58,8 @@ abstract final class AppIcons {
   static const IconData myLocation = Symbols.my_location_rounded;
   static const IconData city = Symbols.location_city_rounded;
   static const IconData directions = Symbols.directions_rounded;
+  static const IconData directionsWalk = Symbols.directions_walk_rounded;
+  static const IconData map = Symbols.map_rounded;
   static const IconData landscape = Symbols.landscape_rounded;
   static const IconData eco = Symbols.eco_rounded;
   static const IconData pinDrop = Symbols.pin_drop_rounded;

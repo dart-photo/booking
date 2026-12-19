@@ -14203,4 +14203,76 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2907_myLocation => 'Vị trí của tôi';
+
+  @override
+  String get s2908_elevation => 'Độ cao';
+
+  @override
+  String get s2908_heading => 'Hướng chụp';
+
+  @override
+  String get s2908_bestTime => 'Giờ đẹp';
+
+  @override
+  String get s2908_floor => 'Tầng';
+
+  @override
+  String get s2908_ticket => 'Cần vé vào cổng';
+
+  @override
+  String get s2908_path => 'Đường đi';
+
+  @override
+  String get s2908_findProviders => 'Tìm thợ chụp ở đây';
+
+  @override
+  String s2908_morePhotos(int n) {
+    return '+$n';
+  }
+
+  @override
+  String s2908_photoCount(int i, int n) {
+    return 'Ảnh $i/$n';
+  }
+
+  @override
+  String get s2908_share => 'Chia sẻ chỗ đứng';
+
+  @override
+  String get s2908_routeTitle => 'Đường đi tới chỗ đứng';
+
+  @override
+  String get s2908_distance => 'Quãng đường';
+
+  @override
+  String get s2908_ascent => 'Lên dốc';
+
+  @override
+  String get s2908_walk => 'Đi bộ';
+
+  @override
+  String s2908_walkMinutes(int n) {
+    return '≈ $n phút';
+  }
+
+  @override
+  String s2908_highest(String m) {
+    return 'cao nhất $m';
+  }
+
+  @override
+  String s2908_start(String name, String m) {
+    return '$name · $m';
+  }
+
+  @override
+  String get s2908_openMaps => 'Mở trong app bản đồ';
+
+  @override
+  String s2908_profileLabel(String start, String max, String end) {
+    return 'Mặt cắt độ cao: từ $start lên cao nhất $max, tới $end';
+  }
+
+  @override
+  String get s2908_noPath => 'Chưa có đường đi tới chỗ đứng này';
 }

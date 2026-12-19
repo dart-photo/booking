@@ -106,6 +106,7 @@ import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_route_screen.dart';
 import 'package:photobooking/features/verification/verify_business_screen.dart';
 import 'package:photobooking/features/verification/verify_fee_screen.dart';
 import 'package:photobooking/features/verification/verify_identity_screen.dart';
@@ -200,6 +201,19 @@ String? instantCustomerRedirect({required bool enabled, UserRole? role}) =>
 /// page.
 String? viewpointMapRedirect({required bool enabled, required String spotId}) =>
     enabled ? null : '/spots/${Uri.encodeComponent(spotId)}';
+
+/// S29.08-route needs the slice on and a `?vp=`; without one it falls back to
+/// the map (a bare link), without the slice to the spot page.
+String? viewpointRouteRedirect({
+  required bool enabled,
+  required String spotId,
+  String? vp,
+}) {
+  if (!enabled) return '/spots/${Uri.encodeComponent(spotId)}';
+  return vp == null || vp.isEmpty
+      ? '/spots/${Uri.encodeComponent(spotId)}/map'
+      : null;
+}
 
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
@@ -465,6 +479,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ViewpointMapScreen(
           spotId: state.pathParameters['spotId']!,
           focusViewpointId: state.uri.queryParameters['vp'],
+        ),
+      ),
+      // S29.08-route: the walking path to one viewpoint (`?vp=`).
+      GoRoute(
+        path: '/spots/:spotId/map/route',
+        redirect: (_, state) => viewpointRouteRedirect(
+          enabled: ref.read(viewpointsEnabledProvider),
+          spotId: state.pathParameters['spotId']!,
+          vp: state.uri.queryParameters['vp'],
+        ),
+        builder: (_, state) => ViewpointRouteScreen(
+          spotId: state.pathParameters['spotId']!,
+          viewpointId: state.uri.queryParameters['vp']!,
         ),
       ),
       // S30.05: entry tickets of a spot for one visit day.

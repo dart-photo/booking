@@ -24122,6 +24122,126 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vị trí của tôi'**
   String get s2907_myLocation;
+
+  /// S29.08 tile label of an outdoor viewpoint's elevation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ cao'**
+  String get s2908_elevation;
+
+  /// S29.08 tile label of the shooting direction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hướng chụp'**
+  String get s2908_heading;
+
+  /// S29.08 tile label of the first best time.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ đẹp'**
+  String get s2908_bestTime;
+
+  /// S29.08 tile label of an indoor viewpoint's floor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tầng'**
+  String get s2908_floor;
+
+  /// S29.08 chip when the viewpoint needs an entry ticket.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần vé vào cổng'**
+  String get s2908_ticket;
+
+  /// S29.08 secondary button: walking route or the device maps app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi'**
+  String get s2908_path;
+
+  /// S29.08 primary button back to the S29.02 providers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm thợ chụp ở đây'**
+  String get s2908_findProviders;
+
+  /// S29.08 badge on the photo grid when there are more photos.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{n}'**
+  String s2908_morePhotos(int n);
+
+  /// S29.08 full-screen photo pager counter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {i}/{n}'**
+  String s2908_photoCount(int i, int n);
+
+  /// S29.08 share action tooltip (copies the link).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ chỗ đứng'**
+  String get s2908_share;
+
+  /// S29.08-route title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi tới chỗ đứng'**
+  String get s2908_routeTitle;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quãng đường'**
+  String get s2908_distance;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên dốc'**
+  String get s2908_ascent;
+
+  /// S29.08-route tile label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi bộ'**
+  String get s2908_walk;
+
+  /// S29.08-route estimated walking time.
+  ///
+  /// In vi, this message translates to:
+  /// **'≈ {n} phút'**
+  String s2908_walkMinutes(int n);
+
+  /// S29.08-route chart label at the highest sample.
+  ///
+  /// In vi, this message translates to:
+  /// **'cao nhất {m}'**
+  String s2908_highest(String m);
+
+  /// S29.08-route start pin label.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {m}'**
+  String s2908_start(String name, String m);
+
+  /// S29.08-route button opening the device maps app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trong app bản đồ'**
+  String get s2908_openMaps;
+
+  /// S29.08-route chart accessibility label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặt cắt độ cao: từ {start} lên cao nhất {max}, tới {end}'**
+  String s2908_profileLabel(String start, String max, String end);
+
+  /// S29.08-route shown when the viewpoint has no path.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đường đi tới chỗ đứng này'**
+  String get s2908_noPath;
 }
 
 class _AppLocalizationsDelegate
