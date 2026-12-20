@@ -89,6 +89,14 @@ Uri apiUri(Uri baseUrl, String path, [Map<String, String>? query]) {
   );
 }
 
+/// The answer of [ApiClient.getConditional].
+class ConditionalResponse {
+  const ConditionalResponse(this.body, this.etag, [this.notModified = false]);
+  final Object? body;
+  final String? etag;
+  final bool notModified;
+}
+
 /// One instance per app: a single `http.Client` keeps connections alive and
 /// (on mobile, through `dart:io`) asks for and inflates gzip by itself.
 class ApiClient {
@@ -155,6 +163,55 @@ class ApiClient {
     String? idempotencyKey,
   }) => _send('DELETE', path, query: query, idempotencyKey: idempotencyKey);
 
+  /// A GET that sends [ifNoneMatch] and also returns the response `ETag`.
+  /// `304` comes back as [ConditionalResponse.notModified] with no body.
+  Future<ConditionalResponse> getConditional(
+    String path, {
+    Map<String, String>? query,
+    String? ifNoneMatch,
+  }) async {
+    final headers = {'if-none-match': ?ifNoneMatch};
+    var res = await _once(
+      'GET',
+      path,
+      query: query,
+      forceRefresh: false,
+      extraHeaders: headers,
+    );
+    if (res.statusCode == 401) {
+      res = await _once(
+        'GET',
+        path,
+        query: query,
+        forceRefresh: true,
+        extraHeaders: headers,
+      );
+    }
+    final status = res.statusCode;
+    final text = utf8.decode(res.bodyBytes);
+    if (status == 304) {
+      return ConditionalResponse(
+        null,
+        res.headers['etag'] ?? ifNoneMatch,
+        true,
+      );
+    }
+    if (status >= 200 && status < 300) {
+      if (text.isEmpty) return ConditionalResponse(null, res.headers['etag']);
+      try {
+        return ConditionalResponse(jsonDecode(text), res.headers['etag']);
+      } on FormatException {
+        throw const ApiException(200, ApiException.malformed);
+      }
+    }
+    throw ApiException(
+      status,
+      errorCodeOf(text),
+      errorDetailsOf(text),
+      errorRawDetailsOf(text),
+    );
+  }
+
   void close() => _http.close();
 
   Uri uriFor(String path, [Map<String, String>? query]) =>
@@ -210,6 +267,7 @@ class ApiClient {
     Map<String, String>? query,
     String? idempotencyKey,
     required bool forceRefresh,
+    Map<String, String>? extraHeaders,
   }) async {
     final token = await tokens.token(forceRefresh: forceRefresh);
     if (token == null) {
@@ -218,6 +276,7 @@ class ApiClient {
     final req = http.Request(method, uriFor(path, query))
       ..headers['authorization'] = 'Bearer $token'
       ..headers['accept'] = 'application/json';
+    if (extraHeaders != null) req.headers.addAll(extraHeaders);
     if (idempotencyKey != null) {
       req.headers['idempotency-key'] = idempotencyKey;
     }

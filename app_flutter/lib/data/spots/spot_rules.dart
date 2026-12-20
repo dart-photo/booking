@@ -2,16 +2,21 @@
 import 'package:photobooking/core/geo.dart';
 import 'package:photobooking/core/text_fold.dart';
 import 'package:photobooking/core/widgets/availability_calendar.dart';
-import 'package:photobooking/data/location/area.dart';
+import 'package:photobooking/data/config/app_config.dart';
+import 'package:photobooking/data/location/fallback_areas.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 
 const int spotBookingGapMinutes = 15;
 
-/// Maps an areaId (e.g. `hcm-q1`, `hn-ba-dinh`, `dn-hai-chau`, `da-lat`) to region.
-/// Decision 2: null/empty → 'all'. Prefix before first '-' when hcm, hn or dn, else id itself.
+/// Maps an areaId (e.g. `hcm-q1`, `hn-ba-dinh`, `da-lat`, `can-tho-ninh-kieu`)
+/// to its region: the province code of the catalogue (`parentCode`), else the
+/// legacy `hcm`/`hn`/`dn` prefix rule, else the id itself. Null/empty → 'all'.
 String regionOfArea(String? areaId) {
   if (areaId == null || areaId.isEmpty) return 'all';
+  for (final a in AppConfig.current.areas) {
+    if (a.code == areaId && a.parentCode != null) return a.parentCode!;
+  }
   final dashIdx = areaId.indexOf('-');
   if (dashIdx > 0) {
     final prefix = areaId.substring(0, dashIdx);
@@ -22,26 +27,37 @@ String regionOfArea(String? areaId) {
   return areaId;
 }
 
-/// Computes region for a location: areaId if set; else nearest built-in area; else 'all'.
-String regionForLocation({String? areaId, double? lat, double? lng}) {
+/// Farthest an area centre may be from a location to give it a region.
+const double regionMaxKm = 60;
+
+/// Region for a location: [areaId]'s region if set; else the province of the
+/// catalogue (config areas, falling back to [fallbackAreas] when the config
+/// has none) whose centre is nearest to [lat]/[lng] within [regionMaxKm]; else
+/// null (the caller shows the unfiltered list).
+String? regionForLocation({String? areaId, double? lat, double? lng}) {
   if (areaId != null && areaId.isNotEmpty) {
     return regionOfArea(areaId);
   }
-  if (lat != null && lng != null) {
-    AreaOption? nearest;
-    double minDistance = double.infinity;
-    for (final area in builtInAreas) {
-      final d = haversineKm(lat, lng, area.lat, area.lng);
-      if (d < minDistance) {
-        minDistance = d;
-        nearest = area;
-      }
-    }
-    if (nearest != null) {
-      return regionOfArea(nearest.id);
+  if (lat == null || lng == null) return null;
+  final all = AppConfig.current.areas;
+  final provinces = all.where((a) => a.level == 'province');
+  final rows = (provinces.isNotEmpty ? provinces : all)
+      .map((a) => (id: a.code, lat: a.lat, lng: a.lng))
+      .toList();
+  if (rows.isEmpty) {
+    rows.addAll(fallbackAreas.map((a) => (id: a.id, lat: a.lat, lng: a.lng)));
+  }
+  String? nearest;
+  var min = double.infinity;
+  for (final r in rows) {
+    final d = haversineKm(lat, lng, r.lat, r.lng);
+    if (d < min) {
+      min = d;
+      nearest = r.id;
     }
   }
-  return 'all';
+  if (nearest == null || min > regionMaxKm) return null;
+  return regionOfArea(nearest);
 }
 
 /// True if [months] is non-empty and contains [month] (1..12).

@@ -14,7 +14,10 @@ import 'package:photobooking/data/user/user_repository.dart';
 import '../../support/fake_account_repository.dart';
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_safety_repository.dart';
+import 'package:photobooking/data/location/fake_area_catalog_repository.dart';
+
 import 'account_repository_contract.dart';
+import 'area_contract.dart';
 import 'addon_contract.dart';
 import 'availability_contract.dart';
 import 'booking_contract.dart';
@@ -48,6 +51,7 @@ import 'user_contact_contract.dart';
 import 'user_repository_contract.dart';
 
 void main() {
+  areaCatalogContract('Fake', () async => FakeAreaCatalogRepository());
   userRepositoryContract(
     'Fake',
     () async => (repo: FakeUserRepository(), uid: 'u1'),

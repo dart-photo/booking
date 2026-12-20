@@ -52,10 +52,11 @@ class _FlushOnPause with WidgetsBindingObserver {
 final spotRegionProvider = Provider<String>((ref) {
   final loc = ref.watch(locationControllerProvider);
   return regionForLocation(
-    areaId: loc.area?.id,
-    lat: loc.location?.lat,
-    lng: loc.location?.lng,
-  );
+        areaId: loc.area?.id,
+        lat: loc.location?.lat,
+        lng: loc.location?.lng,
+      ) ??
+      'all';
 });
 
 /// Region ranking entries; cached per session (not autoDispose).

@@ -86,6 +86,20 @@
         "acceptInquiries": true
       }
     },
+    "ctr_photographer_cantho": {
+      "displayName": "Khoa Cần Thơ",
+      "serviceCity": "Cần Thơ",
+      "serviceAreaCode": "can-tho",
+      "numbers": {
+        "phone": "+84907000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
     "ctr_applicant": {
       "displayName": "Hòa",
       "numbers": {

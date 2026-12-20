@@ -431,12 +431,27 @@ abstract final class ApiPaths {
   static const myCheckins = '/v1/me/checkins';
   static String userCheckins(String id) => '${user(id)}/checkins';
   static const checkinSettings = '/v1/me/checkin-settings';
+
+  // be#66 area catalogue and place suggestions.
+  static const areas = '/v1/areas';
+  static const areaSuggest = '/v1/areas/suggest';
+  static const areaResolve = '/v1/areas/resolve';
+  static String area(String code) => '$areas/${Uri.encodeComponent(code)}';
+  static const placeSuggest = '/v1/places/suggest';
+  static String recentPlace(String kind, String id) =>
+      '/v1/me/recent-places/${Uri.encodeComponent(kind)}/${Uri.encodeComponent(id)}';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
   ('GET', '/v1/config'),
+  ('GET', '/v1/areas'),
+  ('GET', '/v1/areas/suggest'),
+  ('GET', '/v1/areas/resolve'),
+  ('GET', '/v1/areas/{code}'),
+  ('GET', '/v1/places/suggest'),
+  ('PUT', '/v1/me/recent-places/{kind}/{placeId}'),
   ('PUT', '/v1/me'),
   ('GET', '/v1/me/staff-role'),
   ('GET', '/v1/users/{userId}'),
