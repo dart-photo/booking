@@ -454,6 +454,22 @@ Mỗi sự kiện có hai không gian chia sẻ: **timeline** công khai gom bà
 - **Nhóm chat của studio:** lọc số điện thoại, email, link, mạng xã hội cho tới khi khách trong nhóm đã thanh toán (`screens/studio-web-business.md` §6.1, D5; tên nhóm luôn bị lọc).
 - Số của khách **chỉ hiện với nhiếp ảnh gia sau khi khách đặt cọc** (booking ở `requested` trở đi, hoặc vé sự kiện trả tiền đã `paid` với chủ sự kiện; vé không thu phí không bao giờ lộ số, O3). Trước đó nhiếp ảnh gia không thấy số.
 
+### 3b.1a Lọc liên hệ trong chữ (be#18)
+
+Chủ dự án chốt 2026-12-20 (be#18): **chặn**, không che, không chỉ cảnh báo, cùng cơ chế với nhóm chat studio (be#137, `assertNoContactLeak` / `findContactLeak` trong `packages/domain`). Máy chủ là nơi quyết định; ứng dụng có thể kiểm tra trước nhưng không thay được máy chủ.
+
+- **C1 Chặn, không che.** Chữ chứa số điện thoại (kể cả tách nhóm hay đọc bằng chữ tiếng Việt), email, link, Zalo hoặc tên mạng xã hội bị trả `contact_leak` (422) kèm `details.field`. Không lưu gì: không có tin, không tăng chưa đọc, không đổi xem trước, không sự kiện realtime, không thông báo. Đoạn chữ bị bắt không bao giờ được trả lại hay ghi log.
+- **C2 Chat 1-1 (`inquiry`, `booking`):** kiểm tra khi liên hệ của cặp khách–nhiếp ảnh gia (hoặc studio, tính cả booking của studio) còn khoá, tức chưa có booking nào thoả `bookingContactUnlocked` và chưa có yêu cầu Chụp ngay đã trả tiền thoả `instantContactUnlocked`. Áp dụng cho cả hai phía (khách và nhiếp ảnh gia, kể cả thành viên studio được giao). Khoá được tính mỗi lần gửi chữ, không lưu. Chat `collab` (S27) không lọc; nhóm chat studio giữ quy tắc be#137. `getChat` trả `contactLocked` cho cả chat `inquiry` / `booking` để S07.01 hiện dải khoá trước khi người dùng gõ.
+- **C3 Luôn kiểm tra chat nhóm sự kiện và thông báo ghim:** mọi người gửi (chủ, người điều hành, staff, người tham gia), dù vé đã trả tiền hay không, vì nhóm trộn cả vé miễn phí và vé trả tiền.
+- **C4 Luôn kiểm tra chữ công khai:** tên, mô tả và từng câu hỏi / trả lời FAQ của sự kiện (cả sự kiện vé vào cửa), khi lưu nháp, sửa và đăng; nội dung đánh giá và phần đánh giá studio.
+- **C5 Dữ liệu cũ không bị sửa.** Tin, sự kiện, đánh giá lưu trước be#18 giữ nguyên. Sự kiện cũ có liên hệ trong tên / mô tả / FAQ bị `contact_leak` ở lần lưu hoặc đăng kế tiếp (kiểm tra trên giá trị sau khi gộp) cho tới khi chủ sửa; lỗi nêu đúng ô.
+- **C6 Ảnh và vị trí không đổi:** ảnh chat theo be#84 (quét OCR, `contact_violations`); tin vị trí không có chữ.
+- **C7 Chưa ghi vi phạm.** Lần bị từ chối chưa ghi vào `contact_violations` (be#84), vì người dùng sửa được trước khi gửi; ghi lại các lần cố gửi là issue sau.
+- **C8 Ứng dụng không phải nơi quyết định.** Ứng dụng giữ các kiểm tra `findContactLeak` cục bộ nơi đã có, nhưng mọi quy tắc trên do API ép.
+- **Thứ tự lỗi:** lỗi thành viên / quyền / chặn / chỉ đọc / giới hạn 3 tin hỏi trước đứng **trước** kiểm tra liên hệ, nên người lạ không biết được một đoạn chữ có bị lọc hay không.
+- **`details.field`:** `body` (chat 1-1 và chat sự kiện), `text` (thông báo, đánh giá), `studio.text` (phần đánh giá studio), `title`, `description`, `faq` (sự kiện).
+- **Hiển thị:** S07.01 chat 1-1 đang khoá có dải "Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán."; S11.06 và sheet "Nhắn nhóm" của S12.03: "Không gửi số điện thoại, email hay link trong nhóm sự kiện."; S12.01 và S05.05: lỗi dưới ô "Không ghi số điện thoại, email hay link ở đây." Chữ bị từ chối luôn được trả lại ô soạn, không mất.
+
 ### 3b.2 Dữ liệu
 
 `users/{uid}` đọc được bởi mọi người đã đăng nhập (test rules hiện có khẳng định không lưu email/uid ở đây), nên **số điện thoại không đặt ở đó**.
