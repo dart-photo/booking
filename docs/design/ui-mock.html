@@ -1617,6 +1617,21 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
     </div></div>
     <div class="cap"><span class="n new">Đổi</span><span class="n">S05.05 · Hậu buổi chụp</span><b>Ném cà chua hay ném gạch, càng chạm càng đậm</b><span>Thay 5 sao (spec <code>2026-10-06-tomato-brick-reviews-design.md</code>). Chọn một phe; mỗi chạm +1 hit, tối đa 10, hit đầu tăng nhanh rồi chậm dần. Chạm sang phe kia thì về 1 hit; "Làm lại" bỏ chọn. Trình đọc màn hình chỉnh hit bằng tăng/giảm. Bài chia sẻ vẫn mang nhãn "Buổi chụp thật", link tới gói đã dùng.</span></div></div>
 
+    <div class="step" id="S05.05-contact"><div class="phone" data-code="S05.05"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Buổi chụp thế nào?</div><div class="ic" style="opacity:0"></div></div>
+        <div class="card"><div class="th ph p3"></div><div class="t"><b>Minh Trí · Chân dung 2 giờ</b><span class="meta">T7 12/10 · Bến Bạch Đằng</span></div><span class="badge b-done">Hoàn thành</span></div>
+        <div class="vpad" role="group" aria-label="Đánh giá buổi chụp">
+          <div class="vbtn t on" role="slider" tabindex="0" aria-label="Ném cà chua" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7" aria-valuetext="7 trên 10"><span class="hit">×7</span><svg><use href="#i-tomato"/></svg>Hài lòng</div>
+          <div class="vbtn b" role="slider" tabindex="0" aria-label="Ném gạch" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 trên 10"><svg><use href="#i-brick"/></svg>Chưa hài lòng</div>
+        </div>
+        <div class="field err" style="min-height:64px"><small>Nhận xét</small><span>Ảnh đẹp lắm, ai cần thì ib zalo anh Trí nhé.</span><div class="e" role="alert">Không ghi số điện thoại, email hay link ở đây.</div></div>
+      </div>
+      <div class="foot"><div class="btn out" style="flex:0 0 40%">Chỉ đánh giá</div><div class="btn pri">Gửi đánh giá</div></div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S05.05 · Nhận xét có liên hệ (be#18)</span><b>Đánh giá công khai, không chứa liên hệ</b><span>Nhận xét (hoặc phần đánh giá studio ở S05.05-studio) có số điện thoại, email, link, Zalo hay mạng xã hội thì máy chủ từ chối (<code>contact_leak</code>, <code>details.field</code> = <code>text</code> / <code>studio.text</code>): lỗi dưới đúng ô, phiếu và chữ giữ nguyên, không chuyển màn.</span></div></div>
+
     <div class="step" id="S05.05-brick"><div class="phone" data-code="S05.05"><div class="scr">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
       <div class="body">
@@ -2146,6 +2161,21 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
       </div>
     </div></div>
     <div class="cap"><span class="n new">Mới</span><span class="n">S07.01 · Đã chặn</span><b>Đọc được, không gửi được</b><span>Tin cũ vẫn đọc được. Người bị chặn thấy "Không gửi được tin nhắn trong cuộc trò chuyện này." (không có "Bỏ chặn"). Buổi chụp đã đặt vẫn giữ; S05.02 ẩn Nhắn tin và Liên hệ, ghi "Hai bên đã chặn nhau. Cần trao đổi về buổi chụp, hãy liên hệ hỗ trợ."</span></div></div>
+
+    <div class="step" id="S07.01-locked"><div class="phone" data-code="S07.01"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="row"><span class="av s"></span><b style="font-size:14px">Minh Trí</b></div><div class="ic" role="button" tabindex="0" aria-label="Thêm tuỳ chọn"><span class="ms">more_horiz</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1">
+          <div class="bub me">Chào anh, em muốn hỏi gói chân dung 2 giờ cuối tuần này còn lịch không ạ?</div>
+          <div class="bub you">Chào em, T7 anh còn khung 15:30 nhé.</div>
+        </div>
+        <div class="toast" role="alert"><span class="ms" style="font-size:18px;color:var(--bad)">error</span><span>Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.</span></div>
+        <div class="esc" role="status" style="margin:8px 0"><span class="ms">lock</span><span class="grow">Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.</span></div>
+        <div class="row" style="padding-bottom:8px"><div class="ic" style="background:var(--field)"><span class="ms">photo_camera</span></div><div class="search" style="flex:1;height:40px;border-radius:999px;color:var(--ink)">Anh gọi em số 0912…</div><div class="ic" style="background:var(--cta);color:var(--btn-ink)"><span class="ms">arrow_forward</span></div></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S07.01 · Liên hệ còn khoá (be#18)</span><b>Hỏi trước được, chưa trao số được</b><span>Chat 1-1 (hỏi trước hoặc booking) khi cặp khách–nhiếp ảnh gia chưa có booking đã thanh toán hay yêu cầu Chụp ngay đã trả tiền (<code>contactLocked: true</code> từ <code>getChat</code>): dải khoá nằm trên ô soạn, cho cả hai phía. Tin có số điện thoại (kể cả viết bằng chữ), email, link, Zalo hay mạng xã hội bị máy chủ từ chối (<code>contact_leak</code>): bóng tin bị bỏ, chữ trả lại ô soạn, hiện thông báo lỗi. Sau khi thanh toán, dải khoá biến mất và tin gửi bình thường. Chat cộng tác (S27) không có dải này.</span></div></div>
 
     <div class="step" id="S07.02"><div class="phone" data-code="S07.02"><div class="scr">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
@@ -3052,6 +3082,20 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
       </div>
     </div></div>
     <div class="cap"><span class="n new">Mới</span><span class="n">S11.06 · Nhóm chat sự kiện</span><b>Một nhóm cho người tham gia</b><span>Tự thêm khi vé được thanh toán, tự mở lại cho xem sau sự kiện 7 ngày. Thông báo của chủ sự kiện được ghim đầu nhóm. Thành viên chỉ thấy tên và avatar, không thấy số điện thoại. Nhấn giữ tin của người khác → Báo cáo tin nhắn, Chặn {tên} (S20.01).</span></div></div>
+
+    <div class="step" id="S11.06-contact"><div class="phone" data-code="S11.06"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic"><span class="ms">arrow_back</span></div><div class="t" style="font-size:16px">Photo walk phố cổ<small style="text-transform:none;letter-spacing:0">18 thành viên</small></div><div class="ic"><span class="ms">more_horiz</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1">
+          <div><div class="sn">Lan Anh</div><div class="bub you">Mình đến sớm 10 phút, có ai đi cùng hướng Bạch Mã không?</div></div>
+          <div><div class="sn">Minh Khoa</div><div class="bub you">Mình ạ, hẹn gặp ở cổng nhé</div></div>
+        </div>
+        <div class="toast" role="alert"><span class="ms" style="font-size:18px;color:var(--bad)">error</span><span>Không gửi số điện thoại, email hay link trong nhóm sự kiện.</span></div>
+        <div class="row" style="padding:8px 0"><div class="ic" style="background:var(--field)"><span class="ms">photo_camera</span></div><div class="search" style="flex:1;height:40px;border-radius:999px;color:var(--ink)">Ai cần thì inbox fb.com/…</div><div class="ic" style="background:var(--cta);color:var(--btn-ink)"><span class="ms">arrow_forward</span></div></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S11.06 · Tin có liên hệ (be#18)</span><b>Nhóm sự kiện không trao số</b><span>Mọi tin chữ trong nhóm sự kiện (người tham gia, chủ sự kiện, staff), dù vé đã trả tiền hay miễn phí, có số điện thoại, email, link hay mạng xã hội thì máy chủ từ chối (<code>contact_leak</code>): bóng tin bị bỏ, chữ trả lại ô soạn, thông báo lỗi như trên. Ảnh và vị trí gửi như cũ.</span></div></div>
   </div>
 
   <h2 id="S12">S12 · Tổ chức sự kiện</h2>
@@ -3071,6 +3115,21 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
       <div class="foot"><div class="btn pri">Tiếp tục</div></div>
     </div></div>
     <div class="cap"><span class="n new">Mới</span><span class="n">S12.01 · Tạo sự kiện, bước 1/2</span><b>Hai bước, mỗi bước một nhóm trường</b><span>Bước 1 là nội dung (ảnh bìa, tên, loại, mô tả). Có chỉ báo bước và nháp tự lưu để thoát giữa chừng không mất dữ liệu. Tài khoản admin hoặc sales thấy thêm ô "Tổ chức bởi" (Nền tảng hoặc một nhiếp ảnh gia).</span></div></div>
+
+    <div class="step" id="S12.01-contact"><div class="phone" data-code="S12.01"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Tạo sự kiện</div><div class="meta x tn">1 / 2</div></div>
+        <div class="prog"><i class="on"></i><i></i></div>
+        <div class="h3">Thông tin sự kiện</div>
+        <div class="field"><small>Tên sự kiện · bắt buộc</small>Photo walk phố cổ buổi sớm</div>
+        <div class="field err" style="min-height:76px"><small>Mô tả</small><span>Đi bộ 3 giờ qua các góc phố cổ. Đăng ký nhanh qua zalo 0912 345 678.</span><div class="e" role="alert">Không ghi số điện thoại, email hay link ở đây.</div></div>
+        <div class="sec"><b>Câu hỏi thường gặp</b><span>Thêm</span></div>
+        <div class="field err"><small>Hỏi · Có cho mang trẻ em không?</small><span>Có, liên hệ ban tổ chức qua fb.com/photowalk</span><div class="e" role="alert">Không ghi số điện thoại, email hay link ở đây.</div></div>
+      </div>
+      <div class="foot"><div class="btn pri">Tiếp tục</div></div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S12.01 · Liên hệ trong chữ (be#18)</span><b>Chữ công khai không chứa liên hệ</b><span>Tên, mô tả và câu hỏi / trả lời FAQ có số điện thoại, email, link hay mạng xã hội thì máy chủ từ chối khi lưu nháp, sửa hay đăng (<code>contact_leak</code>, <code>details.field</code> = <code>title</code> / <code>description</code> / <code>faq</code>): lỗi hiện dưới đúng ô, dữ liệu giữ nguyên. Sự kiện cũ có liên hệ trong mô tả cũng phải sửa trước khi lưu hoặc đăng lại.</span></div></div>
 
     <div class="step" id="S12.01-spot"><div class="phone" data-code="S12.01"><div class="scr">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
@@ -3145,6 +3204,20 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
       <div class="foot"><div class="btn sec" style="flex:0 0 40%">Nhắn nhóm</div><div class="btn pri">Quét mã check‑in</div></div>
     </div></div>
     <div class="cap"><span class="n new">Mới</span><span class="n">S12.03 · Quản lý sự kiện</span><b>Danh sách người tham gia và check‑in</b><span>Chủ sự kiện xem số đăng ký, doanh thu, quét QR khi gặp mặt. Huỷ sự kiện hoàn mọi vé và cần xác nhận trong sheet riêng.</span></div></div>
+
+    <div class="step" id="S12.03-announce-contact"><div class="phone" data-code="S12.03"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body"><div class="bar"><div class="ic"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Quản lý sự kiện</div><div class="ic"><span class="ms">more_horiz</span></div></div></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="h3">Nhắn nhóm</div>
+        <div class="meta x">Tin được ghim đầu nhóm chat sự kiện.</div>
+        <div class="field err" style="min-height:76px"><small>Thông báo</small><span>Ai lạc đoàn gọi mình 0912 345 678 nhé.</span><div class="e" role="alert">Không gửi số điện thoại, email hay link trong nhóm sự kiện.</div></div>
+        <div class="btn pri">Gửi và ghim</div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S12.03 · Nhắn nhóm bị từ chối (be#18)</span><b>Thông báo ghim cũng không trao số</b><span>Thông báo của chủ sự kiện có số điện thoại, email hay link thì máy chủ từ chối (<code>contact_leak</code>, <code>details.field</code> = <code>text</code>): lỗi hiện dưới ô, chữ giữ nguyên, không ghim gì.</span></div></div>
   </div>
 
   <h2 id="S13">S13 · Chụp ngay (khách)</h2>

@@ -15251,4 +15251,16 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get violationsEmptyBody =>
       'Khi có, lý do và cách khiếu nại hiện ở đây.';
+
+  @override
+  String get chatContactLocked =>
+      'Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.';
+
+  @override
+  String get eventChatErrContactLeak =>
+      'Không gửi số điện thoại, email hay link trong nhóm sự kiện.';
+
+  @override
+  String get fieldErrContactLeak =>
+      'Không ghi số điện thoại, email hay link ở đây.';
 }

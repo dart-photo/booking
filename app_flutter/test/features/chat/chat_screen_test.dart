@@ -211,6 +211,68 @@ void main() {
     },
   );
 
+  for (final locked in <bool?>[true, false, null]) {
+    testWidgets(
+      'inquiry chat: lock banner only while contactLocked is true (be#18, $locked)',
+      (tester) async {
+        fakeChat.seedThread(
+          ChatThread(
+            id: 'c1_p1',
+            kind: ChatKind.inquiry,
+            customerId: 'c1',
+            photographerId: 'p1',
+            contactLocked: locked,
+          ),
+        );
+
+        await pumpScreen(tester);
+
+        final banner = find.text(
+          'Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.',
+        );
+        if (locked == true) {
+          expect(find.byKey(const Key('chat-contact-lock')), findsOneWidget);
+          expect(banner, findsOneWidget);
+        } else {
+          expect(find.byKey(const Key('chat-contact-lock')), findsNothing);
+          expect(banner, findsNothing);
+        }
+        expect(find.byKey(const Key('group-contact-lock')), findsNothing);
+      },
+    );
+  }
+
+  testWidgets(
+    'inquiry chat: contact_leak drops the bubble and puts the text back (be#18)',
+    (tester) async {
+      fakeChat.seedThread(
+        const ChatThread(
+          id: 'c1_p1',
+          kind: ChatKind.inquiry,
+          customerId: 'c1',
+          photographerId: 'p1',
+          contactLocked: true,
+        ),
+      );
+      await pumpScreen(tester);
+      final before = fakeChat.messages['c1_p1']?.length ?? 0;
+
+      fakeChat.failNext = ChatErrorCode.contactLeak;
+      await tester.enterText(find.byType(TextField), 'Gọi em 0912 345 678');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi tin nhắn'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.'),
+        findsOneWidget,
+      );
+      expect(find.text('Gọi em 0912 345 678'), findsOneWidget); // in the field
+      expect(find.text('Gửi lại'), findsNothing);
+      expect(fakeChat.messages['c1_p1']?.length ?? 0, before);
+    },
+  );
+
   testWidgets(
     'sends a text and shows it as sending, then sent when the stream has it',
     (tester) async {

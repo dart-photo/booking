@@ -1290,7 +1290,8 @@ paths:
         anyone else answers `permission_denied` like an unknown booking. A second review of the booking is `conflict`.
         `photos` are ready `share` files of the caller (`invalid_argument` otherwise) and become a real-shoot post.
         A studio booking sends the `studio` block too (and only a studio booking may). The verdict is counted into the
-        photographer's (and the studio's) stats in the same request.
+        photographer's (and the studio's) stats in the same request. Reviews are public: a `text` (or `studio.text`) with
+        a phone number, e-mail, link, Zalo or social handle is `contact_leak` (422) and nothing is written (be#18).
       parameters:
         - name: bookingId
           in: path
@@ -1321,6 +1322,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `text` or `studio.text`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
     get:
       operationId: getBookingReview
       summary: The review(s) of a booking (reviews are public); null when none or removed
@@ -1529,7 +1536,10 @@ paths:
       description: |
         A group chat answers only its current members (a stranger, a removed member and an unknown id all get the same 403).
         For a group, `contactLocked` is true while its customer (at most one) has no booking with the studio whose contact is
-        unlocked; it is computed on every read and is null for any other chat.
+        unlocked. For an `inquiry` or `booking` chat (be#18) it is true while the pair (customer and photographer or studio)
+        has no booking whose contact is unlocked (`bookingContactUnlocked`) and no paid Chụp ngay request whose contact is
+        unlocked (`instantContactUnlocked`). It is computed on every read, is null for a `collab` chat and is always null in
+        `listChats`.
       parameters:
         - name: chatId
           in: path
@@ -1806,7 +1816,11 @@ paths:
       description: |
         In a contact-locked group chat (see `getChat`) a text that carries a phone number, e-mail, link or social account is
         refused with `contact_leak` (422) for every sender, the studio side included, and nothing is stored. A closed group is
-        `not_eligible` (403).
+        `not_eligible` (403). In an `inquiry` or `booking` chat whose pair has not unlocked contact (no booking with
+        `bookingContactUnlocked`, no paid Chụp ngay request with `instantContactUnlocked`), a text with a phone number,
+        e-mail, link, Zalo or social handle is refused with `contact_leak` (422) for both sides and nothing is stored
+        (be#18). Membership, block, read-only and inquiry-limit errors answer first. `collab` chats, images and locations
+        are not filtered.
       parameters:
         - name: chatId
           in: path
@@ -2660,6 +2674,8 @@ paths:
     post:
       operationId: saveEventDraft
       summary: Creates or edits a draft (an entry event with `type` entry)
+      description: |
+        Title, description and every FAQ question and answer are public text: a phone number, e-mail, link, Zalo or social handle in any of them is `contact_leak` (422) with the field, and nothing is saved (be#18). The check runs on the effective values, so a stored leak blocks the next save until it is removed.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -2685,6 +2701,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title`, `description` or `faq`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/events/nearby:
     get:
       operationId: listNearbyEvents
@@ -2834,7 +2856,8 @@ paths:
     patch:
       operationId: updateEvent
       summary: Edits a published event (host or staff manager)
-      description: Changing the price to > 0 follows the same rule as `publishEvent` (`not_eligible`).
+      description: |
+        Changing the price to > 0 follows the same rule as `publishEvent` (`not_eligible`). Title, description and FAQ are checked for contact data on their effective values, as in `saveEventDraft` (`contact_leak`, be#18).
       parameters:
         - name: eventId
           in: path
@@ -2860,6 +2883,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title`, `description` or `faq`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/events/{eventId}/cancel:
     post:
       operationId: cancelEvent
@@ -2919,7 +2948,7 @@ paths:
       operationId: postEventAnnouncement
       summary: A moderator posts a group message that is pinned at once (S12.03 "Nhắn nhóm"); a repeated `clientId` posts it once
       description: |
-        Moderators (host, creator) and admin staff with TOTP only. At most 500 characters; past the read-only time `not_eligible`.
+        Moderators (host, creator) and admin staff with TOTP only. At most 500 characters; past the read-only time `not_eligible`. A text with contact data is `contact_leak` (422): nothing is posted or pinned (be#18).
       parameters:
         - name: eventId
           in: path
@@ -2947,6 +2976,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `text`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/events/{eventId}/chat/me:
     get:
       operationId: getEventChatMe
@@ -3000,7 +3035,7 @@ paths:
       operationId: sendEventMessage
       summary: A member sends a text, image or location message to the group; `clientId` makes a retry return the same message
       description: |
-        An image takes `fileId`, the caller's own ready `chat` file. Not a member or removed → `permission_denied`; past the read-only time or muted → `not_eligible`; a moderators-only chat refuses a member (`permission_denied`); the 21st message within a minute is `limit_exceeded`.
+        An image takes `fileId`, the caller's own ready `chat` file. Not a member or removed → `permission_denied`; past the read-only time or muted → `not_eligible`; a moderators-only chat refuses a member (`permission_denied`); the 21st message within a minute is `limit_exceeded`. Then, for every sender (host, moderator, staff and attendee alike), a text with a phone number, e-mail, link, Zalo or social handle is `contact_leak` (422) and nothing is stored (be#18).
       parameters:
         - name: eventId
           in: path
@@ -3030,6 +3065,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `body`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           description: limit_exceeded
           content:
@@ -3134,7 +3175,7 @@ paths:
       operationId: publishEvent
       summary: Publishes a draft (or asks the venue spot's manager first)
       description: |
-        A priced event whose photographer host does not accept orders (identity not verified, not onboarded or suspended) is `not_eligible` (be#15); an organizer host that cannot sell is `business_required`.
+        A priced event whose photographer host does not accept orders (identity not verified, not onboarded or suspended) is `not_eligible` (be#15); an organizer host that cannot sell is `business_required`. A stored title, description or FAQ with contact data is `contact_leak` (be#18) until the host removes it.
       parameters:
         - name: eventId
           in: path
@@ -3154,6 +3195,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title`, `description` or `faq`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/events/{eventId}/registrations:
     get:
       operationId: listEventRegistrations

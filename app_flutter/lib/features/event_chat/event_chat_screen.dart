@@ -32,6 +32,9 @@ class EventChatScreen extends ConsumerStatefulWidget {
 
 class _EventChatScreenState extends ConsumerState<EventChatScreen> {
   final _scroll = ScrollController();
+
+  /// The composer's text: a message refused as `contact_leak` is put back.
+  final _draft = TextEditingController();
   final List<ChatMessage> _older = [];
   bool _loadingOlder = false;
   bool _pinOpen = false;
@@ -46,6 +49,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -105,6 +109,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
         me?.role == GroupRole.moderator ||
         (thread?.moderators.contains(uid) ?? false);
     return switch (code) {
+      ChatErrorCode.contactLeak => l.eventChatErrContactLeak,
       ChatErrorCode.limitExceeded => l.chatRateLimited,
       ChatErrorCode.notEligible when thread?.isReadOnlyAt(now) ?? false =>
         l.eventChatClosed,
@@ -291,6 +296,15 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
           ChatException(code!, null, chatState.errorUntil),
         );
       } else if (code != null) {
+        final rejected = chatState.rejectedText;
+        if (code == ChatErrorCode.contactLeak &&
+            rejected != null &&
+            _draft.text.isEmpty) {
+          _draft.value = TextEditingValue(
+            text: rejected,
+            selection: TextSelection.collapsed(offset: rejected.length),
+          );
+        }
         _say(_errorText(l, code, uid));
       }
     });
@@ -584,6 +598,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
                 disabledReason: reason,
                 hint: l.eventChatInput,
                 busy: state.uploading,
+                controller: _draft,
                 onSend: ctl.sendText,
                 onPickImage: ctl.pickAndSendImage,
               ),

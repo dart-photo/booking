@@ -6,14 +6,22 @@ enum ReviewErrorCode {
   permissionDenied,
   notFound,
   invalidArgument,
+
+  /// The text carries a phone number, e-mail, link, Zalo or social handle
+  /// (wire `contact_leak`, be#18); nothing was written. [ReviewException.field]
+  /// is `text` or `studio.text`.
+  contactLeak,
   network,
   unknown,
 }
 
 class ReviewException implements Exception {
-  const ReviewException(this.code, [this.message]);
+  const ReviewException(this.code, [this.message, this.field]);
   final ReviewErrorCode code;
   final String? message;
+
+  /// The field the server blamed (`details.field`), if any.
+  final String? field;
 
   @override
   String toString() => 'ReviewException($code, $message)';

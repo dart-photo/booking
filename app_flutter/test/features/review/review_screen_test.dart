@@ -621,6 +621,51 @@ void main() {
       );
     });
 
+    testWidgets('contact_leak shows under the text, keeps the form and does '
+        'not leave (be#18)', (tester) async {
+      await pumpForm(tester);
+      await tester.tap(find.byKey(const Key('verdict-tomato')));
+      await tester.enterText(
+        find.byKey(const Key('review_text_field')),
+        'Ảnh đẹp lắm, ib zalo anh Trí nhé',
+      );
+      await tester.pump();
+
+      fakeReviews.nextException = const ReviewException(
+        ReviewErrorCode.contactLeak,
+        'contact_leak',
+        'text',
+      );
+      await tester.tap(find.byKey(const Key('submit_review_button')));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('review_text_field')),
+      );
+      expect(
+        field.decoration!.errorText,
+        'Không ghi số điện thoại, email hay link ở đây.',
+      );
+      expect(field.controller!.text, 'Ảnh đẹp lắm, ib zalo anh Trí nhé');
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Cảm ơn bạn đã đánh giá!'), findsNothing);
+      expect(fakeReviews.reviews, isEmpty);
+
+      // Editing the text clears the error.
+      await tester.enterText(
+        find.byKey(const Key('review_text_field')),
+        'Ảnh đẹp lắm, rất chuyên nghiệp',
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('review_text_field')))
+            .decoration!
+            .errorText,
+        isNull,
+      );
+    });
+
     testWidgets('read-only view shows VerdictBadge ×n, reason chips and the '
         'text', (tester) async {
       fakeReviews.seedReview(

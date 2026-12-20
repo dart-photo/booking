@@ -94,6 +94,9 @@ class StudioReviewFormView extends StatelessWidget {
                     textLabel: l10n.reviewNoteForAssignee,
                     textKey: const Key('review_text_field'),
                     enabled: !isSubmitting,
+                    errorText: state.contactLeakField == 'text'
+                        ? l10n.fieldErrContactLeak
+                        : null,
                   ),
                   const SizedBox(height: AppSpace.s3),
                   ReviewFormBlock(
@@ -117,6 +120,9 @@ class StudioReviewFormView extends StatelessWidget {
                     textLabel: l10n.reviewNoteForStudio,
                     textKey: const Key('review_studio_text_field'),
                     enabled: !isSubmitting,
+                    errorText: state.contactLeakField == 'studio.text'
+                        ? l10n.fieldErrContactLeak
+                        : null,
                   ),
                   const SizedBox(height: AppSpace.s6),
                   ReviewShareSection(

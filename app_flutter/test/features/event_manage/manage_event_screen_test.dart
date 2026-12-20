@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/chat/chat_repository.dart';
 import 'package:photobooking/data/events/event_detail.dart';
 import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_summary.dart';
@@ -492,6 +493,36 @@ void main() {
     // M3: the retry reuses the first attempt's clientId (the server posts once).
     expect(w.chat.announcementIds, hasLength(2));
     expect(w.chat.announcementIds.toSet(), hasLength(1));
+  });
+
+  testWidgets('an announcement with contact data says why and keeps the text '
+      '(be#18)', (tester) async {
+    final w = _host();
+    w.chat.failWith = const ChatException(ChatErrorCode.contactLeak);
+    await _open(tester, w);
+    await tester.tap(find.byKey(const Key('manage-broadcast')));
+    await settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('announce-text')),
+      'Lạc đoàn gọi 0912 345 678',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('announce-send')));
+    await settle(tester);
+    final error = tester.widget<Text>(find.byKey(const Key('announce-error')));
+    expect(
+      error.data,
+      'Không gửi số điện thoại, email hay link trong nhóm sự kiện.',
+    );
+    expect(find.text('Lạc đoàn gọi 0912 345 678'), findsOneWidget);
+    expect(w.chat.announcements, isEmpty);
+    // Editing the text clears the error.
+    await tester.enterText(
+      find.byKey(const Key('announce-text')),
+      'Lạc đoàn nhắn trong nhóm nhé',
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('announce-error')), findsNothing);
   });
 
   testWidgets('closing the announcement sheet with text asks first', (

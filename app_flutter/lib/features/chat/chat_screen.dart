@@ -511,8 +511,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       },
                     ),
                   ),
-                  if (isGroup && !isReadOnly && thread.contactLocked == true)
-                    const _ContactLockBanner(),
+                  // be#18: a 1-1 inquiry/booking chat whose pair has not paid is
+                  // locked too, the same banner with 1-1 copy (S07.01-locked).
+                  if (!isReadOnly && thread.contactLocked == true)
+                    _ContactLockBanner(isGroup: isGroup),
                   if (isReadOnly)
                     Padding(
                       padding: const EdgeInsets.all(AppSpace.s3),
@@ -976,9 +978,12 @@ class _GroupBubble extends StatelessWidget {
 }
 
 /// Phone numbers, e-mail and links are refused while the customer in the
-/// group has not paid (be#137 D5).
+/// group has not paid (be#137 D5), or, in a 1-1 inquiry/booking chat, while
+/// the pair has nothing paid that unlocks contact (be#18).
 class _ContactLockBanner extends StatelessWidget {
-  const _ContactLockBanner();
+  const _ContactLockBanner({required this.isGroup});
+
+  final bool isGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -987,7 +992,7 @@ class _ContactLockBanner extends StatelessWidget {
         ? AppColorsDark.foregroundSecondary
         : AppColors.foregroundSecondary;
     return Padding(
-      key: const Key('group-contact-lock'),
+      key: Key(isGroup ? 'group-contact-lock' : 'chat-contact-lock'),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpace.s3,
         vertical: AppSpace.s1,
@@ -998,7 +1003,9 @@ class _ContactLockBanner extends StatelessWidget {
           const SizedBox(width: AppSpace.s2),
           Expanded(
             child: Text(
-              context.l10n.chatGroupContactLocked,
+              isGroup
+                  ? context.l10n.chatGroupContactLocked
+                  : context.l10n.chatContactLocked,
               style: theme.textTheme.bodySmall?.copyWith(color: secondary),
             ),
           ),

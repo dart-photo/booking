@@ -14,6 +14,7 @@ import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/review/review_providers.dart';
+import 'package:photobooking/data/review/review_repository.dart';
 
 import '../../support/booking_fixtures.dart';
 import '../../support/booking_world.dart';
@@ -259,6 +260,50 @@ void main() {
       ),
     );
     expect(w.reviews.reviews.keys, containsAll(['b1', 'b1_studio']));
+  });
+
+  testWidgets('contact_leak on studio.text shows under the studio note and '
+      'keeps both blocks (be#18)', (tester) async {
+    final w = await _pump(tester);
+    await _fill(tester, 'assignee');
+    await _fill(
+      tester,
+      'studio',
+      text: 'Studio ok, liên hệ zalo studiomay nhé.',
+    );
+    await tester.pump();
+
+    w.reviews.nextException = const ReviewException(
+      ReviewErrorCode.contactLeak,
+      'contact_leak',
+      'studio.text',
+    );
+    await tester.tap(find.byKey(const Key('submit_review_button')));
+    await _settle(tester);
+
+    const msg = 'Không ghi số điện thoại, email hay link ở đây.';
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('review_studio_text_field')))
+          .decoration!
+          .errorText,
+      msg,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('review_text_field')))
+          .decoration!
+          .errorText,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('review_studio_text_field')))
+          .controller!
+          .text,
+      'Studio ok, liên hệ zalo studiomay nhé.',
+    );
+    expect(w.reviews.reviews, isEmpty);
   });
 
   testWidgets('after submitting, review mode shows both blocks read-only', (

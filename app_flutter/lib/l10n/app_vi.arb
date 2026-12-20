@@ -9732,5 +9732,8 @@
   "violationsLoadFailed": "Chưa tải được danh sách vi phạm.",
   "violationsRetry": "Thử lại",
   "violationsEmptyTitle": "Bạn chưa có vi phạm nào",
-  "violationsEmptyBody": "Khi có, lý do và cách khiếu nại hiện ở đây."
+  "violationsEmptyBody": "Khi có, lý do và cách khiếu nại hiện ở đây.",
+  "chatContactLocked": "Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.",
+  "eventChatErrContactLeak": "Không gửi số điện thoại, email hay link trong nhóm sự kiện.",
+  "fieldErrContactLeak": "Không ghi số điện thoại, email hay link ở đây."
 }

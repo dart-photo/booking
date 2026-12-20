@@ -190,4 +190,34 @@ void main() {
     expect(await code(400, 'invalid_argument'), ReviewErrorCode.invalidArgument);
     expect(await code(500, 'internal'), ReviewErrorCode.unknown);
   });
+
+  test('contact_leak maps to ReviewErrorCode.contactLeak with details.field (be#18)', () async {
+    Future<ReviewException> refused(String field) async {
+      final mock = MockApi({
+        'POST /v1/bookings/b1/review': (_) => (
+          422,
+          {...apiError('contact_leak'), 'details': {'field': field}},
+        ),
+      });
+      try {
+        await make(mock).submit(
+          bookingId: 'b1',
+          verdict: Verdict.tomato,
+          hits: 1,
+          reasons: const [],
+          text: 'ib zalo em nhé',
+        );
+      } on ReviewException catch (e) {
+        return e;
+      }
+      fail('did not throw');
+    }
+
+    final text = await refused('text');
+    expect(text.code, ReviewErrorCode.contactLeak);
+    expect(text.field, 'text');
+    final studio = await refused('studio.text');
+    expect(studio.code, ReviewErrorCode.contactLeak);
+    expect(studio.field, 'studio.text');
+  });
 }

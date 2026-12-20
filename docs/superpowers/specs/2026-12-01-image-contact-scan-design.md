@@ -28,7 +28,7 @@ Chủ dự án (2026-12-01): ảnh tải lên không được chứa thông tin 
 **Không làm**
 - Không chặn chữ thông thường: logo, watermark tên studio, biển hiệu, chữ trên áo hay bánh (chủ dự án chọn "chỉ thông tin liên hệ").
 - Không quét ảnh ở chỗ liên hệ đã mở hoặc không công khai: giấy tờ xác minh (`document`), minh chứng (`claim_proof`), mẫu bàn giao (`delivery_sample`), ảnh chat sau khi đã mở liên hệ.
-- Không lọc chữ trong chat ở spec này (be#18 còn chờ quyết định). Khi be#18 chốt, chat chữ ghi vào cùng hồ sơ vi phạm.
+- Không lọc chữ trong chat ở spec này: phần chữ (chat 1-1 trước khi mở liên hệ, chat nhóm sự kiện, thông báo, chữ sự kiện, đánh giá) do be#18 làm, xem `2026-10-01-remaining-screens.md` §3b.1a. Lần chữ bị từ chối chưa ghi vào hồ sơ vi phạm (C7 ở đó); ghi sau ở issue riêng.
 - Không tự khoá tài khoản. Cấp cao nhất chỉ tạo việc cho staff.
 
 **Phản mục tiêu (dù chạy được vẫn coi là hỏng)**
@@ -114,7 +114,7 @@ Thứ tự trong job, sau khi `sharp` đã xử lý ảnh:
 - Hai khoảng phạt chồng nhau thì lấy thời điểm muộn hơn.
 - Booking đã nhận trước khi bị tạm dừng nhận đơn vẫn chạy bình thường.
 - Vi phạm từ ảnh và từ văn bản (tên dịch vụ, tin tuyển thợ, khi những chỗ đó chuyển sang ghi vi phạm) dùng chung bộ đếm.
-- Văn bản hôm nay chỉ báo lỗi ngay trên form (`contact_leak`) và **chưa** ghi vi phạm, vì người dùng sửa được trước khi gửi. Chỉ ảnh đã tải lên mới ghi vi phạm. Thay đổi này để lại cho be#18.
+- Văn bản hôm nay chỉ báo lỗi ngay trên form (`contact_leak`) và **chưa** ghi vi phạm, vì người dùng sửa được trước khi gửi. Chỉ ảnh đã tải lên mới ghi vi phạm. be#18 (`2026-10-01-remaining-screens.md` §3b.1a) mở rộng việc chặn chữ sang chat, sự kiện và đánh giá nhưng vẫn chưa ghi vi phạm (C7); ghi các lần cố gửi chữ có liên hệ là issue sau.
 
 ### 4.5 Khiếu nại và staff
 
