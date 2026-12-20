@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/account/account_repository.dart';
-import 'package:photobooking/data/content/firestore_photographer_repository.dart';
 import '../../support/fake_account_repository.dart';
 
 void main() {
@@ -64,28 +63,6 @@ void main() {
   });
 
   group('PhotographerSummary hiddenFromDiscovery & deletionPending', () {
-    test('photographerSummaryFrom reads hiddenFromDiscovery and deletionPending (missing → false)', () {
-      final summaryDefault = photographerSummaryFrom(
-        id: 'p1',
-        user: {'displayName': 'An'},
-        photographer: {},
-      );
-
-      expect(summaryDefault.hiddenFromDiscovery, isFalse);
-      expect(summaryDefault.deletionPending, isFalse);
-
-      final summarySet = photographerSummaryFrom(
-        id: 'p2',
-        user: {'displayName': 'Bình'},
-        photographer: {
-          'hiddenFromDiscovery': true,
-          'deletionPending': true,
-        },
-      );
-
-      expect(summarySet.hiddenFromDiscovery, isTrue);
-      expect(summarySet.deletionPending, isTrue);
-    });
   });
 
   group('FakeAccountRepository operations', () {

@@ -1,8 +1,6 @@
 // lib/data/spots/spot_repository.dart
 import 'dart:io' show SocketException;
 
-import 'package:cloud_functions/cloud_functions.dart'
-    show FirebaseFunctionsException;
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/events/event_summary.dart';
@@ -204,43 +202,6 @@ SpotError spotErrorOf(Object error) {
   if (error is SpotError) {
     return error;
   }
-  if (error is FirebaseFunctionsException) {
-    if (error.code == 'unavailable' || error.code == 'deadline-exceeded') {
-      return const SpotError(SpotErrorCode.network);
-    }
-    final details = error.details;
-    if (details is Map) {
-      final code = details['code'] as String?;
-      final field = details['field'] as String?;
-      if (code != null) {
-        return _codeToSpotError(code, field: field, details: details);
-      }
-    }
-    if (error.message != null) {
-      return _codeToSpotError(error.message!);
-    }
-  }
-  final errType = error.runtimeType.toString();
-  if (errType.contains('FunctionsException')) {
-    dynamic dyn = error;
-    try {
-      final code = dyn.code;
-      if (code == 'unavailable' || code == 'deadline-exceeded') {
-        return const SpotError(SpotErrorCode.network);
-      }
-      final details = dyn.details;
-      if (details is Map) {
-        final dCode = details['code'] as String?;
-        final dField = details['field'] as String?;
-        if (dCode != null) {
-          return _codeToSpotError(dCode, field: dField, details: details);
-        }
-      }
-      if (dyn.message is String) {
-        return _codeToSpotError(dyn.message as String);
-      }
-    } catch (_) {}
-  }
   return const SpotError(SpotErrorCode.unknown);
 }
 
@@ -253,11 +214,7 @@ SpotError spotErrorFromCode(
   Map<String, Object?>? details,
 }) => _codeToSpotError(code, field: field, details: details);
 
-SpotError _codeToSpotError(
-  String code, {
-  String? field,
-  Map? details,
-}) {
+SpotError _codeToSpotError(String code, {String? field, Map? details}) {
   switch (code) {
     case 'invalid_argument':
     case 'invalid-argument':

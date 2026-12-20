@@ -60,8 +60,6 @@ Map<String, Object?> wireAlbum(String id) => {
 };
 
 void main() {
-  setUp(() => RealtimeChannelHolder.current = null);
-
   test('C1: content repositories get the app realtime channel (no global holder needed)', () async {
     final api = MockApi({
       'GET /v1/photographers/p1/albums': (r) => (200, {'items': <Object>[]}),
@@ -71,11 +69,7 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         backendConfigProvider.overrideWithValue(
-          BackendConfig.parse(
-            backend: 'selfhosted',
-            baseUrl: 'http://api.test',
-            repos: 'content',
-          ),
+          BackendConfig.parse(baseUrl: 'http://api.test'),
         ),
         apiClientProvider.overrideWithValue(api.api()),
         realtimeChannelProvider.overrideWithValue(FakeRealtimeChannel()),
@@ -102,6 +96,8 @@ void main() {
       isA<HttpSavedFollowRepository>(),
     );
   });
+
+  setUp(() => RealtimeChannelHolder.current = null);
 
   test('I2: a post the server sends without a readable image is skipped, not the whole page', () async {
     final api = MockApi({

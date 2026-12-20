@@ -1,8 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +11,8 @@ import 'package:photobooking/app/router.dart';
 import 'package:photobooking/app/viewpoint_sync_host.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
+import 'package:photobooking/data/backend_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/passes/pass_providers.dart';
 import 'package:photobooking/data/push/push_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
@@ -25,6 +24,8 @@ import 'package:photobooking/firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fails at startup, with the reason, when BASE_URL or BACKEND is wrong.
+  final backend = BackendConfig.fromEnvironment();
   final (_, prefs, supportDir) = await (
     Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     SharedPreferences.getInstance(),
@@ -35,6 +36,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        backendConfigProvider.overrideWithValue(backend),
         sharedPreferencesProvider.overrideWithValue(prefs),
         appSupportDirProvider.overrideWithValue(supportDir),
       ],
@@ -43,33 +45,18 @@ Future<void> main() async {
   );
 }
 
-/// Debug builds started with `--dart-define=USE_EMULATORS=true` talk to the
-/// local Firebase Emulator Suite (scripts/backend-local.sh) instead of the
-/// cloud project. Runs before any other Firebase call. The host is already
-/// resolved for the device, so the SDKs' own localhost mapping is turned off.
+/// Debug builds started with `--dart-define=USE_EMULATORS=true` sign in
+/// against the local Firebase Auth emulator (booking-be `docker/auth-emulator`)
+/// instead of the cloud project. Runs before any other Firebase call. The host
+/// is already resolved for the device, so the SDK's own localhost mapping is
+/// turned off.
 Future<void> _connectEmulators(EmulatorConfig e) async {
-  // No offline cache: it would mix cloud and emulator documents (same project id).
-  final firestore = FirebaseFirestore.instance
-    ..settings = const Settings(persistenceEnabled: false);
-  firestore.useFirestoreEmulator(
-    e.host,
-    e.firestorePort,
-    automaticHostMapping: false,
-  );
   await FirebaseAuth.instance.useAuthEmulator(
     e.host,
     e.authPort,
     automaticHostMapping: false,
   );
-  FirebaseFunctions.instanceFor(
-    region: functionsRegion,
-  ).useFunctionsEmulator(e.host, e.functionsPort, automaticHostMapping: false);
-  await FirebaseStorage.instance.useStorageEmulator(
-    e.host,
-    e.storagePort,
-    automaticHostMapping: false,
-  );
-  debugPrint('Firebase: using local emulators at ${e.host}');
+  debugPrint('Firebase: using the Auth emulator at ${e.host}');
 }
 
 class _Root extends ConsumerWidget {

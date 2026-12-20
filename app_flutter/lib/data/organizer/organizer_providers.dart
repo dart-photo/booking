@@ -2,11 +2,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/media/media_providers.dart';
-import 'package:photobooking/data/organizer/firestore_organizer_repository.dart';
 import 'package:photobooking/data/organizer/http_organizer_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/organizer/organizer_repository.dart';
@@ -16,17 +14,11 @@ import 'package:photobooking/data/spots/spot_providers.dart';
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 final organizerRepositoryProvider = Provider<OrganizerRepository>((ref) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)) {
-    return HttpOrganizerRepository(
-      ref.watch(apiClientProvider),
-      uid: uid,
-      uploader: ref.watch(mediaUploaderProvider),
-      channel: ref.watch(realtimeChannelProvider),
-    );
-  }
-  return FirestoreOrganizerRepository(
+  return HttpOrganizerRepository(
+    ref.watch(apiClientProvider),
     uid: uid,
     uploader: ref.watch(mediaUploaderProvider),
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 
 import 'package:photobooking/core/core.dart';
@@ -374,9 +373,8 @@ Map<String, dynamic> _map(Object? v) =>
 
 String? _str(Object? v) => v is String ? v : null;
 
-/// A Firestore `Timestamp`, a `DateTime` (fakes) or an ISO string, as UTC.
+/// A `DateTime` (fakes) or an ISO string, as UTC.
 DateTime? _instant(Object? v) => switch (v) {
-  Timestamp() => v.toDate().toUtc(),
   DateTime() => v.toUtc(),
   String() => DateTime.tryParse(v)?.toUtc(),
   _ => null,

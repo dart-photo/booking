@@ -76,7 +76,7 @@ class ServicePackage {
   final int? deliveryDays;
   final int? order;
 
-  /// Hidden packages stay in Firestore so posts and bookings keep a valid
+  /// Hidden packages stay on the server so posts and bookings keep a valid
   /// `serviceId`; customers never see them.
   final bool active;
 
@@ -126,41 +126,31 @@ class ServicePackage {
   int get hashCode => Object.hash(id, active, input);
 }
 
-/// `photographers/{uid}/services/{id}` fields written by the client.
-Map<String, dynamic> packageToFirestore(ServicePackageInput p) => {
+/// The body of `createService` / `updateService` for [p]. The API takes
+/// `order` as a plain field and leaves a missing field as it is.
+Map<String, Object?> packageToJson(ServicePackageInput p) => {
   'name': p.name,
-  'price': p.priceVnd,
-  'order': ?p.order,
+  'priceVnd': p.priceVnd,
   'durationMinutes': p.durationMinutes,
-  'deliverables': {
-    'editedCount': ?p.editedCount,
-    'deliveryDays': ?p.deliveryDays,
-  },
+  'editedCount': ?p.editedCount,
+  'deliveryDays': ?p.deliveryDays,
+  'order': ?p.order,
 };
 
-/// Price fields of the first version of day pricing (#326). The new rules'
-/// `validService` accepts only `price`, so every update of a package the app
-/// makes (edit, show or hide, reorder) also deletes these: a package written
-/// back then would otherwise be refused.
-const kLegacyPackagePriceFields = [
-  'dayPrices',
-  'specialPrice',
-  'priceMode',
-  'occasionPrices',
-];
-
-ServicePackage? packageFromFirestore(String id, Map<String, dynamic> d) {
-  final name = d['name'];
-  final price = d['price'];
-  final duration = d['durationMinutes'];
-  if (name is! String || price is! int || price <= 0) {
+/// A `ServicePackage` of the API (hidden ones included); null when it is not
+/// a usable package (no name, or a price that is not a positive integer).
+ServicePackage? packageFromJson(Object? json) {
+  if (json is! Map) return null;
+  final id = json['id'];
+  final name = json['name'];
+  final price = json['priceVnd'];
+  final duration = json['durationMinutes'];
+  if (id is! String || name is! String || price is! int || price <= 0) {
     return null;
   }
-  final raw = d['deliverables'];
-  final del = raw is Map ? raw : const {};
-  final edited = del['editedCount'];
-  final days = del['deliveryDays'];
-  final order = d['order'];
+  final edited = json['editedCount'];
+  final days = json['deliveryDays'];
+  final order = json['position'];
   return ServicePackage(
     id: id,
     name: name,
@@ -169,7 +159,7 @@ ServicePackage? packageFromFirestore(String id, Map<String, dynamic> d) {
     editedCount: edited is int ? edited : null,
     deliveryDays: days is int ? days : null,
     order: order is int ? order : null,
-    active: d['active'] != false,
+    active: json['active'] != false,
   );
 }
 

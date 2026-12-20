@@ -6,21 +6,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/passes/firestore_pass_repository.dart';
 import 'package:photobooking/data/passes/http_pass_repository.dart';
 import 'package:photobooking/data/passes/pass_repository.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
 
 final passRepositoryProvider = Provider<PassRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpPassRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestorePassRepository(),
+  (ref) => HttpPassRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The customer's pass code for S05.02-pass and S11.04-entry, offline too

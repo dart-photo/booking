@@ -486,6 +486,7 @@ void main() {
         overrides: [
           ...world.overrides,
           spotRepositoryProvider.overrideWithValue(fakeSpots),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
       ),
     );

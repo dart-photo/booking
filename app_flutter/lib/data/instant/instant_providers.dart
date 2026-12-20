@@ -3,11 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/instant/firestore_instant_repository.dart';
 import 'package:photobooking/data/instant/http_instant_repository.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
@@ -15,14 +13,11 @@ import 'package:photobooking/data/instant/instant_repository.dart';
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 final instantRepositoryProvider = Provider<InstantRepository>((ref) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.instant)) {
-    return HttpInstantRepository(
-      api: ref.watch(apiClientProvider),
-      uid: uid,
-      channel: ref.watch(realtimeChannelProvider),
-    );
-  }
-  return FirestoreInstantRepository(uid: uid);
+  return HttpInstantRepository(
+    api: ref.watch(apiClientProvider),
+    uid: uid,
+    channel: ref.watch(realtimeChannelProvider),
+  );
 });
 
 /// Chụp ngay is visible in the app (Decision 28; #202 flips [kInstantEnabled]).

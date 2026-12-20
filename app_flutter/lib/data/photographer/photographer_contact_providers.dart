@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/photographer/http_photographer_contact_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
@@ -8,16 +7,11 @@ import 'package:photobooking/data/photographer/photographer_contact_repository.d
 
 final photographerContactRepositoryProvider =
     Provider<PhotographerContactRepository>((ref) {
-      if (ref
-          .watch(backendConfigProvider)
-          .uses(SelfhostedRepo.photographerContact)) {
-        final repo = HttpPhotographerContactRepository(
-          api: ref.watch(apiClientProvider),
-        );
-        ref.onDispose(repo.dispose);
-        return repo;
-      }
-      return FirestorePhotographerContactRepository();
+      final repo = HttpPhotographerContactRepository(
+        api: ref.watch(apiClientProvider),
+      );
+      ref.onDispose(repo.dispose);
+      return repo;
     });
 
 /// Public contact flags of one photographer (what S05.04 shows).

@@ -10,27 +10,24 @@ const _input = ServicePackageInput(
 );
 
 void main() {
-  test('writes the document shape the discovery read model expects', () {
-    expect(packageToFirestore(_input), {
+  test('writes the createService / updateService body', () {
+    expect(packageToJson(_input), {
       'name': 'Chân dung 2 giờ',
-      'price': 1500000,
+      'priceVnd': 1500000,
       'durationMinutes': 120,
-      'deliverables': {'editedCount': 40, 'deliveryDays': 3},
+      'editedCount': 40,
+      'deliveryDays': 3,
     });
     expect(
-      packageToFirestore(
+      packageToJson(
         const ServicePackageInput(
           name: 'A b',
           priceVnd: 1,
           durationMinutes: 60,
+          order: 2,
         ),
       ),
-      {
-        'name': 'A b',
-        'price': 1,
-        'durationMinutes': 60,
-        'deliverables': <String, dynamic>{},
-      },
+      {'name': 'A b', 'priceVnd': 1, 'durationMinutes': 60, 'order': 2},
     );
   });
 
@@ -38,8 +35,10 @@ void main() {
     'reads packages back, hidden ones included; broken ones are dropped',
     () {
       expect(
-        packageFromFirestore('s1', {
-          ...packageToFirestore(_input),
+        packageFromJson({
+          'id': 's1',
+          ...packageToJson(_input),
+          'position': 3,
           'active': false,
         }),
         const ServicePackage(
@@ -49,36 +48,38 @@ void main() {
           durationMinutes: 120,
           editedCount: 40,
           deliveryDays: 3,
+          order: 3,
           active: false,
         ),
       );
       expect(
-        packageFromFirestore('s2', {
+        packageFromJson({
+          'id': 's2',
           'name': 'X',
-          'price': 0,
+          'priceVnd': 0,
           'durationMinutes': 60,
         }),
         isNull,
       );
       expect(
-        packageFromFirestore('s3', {
+        packageFromJson({
+          'id': 's3',
           'name': 'X',
-          'price': 1.5,
+          'priceVnd': 1.5,
           'durationMinutes': 60,
         }),
         isNull,
       );
       expect(
-        packageFromFirestore('s4', {'price': 100, 'durationMinutes': 60}),
+        packageFromJson({'id': 's4', 'priceVnd': 100, 'durationMinutes': 60}),
         isNull,
       );
+      expect(packageFromJson('nope'), isNull);
       expect(
-        packageFromFirestore('s5', {
-          'name': 'X',
-          'price': 100,
-        })!.durationMinutes,
+        packageFromJson({'id': 's5', 'name': 'X', 'priceVnd': 100})!
+            .durationMinutes,
         60,
-        reason: 'old documents without a duration default to one hour',
+        reason: 'a package without a duration defaults to one hour',
       );
     },
   );
@@ -130,68 +131,6 @@ void main() {
     final repo = FakeServicePackageRepository(failWrites: true);
     await expectLater(repo.add('p1', _input), throwsStateError);
     expect(repo.stored('p1'), isEmpty);
-  });
-
-  test('packageFromFirestore reads the order and ignores old price fields', () {
-    final p = packageFromFirestore('s1', {
-      'name': 'Chân dung',
-      'price': 1500000,
-      // Written by the first version of day pricing (#326).
-      'dayPrices': {
-        'mon': 1500000,
-        'tue': 1500000,
-        'wed': 1500000,
-        'thu': 1500000,
-        'fri': 1500000,
-        'sat': 1800000,
-        'sun': 1800000,
-      },
-      'priceMode': 'per_day',
-      'specialPrice': 2500000,
-      'occasionPrices': {'tet': 3000000},
-      'order': 3,
-      'durationMinutes': 120,
-    })!;
-    expect(p.order, 3);
-    expect(p.priceVnd, 1500000);
-    expect(
-      p,
-      const ServicePackage(
-        id: 's1',
-        name: 'Chân dung',
-        priceVnd: 1500000,
-        durationMinutes: 120,
-        order: 3,
-      ),
-    );
-  });
-
-  test('packageToFirestore writes the price and the order, nothing else '
-      'about price', () {
-    final m = packageToFirestore(
-      const ServicePackageInput(
-        name: 'Chân dung',
-        priceVnd: 1500000,
-        durationMinutes: 120,
-        order: 2,
-      ),
-    );
-    expect(m, {
-      'name': 'Chân dung',
-      'price': 1500000,
-      'order': 2,
-      'durationMinutes': 120,
-      'deliverables': <String, dynamic>{},
-    });
-  });
-
-  test('the legacy price fields are the four the new rules refuse', () {
-    expect(kLegacyPackagePriceFields, [
-      'dayPrices',
-      'specialPrice',
-      'priceMode',
-      'occasionPrices',
-    ]);
   });
 
   test('the fake reorders to order 0..n-1 and lists by it', () async {

@@ -2,12 +2,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/events/event_detail.dart';
 import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/events/firestore_event_repository.dart';
 import 'package:photobooking/data/events/http_event_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -16,17 +14,11 @@ import 'package:photobooking/data/media/media_providers.dart';
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 final eventRepositoryProvider = Provider<EventRepository>((ref) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.events)) {
-    return HttpEventRepository(
-      api: ref.watch(apiClientProvider),
-      uploader: ref.watch(mediaUploaderProvider),
-      uid: uid,
-      channel: ref.watch(realtimeChannelProvider),
-    );
-  }
-  return FirestoreEventRepository(
-    uid: uid,
+  return HttpEventRepository(
+    api: ref.watch(apiClientProvider),
     uploader: ref.watch(mediaUploaderProvider),
+    uid: uid,
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 

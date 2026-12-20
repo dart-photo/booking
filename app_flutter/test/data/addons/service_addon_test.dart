@@ -1,6 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooking/data/addons/firestore_addon_mapping.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 
 AddonInput _input({
@@ -37,45 +35,6 @@ ServiceAddon _addon(List<String> ids) => ServiceAddon(
 );
 
 void main() {
-  test('serviceAddonFromFirestore maps every field and providerId from the '
-      'argument', () {
-    final a = serviceAddonFromFirestore('p1', 'a1', {
-      'providerId': 'someone-else',
-      'kind': 'transport',
-      'name': 'Xe đón',
-      'description': 'Nội thành',
-      'price': 300000,
-      'unit': 'per_booking',
-      'maxQty': 1,
-      'serviceIds': ['s1', 's2'],
-      'active': true,
-      'createdAt': Timestamp.fromDate(DateTime.utc(2026, 10, 8)),
-      'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 9)),
-    })!;
-    expect(a.id, 'a1');
-    expect(a.providerId, 'p1');
-    expect(a.kind, AddonKind.transport);
-    expect(a.name, 'Xe đón');
-    expect(a.description, 'Nội thành');
-    expect(a.price, 300000);
-    expect(a.unit, AddonUnit.perBooking);
-    expect(a.maxQty, 1);
-    expect(a.serviceIds, ['s1', 's2']);
-    expect(a.active, isTrue);
-    expect(a.createdAt, DateTime.utc(2026, 10, 8));
-    expect(a.updatedAt, DateTime.utc(2026, 10, 9));
-  });
-
-  test('unknown kind or unit → null', () {
-    Map<String, dynamic> doc({
-      String kind = 'makeup',
-      String unit = 'per_item',
-    }) => {'kind': kind, 'name': 'X', 'price': 10000, 'unit': unit};
-    expect(serviceAddonFromFirestore('p', 'a', doc(kind: 'spa')), isNull);
-    expect(serviceAddonFromFirestore('p', 'a', doc(unit: 'per_hour')), isNull);
-    expect(serviceAddonFromFirestore('p', 'a', doc()), isNotNull);
-    expect(serviceAddonFromFirestore('p', 'a', null), isNull);
-  });
 
   test('appliesTo: empty serviceIds applies to all', () {
     expect(_addon(const []).appliesTo('s9'), isTrue);

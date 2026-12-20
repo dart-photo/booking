@@ -1,18 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/photographer/firestore_photographer_intro_repository.dart';
-import 'package:photobooking/data/photographer/firestore_service_package_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/photographer/http_photographer_intro_repository.dart';
+import 'package:photobooking/data/photographer/http_service_package_repository.dart';
 import 'package:photobooking/data/photographer/photographer_intro.dart';
 import 'package:photobooking/data/photographer/service_package.dart';
 
 final photographerIntroRepositoryProvider =
     Provider<PhotographerIntroRepository>(
-      (ref) => FirestorePhotographerIntroRepository(),
+      (ref) => HttpPhotographerIntroRepository(ref.watch(apiClientProvider)),
     );
 
 final servicePackageRepositoryProvider = Provider<ServicePackageRepository>(
-  (ref) => FirestoreServicePackageRepository(),
+  (ref) => HttpServicePackageRepository(ref.watch(apiClientProvider)),
 );
 
 /// The signed-in photographer's own intro (S09.01 setup card). Own-profile

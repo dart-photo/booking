@@ -1,9 +1,9 @@
 // test/data/jobs/open_jobs_assembly_test.dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
-import 'package:photobooking/data/jobs/firestore_job_repository.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
+import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 
 void main() {

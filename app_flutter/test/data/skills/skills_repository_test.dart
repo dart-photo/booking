@@ -1,13 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooking/data/skills/firestore_skills_repository.dart';
+import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/skills/http_skills_repository.dart';
 import 'package:photobooking/data/skills/photographer_skills.dart';
 import 'package:photobooking/data/skills/skill_taxonomy.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/data/skills/skills_repository.dart';
 import 'package:photobooking/data/skills/skills_server_info.dart';
+
+import '../http/mock_api.dart';
 
 const skills = PhotographerSkills(
   specialties: [
@@ -54,10 +57,6 @@ void contract(String name, Future<SkillsRepository> Function() create) {
 
 void main() {
   contract('fake', () async => FakeSkillsRepository());
-  contract(
-    'firestore',
-    () async => FirestoreSkillsRepository(db: FakeFirebaseFirestore()),
-  );
 
   test('the fake counts calls, seeds and fails on demand', () async {
     final repo = FakeSkillsRepository()..seed('u1', skills);
@@ -90,115 +89,66 @@ void main() {
     },
   );
 
-  group('Firestore adapter', () {
-    test('writes photographers/{uid}.skills in the spec shape and keeps other fields', () async {
-      final db = FakeFirebaseFirestore();
-      await db.collection('photographers').doc('u1').set({
-        'bio': 'Chân dung',
-        'onboardingComplete': false,
-        'skills': {
-          'completeness': 40,
-          'completenessNext': 'styles',
-          'styles': ['editorial'],
+  group('HTTP adapter', () {
+    test('save PUTs the client part only; load reads the server fields', () async {
+      Object? sent;
+      final mock = MockApi({
+        'PUT /v1/me/photographer/skills': (r) {
+          sent = jsonDecode(r.body);
+          return (200, <String, Object?>{});
         },
-      });
-      await FirestoreSkillsRepository(db: db).save('u1', skills);
-      final data = (await db.collection('photographers').doc('u1').get())
-          .data()!;
-      expect(data['bio'], 'Chân dung');
-      expect(data['updatedAt'], isA<Timestamp>());
-      final stored = Map<String, dynamic>.from(data['skills'] as Map);
-      expect(
-        stored['completeness'],
-        40,
-        reason: 'server-owned, never written by the client',
-      );
-      expect(stored['completenessNext'], 'styles');
-      expect(stored['schemaVersion'], 1);
-      expect(stored['styles'], ['film']);
-      expect(stored['specialties'], [
-        {
-          'id': 'portrait',
-          'level': 3,
-          'evidencePostIds': ['p1'],
-        },
-      ]);
-      expect(stored['yearsExperience'], 4);
-    });
-
-    test(
-      'a document with only the old flat specialties list has no skills yet',
-      () async {
-        final db = FakeFirebaseFirestore();
-        await db.collection('photographers').doc('u1').set({
-          'specialties': ['wedding'],
-        });
-        final snap = await FirestoreSkillsRepository(db: db).load('u1');
-        expect(snap.skills, PhotographerSkills.empty);
-        expect(snap.server, SkillsServerInfo.none);
-      },
-    );
-
-    test(
-      'reads the server fields of onPhotographerWrite; times as UTC',
-      () async {
-        final db = FakeFirebaseFirestore();
-        await db.collection('photographers').doc('u1').set({
-          'skills': {
+        'GET /v1/photographers/u1/skills': (_) => (
+          200,
+          {
             ...skillsToMap(skills),
             'completeness': 85,
             'completenessNext': 'audiences',
             'completenessNextAfter': 95,
-            'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 2, 8)),
-            'evidenceRemovedAt': Timestamp.fromDate(
-              DateTime.utc(2026, 10, 2, 8, 30),
-            ),
+            'updatedAt': '2026-10-02T08:00:00.000Z',
+            'evidenceRemovedAt': '2026-10-02T08:30:00.000Z',
           },
-        });
-        final snap = await FirestoreSkillsRepository(db: db).load('u1');
-        expect(snap.skills, skills);
-        expect(
-          snap.server,
-          SkillsServerInfo(
-            completeness: 85,
-            next: CompletenessStepCode.audiences,
-            nextAfter: 95,
-            evidenceRemovedAt: DateTime.utc(2026, 10, 2, 8, 30),
-          ),
-        );
-        expect(snap.server.evidenceRemovedAt!.isUtc, isTrue);
-      },
-    );
+        ),
+      });
+      final repo = HttpSkillsRepository(mock.api());
+      await repo.save('u1', skills);
+      expect(sent, skillsToMap(skills));
+      final snap = await repo.load('u1');
+      expect(snap.skills, skills);
+      expect(
+        snap.server,
+        SkillsServerInfo(
+          completeness: 85,
+          next: CompletenessStepCode.audiences,
+          nextAfter: 95,
+          evidenceRemovedAt: DateTime.utc(2026, 10, 2, 8, 30),
+        ),
+      );
+      expect(snap.server.evidenceRemovedAt!.isUtc, isTrue);
+    });
 
-    test('not scored yet, or malformed server fields, read as null', () async {
-      final db = FakeFirebaseFirestore();
-      await db.collection('photographers').doc('u1').set({
-        'skills': skillsToMap(skills),
+    test('an unknown photographer loads as empty, not scored', () async {
+      final snap = await HttpSkillsRepository(MockApi().api()).load('nobody');
+      expect(snap.skills, PhotographerSkills.empty);
+      expect(snap.server, SkillsServerInfo.none);
+    });
+
+    test('malformed server fields read as null; other errors surface', () async {
+      final mock = MockApi({
+        'GET /v1/photographers/u2/skills': (_) => (
+          200,
+          {
+            ...skillsToMap(skills),
+            'completeness': 140,
+            'completenessNext': 'bogus',
+            'completenessNextAfter': '95',
+            'evidenceRemovedAt': 'not a date',
+          },
+        ),
+        'GET /v1/photographers/u3/skills': (_) => (500, apiError('internal')),
       });
-      await db.collection('photographers').doc('u2').set({
-        'skills': {
-          ...skillsToMap(skills),
-          'completeness': 140,
-          'completenessNext': 'bogus',
-          'completenessNextAfter': 140,
-          'evidenceRemovedAt': '2026-10-02',
-        },
-      });
-      await db.collection('photographers').doc('u3').set({
-        'skills': {
-          ...skillsToMap(skills),
-          'completeness': '85',
-          'completenessNextAfter': '95',
-        },
-      });
-      final repo = FirestoreSkillsRepository(db: db);
-      for (final uid in ['u1', 'u2', 'u3']) {
-        expect(
-          (await repo.load(uid)).server,
-          SkillsServerInfo.none,
-          reason: uid,
-        );
-      }
+      final repo = HttpSkillsRepository(mock.api());
+      expect((await repo.load('u2')).server, SkillsServerInfo.none);
+      await expectLater(repo.load('u3'), throwsA(isA<ApiException>()));
     });
   });
 

@@ -2,8 +2,7 @@
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/earnings/earnings.dart';
 import 'package:photobooking/data/earnings/earnings_repository.dart';
-import 'package:photobooking/data/earnings/firestore_earnings_repository.dart'
-    show earningItemFrom, earningsSummaryFrom, payoutAccountViewFrom;
+import 'package:photobooking/data/earnings/earnings_wire.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';

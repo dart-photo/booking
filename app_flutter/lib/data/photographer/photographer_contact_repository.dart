@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 
 abstract class PhotographerContactRepository {
@@ -23,59 +21,6 @@ abstract class PhotographerContactRepository {
     required ContactChannels channels,
     required ContactNumbers numbers,
   });
-}
-
-class FirestorePhotographerContactRepository
-    implements PhotographerContactRepository {
-  FirestorePhotographerContactRepository({FirebaseFirestore? db})
-    : _db = db ?? FirebaseFirestore.instance;
-  final FirebaseFirestore _db;
-
-  DocumentReference<Map<String, dynamic>> _doc(String uid) =>
-      _db.collection('photographers').doc(uid);
-
-  DocumentReference<Map<String, dynamic>> _private(String uid) =>
-      _doc(uid).collection('private').doc('contact');
-
-  @override
-  Stream<ContactChannels?> watchChannels(String photographerId) =>
-      _doc(photographerId)
-          .snapshots()
-          .map((s) => ContactChannels.fromMap(s.data()?['contactChannels']));
-
-  @override
-  Stream<ContactNumbers?> watchNumbers(String photographerId) =>
-      _private(photographerId)
-          .snapshots()
-          .map((s) => ContactNumbers.fromMap(s.data()));
-
-  @override
-  Stream<ServiceArea?> watchServiceArea(String photographerId) =>
-      _doc(photographerId)
-          .snapshots()
-          .map((s) => ServiceArea.fromMap(s.data()?['serviceArea']));
-
-  @override
-  Future<void> completeContactSetup(
-    String uid, {
-    required ServiceArea area,
-    required ContactChannels channels,
-    required ContactNumbers numbers,
-  }) {
-    final batch = _db.batch();
-    // Replaces the whole private doc so a cleared own number really goes away.
-    batch.set(_private(uid), {
-      ...numbers.toMap(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    batch.set(_doc(uid), {
-      'serviceArea': area.toMap(),
-      'contactChannels': channels.toMap(),
-      'onboardingComplete': true,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    return batch.commit();
-  }
 }
 
 class FakePhotographerContactRepository

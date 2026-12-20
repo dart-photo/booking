@@ -1,20 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/pricing/firestore_price_rule_repository.dart';
 import 'package:photobooking/data/pricing/http_price_rule_repository.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/pricing/price_rules.dart';
 
 final priceRuleRepositoryProvider = Provider<PriceRuleRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpPriceRuleRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestorePriceRuleRepository(),
+  (ref) => HttpPriceRuleRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The price series of a photographer, live and ordered by package, tier, first

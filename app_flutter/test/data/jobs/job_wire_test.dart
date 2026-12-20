@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/payments.dart';
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/jobs/firestore_job_mapping.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_draft.dart';
 import 'package:photobooking/data/jobs/job_wire.dart';
@@ -22,10 +21,8 @@ void main() {
     expect(contract.validate('Quote', wireQuote()), isEmpty);
   });
 
-  test('a Job read off the wire equals the Firestore mapping of the same data', () {
+  test('a Job read off the wire carries every field', () {
     final wire = jobFromJson(wireJob());
-    final fs = jobFromFirestore('job1', firestoreJob())!;
-    expect(wire.toFirestore(), fs.toFirestore());
     expect(wire.id, 'job1');
     expect(wire.references.map((r) => r.path), ['f1', 'f2']);
     expect(wire.checkout?.quoteId, 'ph1');
@@ -52,10 +49,8 @@ void main() {
     expect(job.references, isEmpty);
   });
 
-  test('a Quote read off the wire equals the Firestore mapping and is keyed by the photographer', () {
+  test('a Quote read off the wire is keyed by the photographer', () {
     final wire = quoteFromJson(wireQuote());
-    final fs = quoteFromFirestore('ph1', firestoreQuote())!;
-    expect(wire.toFirestore(), fs.toFirestore());
     expect(wire.id, 'ph1');
     expect(wire.status, QuoteStatus.notSelected);
   });
@@ -78,7 +73,7 @@ void main() {
     expect(i.createdAt, DateTime.utc(2026, 12, 7, 2));
   });
 
-  test('an OpenJobItem equals the one built from the Firestore data (myQuote is not carried)', () {
+  test('an OpenJobItem carries the job, fit, invite and lock (myQuote is not carried)', () {
     final json = {
       'job': wireJob(),
       'fit': 80,
@@ -88,14 +83,10 @@ void main() {
     };
     expect(contract.validate('OpenJobItem', json), isEmpty);
     final wire = openJobItemFromJson(json);
-    final fs = OpenJobItem(
-      job: jobFromFirestore('job1', firestoreJob())!,
-      fit: 80,
-      invited: true,
-      locked: true,
-    );
-    expect(wire, fs);
-    expect(wire.job.toFirestore(), fs.job.toFirestore());
+    expect(wire.job.id, 'job1');
+    expect(wire.fit, 80);
+    expect(wire.invited, isTrue);
+    expect(wire.locked, isTrue);
     final none = openJobItemFromJson({
       'job': wireJob(),
       'fit': null,

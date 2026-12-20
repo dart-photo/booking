@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/booking/firestore_booking_mapping.dart';
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/instant/firestore_instant_mapping.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_wire.dart';
 
@@ -110,44 +108,6 @@ Map<String, Object?> _wireRequest() => {
   'paymentDeadlineAt': _s(9),
 };
 
-/// The same request as a Firestore document (instants as DateTime, `paidAt`
-/// and `committedAt` instead of the flags).
-Map<String, dynamic> _firestoreRequest() {
-  final w = _wireRequest();
-  DateTime? dt(String k) =>
-      w[k] == null ? null : DateTime.parse(w[k]! as String);
-  return {
-    for (final e in w.entries)
-      if (e.key != 'paid' && e.key != 'committed') e.key: e.value,
-    'paidAt': _d(1),
-    'committedAt': _d(1),
-    for (final k in const [
-      'assignedAt',
-      'freeCancelUntil',
-      'lateDeadlineAt',
-      'startedRouteAt',
-      'arrivedAt',
-      'startedAt',
-      'shootEndsAt',
-      'finishedAt',
-      'completedAt',
-      'cancelledAt',
-      'searchDeadlineAt',
-      'paymentDeadlineAt',
-    ])
-      k: dt(k),
-    'offers': [
-      for (final o in (w['offers']! as List).cast<Map<String, Object?>>())
-        {
-          ...o,
-          'expiresAt': o['expiresAt'] == null
-              ? null
-              : DateTime.parse(o['expiresAt']! as String),
-        },
-    ],
-  };
-}
-
 void main() {
   final contract = OpenApiSchemaCheck();
 
@@ -155,12 +115,9 @@ void main() {
     expect(contract.validate('InstantRequest', _wireRequest()), isEmpty);
   });
 
-  test('a request maps to exactly what the Firestore mapper gives', () {
+  test('a request maps every field', () {
     final wire = instantRequestFromJson(_wireRequest());
-    final fs = instantRequestFromFirestore('req1', _firestoreRequest());
     expect(wire, isNotNull);
-    expect(wire, fs);
-    // Spot checks, so equality is not vacuous.
     expect(wire!.status, InstantStatus.assigned);
     expect(wire.payMethod, PayMethod.momo);
     expect(wire.paid, isTrue);
@@ -184,20 +141,9 @@ void main() {
     expect(r.payMethod, isNull);
     expect(r.paymentDeadlineAt, isNull);
     expect(r.candidates, isEmpty);
-    expect(
-      r,
-      instantRequestFromFirestore('req1', {
-        ..._firestoreRequest(),
-        'payMethod': null,
-        'paymentDeadlineAt': null,
-        'candidates': const [],
-        'offers': const [],
-        'pendingInviteIds': const [],
-      }),
-    );
   });
 
-  test('an unknown status or genre reads as absent, like Firestore', () {
+  test('an unknown status or genre reads as absent', () {
     expect(
       instantRequestFromJson({..._wireRequest(), 'status': 'from_the_future'}),
       isNull,
@@ -208,7 +154,7 @@ void main() {
     );
   });
 
-  test('an offer maps like the Firestore mapper; an unknown outcome expires', () {
+  test('an offer maps; an unknown outcome expires', () {
     final wire = {
       'id': 'o1',
       'requestId': 'req1',
@@ -228,12 +174,12 @@ void main() {
       'invitedCount': 3,
     };
     expect(contract.validate('InstantOffer', wire), isEmpty);
-    final fs = instantOfferFromFirestore('o1', {
-      ...wire,
-      'offeredAt': DateTime.parse(_t),
-      'expiresAt': _d(1),
-    });
-    expect(instantOfferFromJson(wire), fs);
+    final offer = instantOfferFromJson(wire)!;
+    expect(offer.id, 'o1');
+    expect(offer.round, 2);
+    expect(offer.offeredAt, DateTime.parse(_t));
+    expect(offer.expiresAt, _d(1));
+    expect(offer.outcome, OfferOutcome.pending);
     expect(
       instantOfferFromJson({...wire, 'outcome': 'weird'})!.outcome,
       OfferOutcome.expired,
@@ -241,7 +187,7 @@ void main() {
     expect(instantOfferFromJson({...wire, 'genre': 'wedding'}), isNull);
   });
 
-  test('the presence maps like the Firestore mapper and is strict', () {
+  test('the presence maps and is strict', () {
     final row = {
       'online': true,
       'helpReady': true,
@@ -279,14 +225,11 @@ void main() {
       'updatedAt': _t,
     };
     expect(contract.validate('InstantPresenceState', {'presence': row}), isEmpty);
-    final fs = liveShutterStateFromFirestore({
-      'online': true,
-      'helpReady': true,
-      'priceListVersion': 1,
-      'heartbeatAt': DateTime.parse(_t),
-      'activeRequestId': 'req1',
-    });
-    expect(liveShutterStateFromJson({'presence': row}), fs);
+    final state = liveShutterStateFromJson({'presence': row})!;
+    expect(state.online, isTrue);
+    expect(state.helpReady, isTrue);
+    expect(state.priceListVersion, 1);
+    expect(state.activeRequestId, 'req1');
     expect(liveShutterStateFromJson({'presence': null}), isNull);
     // Strict to the contract: no bare row, no bare null.
     for (final bad in <Object?>[row, null, 'x', {'presence': 3}]) {
@@ -298,7 +241,7 @@ void main() {
     }
   });
 
-  test('a track maps like the Firestore mapper (heading is not kept)', () {
+  test('a track maps (heading is not kept)', () {
     final wire = {
       'lat': 10.78,
       'lng': 106.7,
@@ -307,13 +250,13 @@ void main() {
       'at': _t,
     };
     expect(contract.validate('InstantTrack', wire), isEmpty);
-    expect(
-      instantTrackFromJson(wire),
-      instantTrackFromFirestore({...wire, 'at': DateTime.parse(_t)}),
-    );
+    final track = instantTrackFromJson(wire)!;
+    expect(track.lat, 10.78);
+    expect(track.accuracyM, 12.5);
+    expect(track.at, DateTime.parse(_t));
   });
 
-  test('the config maps like the Firestore mapper', () {
+  test('the config maps', () {
     final wire = {
       'enabled': true,
       'priceListVersion': 1,
@@ -326,30 +269,14 @@ void main() {
       'cityNames': ['TP.HCM', 'Hà Nội'],
     };
     expect(contract.validate('InstantConfig', wire), isEmpty);
-    final fs = instantConfigFromFirestore({
-      'enabled': true,
-      'priceListVersion': 1,
-      'platformFeeBp': 0,
-      'instantArrivedCancelPhotographerPercent': 50,
-      'packages': wire['packages'],
-      'cities': [
-        for (final (i, n) in ['TP.HCM', 'Hà Nội'].indexed)
-          {
-            'id': 'c$i',
-            'name': n,
-            'south': 10.0 + i,
-            'west': 100.0,
-            'north': 11.0 + i,
-            'east': 110.0,
-            'surgeBp': 10000,
-          },
-      ],
-      'areas': const [],
-    });
-    expect(instantConfigFromJson(wire), fs);
+    final config = instantConfigFromJson(wire);
+    expect(config.enabled, isTrue);
+    expect(config.priceListVersion, 1);
+    expect(config.packages.map((p) => p.code), ['p30', 'p60']);
+    expect(config.cityNames, ['TP.HCM', 'Hà Nội']);
   });
 
-  test('the contact maps like the Firestore mapper', () {
+  test('the contact maps', () {
     final wire = {
       'name': 'Lan',
       'phone': '+84903123456',
@@ -357,7 +284,11 @@ void main() {
       'allowWhatsApp': false,
     };
     expect(contract.validate('InstantContact', wire), isEmpty);
-    expect(bookingContactFromInstantJson(wire), bookingContactFromFirestore(wire));
+    final contact = bookingContactFromInstantJson(wire);
+    expect(contact.name, 'Lan');
+    expect(contact.phone, '+84903123456');
+    expect(contact.allowZalo, isTrue);
+    expect(contact.allowWhatsApp, isFalse);
   });
 
   test('the cancel quote and the invite result map', () {
@@ -370,10 +301,9 @@ void main() {
       'status': 'cancelled_by_customer',
     };
     expect(contract.validate('InstantCancelQuote', quote), isEmpty);
-    expect(
-      instantCancelQuoteFromWire(quote),
-      instantCancelQuoteFromJson(quote),
-    );
+    final parsed = instantCancelQuoteFromWire(quote);
+    expect(parsed.refundPercent, 50);
+    expect(parsed.refundVnd, 345000);
     expect(
       instantInviteResultFromWire({
         'kind': 'invited',

@@ -1,12 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
-import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/studio/firestore_studio_repository.dart';
 import 'package:photobooking/data/studio/http_studio_repository.dart';
 import 'package:photobooking/data/studio/studio_repository.dart';
 
@@ -14,12 +11,10 @@ import 'package:photobooking/data/studio/studio_repository.dart';
 // `myWorkBookingsProvider` (booking_providers.dart), not redefined here.
 
 final studioRepositoryProvider = Provider<StudioRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpStudioRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestoreStudioRepository(clock: ref.watch(clockProvider)),
+  (ref) => HttpStudioRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The signed-in studio's open relations: members, invites and requests

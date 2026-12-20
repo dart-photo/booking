@@ -1,11 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/auth/id_token_source.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/chat/chat.dart';
-import 'package:photobooking/data/chat/http_chat_repository.dart';
-import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/chat/chat_providers.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
@@ -103,29 +98,4 @@ void main() {
     expect(sub.read().value, 3);
     sub.close();
   });
-
-  test(
-    'chatRepositoryProvider is the HTTP adapter with SelfhostedRepo.chat',
-    () {
-      final c = ProviderContainer(
-        overrides: [
-          backendConfigProvider.overrideWithValue(
-            BackendConfig.parse(
-              backend: 'selfhosted',
-              baseUrl: 'http://localhost:8787',
-              repos: 'chat',
-            ),
-          ),
-          idTokenSourceProvider.overrideWithValue(
-            const StaticIdTokenSource('t'),
-          ),
-          authStateProvider.overrideWith((ref) => Stream.value(null)),
-          mediaUploaderProvider.overrideWithValue(FakeMediaUploader()),
-        ],
-      );
-      addTearDown(c.dispose);
-
-      expect(c.read(chatRepositoryProvider), isA<HttpChatRepository>());
-    },
-  );
 }

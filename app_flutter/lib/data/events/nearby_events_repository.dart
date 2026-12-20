@@ -1,9 +1,7 @@
 // lib/data/events/nearby_events_repository.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/events/firestore_nearby_events_repository.dart';
 import 'package:photobooking/data/events/http_nearby_events_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 
@@ -140,8 +138,5 @@ class EmptyNearbyEventsRepository implements NearbyEventsRepository {
 }
 
 final nearbyEventsRepositoryProvider = Provider<NearbyEventsRepository>((ref) {
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.events)) {
-    return HttpNearbyEventsRepository(api: ref.watch(apiClientProvider));
-  }
-  return FirestoreNearbyEventsRepository();
+  return HttpNearbyEventsRepository(api: ref.watch(apiClientProvider));
 });

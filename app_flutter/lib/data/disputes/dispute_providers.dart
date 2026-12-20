@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
 import 'package:photobooking/data/disputes/dispute_repository.dart';
-import 'package:photobooking/data/backend_config.dart';
-import 'package:photobooking/data/disputes/firestore_dispute_repository.dart';
 import 'package:photobooking/data/disputes/http_dispute_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -13,18 +11,11 @@ import 'package:photobooking/data/media/media_providers.dart';
 /// Rebuilt when the signed-in user changes (evidence paths and `mine` follow
 /// it).
 final disputeRepositoryProvider = Provider<DisputeRepository>((ref) {
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.delivery)) {
-    return HttpDisputeRepository(
-      api: ref.watch(apiClientProvider),
-      uid: ref.watch(authStateProvider).value?.uid,
-      uploader: ref.watch(mediaUploaderProvider),
-      channel: ref.watch(realtimeChannelProvider),
-    );
-  }
-  return FirestoreDisputeRepository(
+  return HttpDisputeRepository(
+    api: ref.watch(apiClientProvider),
     uid: ref.watch(authStateProvider).value?.uid,
     uploader: ref.watch(mediaUploaderProvider),
-    urls: ref.watch(mediaUrlResolverProvider),
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 

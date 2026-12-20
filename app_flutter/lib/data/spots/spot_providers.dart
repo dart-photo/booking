@@ -1,13 +1,11 @@
 // lib/data/spots/spot_providers.dart
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/spots/http_spot_repository.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/spots/firestore_spot_repository.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
@@ -15,21 +13,15 @@ import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
 final spotRepositoryProvider = Provider<SpotRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
-      ? HttpSpotRepository(
-          ref.watch(apiClientProvider),
-          onHotList: ref.read(spotSignalSenderProvider).startList,
-        )
-      : FirestoreSpotRepository(),
+  (ref) => HttpSpotRepository(
+    ref.watch(apiClientProvider),
+    onHotList: ref.read(spotSignalSenderProvider).startList,
+  ),
 );
 
-/// Spot signals (be#62) go to the API only with the self-hosted content code;
-/// on Firebase the sender does nothing. It sends what is queued when the app
+/// Spot signals (be#62) go to the API. It sends what is queued when the app
 /// is paused (and every 10 s otherwise).
 final spotSignalSenderProvider = Provider<SpotSignalSender>((ref) {
-  if (!ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)) {
-    return SpotSignalSender.disabled();
-  }
   final sender = SpotSignalSender(ref.watch(apiClientProvider));
   final observer = _FlushOnPause(sender);
   // Unit tests without a binding have no lifecycle to follow.

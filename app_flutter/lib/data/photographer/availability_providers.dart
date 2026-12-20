@@ -1,20 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
-import 'package:photobooking/data/photographer/firestore_availability_repository.dart';
 import 'package:photobooking/data/photographer/http_availability_repository.dart';
 
 final availabilityRepositoryProvider = Provider<AvailabilityRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpAvailabilityRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestoreAvailabilityRepository(),
+  (ref) => HttpAvailabilityRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// Whose calendar and which month (any day of it).

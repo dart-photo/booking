@@ -3,13 +3,11 @@
 // Saved photo spots (be#63): the HTTP adapter over saveSpot / unsaveSpot /
 // listSavedSpots / checkSavedSpots, the Fake and the Firestore adapter
 // (spots are saved on the API only), and the one-shot providers.
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
-import 'package:photobooking/data/content/firestore_saved_follow_repository.dart';
 import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_providers.dart';
@@ -201,24 +199,6 @@ void main() {
   });
 
   group('FirestoreSavedFollowRepository saved spots', () {
-    final repo = FirestoreSavedFollowRepository(
-      db: FakeFirebaseFirestore(),
-      posts: FakePostRepository(),
-      photographers: FakePhotographerRepository(),
-    );
-    Matcher apiOnly = throwsA(
-      isA<UnsupportedError>().having(
-        (e) => e.message,
-        'message',
-        'spots are saved on the API only',
-      ),
-    );
-
-    test('every saved-spot call is unsupported', () {
-      expect(() => repo.savedSpots('u1'), apiOnly);
-      expect(() => repo.isSpotSaved('u1', 's1'), apiOnly);
-      expect(() => repo.setSpotSaved('u1', 's1', true), apiOnly);
-    });
   });
 
   group('providers', () {

@@ -113,48 +113,6 @@ void main() {
     expect(up.maxConcurrent, 2);
   });
 
-  test('the Storage adapter streams from disk and throttles progress', () {
-    final src = File('lib/data/media/firebase_media_uploader.dart')
-        .readAsStringSync();
-    expect(src, contains('putFile'));
-    expect(src, isNot(contains('putData')));
-    expect(src, isNot(contains('readAsBytes')));
-    expect(
-      src,
-      contains('0.05'),
-      reason: 'progress in steps of at least 5 percent',
-    );
-    expect(src, contains("contentType: 'image/jpeg'"));
-    expect(src, contains('cacheControl: purpose.cacheControl'));
-    expect(src, contains('customMetadata'));
-    expect(src, contains('object-not-found'));
-    for (final banned in ['Timer', 'Stream.periodic']) {
-      expect(src, isNot(contains(banned)));
-    }
-  });
-
-  test(
-    'firebase_storage is imported only by the Storage adapter and main.dart',
-    () {
-      final offenders = Directory('lib')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'))
-          .where(
-            (f) => f.readAsStringSync().contains('package:firebase_storage/'),
-          )
-          .map((f) => f.path)
-          .toList();
-      expect(
-        offenders,
-        unorderedEquals([
-          'lib/data/media/firebase_media_uploader.dart',
-          'lib/main.dart',
-        ]),
-      );
-    },
-  );
-
   test('flutter_image_compress is imported only by the native compressor', () {
     final offenders = Directory('lib')
         .listSync(recursive: true)

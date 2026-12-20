@@ -1,20 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/recruit/firestore_recruit_repository.dart';
 import 'package:photobooking/data/recruit/http_recruit_repository.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
 
 final recruitRepositoryProvider = Provider<RecruitRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpRecruitRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestoreRecruitRepository(),
+  (ref) => HttpRecruitRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The signed-in account's role and photographer fields; null when signed

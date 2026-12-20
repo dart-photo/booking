@@ -1,8 +1,7 @@
 // test/data/jobs/job_wire_fixtures.dart
 //
-// The same job and quote as a booking-be answer and as a Firestore document,
+// A job and a quote as a booking-be answer,
 // so a test can hold the two readings equal.
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// A `Job` of the contract (`api/schemas/jobs.yaml`).
 Map<String, Object?> wireJob({String id = 'job1'}) => {
@@ -71,69 +70,6 @@ Map<String, Object?> wireJob({String id = 'job1'}) => {
   'updatedAt': '2026-12-08T03:00:00.000Z',
 };
 
-/// The Firestore document holding the same job (Timestamps, `path` = file id).
-Map<String, dynamic> firestoreJob() => {
-  'customerId': 'cus1',
-  'customer': {
-    'name': 'Lan',
-    'avatarUrl': 'https://cdn.test/lan.jpg',
-    'hireCount': 3,
-    'phoneVerified': true,
-  },
-  'specialtyId': 'portrait',
-  'title': 'Chụp ảnh chân dung ở Hoàn Kiếm',
-  'description': 'Cần một buổi chụp nhẹ nhàng',
-  'references': [
-    {'url': 'https://cdn.test/f1.jpg', 'path': 'f1'},
-    {'url': 'https://cdn.test/f2.jpg', 'path': 'f2'},
-  ],
-  'schedule': {
-    'kind': 'flexible',
-    'from': '2026-12-20',
-    'to': '2026-12-27',
-    'durationMinutes': 240,
-  },
-  'dayFrom': '2026-12-20',
-  'dayTo': '2026-12-27',
-  'area': {
-    'areaId': 'hn',
-    'name': 'Hoàn Kiếm, Hà Nội',
-    'city': 'Hà Nội',
-    'cityKey': 'hanoi',
-    'lat': 21.0285,
-    'lng': 105.8542,
-    'geohash5': 'w7er8',
-  },
-  'budget': {'min': 1000000, 'max': 2000000},
-  'wants': {'editedCount': 30, 'deliveryDays': 7},
-  'allowedProviders': 'artist',
-  'quoteDeadline': Timestamp.fromDate(DateTime.utc(2026, 12, 10, 3)),
-  'extended': true,
-  'status': 'open',
-  'quoteCount': 2,
-  'newQuoteCount': 1,
-  'viewCount': 9,
-  'inviteCount': 3,
-  'matchCount': 12,
-  'recentQuoters': [
-    {'photographerId': 'ph1', 'avatarUrl': 'https://cdn.test/ph1.jpg'},
-    {'photographerId': 'ph2'},
-  ],
-  'awardedQuoteId': 'ph1',
-  'bookingId': 'bk1',
-  'awardedTo': {'photographerId': 'ph1', 'name': 'An', 'price': 1800000},
-  'checkout': {
-    'quoteId': 'ph1',
-    'bookingId': 'bk1',
-    'expiresAt': Timestamp.fromDate(DateTime.utc(2026, 12, 8, 4, 15)),
-  },
-  'closedAt': Timestamp.fromDate(DateTime.utc(2026, 12, 9, 1)),
-  'quotesSeenAt': Timestamp.fromDate(DateTime.utc(2026, 12, 8, 2)),
-  'version': 4,
-  'createdAt': Timestamp.fromDate(DateTime.utc(2026, 12, 7, 1)),
-  'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 12, 8, 3)),
-};
-
 /// A `Quote` of the contract.
 Map<String, Object?> wireQuote({String photographerId = 'ph1'}) => {
   'jobId': 'job1',
@@ -181,50 +117,4 @@ Map<String, Object?> wireQuote({String photographerId = 'ph1'}) => {
   'version': 3,
   'createdAt': '2026-12-07T02:00:00.000Z',
   'updatedAt': '2026-12-08T05:00:00.000Z',
-};
-
-Map<String, dynamic> firestoreQuote() => {
-  'jobId': 'job1',
-  'photographerId': 'ph1',
-  'customerId': 'cus1',
-  'jobTitle': 'Chụp ảnh chân dung ở Hoàn Kiếm',
-  'photographer': {
-    'name': 'An',
-    'providerType': 'artist',
-    'verified': true,
-    'tomatoPct': 90,
-    'score': 4.5,
-    'reviewCount': 12,
-    'completedCount': 30,
-    'approvedAwardCount': 2,
-  },
-  'basedOnServiceId': 'svc1',
-  'terms': {
-    'price': 1800000,
-    'durationMinutes': 120,
-    'photoCount': 50,
-    'editedCount': 30,
-    'deliveryDays': 7,
-    'revisions': 2,
-    'milestones': [
-      {'kind': 'shoot', 'percent': 50},
-      {'kind': 'delivery', 'percent': 50},
-    ],
-  },
-  'milestoneAmounts': {'shoot': 900000, 'delivery': 900000},
-  'proposal': {'day': '2026-12-21', 'start': '08:00', 'end': '10:00'},
-  'message': 'Mình chụp tự nhiên, giao ảnh trong một tuần.',
-  'albumId': 'alb1',
-  'album': {'title': 'Chân dung', 'postCount': 14},
-  'invited': true,
-  'fit': 80,
-  'status': 'not_selected',
-  'notSelectedReason': 'awarded',
-  'autoWithdrawn': false,
-  'declineReason': null,
-  'bookingId': null,
-  'withdrawnAt': Timestamp.fromDate(DateTime.utc(2026, 12, 8, 5)),
-  'version': 3,
-  'createdAt': Timestamp.fromDate(DateTime.utc(2026, 12, 7, 2)),
-  'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 12, 8, 5)),
 };

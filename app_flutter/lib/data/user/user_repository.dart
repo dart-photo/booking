@@ -1,15 +1,7 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
-
-/// Fields written to users/{uid}. Every signed-in user can read that doc,
-/// so the email (already in Firebase Auth) is never stored there.
-Map<String, dynamic> profileToFirestore(UserProfile p) => p.toJson()
-  ..remove('uid')
-  ..remove('email');
 
 abstract class UserRepository {
   Stream<UserProfile?> watch(String uid);
@@ -33,87 +25,6 @@ abstract class UserRepository {
     required String url,
     required String storagePath,
   });
-}
-
-class FirestoreUserRepository implements UserRepository {
-  FirestoreUserRepository({FirebaseFirestore? db})
-    : _db = db ?? FirebaseFirestore.instance;
-  final FirebaseFirestore _db;
-
-  DocumentReference<Map<String, dynamic>> _doc(String uid) =>
-      _db.collection('users').doc(uid);
-
-  @override
-  Stream<UserProfile?> watch(String uid) => _doc(uid).snapshots().map(
-    (s) => s.data() == null
-        ? null
-        : UserProfile.fromJson({...s.data()!, 'uid': uid}),
-  );
-
-  @override
-  Future<UserProfile> ensureProfile(AuthUser user) async {
-    final snap = await _doc(user.uid).get();
-    if (snap.exists) {
-      return UserProfile.fromJson({...snap.data()!, 'uid': user.uid});
-    }
-    final profile = UserProfile(
-      uid: user.uid,
-      displayName:
-          user.displayName ?? user.email?.split('@').first ?? 'Người dùng',
-      avatarUrl: user.photoUrl,
-      email: user.email,
-    );
-    await _doc(user.uid).set({
-      ...profileToFirestore(profile),
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    return profile;
-  }
-
-  @override
-  Future<void> setRole(String uid, UserRole role) async {
-    final batch = _db.batch();
-    batch.update(_doc(uid), {
-      'role': role.name,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-    if (role == UserRole.photographer) {
-      final photographer = _db.collection('photographers').doc(uid);
-      // Re-setting these on a returning photographer would reset their
-      // onboarding, and rules reject touching `verified` once it is true.
-      if (!(await photographer.get()).exists) {
-        batch.set(photographer, {
-          'onboardingComplete': false,
-          'verified': false,
-          'specialties': <String>[],
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-      }
-    }
-    await batch.commit();
-  }
-
-  @override
-  Future<void> setDisplayName(String uid, String name) => _doc(uid).set({
-    'displayName': name,
-    'updatedAt': FieldValue.serverTimestamp(),
-  }, SetOptions(merge: true));
-
-  @override
-  Future<String?> setAvatar(
-    String uid, {
-    required String url,
-    required String storagePath,
-  }) async {
-    final old = (await _doc(uid).get()).data()?['avatarPath'];
-    await _doc(uid).set({
-      'avatarUrl': url,
-      'avatarPath': storagePath,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    return old is String ? old : null;
-  }
 }
 
 class FakeUserRepository implements UserRepository {

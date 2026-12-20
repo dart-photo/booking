@@ -1,13 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/photographer/photographer_intro.dart';
 
 void main() {
   test('reads the studio a member belongs to (#136)', () {
-    expect(introFromFirestore({'studioId': 'cuc'}).studioId, 'cuc');
-    expect(introFromFirestore({'studioId': ''}).studioId, isNull);
-    expect(introFromFirestore({}).studioId, isNull);
+    expect(introFromMap({'studioId': 'cuc'}).studioId, 'cuc');
+    expect(introFromMap({'studioId': ''}).studioId, isNull);
+    expect(introFromMap({}).studioId, isNull);
     expect(
       const PhotographerIntro(studioId: 'cuc') ==
           const PhotographerIntro(studioId: 'may'),
@@ -18,16 +17,11 @@ void main() {
   test('reads the studio cooldown (#136, S03.01 "Xin gia nhập")', () {
     final until = DateTime.utc(2026, 10, 25, 3);
     expect(
-      introFromFirestore({'studioCooldownUntil': Timestamp.fromDate(until)})
+      introFromMap({'studioCooldownUntil': '2026-10-25T03:00:00.000Z'})
           .studioCooldownUntil,
       until,
     );
-    expect(
-      introFromFirestore({'studioCooldownUntil': '2026-10-25T03:00:00.000Z'})
-          .studioCooldownUntil,
-      until,
-    );
-    expect(introFromFirestore({}).studioCooldownUntil, isNull);
+    expect(introFromMap({}).studioCooldownUntil, isNull);
     expect(
       PhotographerIntro(studioCooldownUntil: until) ==
           const PhotographerIntro(),
@@ -37,7 +31,7 @@ void main() {
 
   test('reads what is there and falls back for the rest', () {
     expect(
-      introFromFirestore({
+      introFromMap({
         'bio': 'Ánh sáng tự nhiên.',
         'equipment': ['Sony A7 IV', 3, 'Godox V1'],
         'onboardingComplete': true,
@@ -53,13 +47,13 @@ void main() {
       ),
     );
     expect(
-      introFromFirestore({'bio': 12, 'equipment': 'Sony'}),
+      introFromMap({'bio': 12, 'equipment': 'Sony'}),
       const PhotographerIntro(),
     );
   });
 
   test('reads verified, businessVerified and providerType (S21)', () {
-    final i = introFromFirestore({
+    final i = introFromMap({
       'verified': true,
       'businessVerified': true,
       'providerType': 'studio',
@@ -67,7 +61,7 @@ void main() {
     expect(i.verified, isTrue);
     expect(i.businessVerified, isTrue);
     expect(i.providerType, ProviderType.studio);
-    final none = introFromFirestore({'providerType': 'x'});
+    final none = introFromMap({'providerType': 'x'});
     expect(none.verified, isFalse);
     expect(none.businessVerified, isFalse);
     expect(none.providerType, ProviderType.individual);
@@ -76,7 +70,7 @@ void main() {
   test('PhotographerIntro.acceptingOrders: stored flag wins; '
       'missing flag falls back to verified && onboardingComplete', () {
     bool accepting(Map<String, dynamic> d) =>
-        introFromFirestore(d).acceptingOrders;
+        introFromMap(d).acceptingOrders;
     expect(
       accepting({
         'acceptingOrders': false,
@@ -105,7 +99,7 @@ void main() {
   });
 
   test('writes only the two intro fields', () {
-    expect(introToFirestore(bio: 'B', equipment: const ['X']), {
+    expect(introToMap(bio: 'B', equipment: const ['X']), {
       'bio': 'B',
       'equipment': ['X'],
     });

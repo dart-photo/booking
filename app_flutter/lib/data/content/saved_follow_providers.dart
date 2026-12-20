@@ -1,25 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/content/http_saved_follow_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/content/content_providers.dart';
-import 'package:photobooking/data/content/firestore_saved_follow_repository.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
 final savedFollowRepositoryProvider = Provider<SavedFollowRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.content)
-      // Markers are written through the API under `content`: read the lists there too.
-      ? HttpSavedFollowRepository(
-          ref.watch(apiClientProvider),
-          photographers: ref.watch(photographerRepositoryProvider),
-        )
-      : FirestoreSavedFollowRepository(
-          posts: ref.watch(postRepositoryProvider),
-          photographers: ref.watch(photographerRepositoryProvider),
-        ),
+  (ref) => HttpSavedFollowRepository(
+    ref.watch(apiClientProvider),
+    photographers: ref.watch(photographerRepositoryProvider),
+  ),
 );
 
 /// Social counts for the signed-in user: following, savedPosts, savedPhotographers.
