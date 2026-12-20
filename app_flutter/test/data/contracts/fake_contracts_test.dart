@@ -43,6 +43,8 @@ import 'chat_contract.dart';
 import 'checkin_contract.dart';
 import 'content_world_contract.dart';
 import 'contact_link_contract.dart';
+import '../../support/fake_normalisation_repository.dart';
+import 'normalisation_contract.dart';
 import 'notification_contract.dart';
 import 'photographer_contact_contract.dart';
 import 'provider_repository_contract.dart';
@@ -149,6 +151,13 @@ void main() {
       },
     );
   });
+
+  // be#67: the checklist and the proposals a user answers.
+  normalisationRepositoryContract(
+    'Fake',
+    (_) async => FakeNormalisationRepository(),
+    uid: 'ctr_customer',
+  );
 
   // #58: ctr_customer's inbox as the world seeds it: 4 rows, 2 unread.
   notificationRepositoryContract(

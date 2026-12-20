@@ -25,6 +25,9 @@ class BookingException implements Exception {
 enum BookingErrorCode {
   dayTaken,
   phoneRequired,
+
+  /// be#67: the free orders are used up and the data is not standardised.
+  normalisationRequired,
   priceChanged,
   notEligible,
   alreadyDelivered,
@@ -88,6 +91,8 @@ BookingErrorCode _codeToBookingError(String code, {String? field}) {
       return BookingErrorCode.dayTaken;
     case 'phone_required':
       return BookingErrorCode.phoneRequired;
+    case 'normalisation_required':
+      return BookingErrorCode.normalisationRequired;
     case 'price_changed':
       return BookingErrorCode.priceChanged;
     case 'not_eligible':

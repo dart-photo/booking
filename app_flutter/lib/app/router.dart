@@ -40,6 +40,7 @@ import 'package:photobooking/features/chat/chat_screen.dart';
 import 'package:photobooking/features/chat/inquiry_entry.dart';
 import 'package:photobooking/features/contact/add_phone_screen.dart';
 import 'package:photobooking/features/earnings/earnings_screen.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart';
 import 'package:photobooking/features/earnings/payout_account_screen.dart';
 import 'package:photobooking/features/event_create/create_event_screen.dart';
 import 'package:photobooking/features/entry/entry_buy_screen.dart';
@@ -790,6 +791,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/me/albums', builder: (_, _) => const MyAlbumsScreen()),
       GoRoute(path: '/me/awards', builder: (_, _) => const MyAwardsScreen()),
+      // S22.06 (be#67): the data checklist; opened from a refused order
+      // (`normalisation_required`).
+      GoRoute(
+        path: normalisationPath,
+        builder: (_, _) => const NormalisationScreen(),
+      ),
       // S22.01 (#141): from S09.02 and the `refund_account_needed` notice.
       GoRoute(
         path: '/me/payments',

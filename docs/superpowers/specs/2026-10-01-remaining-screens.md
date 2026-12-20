@@ -195,6 +195,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S22.03 | Quyền riêng tư & dữ liệu: ẩn hồ sơ khỏi gợi ý, tải bản sao dữ liệu | `/settings/privacy` | cả hai | mới | ✅ đã làm (#205) · link tải trong app | — |
 | S22.04 | Tài khoản nhận hoàn (sheet; hoàn VietQR) | — (sheet) | khách | spec 10-06 thanh toán | [#141](https://github.com/dart-photo/booking/issues/141) | — |
 | S22.05 | Khôi phục tài khoản (trong 30 ngày sau khi xoá) | — (router guard khi tài khoản chờ xoá) | cả hai | mới | ✅ đã làm (#205) | — |
+| S22.06 | Chuẩn hoá dữ liệu: danh sách mục cần hoàn tất, số đơn miễn phí còn lại, dữ liệu nhân viên nhập giúp chờ xác nhận (sheet xác nhận / từ chối) | `/money/normalisation` | cả hai | spec ra mắt tắt thu phí (be#67) | ✅ đã làm (be#67) · có mock | — |
 | **S23** | **Vận hành nội bộ (staff)** | | | | | |
 | S23.01 | Khiếu nại: hàng đợi và chi tiết (bằng chứng, hai mốc tiền, hội thoại ba bên, thả / hoàn / chia; hoàn từ 10 triệu cần người thứ hai) | `/staff/disputes` (web) | admin · support (quyết định) · finance (xem số tiền) | Phase 1.5 (`screens/staff-disputes-support.md`, #165) | ✅ đã làm (be#42): màn `/staff/disputes` trên dashboard (quyết định thả / hoàn / chia, hoàn từ 10 triệu cần người thứ hai, xem chat booking có audit), Playwright `disputes.spec.ts` · CLI `npm run disputes` không còn là đường chính | — |
 | S23.02 | Chi trả: duyệt lần chi đầu, tạm giữ, thất bại, đang xử lý quá lâu | `/staff/payouts` (web) | admin · finance | Phase 1.5 (`screens/staff-money.md`, #163) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#163) | — |
@@ -220,6 +221,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S23.22 | Cấu hình: Chụp ngay, kiểm soát tiền, lịch sử phiên bản (trường tiền cần admin thứ hai) | `/staff/config` (web) | admin | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.23 | Chỉ số studio (bộ đếm vi phạm) | `/staff/studios` (web) | admin · support | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.24 | Ảnh bị chặn và khiếu nại: hàng đợi khiếu nại và ảnh chưa quét được, xem ảnh và đoạn đã che, Giữ / Huỷ vi phạm | `/staff/image-flags` (web) | admin · support | spec 12-01 quét ảnh | ⬜ có mock (`dashboard-mock.html`), có plan ([be#84](https://github.com/dart-photo/booking-be/issues/84)) | — |
+| S23.30 | Khách cần chuẩn hoá dữ liệu: hàng đợi theo mục còn thiếu, nhân viên nhập giúp tài khoản nhận tiền để chủ tài khoản xác nhận (không hiện số đầy đủ) | `/staff/normalisation` (web) | admin · sales (support xem) | be#67 | ⬜ chưa làm ([booking-be](https://github.com/dart-photo/booking-be), be#67 P12) | — |
 | **S24** | **Portfolio album** | | | | | |
 | S24.01 | Chi tiết album | `/u/:uid/albums/:albumId` | cả hai | C (spec 10-05) | ✅ đã làm (c2) · khớp mock | — |
 | S24.02 | Album của tôi (sắp xếp, "Chưa xếp album") | `/me/albums` | thợ ảnh | C (spec 10-05) | ✅ đã làm (c3) · khớp mock | — |

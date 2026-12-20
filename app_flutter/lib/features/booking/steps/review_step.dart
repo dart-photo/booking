@@ -12,6 +12,7 @@ import 'package:photobooking/features/addons/addon_format.dart';
 import 'package:photobooking/features/booking/booking_day_price.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
+import 'package:photobooking/features/money/free_orders_badge.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 
 class ReviewStep extends ConsumerStatefulWidget {
@@ -262,6 +263,8 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: AppSpace.s2),
+                        const FreeOrdersBadge(),
                         if (entryVnd > 0) ...[
                           const SizedBox(height: AppSpace.s2),
                           Text(

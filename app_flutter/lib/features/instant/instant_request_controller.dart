@@ -74,6 +74,12 @@ final class InstantSubmitNeedsPhone extends InstantSubmit {
   const InstantSubmitNeedsPhone();
 }
 
+/// be#67 `normalisation_required` (free orders used up, data not
+/// standardised): S22.06 first, the draft keeps everything.
+final class InstantSubmitNeedsNormalisation extends InstantSubmit {
+  const InstantSubmitNeedsNormalisation();
+}
+
 /// `conflict`: the customer already has an open request ([requestId], null
 /// when it could not be read).
 final class InstantSubmitHasActive extends InstantSubmit {
@@ -244,6 +250,9 @@ class InstantRequestController extends AsyncNotifier<InstantRequestView> {
         case InstantErrorKind.phoneRequired:
           _set((v) => v.copyWith(busy: false));
           return const InstantSubmitNeedsPhone();
+        case InstantErrorKind.normalisationRequired:
+          _set((v) => v.copyWith(busy: false));
+          return const InstantSubmitNeedsNormalisation();
         case InstantErrorKind.outsideServiceArea:
         case InstantErrorKind.notEligible:
           _set(

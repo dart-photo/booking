@@ -39,6 +39,7 @@ import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:photobooking/data/review/http_review_repository.dart';
 import 'package:photobooking/data/support/http_support_repository.dart';
+import 'package:photobooking/data/money/http_normalisation_repository.dart';
 import 'package:photobooking/data/notifications/http_notification_prefs_repository.dart';
 import 'package:photobooking/data/notifications/http_notification_repository.dart';
 import 'package:photobooking/data/content/http_photographer_repository.dart';
@@ -93,6 +94,7 @@ import 'review_contract.dart';
 import 'support_contract.dart';
 import '../http/mock_api.dart' show FakeRealtimeChannel;
 import 'emulator_token.dart';
+import 'normalisation_contract.dart';
 import 'notification_contract.dart';
 import 'photographer_contact_contract.dart';
 import 'provider_repository_contract.dart';
@@ -262,6 +264,17 @@ void main() {
 
     // be#64: check-ins of the seeded content block; reads only.
     checkinRepositoryContract('HTTP', (uid) => HttpCheckinRepository(_api(uid)));
+
+    // be#67: the checklist of a fresh user and proposals that do not exist;
+    // reads only.
+    normalisationRepositoryContract(
+      'HTTP',
+      (uid) async => HttpNormalisationRepository(
+        _api(uid),
+        channel: FakeRealtimeChannel(),
+      ),
+      uid: ContactWorld.load().customer,
+    );
 
     // #58: the inbox and the chats of the seeded world. Each case reads the
     // server again (nothing is cached), so a quiet channel is enough. The

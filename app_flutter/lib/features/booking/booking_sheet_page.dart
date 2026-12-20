@@ -14,6 +14,8 @@ import 'package:photobooking/features/booking/steps/place_step.dart';
 import 'package:photobooking/features/booking/steps/review_step.dart';
 import 'package:photobooking/features/booking/steps/service_step.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart'
+    show normalisationPath;
 import 'package:photobooking/features/payment/open_payment.dart';
 import 'package:photobooking/features/payment/pay_subject.dart';
 
@@ -109,6 +111,8 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           start: state.isSlot ? state.start : null,
         );
         context.push('/profile/phone?returnTo=${Uri.encodeComponent(returnTo)}');
+      case NeedNormalisation():
+        context.push(normalisationPath);
     }
   }
 
@@ -207,6 +211,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           ),
         );
       case BookingErrorCode.phoneRequired:
+      case BookingErrorCode.normalisationRequired:
       case BookingErrorCode.priceChanged:
       // S04.06 shows it under the "Điểm đón" field.
       case BookingErrorCode.pickupRequired:

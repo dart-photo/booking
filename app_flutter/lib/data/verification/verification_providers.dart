@@ -6,6 +6,7 @@ import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/verification/http_verification_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/money/money_providers.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/verification/firebase_phone_verifier.dart';
@@ -30,9 +31,12 @@ final identityModeRealProvider = Provider<bool>(
   (_) => const bool.fromEnvironment('REAL_IDENTITY'),
 );
 
-/// Whether the verification fee is a required step (Decision 24). Mirrors the
-/// server's `VerificationDeps.feeRequired`; #203 turned both on together.
-final verificationFeeRequiredProvider = Provider<bool>((_) => true);
+/// Whether the verification fee is a required step (Decision 24). Read from
+/// the server's `monetization` flags (be#67): off at launch, on only while
+/// `enabled` and `verificationFeeRequired` are both true.
+final verificationFeeRequiredProvider = Provider<bool>(
+  (ref) => ref.watch(monetizationProvider).feeRequired,
+);
 
 /// The signed-in provider's verification: `verifications/{uid}` read with the
 /// contact's `phoneVerified` flag and the kind of the own provider type. A

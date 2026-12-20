@@ -13,6 +13,8 @@ import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart'
+    show normalisationPath;
 import 'package:photobooking/features/instant_work/offer_controller.dart';
 
 /// Spec §3.3: "Hạn một lời mời 60 giây".
@@ -198,6 +200,22 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
       await _controller.accept(offerId);
     } on Object catch (e) {
       if (!mounted) return;
+      if (InstantError(instantErrorCodeOf(e)).kind ==
+          InstantErrorKind.normalisationRequired) {
+        // be#67: the checklist is the way forward.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l.normalisationRequired),
+              action: SnackBarAction(
+                label: l.normalisationRequiredAction,
+                onPressed: () => context.push(normalisationPath),
+              ),
+            ),
+          );
+        return;
+      }
       _say(switch (InstantError(instantErrorCodeOf(e)).kind) {
         InstantErrorKind.alreadyAssigned => l.offerAlreadyAssigned,
         InstantErrorKind.offerExpired => l.offerExpired,
