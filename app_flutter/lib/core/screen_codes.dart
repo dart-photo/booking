@@ -133,6 +133,7 @@ abstract final class ScreenCodes {
   static const privacy = 'S22.03';
   static const refundAccount = 'S22.04';
   static const restoreAccount = 'S22.05';
+  static const normalisation = 'S22.06';
   // S23 Vận hành nội bộ (staff).
   static const staffDisputes = 'S23.01';
   static const staffPayouts = 'S23.02';
@@ -291,6 +292,7 @@ abstract final class ScreenCodes {
     privacy,
     refundAccount,
     restoreAccount,
+    normalisation,
     staffDisputes,
     staffPayouts,
     staffManualRefunds,

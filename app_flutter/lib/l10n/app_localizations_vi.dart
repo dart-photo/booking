@@ -14907,4 +14907,123 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get configErrorRetry => 'Thử lại';
+
+  @override
+  String get normalisationTitle => 'Chuẩn hoá dữ liệu';
+
+  @override
+  String get normalisationBack => 'Quay lại';
+
+  @override
+  String get normalisationGateActive =>
+      'Bạn đã dùng hết đơn miễn phí. Hoàn tất các mục dưới đây để tiếp tục nhận đơn.';
+
+  @override
+  String get normalisationAllDone =>
+      'Dữ liệu của bạn đã chuẩn hoá. Bạn không bị giới hạn đơn.';
+
+  @override
+  String get normalisationIntro =>
+      'Hoàn tất các mục dưới đây trước khi hết đơn miễn phí để không bị gián đoạn.';
+
+  @override
+  String get normalisationItemsTitle => 'Cần hoàn tất';
+
+  @override
+  String get normalisationItemPhone => 'Xác minh số điện thoại';
+
+  @override
+  String get normalisationItemPayout => 'Tài khoản nhận tiền';
+
+  @override
+  String get normalisationItemOther => 'Thông tin bổ sung';
+
+  @override
+  String get normalisationMet => 'Đã hoàn tất';
+
+  @override
+  String get normalisationUnmet => 'Chưa hoàn tất';
+
+  @override
+  String get normalisationViaStaff => 'Đã chuẩn hoá bởi nhân viên';
+
+  @override
+  String get normalisationActionPhone => 'Xác minh số điện thoại';
+
+  @override
+  String get normalisationActionPayout => 'Thêm tài khoản nhận tiền';
+
+  @override
+  String get normalisationProposalsTitle => 'Nhân viên đã nhập giúp bạn';
+
+  @override
+  String get normalisationProposalPayout =>
+      'Tài khoản nhận tiền do nhân viên nhập';
+
+  @override
+  String get normalisationProposalOther => 'Thông tin do nhân viên nhập';
+
+  @override
+  String get normalisationProposalReview => 'Xem và xác nhận';
+
+  @override
+  String get normalisationLoadError => 'Chưa tải được danh sách. Thử lại.';
+
+  @override
+  String get normalisationConfirmTitle =>
+      'Xác nhận thông tin nhân viên đã nhập';
+
+  @override
+  String get normalisationConfirmNote =>
+      'Chỉ xác nhận nếu đây đúng là tài khoản của bạn. Số tài khoản được che, chỉ hiện 4 số cuối.';
+
+  @override
+  String get normalisationBank => 'Ngân hàng';
+
+  @override
+  String get normalisationAccountNumber => 'Số tài khoản';
+
+  @override
+  String get normalisationHolder => 'Chủ tài khoản';
+
+  @override
+  String get normalisationPayoutDelay =>
+      'Tài khoản mới có hiệu lực sau 72 giờ, như mọi lần đổi tài khoản nhận tiền.';
+
+  @override
+  String get normalisationConfirmAction => 'Xác nhận';
+
+  @override
+  String get normalisationRejectAction => 'Không đúng, từ chối';
+
+  @override
+  String get normalisationClose => 'Đóng';
+
+  @override
+  String get normalisationConfirmed => 'Đã xác nhận.';
+
+  @override
+  String get normalisationRejected =>
+      'Đã từ chối. Tài khoản của bạn không thay đổi.';
+
+  @override
+  String get normalisationErrorExpired =>
+      'Đề xuất này đã hết hạn hoặc đã được trả lời.';
+
+  @override
+  String get normalisationErrorNotFound => 'Không tìm thấy đề xuất này.';
+
+  @override
+  String get normalisationErrorConflict =>
+      'Đang có khoản chi chưa xong, thử lại sau.';
+
+  @override
+  String get normalisationErrorGeneric => 'Chưa gửi được. Thử lại.';
+
+  @override
+  String get normalisationRequired =>
+      'Bạn đã dùng hết đơn miễn phí. Chuẩn hoá dữ liệu để tiếp tục.';
+
+  @override
+  String get normalisationRequiredAction => 'Chuẩn hoá';
 }

@@ -103,6 +103,7 @@ class FakeBookingRepository implements BookingRepository {
     return switch (err) {
       BookingErrorCode.dayTaken => 'day_taken',
       BookingErrorCode.phoneRequired => 'phone_required',
+      BookingErrorCode.normalisationRequired => 'normalisation_required',
       BookingErrorCode.priceChanged => 'price_changed',
       BookingErrorCode.notEligible => 'not_eligible',
       BookingErrorCode.alreadyDelivered => 'already_delivered',

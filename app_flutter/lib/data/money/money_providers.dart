@@ -30,3 +30,12 @@ final myNormalisationProvider =
       if (uid == null) return Stream.value(null);
       return ref.watch(normalisationRepositoryProvider).watchStatus(uid);
     });
+
+/// Data staff entered for the signed-in user, newest first; empty when signed
+/// out.
+final myNormalisationProposalsProvider =
+    StreamProvider.autoDispose<List<NormalisationProposal>>((ref) {
+      final uid = ref.watch(authStateProvider).value?.uid;
+      if (uid == null) return Stream.value(const []);
+      return ref.watch(normalisationRepositoryProvider).watchProposals(uid);
+    });

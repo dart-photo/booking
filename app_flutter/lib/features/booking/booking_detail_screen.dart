@@ -45,6 +45,8 @@ import 'package:photobooking/features/studio/assign_sheet.dart';
 import 'package:photobooking/features/studio/change_request_sheet.dart';
 import 'package:photobooking/features/studio/return_job_sheet.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart'
+    show normalisationPath;
 import 'package:photobooking/features/notifications/notification_primer.dart';
 import 'package:photobooking/features/payments/refund_account_sheet.dart';
 import 'package:photobooking/features/review/review_screen.dart';
@@ -152,6 +154,22 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      if (bookingErrorOf(e) == BookingErrorCode.normalisationRequired) {
+        // be#67: a studio whose free orders are used up; the checklist
+        // is the way forward.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.normalisationRequired),
+              action: SnackBarAction(
+                label: l10n.normalisationRequiredAction,
+                onPressed: () => context.push(normalisationPath),
+              ),
+            ),
+          );
+        return;
+      }
       _say(bookingErrorText(e, l10n));
       if (bookingErrorOf(e) == BookingErrorCode.conflict) {
         ref.invalidate(bookingProvider(widget.bookingId));
@@ -240,14 +258,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         await showAssignSheet(context, b.id);
       case DetailAction.cancelStudioFault:
         final l10n = context.l10n;
-        final cancelled = await showStudioFaultCancelSheet(
-          context,
-          booking: b,
-        );
+        final cancelled = await showStudioFaultCancelSheet(context, booking: b);
         if (cancelled != true || !mounted) return;
         final refunded =
-            ref.read(bookingProvider(b.id)).value?.depositRefunded ??
-            b.deposit;
+            ref.read(bookingProvider(b.id)).value?.depositRefunded ?? b.deposit;
         _say(l10n.cancelDoneToast(formatMoney(refunded)));
         await openRefundAccountAfterCancel(context, ref, b);
       case DetailAction.reportProblem:
@@ -257,7 +271,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           context,
           booking: b,
           studioName:
-              ref.read(partyProfileProvider(b.photographerId)).value?.displayName ??
+              ref
+                  .read(partyProfileProvider(b.photographerId))
+                  .value
+                  ?.displayName ??
               '',
         );
       case DetailAction.cancelLateDelivery:
@@ -387,7 +404,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     if (counterpartName.isEmpty && _nameLoading(b, role)) return;
     _sheetHandled = true;
     final wanted = switch (sheet) {
-      DetailSheet.cancel when actions.contains(DetailAction.cancelStudioFault) =>
+      DetailSheet.cancel
+          when actions.contains(DetailAction.cancelStudioFault) =>
         DetailAction.cancelStudioFault,
       DetailSheet.cancel => DetailAction.cancel,
       DetailSheet.decline => DetailAction.decline,
@@ -714,8 +732,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       out.add(w);
     }
 
-    final counterpartId =
-        role == BookingRole.customer ? b.photographerId : b.customerId;
+    final counterpartId = role == BookingRole.customer
+        ? b.photographerId
+        : b.customerId;
     final hiddenUsers = ref.watch(hiddenUsersProvider);
     final isBlockedPair = hiddenUsers.contains(counterpartId);
 
@@ -854,7 +873,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       if (b.status == BookingStatus.revisionRequested) {
         add(
           _StatusNoticeCard(
-            text: l10n.detailRevisionCard(b.deliveryRound > 0 ? b.deliveryRound : 1),
+            text: l10n.detailRevisionCard(
+              b.deliveryRound > 0 ? b.deliveryRound : 1,
+            ),
             icon: AppIcons.info,
           ),
         );
@@ -872,7 +893,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         } else {
           add(
             _StatusNoticeCard(
-              text: l10n.detailWaitingApproval(b.deliveryRound > 0 ? b.deliveryRound : 1),
+              text: l10n.detailWaitingApproval(
+                b.deliveryRound > 0 ? b.deliveryRound : 1,
+              ),
               icon: AppIcons.info,
             ),
           );
@@ -901,7 +924,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       final round = b.deliveryRound > 0 ? b.deliveryRound + 1 : 1;
       add(
         AppButton.primary(
-          b.deliveryRound >= 1 ? l10n.detailDeliverRound(round) : l10n.detailDeliver,
+          b.deliveryRound >= 1
+              ? l10n.detailDeliverRound(round)
+              : l10n.detailDeliver,
           loading: _busy == DetailAction.deliver,
           onPressed: busy ? null : () => run(DetailAction.deliver),
         ),
@@ -969,7 +994,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       final now =
           ref.watch(nowTickerProvider(_tick)).value ??
           ref.read(clockProvider)();
-      final hours = disputeHoursLeft(bookingDisputeClosesAt(b, now: now)!, now) ?? 0;
+      final hours =
+          disputeHoursLeft(bookingDisputeClosesAt(b, now: now)!, now) ?? 0;
       add(
         AppButton.text(
           l10n.disputeReportProblem(hours),
@@ -1062,10 +1088,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final l10n = context.l10n;
     setState(() => _busy = DetailAction.answerExtraRound);
     try {
-      await ref.read(deliveryRepositoryProvider).answerExtraRound(
-            bookingId: b.id,
-            grant: grant,
-          );
+      await ref
+          .read(deliveryRepositoryProvider)
+          .answerExtraRound(bookingId: b.id, grant: grant);
       if (mounted) {
         _say(grant ? l10n.detailExtraGranted : l10n.detailExtraDeclined);
       }
@@ -1076,7 +1101,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     }
   }
 
-  Future<void> _confirmDeclineExtraRound(Booking b, String counterpartName) async {
+  Future<void> _confirmDeclineExtraRound(
+    Booking b,
+    String counterpartName,
+  ) async {
     final l10n = context.l10n;
     final name = counterpartName.isNotEmpty ? counterpartName : 'Khách';
     final confirmed = await showConfirmSheet(
@@ -1095,10 +1123,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
 }
 
 class _StatusNoticeCard extends StatelessWidget {
-  const _StatusNoticeCard({
-    required this.text,
-    required this.icon,
-  });
+  const _StatusNoticeCard({required this.text, required this.icon});
 
   final String text;
   final IconData icon;
@@ -1120,12 +1145,7 @@ class _StatusNoticeCard extends StatelessWidget {
         children: [
           AppIcon(icon, size: 18),
           const SizedBox(width: AppSpace.s2),
-          Expanded(
-            child: Text(
-              text,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );

@@ -12,6 +12,8 @@ import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/instant/instant_draft.dart';
 import 'package:photobooking/features/instant/instant_request_controller.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart'
+    show normalisationPath;
 
 /// Where S04.05 comes back to.
 const _here = '/instant';
@@ -92,6 +94,8 @@ class _InstantRequestScreenState extends ConsumerState<InstantRequestScreen>
         context.go('/instant/$requestId');
       case InstantSubmitNeedsPhone():
         context.push('/profile/phone?returnTo=${Uri.encodeComponent(_here)}');
+      case InstantSubmitNeedsNormalisation():
+        context.push(normalisationPath);
       case InstantSubmitHasActive(:final requestId):
         _say(l.instantHasActive);
         if (requestId != null) context.go('/instant/$requestId');

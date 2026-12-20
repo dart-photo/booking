@@ -48,6 +48,12 @@ final class NeedPhone extends SubmitOutcome {
   const NeedPhone();
 }
 
+/// be#67: the free orders are used up and the data is not standardised;
+/// S22.06 opens.
+final class NeedNormalisation extends SubmitOutcome {
+  const NeedNormalisation();
+}
+
 /// The schedule, spot and (slot path) offer of a booking from a spot, each
 /// read once; null (the sheet says the schedule changed) when the schedule
 /// is closed, the schedule, spot or offer no longer exists or does not belong
@@ -887,6 +893,12 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       case BookingErrorCode.phoneRequired:
         state = state.copyWith(phase: SubmitPhase.idle, error: BookingErrorCode.phoneRequired);
         _outcomesController.add(const NeedPhone());
+      case BookingErrorCode.normalisationRequired:
+        state = state.copyWith(
+          phase: SubmitPhase.idle,
+          error: BookingErrorCode.normalisationRequired,
+        );
+        _outcomesController.add(const NeedNormalisation());
       case BookingErrorCode.priceChanged when state.isSlot:
         // The offer's price changed: reload it, stay on S04.03.
         state = state.copyWith(

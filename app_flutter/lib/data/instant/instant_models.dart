@@ -437,6 +437,7 @@ enum InstantErrorKind {
   notAcceptingOrders('not_accepting_orders'),
   blocked('blocked'),
   phoneRequired('phone_required'),
+  normalisationRequired('normalisation_required'),
   priceChanged('price_changed'),
   deadlinePassed('deadline_passed'),
   conflict('conflict'),

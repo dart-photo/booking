@@ -9,6 +9,7 @@ String bookingErrorText(Object error, AppLocalizations l10n) =>
       BookingErrorCode.deadlinePassed => l10n.detailErrorExpired,
       BookingErrorCode.notEligible => l10n.detailErrorNotEligible,
       BookingErrorCode.conflict => l10n.detailErrorConflict,
+      BookingErrorCode.normalisationRequired => l10n.normalisationRequired,
       _ => l10n.detailErrorNetwork,
     };
 

@@ -25322,6 +25322,222 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get configErrorRetry;
+
+  /// No description provided for @normalisationTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuẩn hoá dữ liệu'**
+  String get normalisationTitle;
+
+  /// No description provided for @normalisationBack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get normalisationBack;
+
+  /// No description provided for @normalisationGateActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng hết đơn miễn phí. Hoàn tất các mục dưới đây để tiếp tục nhận đơn.'**
+  String get normalisationGateActive;
+
+  /// No description provided for @normalisationAllDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu của bạn đã chuẩn hoá. Bạn không bị giới hạn đơn.'**
+  String get normalisationAllDone;
+
+  /// No description provided for @normalisationIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tất các mục dưới đây trước khi hết đơn miễn phí để không bị gián đoạn.'**
+  String get normalisationIntro;
+
+  /// No description provided for @normalisationItemsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần hoàn tất'**
+  String get normalisationItemsTitle;
+
+  /// No description provided for @normalisationItemPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh số điện thoại'**
+  String get normalisationItemPhone;
+
+  /// No description provided for @normalisationItemPayout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản nhận tiền'**
+  String get normalisationItemPayout;
+
+  /// No description provided for @normalisationItemOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin bổ sung'**
+  String get normalisationItemOther;
+
+  /// No description provided for @normalisationMet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tất'**
+  String get normalisationMet;
+
+  /// No description provided for @normalisationUnmet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa hoàn tất'**
+  String get normalisationUnmet;
+
+  /// No description provided for @normalisationViaStaff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chuẩn hoá bởi nhân viên'**
+  String get normalisationViaStaff;
+
+  /// No description provided for @normalisationActionPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh số điện thoại'**
+  String get normalisationActionPhone;
+
+  /// No description provided for @normalisationActionPayout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tài khoản nhận tiền'**
+  String get normalisationActionPayout;
+
+  /// No description provided for @normalisationProposalsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên đã nhập giúp bạn'**
+  String get normalisationProposalsTitle;
+
+  /// No description provided for @normalisationProposalPayout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản nhận tiền do nhân viên nhập'**
+  String get normalisationProposalPayout;
+
+  /// No description provided for @normalisationProposalOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin do nhân viên nhập'**
+  String get normalisationProposalOther;
+
+  /// No description provided for @normalisationProposalReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem và xác nhận'**
+  String get normalisationProposalReview;
+
+  /// No description provided for @normalisationLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách. Thử lại.'**
+  String get normalisationLoadError;
+
+  /// No description provided for @normalisationConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận thông tin nhân viên đã nhập'**
+  String get normalisationConfirmTitle;
+
+  /// No description provided for @normalisationConfirmNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xác nhận nếu đây đúng là tài khoản của bạn. Số tài khoản được che, chỉ hiện 4 số cuối.'**
+  String get normalisationConfirmNote;
+
+  /// No description provided for @normalisationBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng'**
+  String get normalisationBank;
+
+  /// No description provided for @normalisationAccountNumber.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tài khoản'**
+  String get normalisationAccountNumber;
+
+  /// No description provided for @normalisationHolder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ tài khoản'**
+  String get normalisationHolder;
+
+  /// No description provided for @normalisationPayoutDelay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản mới có hiệu lực sau 72 giờ, như mọi lần đổi tài khoản nhận tiền.'**
+  String get normalisationPayoutDelay;
+
+  /// No description provided for @normalisationConfirmAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get normalisationConfirmAction;
+
+  /// No description provided for @normalisationRejectAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đúng, từ chối'**
+  String get normalisationRejectAction;
+
+  /// No description provided for @normalisationClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get normalisationClose;
+
+  /// No description provided for @normalisationConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận.'**
+  String get normalisationConfirmed;
+
+  /// No description provided for @normalisationRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối. Tài khoản của bạn không thay đổi.'**
+  String get normalisationRejected;
+
+  /// No description provided for @normalisationErrorExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề xuất này đã hết hạn hoặc đã được trả lời.'**
+  String get normalisationErrorExpired;
+
+  /// No description provided for @normalisationErrorNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy đề xuất này.'**
+  String get normalisationErrorNotFound;
+
+  /// No description provided for @normalisationErrorConflict.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang có khoản chi chưa xong, thử lại sau.'**
+  String get normalisationErrorConflict;
+
+  /// No description provided for @normalisationErrorGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được. Thử lại.'**
+  String get normalisationErrorGeneric;
+
+  /// No description provided for @normalisationRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng hết đơn miễn phí. Chuẩn hoá dữ liệu để tiếp tục.'**
+  String get normalisationRequired;
+
+  /// No description provided for @normalisationRequiredAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuẩn hoá'**
+  String get normalisationRequiredAction;
 }
 
 class _AppLocalizationsDelegate

@@ -112,6 +112,11 @@ abstract final class ApiPaths {
   static String award(String id) => '/v1/awards/${Uri.encodeComponent(id)}';
   static const myAwards = '/v1/me/awards';
   static const myNormalisation = '/v1/me/normalisation';
+  static const myNormalisationProposals = '/v1/me/normalisation/proposals';
+  static String confirmNormalisationProposal(String id) =>
+      '$myNormalisationProposals/${Uri.encodeComponent(id)}/confirm';
+  static String rejectNormalisationProposal(String id) =>
+      '$myNormalisationProposals/${Uri.encodeComponent(id)}/reject';
   static String photographerAwards(String id) => '${photographer(id)}/awards';
   static const badges = '/v1/badges';
   static String userBadges(String id) => '${user(id)}/badges';
@@ -534,6 +539,9 @@ const apiOperations = <(String, String)>[
   ('DELETE', '/v1/awards/{awardId}'),
   ('GET', '/v1/me/awards'),
   ('GET', '/v1/me/normalisation'),
+  ('GET', '/v1/me/normalisation/proposals'),
+  ('POST', '/v1/me/normalisation/proposals/{proposalId}/confirm'),
+  ('POST', '/v1/me/normalisation/proposals/{proposalId}/reject'),
   ('GET', '/v1/photographers/{photographerId}/awards'),
   ('GET', '/v1/badges'),
   ('GET', '/v1/users/{userId}/badges'),
