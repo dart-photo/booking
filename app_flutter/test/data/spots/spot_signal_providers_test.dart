@@ -28,10 +28,12 @@ class _Loc extends LocationController {
   );
 }
 
-ProviderContainer _container(BackendConfig config) {
+ProviderContainer _container() {
   final c = ProviderContainer(
     overrides: [
-      backendConfigProvider.overrideWithValue(config),
+      backendConfigProvider.overrideWithValue(
+        BackendConfig.parse(baseUrl: 'http://localhost:8787'),
+      ),
       idTokenSourceProvider.overrideWithValue(const StaticIdTokenSource('t')),
     ],
   );
@@ -40,30 +42,8 @@ ProviderContainer _container(BackendConfig config) {
 }
 
 void main() {
-  test('on Firebase the signal sender is a no-op', () {
-    final c = _container(const BackendConfig.firebase());
-    final sender = c.read(spotSignalSenderProvider);
-    expect(sender.enabled, isFalse);
-    sender.startList('rules-v1');
-    sender.impression('s1', 0);
-    sender.click('s1');
-    sender.bookStart('s1');
-    sender.flush();
-  });
-
-  test('self-hosted content code enables the sender; other codes do not', () {
-    final on = _container(
-      BackendConfig.parse(backend: 'selfhosted', baseUrl: 'http://localhost:8787'),
-    );
-    expect(on.read(spotSignalSenderProvider).enabled, isTrue);
-    final off = _container(
-      BackendConfig.parse(
-        backend: 'selfhosted',
-        baseUrl: 'http://localhost:8787',
-        repos: 'users',
-      ),
-    );
-    expect(off.read(spotSignalSenderProvider).enabled, isFalse);
+  test('the signal sender is enabled', () {
+    expect(_container().read(spotSignalSenderProvider).enabled, isTrue);
   });
 
   test('hotSpotsProvider sends the geohash6 of the picked area, never coordinates', () async {

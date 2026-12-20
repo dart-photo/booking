@@ -3,11 +3,9 @@
 // Riverpod providers for jobs, open jobs, quotes and drafts.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/jobs/firestore_job_repository.dart';
 import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
@@ -18,16 +16,11 @@ import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 /// The jobs ride on the instant cluster's code (#57): one code per cluster.
 final jobRepositoryProvider = Provider<JobRepository>((ref) {
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.instant)) {
-    return HttpJobRepository(
-      api: ref.watch(apiClientProvider),
-      uid: ref.watch(authStateProvider).value?.uid,
-      mediaUploader: ref.watch(mediaUploaderProvider),
-      channel: ref.watch(realtimeChannelProvider),
-    );
-  }
-  return FirestoreJobRepository(
+  return HttpJobRepository(
+    api: ref.watch(apiClientProvider),
+    uid: ref.watch(authStateProvider).value?.uid,
     mediaUploader: ref.watch(mediaUploaderProvider),
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 
@@ -38,17 +31,20 @@ final myJobsProvider = StreamProvider.autoDispose<List<Job>>((ref) {
 });
 
 /// Watches a single job by id.
-final jobProvider = StreamProvider.autoDispose.family<Job?, String>((ref, jobId) {
+final jobProvider = StreamProvider.autoDispose.family<Job?, String>((
+  ref,
+  jobId,
+) {
   final repo = ref.watch(jobRepositoryProvider);
   return repo.watchJob(jobId);
 });
 
 /// Watches all quotes on a job.
-final jobQuotesProvider =
-    StreamProvider.autoDispose.family<List<Quote>, String>((ref, jobId) {
-  final repo = ref.watch(jobRepositoryProvider);
-  return repo.watchQuotes(jobId);
-});
+final jobQuotesProvider = StreamProvider.autoDispose
+    .family<List<Quote>, String>((ref, jobId) {
+      final repo = ref.watch(jobRepositoryProvider);
+      return repo.watchQuotes(jobId);
+    });
 
 enum QuoteSort { fit, price, rating, saved }
 
@@ -99,12 +95,14 @@ class SavedQuotesController extends Notifier<Set<String>> {
 
 final savedQuotesProvider = NotifierProvider.autoDispose
     .family<SavedQuotesController, Set<String>, String>(
-  SavedQuotesController.new,
-);
+      SavedQuotesController.new,
+    );
 
 /// Quotes on a job sorted according to the current [quotesSortProvider] selection.
-final sortedQuotesProvider =
-    Provider.autoDispose.family<List<Quote>, String>((ref, jobId) {
+final sortedQuotesProvider = Provider.autoDispose.family<List<Quote>, String>((
+  ref,
+  jobId,
+) {
   final quotes = ref.watch(jobQuotesProvider(jobId)).value ?? const [];
   final sort = ref.watch(quotesSortProvider(jobId));
   final saved = ref.watch(savedQuotesProvider(jobId));
@@ -183,13 +181,15 @@ final sortedQuotesProvider =
 /// Fetches open jobs for a photographer with the given filter.
 final openJobsProvider = FutureProvider.autoDispose
     .family<List<OpenJobItem>, OpenJobsFilter>((ref, filter) async {
-  final repo = ref.watch(jobRepositoryProvider);
-  return repo.openJobs(filter);
-});
+      final repo = ref.watch(jobRepositoryProvider);
+      return repo.openJobs(filter);
+    });
 
 /// Watches the photographer's quote on a specific job.
-final myQuoteProvider =
-    StreamProvider.autoDispose.family<Quote?, String>((ref, jobId) {
+final myQuoteProvider = StreamProvider.autoDispose.family<Quote?, String>((
+  ref,
+  jobId,
+) {
   final repo = ref.watch(jobRepositoryProvider);
   return repo.watchMyQuote(jobId);
 });
@@ -214,4 +214,6 @@ class JobDraftController extends Notifier<Object?> {
 }
 
 final jobDraftControllerProvider =
-    NotifierProvider.autoDispose<JobDraftController, Object?>(JobDraftController.new);
+    NotifierProvider.autoDispose<JobDraftController, Object?>(
+      JobDraftController.new,
+    );

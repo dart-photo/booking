@@ -1,25 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/chat/chat.dart';
 import 'package:photobooking/data/chat/chat_repository.dart';
-import 'package:photobooking/data/chat/firestore_chat_repository.dart';
 import 'package:photobooking/data/chat/http_chat_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 
 final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.chat)
-      ? HttpChatRepository(
-          api: ref.watch(apiClientProvider),
-          uid: ref.watch(authStateProvider).value?.uid,
-          mediaUploader: ref.watch(mediaUploaderProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestoreChatRepository(
-          mediaUploader: ref.watch(mediaUploaderProvider),
-        ),
+  (ref) => HttpChatRepository(
+    api: ref.watch(apiClientProvider),
+    uid: ref.watch(authStateProvider).value?.uid,
+    mediaUploader: ref.watch(mediaUploaderProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 final chatThreadProvider = StreamProvider.autoDispose

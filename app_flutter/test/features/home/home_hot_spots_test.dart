@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/features/home/home_screen.dart';
 
 import '../../support/discovery_world.dart';
@@ -66,6 +67,7 @@ void main() {
         overrides: [
           ...world.overrides,
           spotRepositoryProvider.overrideWithValue(fakeSpots),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
       ),
     );
@@ -117,6 +119,7 @@ void main() {
         overrides: [
           ...world.overrides,
           spotRepositoryProvider.overrideWithValue(fakeSpots),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
       ),
     );
@@ -152,6 +155,7 @@ void main() {
         overrides: [
           ...world.overrides,
           spotRepositoryProvider.overrideWithValue(fakeSpots),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
       ),
     );

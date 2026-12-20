@@ -1,7 +1,8 @@
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/recommendation/availability_lookup.dart';
-import 'package:photobooking/data/recommendation/firestore_availability_lookup.dart';
+import 'package:photobooking/data/recommendation/http_availability_lookup.dart';
+
+import '../http/mock_api.dart';
 
 void lookupContract(String name, Future<AvailabilityLookup> Function() create) {
   group('AvailabilityLookup contract: $name', () {
@@ -38,19 +39,58 @@ void main() {
       ..set('p4', '2026-10-14', DayAvailability.booked);
   });
 
-  lookupContract('firestore', () async {
-    final db = FakeFirebaseFirestore();
-    Future<void> day(String uid, String key, String state) => db
-        .collection('availability')
-        .doc(uid)
-        .collection('days')
-        .doc(key)
-        .set({'state': state});
-    await day('p1', '2026-10-12', 'booked');
-    await day('p2', '2026-10-12', 'pending');
-    await day('p3', '2026-10-12', 'off');
-    await day('p4', '2026-10-14', 'booked');
-    return FirestoreAvailabilityLookup(db: db);
+  lookupContract('http', () async {
+    final states = <String, Map<String, String>>{
+      'p1': {'2026-10-12': 'booked'},
+      'p2': {'2026-10-12': 'pending'},
+      'p3': {'2026-10-12': 'off'},
+      'p4': {'2026-10-14': 'booked'},
+    };
+    return HttpAvailabilityLookup(
+      MockApi({
+        for (final id in ['p1', 'p2', 'p3', 'p4'])
+          'GET /v1/photographers/$id/availability': (r) {
+            final day = r.url.queryParameters['from']!;
+            expect(r.url.queryParameters['to'], day);
+            return (
+              200,
+              {
+                'items': [
+                  for (final e in states[id]!.entries)
+                    if (e.key == day) {'day': e.key, 'state': e.value},
+                ],
+              },
+            );
+          },
+      }).api(),
+    );
+  });
+
+  test('a full day or a state the app does not know counts as booked', () async {
+    final lookup = HttpAvailabilityLookup(
+      MockApi({
+        'GET /v1/photographers/a/availability': (_) => (
+          200,
+          {
+            'items': [
+              {'day': '2026-10-12', 'state': 'full'},
+            ],
+          },
+        ),
+        'GET /v1/photographers/b/availability': (_) => (
+          200,
+          {
+            'items': [
+              {'day': '2026-10-12', 'state': 'spot'},
+            ],
+          },
+        ),
+      }).api(),
+    );
+    expect(await lookup.on('2026-10-12', ['a', 'b']), {
+      'a': DayAvailability.booked,
+      'b': DayAvailability.booked,
+    });
   });
 
   test('the fake records what was asked, and can fail', () async {
@@ -63,29 +103,20 @@ void main() {
     expect(() => fake.on('2026-10-12', ['a']), throwsStateError);
   });
 
-  test('an unknown state in the database is treated as booked', () async {
-    final db = FakeFirebaseFirestore();
-    await db
-        .collection('availability')
-        .doc('p1')
-        .collection('days')
-        .doc('2026-10-12')
-        .set({'state': 'weird'});
-    final r = await FirestoreAvailabilityLookup(db: db)
-        .on('2026-10-12', ['p1']);
-    expect(r['p1'], DayAvailability.booked);
-  });
-
   test('duplicate ids are read once', () async {
-    final db = FakeFirebaseFirestore();
-    await db
-        .collection('availability')
-        .doc('p1')
-        .collection('days')
-        .doc('2026-10-12')
-        .set({'state': 'off'});
-    final r = await FirestoreAvailabilityLookup(db: db)
+    final mock = MockApi({
+      'GET /v1/photographers/p1/availability': (_) => (
+        200,
+        {
+          'items': [
+            {'day': '2026-10-12', 'state': 'off'},
+          ],
+        },
+      ),
+    });
+    final r = await HttpAvailabilityLookup(mock.api())
         .on('2026-10-12', ['p1', 'p1']);
     expect(r, {'p1': DayAvailability.off});
+    expect(mock.calls, hasLength(1));
   });
 }

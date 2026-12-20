@@ -1,18 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/contact/contact_launcher.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/contact/external_launcher.dart';
-import 'package:photobooking/data/contact/functions_contact_link_repository.dart';
 import 'package:photobooking/data/contact/http_contact_link_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 
 final contactLinkRepositoryProvider = Provider<ContactLinkRepository>((ref) {
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.contactLink)) {
-    return HttpContactLinkRepository(api: ref.watch(apiClientProvider));
-  }
-  return FunctionsContactLinkRepository();
+  return HttpContactLinkRepository(api: ref.watch(apiClientProvider));
 });
 
 final externalLauncherProvider = Provider<ExternalLauncher>(

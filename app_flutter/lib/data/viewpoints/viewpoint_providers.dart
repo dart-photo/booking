@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/viewpoints/http_staff_viewpoints_repository.dart';
@@ -17,10 +16,8 @@ final appSupportDirProvider = Provider<Directory>(
   (ref) => throw UnimplementedError(),
 );
 
-/// Viewpoints exist only on the self-hosted API.
-final viewpointsEnabledProvider = Provider<bool>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.viewpoints),
-);
+/// Viewpoints live on the API, the only backend; tests switch it off.
+final viewpointsEnabledProvider = Provider<bool>((ref) => true);
 
 class _NoViewpointsRepository implements ViewpointsRepository {
   @override

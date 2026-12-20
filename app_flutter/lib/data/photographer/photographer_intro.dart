@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/foundation.dart';
 
 import 'package:photobooking/data/content/provider_type.dart';
 
-/// Step 1 of profile setup (S08.01): what a customer reads first. Lives on the
-/// public `photographers/{uid}` document; no contact data here.
+/// Step 1 of profile setup (S08.01): what a customer reads first. Comes from the
+/// public photographer profile; no contact data here.
 @immutable
 class PhotographerIntro {
   const PhotographerIntro({
@@ -77,7 +76,7 @@ class PhotographerIntro {
   );
 }
 
-PhotographerIntro introFromFirestore(Map<String, dynamic> d) {
+PhotographerIntro introFromMap(Map<String, dynamic> d) {
   final bio = d['bio'];
   final equipment = d['equipment'];
   final onboardingComplete = d['onboardingComplete'] == true;
@@ -105,12 +104,11 @@ PhotographerIntro introFromFirestore(Map<String, dynamic> d) {
 }
 
 DateTime? _instant(Object? v) => switch (v) {
-  Timestamp() => v.toDate().toUtc(),
   String() => DateTime.tryParse(v)?.toUtc(),
   _ => null,
 };
 
-Map<String, dynamic> introToFirestore({
+Map<String, dynamic> introToMap({
   required String bio,
   required List<String> equipment,
 }) => {'bio': bio, 'equipment': equipment};

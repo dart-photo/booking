@@ -2,14 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 
 void main() {
-  test('only phone and the two permissions are written by the client', () {
-    const c = UserContact(phone: '+84903123456');
-    expect(contactToFirestore(c), {
-      'phone': '+84903123456',
-      'allowZalo': true,
-      'allowWhatsApp': false,
-    });
-  });
 
   test('defaults: not verified, Zalo on, WhatsApp off', () {
     const c = UserContact(phone: '+84903123456');

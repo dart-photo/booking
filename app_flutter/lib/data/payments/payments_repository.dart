@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
-import 'package:photobooking/data/payments/firebase_payments_repository.dart';
 import 'package:photobooking/data/payments/http_payments_repository.dart';
 import 'package:photobooking/data/booking/booking_repository.dart'
     show BookingException;
 import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
-
-export 'package:photobooking/data/payments/firebase_payments_repository.dart'
-    show FirebasePaymentsRepository;
 
 /// Simulated transfer kind for fake gateway testing (emulator/dev only).
 enum FakeTransferKind {
@@ -81,12 +76,10 @@ abstract class PaymentsRepository {
 }
 
 final paymentsRepositoryProvider = Provider<PaymentsRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.money)
-      ? HttpPaymentsRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirebasePaymentsRepository(),
+  (ref) => HttpPaymentsRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The signed-in payer's S22.01 rows, newest first; the argument is the row

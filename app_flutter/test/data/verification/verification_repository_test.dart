@@ -1,12 +1,7 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
@@ -17,16 +12,9 @@ import 'package:photobooking/data/photographer/photographer_intro.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
-import 'package:photobooking/data/verification/firestore_verification_repository.dart';
 import 'package:photobooking/data/verification/verification.dart';
 import 'package:photobooking/data/verification/verification_providers.dart';
 import 'package:photobooking/data/verification/verification_repository.dart';
-
-class _MockFunctions extends Mock implements FirebaseFunctions {}
-
-class _MockCallable extends Mock implements HttpsCallable {}
-
-class _MockResult extends Mock implements HttpsCallableResult<Object?> {}
 
 /// Every repository call with the callable it must reach and the payload the
 /// server documents (Contract §Callables), and what it answers.
@@ -134,219 +122,8 @@ final List<_Case> _cases = [
 ];
 
 void main() {
-  setUpAll(() => registerFallbackValue(HttpsCallableOptions()));
 
   group('FirestoreVerificationRepository', () {
-    late FakeFirebaseFirestore db;
-    late _MockFunctions functions;
-    late FirestoreVerificationRepository repo;
-
-    setUp(() {
-      db = FakeFirebaseFirestore();
-      functions = _MockFunctions();
-      repo = FirestoreVerificationRepository(db: db, functions: functions);
-    });
-
-    _MockCallable stub(String name, Object? answer) {
-      final c = _MockCallable();
-      final result = _MockResult();
-      when(() => result.data).thenReturn(answer);
-      when(() => c.call<Object?>(any())).thenAnswer((_) async => result);
-      when(() => functions.httpsCallable(name, options: any(named: 'options')))
-          .thenReturn(c);
-      return c;
-    }
-
-    test('callables send the documented payloads', () async {
-      for (final c in _cases) {
-        final callable = stub(c.callable, c.answer);
-        final got = await c.run(repo);
-        expect(got, c.expected, reason: c.callable);
-        final sent = verify(() => callable.call<Object?>(captureAny()))
-            .captured
-            .single;
-        expect(sent, c.payload, reason: c.callable);
-      }
-    });
-
-    test('startFee and checkFee send the documented payloads', () async {
-      final qr = {
-        'paymentId': 'pay1',
-        'method': 'bank_qr',
-        'amount': 99000,
-        'expiresAt': '2026-10-15T03:15:00.000Z',
-        'transferCode': 'PB 7F3K2Q',
-        'attempt': 1,
-        'qrPayload': '000201',
-        'bankName': 'BIDV',
-        'accountMasked': '9624 •••• 3812',
-      };
-      var callable = stub('startVerificationFee', qr);
-      final inst = await repo.startFee(PayMethod.bankQr);
-      expect(inst.paymentId, 'pay1');
-      expect(inst.method, PayMethod.bankQr);
-      expect(inst.amount, 99000);
-      expect(inst.expiresAt, DateTime.utc(2026, 10, 15, 3, 15));
-      expect(inst.transferCode, 'PB 7F3K2Q');
-      expect(inst.qrPayload, '000201');
-      expect(
-        verify(() => callable.call<Object?>(captureAny())).captured.single,
-        {'method': 'bank_qr'},
-      );
-
-      callable = stub('startVerificationFee', {
-        ...qr,
-        'method': 'zalopay',
-        'payUrl': 'https://fake-pay.local/zalopay?paymentId=pay2',
-        'paymentId': 'pay2',
-      });
-      final renewed = await repo.startFee(PayMethod.zaloPay, renew: true);
-      expect(renewed.paymentId, 'pay2');
-      expect(renewed.payUrl, 'https://fake-pay.local/zalopay?paymentId=pay2');
-      expect(
-        verify(() => callable.call<Object?>(captureAny())).captured.single,
-        {'method': 'zalopay', 'renew': true},
-      );
-
-      callable = stub('checkVerificationFee', {
-        'paid': false,
-        'instructions': qr,
-      });
-      final open = await repo.checkFee();
-      expect(open.paid, isFalse);
-      expect(open.instructions?.paymentId, 'pay1');
-      expect(
-        verify(() => callable.call<Object?>(captureAny())).captured.single,
-        const <String, Object?>{},
-      );
-      stub('checkVerificationFee', {'paid': true, 'instructions': null});
-      final paid = await repo.checkFee();
-      expect(paid.paid, isTrue);
-      expect(paid.instructions, isNull);
-
-      // A reply without instructions is a bad response, not a payment.
-      stub('startVerificationFee', const <String, Object?>{});
-      await expectLater(
-        repo.startFee(PayMethod.momo),
-        throwsA(isA<VerificationError>()),
-      );
-    });
-
-    test('an inactive tax code reads active false', () async {
-      stub('lookupTaxCode', {
-        'name': 'X',
-        'address': 'Y',
-        'status': 'inactive',
-        'kind': 'company',
-      });
-      expect((await repo.lookupTaxCode('0312340000')).active, isFalse);
-    });
-
-    test('details.code becomes VerificationError(code)', () async {
-      final c = _MockCallable();
-      when(() => functions.httpsCallable(any(), options: any(named: 'options')))
-          .thenReturn(c);
-      when(() => c.call<Object?>(any())).thenThrow(
-        FirebaseFunctionsException(
-          message: 'rate_limited',
-          code: 'resource-exhausted',
-          details: {'code': 'rate_limited'},
-        ),
-      );
-      await expectLater(
-        repo.startIdentity(IdentityMethod.vneid),
-        throwsA(
-          isA<VerificationError>().having(
-            (e) => e.code,
-            'code',
-            'rate_limited',
-          ),
-        ),
-      );
-      // Without details, the transport code is what is left.
-      when(() => c.call<Object?>(any())).thenThrow(
-        FirebaseFunctionsException(message: 'boom', code: 'internal'),
-      );
-      await expectLater(
-        repo.submit(),
-        throwsA(
-          isA<VerificationError>().having((e) => e.code, 'code', 'internal'),
-        ),
-      );
-    });
-
-    test('unavailable becomes network', () async {
-      final c = _MockCallable();
-      when(() => functions.httpsCallable(any(), options: any(named: 'options')))
-          .thenReturn(c);
-      for (final transport in ['unavailable', 'deadline-exceeded']) {
-        when(
-          () => c.call<Object?>(any()),
-        ).thenThrow(FirebaseFunctionsException(message: 'x', code: transport));
-        await expectLater(
-          repo.confirmPhoneVerified(),
-          throwsA(
-            isA<VerificationError>().having((e) => e.code, 'code', 'network'),
-          ),
-          reason: transport,
-        );
-      }
-    });
-
-    test('an exception other than FirebaseFunctionsException becomes network, '
-        'an error unknown', () async {
-      final c = _MockCallable();
-      when(() => functions.httpsCallable(any(), options: any(named: 'options')))
-          .thenReturn(c);
-      for (final e in <Exception>[
-        PlatformException(code: 'channel-error'),
-        TimeoutException('call'),
-        const FormatException('bad'),
-      ]) {
-        when(() => c.call<Object?>(any())).thenThrow(e);
-        await expectLater(
-          repo.startIdentity(IdentityMethod.vneid),
-          throwsA(
-            isA<VerificationError>().having((e) => e.code, 'code', 'network'),
-          ),
-          reason: '$e',
-        );
-      }
-      when(() => c.call<Object?>(any())).thenThrow(StateError('boom'));
-      await expectLater(
-        repo.completeIdentity('s1'),
-        throwsA(
-          isA<VerificationError>().having((e) => e.code, 'code', 'unknown'),
-        ),
-      );
-    });
-
-    test('callables run in the app region with a timeout', () async {
-      stub('submitVerification', const {'status': 'submitted'});
-      await repo.submit();
-      final options =
-          verify(
-                () => functions.httpsCallable(
-                  'submitVerification',
-                  options: captureAny(named: 'options'),
-                ),
-              ).captured.single
-              as HttpsCallableOptions;
-      expect(
-        options.timeout,
-        greaterThanOrEqualTo(const Duration(seconds: 10)),
-      );
-    });
-
-    test('watchRaw streams verifications/{uid}; missing is null', () async {
-      expect(await repo.watchRaw('u1').first, isNull);
-      await db.collection('verifications').doc('u1').set({
-        'status': 'submitted',
-        'submittedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 15)),
-      });
-      final d = await repo.watchRaw('u1').first;
-      expect(d!['status'], 'submitted');
-    });
   });
 
   group('FakeVerificationRepository', () {
@@ -432,41 +209,6 @@ void main() {
         ),
       );
       expect(fake.calls.single.name, 'submitVerification');
-    });
-
-    test('steps move the seeded doc like the server', () async {
-      final at = DateTime.utc(2026, 10, 15, 3);
-      final fake = FakeVerificationRepository(uid: 'u1', now: () => at);
-      final seen = <Map<String, dynamic>?>[];
-      final sub = fake.watchRaw('u1').listen(seen.add);
-      addTearDown(sub.cancel);
-
-      await fake.confirmPhoneVerified();
-      await fake.completeIdentity('sess1');
-      await fake.acceptRules(providerRulesVersion);
-      var s = verificationFromFirestore(
-        fake.doc('u1'),
-        phoneVerified: true,
-        kind: VerificationKind.individual,
-        feeRequired: false,
-        now: at,
-      );
-      expect(s.status, VerificationStatus.inProgress);
-      expect(s.canSubmit, isTrue);
-
-      await fake.submit();
-      s = verificationFromFirestore(
-        fake.doc('u1'),
-        phoneVerified: true,
-        kind: VerificationKind.individual,
-        feeRequired: false,
-        now: at,
-      );
-      expect(s.status, VerificationStatus.submitted);
-      expect(s.submittedAt, at);
-      await Future<void>.delayed(Duration.zero);
-      expect(seen.first, isNull);
-      expect(seen.last!['status'], 'submitted');
     });
   });
 

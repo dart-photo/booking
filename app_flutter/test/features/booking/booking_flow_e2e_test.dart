@@ -12,6 +12,7 @@ import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/features/booking/booking_detail_screen.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
@@ -380,6 +381,7 @@ void main() {
         addons: [addonMakeup, addonTransport],
         extraOverrides: [
           spotRepositoryProvider.overrideWithValue(spotBookingRepo()),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
         extraRoutes: [
           // Stand-in for S29.02: its "Chọn suất" opens S29.06.

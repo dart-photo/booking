@@ -5,14 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/push/device_registry.dart';
-import 'package:photobooking/data/push/firestore_device_registry.dart';
+import 'package:photobooking/data/push/install_id.dart';
 
 class HttpDeviceRegistry implements DeviceRegistry {
-  HttpDeviceRegistry({
-    required this.api,
-    required this.prefs,
-    this.platform,
-  });
+  HttpDeviceRegistry({required this.api, required this.prefs, this.platform});
 
   final ApiClient api;
   final SharedPreferences prefs;

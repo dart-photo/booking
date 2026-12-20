@@ -1,8 +1,6 @@
 // lib/data/payments/payment_group.dart
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'payment_group.freezed.dart';
@@ -46,8 +44,7 @@ abstract class PaymentGroupLine with _$PaymentGroupLine {
   }) = _PaymentGroupLine;
 }
 
-/// `payment_groups/{id}` (id = the group payment id; readable by the payer
-/// only): the lines S04.03-entry and S05.02 show under one VietQR.
+/// A group payment (id = the group payment id; readable by the payer only): the lines S04.03-entry and S05.02 show under one VietQR.
 @freezed
 abstract class PaymentGroup with _$PaymentGroup {
   const PaymentGroup._();
@@ -72,7 +69,6 @@ abstract class PaymentGroup with _$PaymentGroup {
   static PaymentGroup? fromDoc(String id, Map<String, dynamic>? d) {
     if (d == null) return null;
     DateTime? date(Object? v) {
-      if (v is Timestamp) return v.toDate().toUtc();
       if (v is DateTime) return v.toUtc();
       if (v is String) return DateTime.tryParse(v)?.toUtc();
       return null;
@@ -121,34 +117,6 @@ abstract class PaymentGroupRepository {
   Stream<PaymentGroup?> watch(String groupId);
 }
 
-class FirestorePaymentGroupRepository implements PaymentGroupRepository {
-  FirestorePaymentGroupRepository({FirebaseFirestore? db}) : _override = db;
-
-  final FirebaseFirestore? _override;
-  FirebaseFirestore get _db => _override ?? FirebaseFirestore.instance;
-
-  @override
-  Stream<PaymentGroup?> watch(String groupId) {
-    if (groupId.isEmpty || groupId.contains('/')) return Stream.value(null);
-    return _db
-        .collection('payment_groups')
-        .doc(groupId)
-        .snapshots()
-        .map((s) => PaymentGroup.fromDoc(s.id, s.data()))
-        .transform(
-          StreamTransformer<PaymentGroup?, PaymentGroup?>.fromHandlers(
-            handleError: (e, st, sink) {
-              if (e is FirebaseException && e.code == 'permission-denied') {
-                sink.add(null);
-              } else {
-                sink.addError(e, st);
-              }
-            },
-          ),
-        );
-  }
-}
-
 /// In-memory groups for tests and previews.
 class FakePaymentGroupRepository implements PaymentGroupRepository {
   final Map<String, PaymentGroup> groups = {};
@@ -165,14 +133,3 @@ class FakePaymentGroupRepository implements PaymentGroupRepository {
     yield* _changes.stream.map((_) => groups[groupId]);
   }
 }
-
-final paymentGroupRepositoryProvider = Provider<PaymentGroupRepository>(
-  (ref) => FirestorePaymentGroupRepository(),
-);
-
-/// The lines of a booking's group payment (`Booking.groupId`).
-final paymentGroupProvider = StreamProvider.autoDispose
-    .family<PaymentGroup?, String>(
-      (ref, groupId) =>
-          ref.watch(paymentGroupRepositoryProvider).watch(groupId),
-    );

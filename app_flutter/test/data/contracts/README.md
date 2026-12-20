@@ -42,8 +42,7 @@ the schedule case opens and cancels a schedule on a free future day. Uploads (av
 `delivery_contract.dart`, `review_contract.dart`, `dispute_contract.dart` and `support_contract.dart` (#55) read the `delivery` block of
 `contract-world.json` (`DeliveryWorld` in `contract_world.dart`) and run against the Fake (`fake_delivery_cluster_harness.dart`: for delivery a viewer
 model of what the server decides by caller, over `FakeDeliveryRepository` and `FakeBookingRepository`) and, with `--tags selfhosted`, the HTTP adapters.
-They are not run against the Firestore adapters (as the booking and chat suites): the Firebase backend is frozen until be#60 and that runner is
-`fake_cloud_firestore` with hand-written callables. Run only these:
+Run only these:
 `--name "(Delivery|Review|Dispute|Support)Repository contract"`. The delivery case uploads three real samples as the photographer (the stack's object store
 and its watermark job; the server takes at least three per round) and submits the shot-late booking; the next case approves the delivered booking; the
 review case reviews the booking with the open dispute; the dispute case opens a dispute on the approved booking. The seed inserts those rows once and does not
@@ -53,7 +52,7 @@ needs no re-seed.
 `event_contract.dart`, `event_chat_contract.dart` and `event_timeline_contract.dart` (#56) read the `events` block of
 `contract-world.json` (`EventWorld` in `contract_world.dart`) and run against the Fake (`fake_event_cluster_harness.dart`: a viewer model of
 what the server decides by caller, over `FakeEventRepository` and the chat and timeline fakes) and, with `--tags selfhosted`, the HTTP adapters.
-They are not run against the Firestore adapters (as the other cluster suites, and not wired into `firestore_contracts_test.dart`). Run only these:
+Run only these:
 `--name "(Event|EventChat|EventTimeline)Repository contract"`. They need no new seed before another run: each case publishes its own event as
 `ctr_photographer` (a day of its own, chosen from the clock, with the sample photo as cover), buys and cancels a ticket of the seeded priced event, adds
 a message and an announcement to the seeded free event's chat and shares to the seeded completed event. The world's customer has a contact, so a paid

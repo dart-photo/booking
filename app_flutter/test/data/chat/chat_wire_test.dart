@@ -1,9 +1,7 @@
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/chat/chat.dart';
 import 'package:photobooking/data/chat/chat_repository.dart';
 import 'package:photobooking/data/chat/chat_wire.dart';
-import 'package:photobooking/data/chat/firestore_chat_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 
 void main() {
@@ -32,56 +30,23 @@ void main() {
     'updatedAt': t1.toIso8601String(),
   };
 
-  test(
-    'ChatThread from a server sample equals the Firestore mapping',
-    () async {
-      final db = FakeFirebaseFirestore();
-      await db.doc('chats/c1_p1').set({
-        'kind': 'booking',
-        'customerId': 'c1',
-        'photographerId': 'p1',
-        'assigneeId': 'a1',
-        'bookingId': 'b1',
-        'bookingStatus': 'confirmed',
-        'jobId': 'j1',
-        'photographerRepliedAt': t0,
-        'customerMessagesBeforeReply': 2,
-        'lastMessageAt': t1,
-        'lastMessagePreview': 'Xin chào',
-        'lastSenderId': 'c1',
-        'rescheduleUsed': true,
-        'createdAt': t0,
-        'updatedAt': t1,
-      });
-      final fromFirestore = chatThreadFromFirestore(
-        await db.doc('chats/c1_p1').get(),
-      );
-      final fromJson = chatThreadFromJson(serverChat());
+  test('ChatThread from a server sample carries every field, in UTC', () {
+    final t = chatThreadFromJson(serverChat());
+    expect(t.id, 'c1_p1');
+    expect(t.customerId, 'c1');
+    expect(t.photographerId, 'p1');
+    expect(t.assigneeId, 'a1');
+    expect(t.bookingId, 'b1');
+    expect(t.photographerRepliedAt, t0);
+    expect(t.lastMessageAt, t1);
+    expect(t.createdAt, t0);
+    expect(t.updatedAt, t1);
+    expect(t.rescheduleUsed, isTrue);
+    expect(t.lastMessageAt!.isUtc, isTrue);
+    expect(t.readOnlyAt, isNull);
+  });
 
-      // Firestore hands out local times, the wire UTC: same instants.
-    for (final (a, b) in [
-      (fromJson.photographerRepliedAt, fromFirestore.photographerRepliedAt),
-      (fromJson.lastMessageAt, fromFirestore.lastMessageAt),
-      (fromJson.createdAt, fromFirestore.createdAt),
-      (fromJson.updatedAt, fromFirestore.updatedAt),
-    ]) {
-      expect(a, b!.toUtc());
-    }
-    expect(
-      fromJson.copyWith(
-        photographerRepliedAt: fromFirestore.photographerRepliedAt,
-        lastMessageAt: fromFirestore.lastMessageAt,
-        createdAt: fromFirestore.createdAt,
-        updatedAt: fromFirestore.updatedAt,
-      ),
-      fromFirestore,
-    );
-      expect(fromJson.lastMessageAt!.isUtc, isTrue);
-      expect(fromJson.readOnlyAt, isNull);
-    },
-  );
-
-  test('an empty assigneeId and an unknown kind read like Firestore', () {
+  test('an empty assigneeId and an unknown kind read as an inquiry', () {
     final t = chatThreadFromJson({
       ...serverChat(),
       'assigneeId': '',

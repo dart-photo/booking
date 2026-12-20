@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/skills/firestore_skills_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/skills/http_skills_repository.dart';
 import 'package:photobooking/data/skills/photographer_skills.dart';
 import 'package:photobooking/data/skills/skill_taxonomy.dart';
 import 'package:photobooking/data/skills/skills_repository.dart';
 import 'package:photobooking/data/skills/skills_server_info.dart';
 
 final skillsRepositoryProvider = Provider<SkillsRepository>(
-  (ref) => FirestoreSkillsRepository(),
+  (ref) => HttpSkillsRepository(ref.watch(apiClientProvider)),
 );
 
 /// The skills catalogue. Built in today; a remote `taxonomy/skills` reader

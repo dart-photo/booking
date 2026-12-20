@@ -1,9 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/payments/payment_group.dart';
-
-Timestamp _ts(String iso) => Timestamp.fromDate(DateTime.parse(iso));
 
 Map<String, dynamic> _doc() => {
   'payerId': 'c1',
@@ -28,9 +24,9 @@ Map<String, dynamic> _doc() => {
   ],
   'total': 1140000,
   'status': 'paid',
-  'expiresAt': _ts('2026-11-01T00:15:00Z'),
-  'createdAt': _ts('2026-11-01T00:00:00Z'),
-  'updatedAt': _ts('2026-11-01T00:05:00Z'),
+  'expiresAt': '2026-11-01T00:15:00Z',
+  'createdAt': '2026-11-01T00:00:00Z',
+  'updatedAt': '2026-11-01T00:05:00Z',
 };
 
 void main() {
@@ -56,11 +52,10 @@ void main() {
     );
   });
 
-  test('the Firestore reader watches payment_groups/{id}', () async {
-    final db = FakeFirebaseFirestore();
-    final repo = FirestorePaymentGroupRepository(db: db);
+  test('the fake repository watches a group and its changes', () async {
+    final repo = FakePaymentGroupRepository();
     expect(await repo.watch('g1').first, isNull);
-    await db.collection('payment_groups').doc('g1').set(_doc());
+    repo.put(PaymentGroup.fromDoc('g1', _doc())!);
     expect((await repo.watch('g1').first)!.total, 1140000);
   });
 }

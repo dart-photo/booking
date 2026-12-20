@@ -13,14 +13,9 @@ final idTokenSourceProvider = Provider<IdTokenSource>(
   (ref) => FirebaseIdTokenSource(),
 );
 
-/// Built only when some repository uses the self-hosted backend.
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final base = ref.watch(backendConfigProvider).baseUrl;
-  if (base == null) {
-    throw StateError('BASE_URL is required when BACKEND=selfhosted');
-  }
   final client = ApiClient(
-    baseUrl: base,
+    baseUrl: ref.watch(backendConfigProvider).baseUrl,
     tokens: ref.watch(idTokenSourceProvider),
   );
   ref.onDispose(client.close);

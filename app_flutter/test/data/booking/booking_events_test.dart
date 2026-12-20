@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
@@ -8,70 +6,12 @@ import 'package:photobooking/data/booking/booking_providers.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
-import 'package:photobooking/data/booking/firestore_booking_repository.dart';
 
 import '../../support/booking_fixtures.dart';
 import '../../support/fake_booking_repository.dart';
 
 void main() {
   group('Booking events & providers (Plan 4c Task 1)', () {
-    test('watchEvents maps bookings/{id}/events oldest first', () async {
-      final firestore = FakeFirebaseFirestore();
-      final repo = FirestoreBookingRepository(firestore: firestore);
-
-      final t1 = DateTime.utc(2026, 10, 1, 10, 0);
-      final t2 = DateTime.utc(2026, 10, 1, 11, 0);
-      final t3 = DateTime.utc(2026, 10, 1, 12, 0);
-
-      // Add events in non-chronological order
-      await firestore
-          .collection('bookings')
-          .doc('b1')
-          .collection('events')
-          .doc('ev2')
-          .set({
-        'status': 'accepted',
-        'at': Timestamp.fromDate(t2),
-        'actorId': 'p1',
-      });
-      await firestore
-          .collection('bookings')
-          .doc('b1')
-          .collection('events')
-          .doc('ev1')
-          .set({
-        'status': 'requested',
-        'at': Timestamp.fromDate(t1),
-        'actorId': 'c1',
-      });
-      await firestore
-          .collection('bookings')
-          .doc('b1')
-          .collection('events')
-          .doc('ev3')
-          .set({
-        'status': 'completed',
-        'at': Timestamp.fromDate(t3),
-        'actorId': 'p1',
-      });
-
-      final events = await repo.watchEvents('b1').first;
-      expect(events.length, 3);
-      expect(events[0].id, 'ev1');
-      expect(events[0].status, BookingStatus.requested);
-      expect(events[0].actorId, 'c1');
-      expect(events[0].at, t1);
-
-      expect(events[1].id, 'ev2');
-      expect(events[1].status, BookingStatus.accepted);
-      expect(events[1].actorId, 'p1');
-      expect(events[1].at, t2);
-
-      expect(events[2].id, 'ev3');
-      expect(events[2].status, BookingStatus.completed);
-      expect(events[2].actorId, 'p1');
-      expect(events[2].at, t3);
-    });
 
     test('myBookingsProvider follows the role and the signed-in user', () async {
       final fakeRepo = FakeBookingRepository(customerId: 'c1');

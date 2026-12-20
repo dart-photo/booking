@@ -3,23 +3,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
-import 'package:photobooking/data/booking/firestore_booking_repository.dart';
 import 'package:photobooking/data/booking/http_booking_repository.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 
 /// Provides the active [BookingRepository] implementation.
 final bookingRepositoryProvider = Provider<BookingRepository>(
-  (ref) => ref.watch(backendConfigProvider).uses(SelfhostedRepo.booking)
-      ? HttpBookingRepository(
-          ref.watch(apiClientProvider),
-          channel: ref.watch(realtimeChannelProvider),
-        )
-      : FirestoreBookingRepository(),
+  (ref) => HttpBookingRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// Watches a single booking by [bookingId].
@@ -68,8 +64,8 @@ final groupedCustomerBookingsProvider =
     });
 
 /// Auto-disposed user bookings stream provider for S05.01 / S06.01.
-final myBookingsProvider =
-    StreamProvider.autoDispose.family<List<Booking>, BookingRole>((ref, role) {
+final myBookingsProvider = StreamProvider.autoDispose
+    .family<List<Booking>, BookingRole>((ref, role) {
       final uid = ref.watch(authStateProvider).value?.uid;
       if (uid == null) return const Stream.empty();
       final repo = ref.watch(bookingRepositoryProvider);
@@ -127,19 +123,19 @@ final myWorkBookingsProvider = Provider.autoDispose<AsyncValue<List<Booking>>>((
 });
 
 /// Auto-disposed events stream provider for S05.02.
-final bookingEventsProvider =
-    StreamProvider.autoDispose.family<List<BookingEventRecord>, String>(
+final bookingEventsProvider = StreamProvider.autoDispose
+    .family<List<BookingEventRecord>, String>(
       (ref, id) => ref.watch(bookingRepositoryProvider).watchEvents(id),
     );
 
 /// Auto-disposed contact stream provider for S05.02.
-final bookingContactProvider =
-    StreamProvider.autoDispose.family<BookingContactSnapshot?, String>(
+final bookingContactProvider = StreamProvider.autoDispose
+    .family<BookingContactSnapshot?, String>(
       (ref, id) => ref.watch(bookingRepositoryProvider).watchBookingContact(id),
     );
 
 /// Auto-disposed milestones stream provider for S05.08 (`bookings/{id}/milestones`).
-final bookingMilestonesProvider =
-    StreamProvider.autoDispose.family<BookingMilestones?, String>(
+final bookingMilestonesProvider = StreamProvider.autoDispose
+    .family<BookingMilestones?, String>(
       (ref, id) => ref.watch(bookingRepositoryProvider).watchMilestones(id),
     );

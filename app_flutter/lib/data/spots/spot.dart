@@ -1,7 +1,6 @@
 // lib/data/spots/spot.dart
 import 'package:flutter/foundation.dart';
 
-import 'package:photobooking/data/organizer/firestore_organizer_mapping.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 
 @immutable
@@ -516,8 +515,8 @@ Spot? spotFromMap(String id, Map<String, dynamic>? d) {
     managedBy: d['managedBy'] is String && (d['managedBy'] as String).isNotEmpty
         ? d['managedBy'] as String
         : null,
-    access: spotAccessFromFirestore(d['access']),
-    openHours: openHoursFromFirestore(d['openHours']),
+    access: spotAccessFromMap(d['access']),
+    openHours: openHoursFromMap(d['openHours']),
   );
 }
 
@@ -651,4 +650,62 @@ SpotDay? spotDayFromMap(Map<String, dynamic>? d) {
   }
 
   return SpotDay(scheduleId: scheduleId, day: day, taken: taken);
+}
+
+DateTime? _date(Object? v) => switch (v) {
+  DateTime d => d.toUtc(),
+  String s => DateTime.tryParse(s)?.toUtc(),
+  _ => null,
+};
+
+String? _str(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+Map<String, dynamic> _map(Object? v) =>
+    v is Map ? v.cast<String, dynamic>() : const {};
+
+OpenHours? openHoursFromMap(Object? v) {
+  final m = _map(v);
+  final start = _str(m['start']);
+  final end = _str(m['end']);
+  return start == null || end == null
+      ? null
+      : OpenHours(start: start, end: end);
+}
+
+/// A spot's `access` block; a malformed block reads as null (as on the server).
+SpotAccess? spotAccessFromMap(Object? v) {
+  if (v is! Map) return null;
+  final type = switch (v['type']) {
+    'open' => SpotAccessType.open,
+    'ticket' => SpotAccessType.ticket,
+    _ => null,
+  };
+  final source = switch (v['source']) {
+    'staff' => SpotAccessSource.staff,
+    'organizer' => SpotAccessSource.organizer,
+    _ => null,
+  };
+  final updatedAt = _date(v['updatedAt']);
+  if (type == null || source == null || updatedAt == null) return null;
+  final fees = <AccessFee>[];
+  final raw = v['fees'];
+  if (raw is List) {
+    for (final f in raw) {
+      if (f is Map && f['label'] is String && f['amountVnd'] is num) {
+        fees.add(
+          AccessFee(
+            label: f['label'] as String,
+            amountVnd: (f['amountVnd'] as num).toInt(),
+          ),
+        );
+      }
+    }
+  }
+  return SpotAccess(
+    type: type,
+    fees: fees,
+    note: v['note'] is String ? v['note'] as String : '',
+    updatedAt: updatedAt,
+    source: source,
+  );
 }

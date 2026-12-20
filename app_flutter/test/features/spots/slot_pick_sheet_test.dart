@@ -7,6 +7,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/features/spots/slot_pick_sheet.dart';
@@ -74,6 +75,7 @@ void main() {
         overrides: [
           clockProvider.overrideWithValue(() => now),
           spotRepositoryProvider.overrideWithValue(spots ?? repo()),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
           currentContactProvider.overrideWithValue(
             const AsyncData(UserContact(phone: '+84912345678')),
           ),
@@ -230,6 +232,7 @@ void main() {
         overrides: [
           clockProvider.overrideWithValue(() => now),
           spotRepositoryProvider.overrideWithValue(repo()),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
         ],
         home: Scaffold(
           body: Align(

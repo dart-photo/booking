@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/photographer/firestore_public_profile_repository.dart';
+import 'package:photobooking/data/content/content_providers.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/photographer/http_public_profile_repository.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 
 final publicProfileRepositoryProvider = Provider<PublicProfileRepository>(
-  (ref) => FirestorePublicProfileRepository(),
+  (ref) => HttpPublicProfileRepository(
+    ref.watch(apiClientProvider),
+    photographers: ref.watch(photographerRepositoryProvider),
+  ),
 );
 
 /// S03.01's profile, read once per visit (pull the screen again to refresh;
