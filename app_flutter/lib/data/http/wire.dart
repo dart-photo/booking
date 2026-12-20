@@ -32,6 +32,8 @@ import 'package:photobooking/data/viewpoints/viewpoint_wire.dart'
 
 /// Paths of the booking-be contract. Ids are opaque [A-Za-z0-9_-].
 abstract final class ApiPaths {
+  /// Public app configuration (be#65); read before sign-in.
+  static const config = '/v1/config';
   static const me = '/v1/me';
   static const myStaffRole = '/v1/me/staff-role';
   static String user(String id) => '/v1/users/${Uri.encodeComponent(id)}';
