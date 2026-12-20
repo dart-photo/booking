@@ -85,7 +85,7 @@ cd app_flutter
 ../scripts/check-device.sh              # adb, thiết bị, khoá ký: so sánh giữa các máy khi có lỗi
 ```
 
-Backend local (không bắt buộc, cần Node 24): `scripts/backend-local.sh`, Emulator UI ở http://127.0.0.1:4000, tài khoản seed trong `firebase/functions/seed/README.md` của booking-be. Backend Firebase nằm ở repo booking-be (#299): script chạy emulator từ bản clone cạnh repo này (`git clone https://github.com/dart-photo/booking-be.git ../booking-be`, hoặc đặt `BOOKING_BE_DIR` trỏ tới bản clone khác).
+Backend: app chỉ chạy trên API tự host của booking-be (từ booking-be#60 Firebase chỉ còn Auth và FCM). Clone cạnh repo này (`git clone https://github.com/dart-photo/booking-be.git ../booking-be`) rồi chạy `docker compose up --build -d` trong đó (cần Docker): API ở cổng 8787, Auth emulator 9099 (project `demo-nag`), MinIO 9000. Tài khoản seed: `src/tools/auth-emulator-accounts.ts` và `src/tools/seed-staff.ts` của booking-be. App bắt buộc có `--dart-define=BASE_URL=…`, thiếu thì dừng ngay khi khởi động.
 
 ## 7. Chạy app từ VS Code
 
@@ -95,17 +95,17 @@ Thiết bị đã chọn được VS Code **nhớ riêng trên từng máy** (kh
 
 | Cấu hình | Thiết bị | Backend |
 |---|---|---|
-| Flutter: (debug) | thiết bị đang chọn | Firebase dev |
-| Flutter: Android emulator | tự bật `photobooking_api35` nếu chưa có emulator (`scripts/start-emulator.sh`), chạy trên thiết bị đang chọn | Firebase dev |
-| Flutter: Android emulator + backend local | như trên | emulators local (chạy `scripts/backend-local.sh` trước) |
-| Flutter: (debug) + backend local | thiết bị đang chọn (điện thoại, AVD, Genymotion) | emulators local, qua `adb reverse` (dưới) |
-| Flutter: (profile) | thiết bị đang chọn | Firebase dev, đo hiệu năng |
+| Flutter: (debug) | thiết bị đang chọn | Firebase Auth thật + API local qua `adb reverse` (`BASE_URL=http://127.0.0.1:8787`) |
+| Flutter: Android emulator | tự bật `photobooking_api35` nếu chưa có emulator (`scripts/start-emulator.sh`), chạy trên thiết bị đang chọn | Firebase Auth thật + API local (`http://10.0.2.2:8787`) |
+| Flutter: Android emulator + backend local | như trên | Auth emulator + API của `docker compose up` |
+| Flutter: (debug) + backend local | thiết bị đang chọn (điện thoại, AVD, Genymotion) | Auth emulator + API của `docker compose up`, qua `adb reverse` (dưới) |
+| Flutter: (profile) | thiết bị đang chọn | API https từ biến môi trường `BOOKING_API_URL` (profile chặn HTTP thường), đo hiệu năng |
 
-**Backend local trên mọi thiết bị như nhau:** "Flutter: (debug) + backend local" chạy `scripts/adb-reverse.sh` trước khi build. Script `adb reverse` các cổng 9099, 8080, 5001, 9199 của mọi thiết bị đang kết nối về máy Mac, nên app dùng `EMULATOR_HOST=127.0.0.1` cho mọi loại thiết bị: không cần nhớ `10.0.3.2` cho Genymotion hay IP LAN cho điện thoại, và `backend-local.sh` không cần `--lan`. Cắm thêm thiết bị trong lúc chạy thì chạy lại `scripts/adb-reverse.sh`.
+**Backend local trên mọi thiết bị như nhau:** "Flutter: (debug) + backend local" chạy `scripts/adb-reverse.sh` trước khi build. Script `adb reverse` các cổng 9099 (Auth emulator), 8787 (API) và 9000 (MinIO) của mọi thiết bị đang kết nối về máy Mac, nên app dùng `127.0.0.1` cho mọi loại thiết bị: không cần nhớ `10.0.3.2` cho Genymotion hay IP LAN cho điện thoại, và `docker compose` không cần `BIND_ADDR`. Cắm thêm thiết bị trong lúc chạy thì chạy lại `scripts/adb-reverse.sh`.
 
 Task (Terminal → Run Task) **check-device**: in cấu hình debug của máy này (`scripts/check-device.sh`) để so giữa các máy.
 
-Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi thiết bị nếu có nhiều; `-d <id>` để chọn sẵn). Backend local: `../scripts/adb-reverse.sh && ../scripts/bin/flutter run --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1`. Luôn dùng `../scripts/bin/flutter`, không dùng `flutter` của hệ thống.
+Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi thiết bị nếu có nhiều; `-d <id>` để chọn sẵn). Backend local: `../scripts/adb-reverse.sh && ../scripts/bin/flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1`. Luôn dùng `../scripts/bin/flutter`, không dùng `flutter` của hệ thống.
 
 ## Xử lý lỗi thường gặp
 
@@ -117,7 +117,7 @@ Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi
 | Gradle báo `PKIX path building failed` | Mạng công ty ký lại HTTPS. Chạy `source scripts/env.sh` một lần để tạo `.certs/truststore.jks`; nếu vẫn lỗi, xoá `.certs/` rồi chạy lại. |
 | `JDK 21 not found` khi chạy `setup.sh` | Cài theo bước 1. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | App trên thiết bị được ký bằng khoá khác (bản cài trước khi có khoá debug dùng chung, hoặc build bằng `flutter` của hệ thống). Gỡ một lần: `adb uninstall com.thanhbk.photobooking` (mất dữ liệu app trên thiết bị đó). |
-| App chạy nhưng không kết nối backend local | Chưa chạy `scripts/backend-local.sh`, hoặc thiết bị cắm sau khi F5: chạy `scripts/adb-reverse.sh`. `scripts/check-device.sh` cho biết `adb-reverse:on/off` của từng thiết bị. |
+| App chạy nhưng không kết nối backend local | Chưa chạy `docker compose up` trong booking-be, hoặc thiết bị cắm sau khi F5: chạy `scripts/adb-reverse.sh`. `scripts/check-device.sh` cho biết `adb-reverse:on/off` của từng thiết bị. |
 | Thiết bị lúc thấy lúc không, `adb server version doesn't match` | Hai adb server chạy cùng lúc (thường là của Genymotion). Trỏ Genymotion vào `.android-sdk` của repo (bước 4), rồi `adb kill-server`. |
 | `[core/duplicate-app]` khi mở app | `firebase_options.dart` và `google-services.json` khác project. Sinh lại `firebase_options.dart` (bước 5). |
 

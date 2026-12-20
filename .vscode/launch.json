@@ -4,21 +4,28 @@
   // đang kết nối (điện thoại USB/Wi-Fi, AVD, Genymotion). Không cấu hình nào ghi deviceId: thiết bị đã
   // chọn được VS Code nhớ riêng trên từng máy, nên project giống hệt nhau trên mọi máy.
   // customTool chạy flutter qua scripts/bin/flutter để dùng SDK, HOME, khoá ký debug và .env của repo.
+  // Backend duy nhất là API của booking-be (#60: Firebase chỉ còn Auth và FCM): chạy `docker compose up` trong
+  // checkout booking-be trước. Mọi cấu hình đều truyền BASE_URL (thiếu thì app dừng ngay khi khởi động).
   "version": "0.2.0",
   "configurations": [
     {
+      // Thiết bị đang chọn, Firebase Auth thật; API local qua adb reverse (127.0.0.1:8787). API phải chạy
+      // với FIREBASE_PROJECT_ID của app (mặc định của docker compose là demo-nag).
       "name": "Flutter: (debug)",
       "type": "dart",
       "request": "launch",
       "cwd": "${workspaceFolder}/app_flutter",
       "program": "lib/main.dart",
       "flutterMode": "debug",
+      "preLaunchTask": "adb-reverse-backend",
+      "toolArgs": ["--dart-define=BASE_URL=http://127.0.0.1:8787"],
       "customTool": "${workspaceFolder}/scripts/bin/flutter",
       "customToolReplacesArgs": 0
     },
     {
       // Tự bật AVD photobooking_api35 nếu chưa có emulator (preLaunchTask), chạy trên thiết bị đang chọn
-      // (lần đầu chọn emulator trong danh sách, VS Code nhớ cho máy này); backend = Firebase dev.
+      // (lần đầu chọn emulator trong danh sách, VS Code nhớ cho máy này); Firebase Auth thật, API local
+      // qua 10.0.2.2:8787.
       "name": "Flutter: Android emulator",
       "type": "dart",
       "request": "launch",
@@ -26,12 +33,12 @@
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "preLaunchTask": "start-android-emulator",
+      "toolArgs": ["--dart-define=BASE_URL=http://10.0.2.2:8787"],
       "customTool": "${workspaceFolder}/scripts/bin/flutter",
       "customToolReplacesArgs": 0
     },
     {
-      // Như trên nhưng trỏ vào backend local: chạy scripts/backend-local.sh trước, script này bật
-      // emulator của checkout booking-be (BOOKING_BE_DIR, mặc định ../booking-be).
+      // Như trên nhưng đăng nhập qua Auth emulator của `docker compose up` (cổng 9099, project demo-nag).
       "name": "Flutter: Android emulator + backend local",
       "type": "dart",
       "request": "launch",
@@ -39,14 +46,14 @@
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "preLaunchTask": "start-android-emulator",
-      "toolArgs": ["--dart-define=USE_EMULATORS=true"],
+      "toolArgs": ["--dart-define=USE_EMULATORS=true", "--dart-define=BASE_URL=http://10.0.2.2:8787"],
       "customTool": "${workspaceFolder}/scripts/bin/flutter",
       "customToolReplacesArgs": 0
     },
     {
-      // Thiết bị đang chọn (điện thoại, AVD, Genymotion) + backend local: chạy scripts/backend-local.sh
-      // trước (bật emulator của checkout booking-be, BOOKING_BE_DIR, mặc định ../booking-be; không cần
-      // --lan). preLaunchTask bật adb reverse cho mọi thiết bị, nên 127.0.0.1 đúng ở mọi nơi.
+      // Thiết bị đang chọn (điện thoại, AVD, Genymotion) + backend local (`docker compose up` của booking-be:
+      // API 8787, Auth emulator 9099, MinIO 9000). preLaunchTask bật adb reverse cho mọi thiết bị, nên
+      // 127.0.0.1 đúng ở mọi nơi.
       "name": "Flutter: (debug) + backend local",
       "type": "dart",
       "request": "launch",
@@ -54,7 +61,11 @@
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "preLaunchTask": "adb-reverse-backend",
-      "toolArgs": ["--dart-define=USE_EMULATORS=true", "--dart-define=EMULATOR_HOST=127.0.0.1"],
+      "toolArgs": [
+        "--dart-define=USE_EMULATORS=true",
+        "--dart-define=EMULATOR_HOST=127.0.0.1",
+        "--dart-define=BASE_URL=http://127.0.0.1:8787"
+      ],
       "customTool": "${workspaceFolder}/scripts/bin/flutter",
       "customToolReplacesArgs": 0
     },
@@ -65,6 +76,8 @@
       "cwd": "${workspaceFolder}/app_flutter",
       "program": "lib/main.dart",
       "flutterMode": "profile",
+      // Profile builds block plain HTTP (no debug network config): point BOOKING_API_URL at an https API.
+      "toolArgs": ["--dart-define=BASE_URL=${env:BOOKING_API_URL}"],
       "customTool": "${workspaceFolder}/scripts/bin/flutter",
       "customToolReplacesArgs": 0
     },

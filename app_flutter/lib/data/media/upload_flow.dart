@@ -5,8 +5,8 @@ import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 
-/// Object metadata the adapter sets, without `firebase_storage` types so the
-/// flow can be tested.
+/// Object metadata the adapter sets, as a plain record so the flow can be
+/// tested.
 typedef SettableMetadataLike = ({
   String contentType,
   String cacheControl,

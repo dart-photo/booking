@@ -90,8 +90,6 @@ The Dart and Firebase skills are installed in `.agents/skills/` (`skills-lock.js
 | sealed types, JSON parsing, switch chains | `dart-use-pattern-matching` | — |
 | public API doc comments | `dart-write-documentation` | match the surrounding comment density |
 | `pub get` version conflicts | `dart-resolve-package-conflicts` | change `pubspec.yaml` only as the plan says; `pubspec.lock` is regenerated |
-| Firestore queries, indexes, data adapters | `firebase-firestore` | Firestore code only in `lib/data/**` adapters and booking-be `firebase/functions`; never create databases or run `firebase` CLI commands against a real project |
-| booking-be `firebase/firestore.rules` / `firebase/storage.rules` | `firestore-rules-creation`, then `firebase-security-rules-auditor` in the task review | write the rules tests (booking-be `firebase/rules-test`), don't run them (booking-be CI does) |
 | iOS project files (plan 15 only) | `xcode-project-setup` | iOS work stays in plan 15 |
 
 Never deploy, log in to the Firebase CLI or create projects from a plan; CI deploys on merge. Not linked on purpose: `dart-generate-test-mocks` and `dart-migrate-to-checks-package` (they would rewrite the test style), `firebase-basics` and `firebase-auth-basics` (CLI login, project creation, `deploy --only auth`), `dart-fix-runtime-errors` (needs Dart MCP tools that aren't installed), and the FFI, CLI, Hosting, Data Connect, Crashlytics, Remote Config and AI Logic skills (not used by the app). Link one with `ln -s ../../.agents/skills/<name> .claude/skills/<name>` when a plan needs it.
@@ -100,7 +98,7 @@ When the plan and a spec or the mock disagree, follow CLAUDE.md (mock wins for l
 
 ## 5. Finish: PR into develop
 
-1. Verify on the branch with real output before claiming anything passes (superpowers:verification-before-completion): from `app_flutter/`, `flutter analyze && flutter test` (or `dart run tool/affected_test.dart origin/develop --run` for the affected tests first). The domain and the Functions live in the booking-be checkout (on the unit's branch there): `(cd ../../booking-be/packages/domain && npm test)` if the domain changed, `(cd ../../booking-be/firebase/functions && npm test)` if Functions changed (integration tests run outside the sandbox; say so if you could not run them). See "Units that change the backend" below.
+1. Verify on the branch with real output before claiming anything passes (superpowers:verification-before-completion): from `app_flutter/`, `flutter analyze && flutter test` (or `dart run tool/affected_test.dart origin/develop --run` for the affected tests first). The domain and the API live in the booking-be checkout (on the unit's branch there): `(cd ../../booking-be/packages/domain && npm test)` if the domain changed, `npm run typecheck && npm test` in booking-be if the API changed (its tests need Docker; say so if you could not run them). See "Units that change the backend" below.
 2. In the branch, update what the plan says to update: the "Trạng thái" cells of `remaining-screens.md` for the screens it built and a handover ledger `docs/superpowers/handover/ledger-<plan>.md` (rulings, deferred items). Progress lives in the project now: don't edit `RUN-ORDER.md` rows.
 3. Rebase onto the latest `origin/develop`, push, and open the PR:
    ```bash
@@ -175,7 +173,7 @@ The Firebase backend (Cloud Functions, rules, indexes, seed), `packages/domain` 
 
 **A booking-be issue** (`be#<n>`, a Phase 2 backend unit): the branch is `plan/be<n>-<slug>` in booking-be (and in booking if the plan also has app tasks); the booking-be PR is titled `<type>(<scope>): <summary> [be#<n>]` and closes the issue. Land it with `land.py be#<n> --pr <p> --repo dart-photo/booking-be`: that sets the item Done and closes the issue in booking-be. An app PR of the unit (if any, in booking, titled `… [be#<n>]`) closes nothing: land it with `land.py be#<n> --pr <p>` after the booking-be PR (gate 6 waits for it; the finished claim still counts). The lock branch `plan/be<n>-<slug>` that the claim pushed to booking is deleted by that app PR's merge; for a unit with no app tasks delete it by hand once the unit is done.
 
-Local emulators run from the booking-be checkout too: `scripts/backend-local.sh` here is a wrapper (`BOOKING_BE_DIR`, default `../booking-be`).
+The local backend runs from the booking-be checkout too: `docker compose up` there (API, PostgreSQL, Auth emulator, MinIO).
 
 ## Continuous mode: keep going until the scope is done
 

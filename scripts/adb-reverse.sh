@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Makes the local backend reachable at 127.0.0.1 on every connected Android device: AVD, Genymotion,
 # USB or Wi-Fi phone. `adb reverse` forwards the device's own ports to this Mac, so the app uses the
-# same EMULATOR_HOST (127.0.0.1) everywhere and scripts/backend-local.sh needs no --lan.
-# Ports: the emulators in booking-be's firebase/firebase.json (Auth, Firestore, Functions, Storage).
+# same hosts (127.0.0.1) everywhere and booking-be's `docker compose up` needs no BIND_ADDR.
+# Ports of booking-be's compose stack: Auth emulator 9099, API 8787, MinIO 9000 (uploads).
 # Usage: scripts/adb-reverse.sh [serial]   (default: every device in state "device")
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$ROOT/scripts/bin/_jvm-env.sh"
 ADB="$ANDROID_HOME/platform-tools/adb"
 [ -x "$ADB" ] || ADB=adb
-PORTS=(9099 8080 5001 9199 9000)
+PORTS=(9099 8787 9000)
 
 if [ $# -gt 0 ]; then
   SERIALS=("$1")

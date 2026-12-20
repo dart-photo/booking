@@ -28,7 +28,7 @@ flutter gen-l10n
 flutter run                                              # or: flutter build apk --debug
 ```
 
-Full Firebase setup (project, SHA‑1, providers, Firestore, rules): `../docs/FIREBASE-SETUP.md`.
+Firebase setup (project, SHA‑1, sign-in providers; Auth and FCM only): `../docs/FIREBASE-SETUP.md`.
 
 `lib/firebase_options.dart` is gitignored. Recreate it from `android/app/google-services.json`
 (fields `api_key`, `mobilesdk_app_id`, `project_number`, `project_id`, `storage_bucket`) or run
@@ -45,59 +45,39 @@ flutter analyze && flutter test
 dart run tool/affected_test.dart origin/develop --run   # only the tests this branch can affect
 ```
 
-The Firestore rules tests live in booking-be (`firebase/rules-test`, #299); run them in that checkout.
-
 On pull requests CI runs only the affected tests and falls back to all of them when unsure: [docs/testing/affected-tests.md](../docs/testing/affected-tests.md).
 
-## Local backend (Firebase Emulator Suite)
+## Local backend (booking-be `docker compose`)
 
-The Firebase backend (Functions, rules, seed, emulator config) lives in booking-be (#299). One command from
-the repo root (Node 24+, JDK 21 via `scripts/env.sh`) runs booking-be's `scripts/backend-local.sh` from its
-checkout (`$BOOKING_BE_DIR`, default the sibling `../booking-be`:
+The only backend is the self-hosted API of booking-be; Firebase is Auth and FCM only (booking-be#60). Start the
+stack in the booking-be checkout (the sibling `../booking-be`:
 `git clone https://github.com/dart-photo/booking-be.git ../booking-be`):
 
 ```bash
-scripts/backend-local.sh            # start; reuses saved data, seeds on the first run
-scripts/backend-local.sh --fresh    # wipe saved data, then seed
-scripts/backend-local.sh --seed     # re-apply the seed on top of saved data
-scripts/backend-local.sh --lan      # listen on 0.0.0.0 (Genymotion, real devices)
+(cd ../../booking-be && docker compose up --build -d)   # from app_flutter/; docker compose run --rm seed re-seeds
 ```
 
 | Service | Port | Notes |
 |---|---|---|
-| Emulator UI | 4000 | http://127.0.0.1:4000 |
-| Auth | 9099 | seed accounts: booking-be `firebase/functions/seed/README.md` (password `seed-password-1`) |
-| Firestore | 8080 | rules from booking-be `firebase/firestore.rules` |
-| Functions | 5001 | `asia-southeast1`, rebuilt by `node build.mjs --watch` |
-| Storage | 9199 | rules from booking-be `firebase/storage.rules` (deny all for now) |
+| API | 8787 | `BASE_URL` of the app |
+| Auth emulator | 9099 | project `demo-nag`; accounts `<uid>@nag.test` / `nag_local_only` and the staff seed (`seed-password-1`), see booking-be `src/tools/auth-emulator-accounts.ts` |
+| MinIO | 9000 | uploads (presigned URLs) |
 
-Data is saved to booking-be `firebase/.emulator-data/` (gitignored) on Ctrl-C. The emulator project id is the
-app's own (`android/app/google-services.json`), because Android initialises Firebase natively with it;
-override with `FIREBASE_PROJECT=…`.
+Run the debug app against it (from `app_flutter/`). `BASE_URL` is required (the app stops at start-up without
+it, and `BACKEND=firebase` is refused); `USE_EMULATORS=true` signs in through the Auth emulator:
 
-Run the debug app against it (from `app_flutter/`):
+| Target | Command |
+|---|---|
+| Android emulator | `flutter run --dart-define=BASE_URL=http://10.0.2.2:8787 --dart-define=USE_EMULATORS=true` |
+| iOS Simulator | `flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true`; needs the iOS enablement plan first |
+| Any Android device (AVD, Genymotion, USB/Wi-Fi phone) | `../scripts/adb-reverse.sh`, then `flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1` |
 
-| Target | Command | Backend flag |
-|---|---|---|
-| Android emulator | `flutter run --dart-define=USE_EMULATORS=true` (host `10.0.2.2`) | — |
-| iOS Simulator | `flutter run --dart-define=USE_EMULATORS=true` (host `127.0.0.1`); needs the iOS enablement plan first | — |
-| Genymotion | `flutter run --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=10.0.3.2` | `--lan` |
-| Real Android/iOS device | `--dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=$(ipconfig getifaddr en0)` (same Wi-Fi) | `--lan` |
-| Real Android via USB | `adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080 && adb reverse tcp:5001 tcp:5001 && adb reverse tcp:9199 tcp:9199`, then `--dart-define=EMULATOR_HOST=127.0.0.1` | — |
-
-Only debug builds honour `USE_EMULATORS`; the app logs `Firebase: using local emulators at <host>`.
+Only debug builds honour `USE_EMULATORS`; the app logs `Firebase: using the Auth emulator at <host>`.
 `REAL_PAYMENTS=true` turns off the fake transfer UI in debug/profile builds; release builds always use real payments and never contain the fake UI (be#25, CI job `release-guard`).
-When switching an installed app between the cloud and the emulators, clear its data first
-(`adb shell pm clear com.thanhbk.photobooking`) so a cloud sign-in is not reused. App Check is not
-enforced locally. Inside the Claude Code sandbox the Functions emulator cannot open its Unix socket;
-run the script and the emulator tests outside it.
+When switching an installed app between the real Auth project and the emulator, clear its data first
+(`adb shell pm clear com.thanhbk.photobooking`) so a cloud sign-in is not reused.
 
-Backend tests run in the booking-be checkout (from `app_flutter/`):
-
-```bash
-(cd ../../booking-be/packages/domain && npm test)                                  # pure rules, no emulator
-(cd ../../booking-be/firebase/functions && npm test && npm run test:integration)   # unit + emulator integration
-```
+Backend tests run in the booking-be checkout (its `AGENTS.md`), e.g. `(cd ../../booking-be/packages/domain && npm test)`.
 
 ## Layout
 
@@ -105,7 +85,7 @@ Backend tests run in the booking-be checkout (from `app_flutter/`):
 |--------|-------|
 | `lib/app` | `MyApp`, go_router config with auth/role redirects, tab specs |
 | `lib/core` | theme generated from design tokens, shared widgets (EmptyState, StatusBadge, AppButton) |
-| `lib/data` | models (freezed) and repositories: Firebase implementation + Fake for tests |
+| `lib/data` | models (freezed) and repositories: `Http*` adapters on the API + Fake for tests |
 | `lib/features` | one folder per screen or flow: auth, onboarding, shell |
 | `lib/l10n` | `app_vi.arb`, every user-visible string |
 | `tool` | code generators (`gen_tokens.dart`) |
