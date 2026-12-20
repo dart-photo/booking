@@ -1,6 +1,8 @@
 // test/data/spots/spot_signal_providers_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/app_check/app_check_providers.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
@@ -35,6 +37,9 @@ ProviderContainer _container() {
         BackendConfig.parse(baseUrl: 'http://localhost:8787'),
       ),
       idTokenSourceProvider.overrideWithValue(const StaticIdTokenSource('t')),
+      appCheckTokenSourceProvider.overrideWithValue(
+        const NoAppCheckTokenSource(),
+      ),
     ],
   );
   addTearDown(c.dispose);

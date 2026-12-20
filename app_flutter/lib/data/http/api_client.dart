@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 
 /// A failed call to the self-hosted API. [code] is the server's stable error
@@ -89,6 +90,20 @@ Uri apiUri(Uri baseUrl, String path, [Map<String, String>? query]) {
   );
 }
 
+/// The App Check token of [source], or null when it has none or fails: a
+/// request is never dropped because App Check failed; the server decides (be#27
+/// G8). Shared by [ApiClient] and the realtime channel.
+Future<String?> appCheckTokenOf(
+  AppCheckTokenSource source,
+  bool forceRefresh,
+) async {
+  try {
+    return await source.token(forceRefresh: forceRefresh);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// The answer of [ApiClient.getConditional].
 class ConditionalResponse {
   const ConditionalResponse(this.body, this.etag, [this.notModified = false]);
@@ -103,12 +118,16 @@ class ApiClient {
   ApiClient({
     required this.baseUrl,
     required this.tokens,
+    this.appCheck = const NoAppCheckTokenSource(),
     http.Client? client,
     this.timeout = const Duration(seconds: 10),
   }) : _http = client ?? http.Client();
 
   final Uri baseUrl;
   final IdTokenSource tokens;
+
+  /// Firebase App Check token sent as `x-firebase-appcheck` (be#27).
+  final AppCheckTokenSource appCheck;
   final http.Client _http;
   final Duration timeout;
 
@@ -273,9 +292,13 @@ class ApiClient {
     if (token == null) {
       throw const ApiException(401, ApiException.unauthenticated);
     }
+    final appCheckToken = await appCheckTokenOf(appCheck, forceRefresh);
     final req = http.Request(method, uriFor(path, query))
       ..headers['authorization'] = 'Bearer $token'
       ..headers['accept'] = 'application/json';
+    if (appCheckToken != null) {
+      req.headers['x-firebase-appcheck'] = appCheckToken;
+    }
     if (extraHeaders != null) req.headers.addAll(extraHeaders);
     if (idempotencyKey != null) {
       req.headers['idempotency-key'] = idempotencyKey;

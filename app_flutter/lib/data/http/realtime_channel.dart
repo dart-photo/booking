@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:photobooking/data/app_check/app_check_providers.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/api_providers.dart';
@@ -46,6 +48,7 @@ class RealtimeChannel {
   RealtimeChannel({
     required this.baseUrl,
     required this.tokens,
+    this.appCheck = const NoAppCheckTokenSource(),
     http.Client Function()? clientFactory,
     this.backoff,
     this.idleGrace = const Duration(seconds: 10),
@@ -53,6 +56,9 @@ class RealtimeChannel {
 
   final Uri baseUrl;
   final IdTokenSource tokens;
+
+  /// Firebase App Check token sent as `x-firebase-appcheck` (be#27).
+  final AppCheckTokenSource appCheck;
   final http.Client Function() _clientFactory;
   final Duration Function(int attempt)? backoff;
   final Duration idleGrace;
@@ -185,11 +191,16 @@ class RealtimeChannel {
     return baseUrl.replace(path: '$prefix$path');
   }
 
-  http.Request _buildRequest(String token) {
+  Future<http.Request> _buildRequest(
+    String token, {
+    required bool forceRefresh,
+  }) async {
+    final appCheckToken = await appCheckTokenOf(appCheck, forceRefresh);
     return http.Request('GET', _uriFor('/v1/events'))
       ..headers['authorization'] = 'Bearer $token'
       ..headers['accept'] = 'text/event-stream'
-      ..headers['accept-encoding'] = 'identity';
+      ..headers['accept-encoding'] = 'identity'
+      ..headers.addAll({'x-firebase-appcheck': ?appCheckToken});
   }
 
   Duration _defaultBackoff(int attempt) {
@@ -236,7 +247,7 @@ class RealtimeChannel {
 
     http.StreamedResponse response;
     try {
-      final req = _buildRequest(token);
+      final req = await _buildRequest(token, forceRefresh: false);
       response = await client.send(req);
     } catch (_) {
       client.close();
@@ -272,7 +283,7 @@ class RealtimeChannel {
       }
 
       try {
-        final retryReq = _buildRequest(token);
+        final retryReq = await _buildRequest(token, forceRefresh: true);
         response = await client.send(retryReq);
       } catch (_) {
         client.close();
@@ -377,6 +388,7 @@ final realtimeChannelProvider = Provider<RealtimeChannel>((ref) {
   final channel = RealtimeChannel(
     baseUrl: apiClient.baseUrl,
     tokens: ref.watch(idTokenSourceProvider),
+    appCheck: ref.watch(appCheckTokenSourceProvider),
   );
   RealtimeChannelHolder.current = channel;
 
