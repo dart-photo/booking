@@ -85,6 +85,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(context.l10n.reviewThanks)));
       context.go('/b/${widget.bookingId}');
+    } else if (state.contactLeakField != null) {
+      // be#18: the field shows the error and keeps the text; no snackbar.
+      return;
     } else if (state.error != null) {
       final l10n = context.l10n;
       final error = state.error;
@@ -442,6 +445,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                           ? l10n.reviewTextHintBrick
                           : l10n.reviewTextHintTomato,
                       alignLabelWithHint: true,
+                      errorText: state.contactLeakField == 'text'
+                          ? l10n.fieldErrContactLeak
+                          : null,
                     ),
                   ),
                   const SizedBox(height: AppSpace.s6),

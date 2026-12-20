@@ -24,6 +24,7 @@ class EventChatState {
     this.errorCode,
     this.errorSeq = 0,
     this.errorUntil,
+    this.rejectedText,
   });
 
   /// Messages sent from this device that the stream has not returned yet.
@@ -38,17 +39,23 @@ class EventChatState {
   /// End of the upload suspension behind [errorCode] `uploadSuspended`.
   final DateTime? errorUntil;
 
+  /// The text of a message the server refused as `contact_leak` (be#18,
+  /// nothing was stored): the screen puts it back in the composer.
+  final String? rejectedText;
+
   EventChatState copyWith({
     List<ChatMessage>? pending,
     bool? uploading,
     ChatErrorCode? errorCode,
     DateTime? errorUntil,
+    String? rejectedText,
   }) => EventChatState(
     pending: pending ?? this.pending,
     uploading: uploading ?? this.uploading,
     errorCode: errorCode ?? this.errorCode,
     errorSeq: errorCode == null ? errorSeq : errorSeq + 1,
     errorUntil: errorCode == null ? this.errorUntil : errorUntil,
+    rejectedText: errorCode == null ? this.rejectedText : rejectedText,
   );
 }
 
@@ -208,6 +215,24 @@ class EventChatController extends Notifier<EventChatState> {
           errorUntil: e is ChatException ? e.until : null,
         );
         return;
+      }
+      if (code == ChatErrorCode.contactLeak && ref.mounted) {
+        // Refused for good (be#18 C3): drop the bubble and hand the text back.
+        final text = state.pending
+            .where((m) => m.id == id && m.type == MessageType.text)
+            .map((m) => m.body)
+            .firstOrNull;
+        if (text != null) {
+          state = state.copyWith(
+            pending: [
+              for (final m in state.pending)
+                if (m.id != id) m,
+            ],
+            errorCode: code,
+            rejectedText: text,
+          );
+          return;
+        }
       }
       _set(id, MessageSendState.failed, error: code);
     }

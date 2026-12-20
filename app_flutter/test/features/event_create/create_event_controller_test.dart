@@ -11,8 +11,11 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/features/event_create/create_event_controller.dart';
+import 'package:photobooking/features/event_create/create_event_screen.dart'
+    show eventFieldErrorText;
 import 'package:photobooking/features/event_create/event_draft_store.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
+import 'package:photobooking/l10n/app_localizations_vi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:photobooking/data/organizer/organizer.dart';
@@ -371,6 +374,48 @@ void main() {
         isEmpty,
       );
     });
+
+    for (final (wire, field) in [
+      ('title', EventField.title),
+      ('description', EventField.description),
+      ('faq', EventField.faq),
+    ]) {
+      test(
+        'a contact_leak refusal on $wire lands under its field (be#18)',
+        () async {
+          final (c, repo) = await _container(
+            repo: _PublishRefuses('contact_leak', field: wire),
+          );
+          final id = await _publishWithCover(c, repo);
+          expect(id, isNull);
+          final s = c.read(
+            createEventControllerProvider(const CreateEventArgs()),
+          );
+          expect(s.serverErrors, {field: 'contact'});
+          expect(s.failure, CreateEventFailure.none);
+          expect(s.summary, isTrue);
+          expect(s.busy, isFalse);
+          expect(
+            eventFieldErrorText(AppLocalizationsVi(), field, 'contact'),
+            'Không ghi số điện thoại, email hay link ở đây.',
+          );
+        },
+      );
+    }
+
+    test(
+      'editing the description clears its contact_leak error (be#18)',
+      () async {
+        final (c, repo) = await _container(
+          repo: _PublishRefuses('contact_leak', field: 'description'),
+        );
+        await _publishWithCover(c, repo);
+        final p = createEventControllerProvider(const CreateEventArgs());
+        expect(c.read(p).serverErrors[EventField.description], 'contact');
+        c.read(p.notifier).setDescription('Đi bộ 3 giờ qua phố cổ.');
+        expect(c.read(p).serverErrors, isEmpty);
+      },
+    );
 
     test(
       'a network failure at publish is reported, not a field error',

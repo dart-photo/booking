@@ -25916,6 +25916,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khi có, lý do và cách khiếu nại hiện ở đây.'**
   String get violationsEmptyBody;
+
+  /// No description provided for @chatContactLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.'**
+  String get chatContactLocked;
+
+  /// No description provided for @eventChatErrContactLeak.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi số điện thoại, email hay link trong nhóm sự kiện.'**
+  String get eventChatErrContactLeak;
+
+  /// No description provided for @fieldErrContactLeak.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi số điện thoại, email hay link ở đây.'**
+  String get fieldErrContactLeak;
 }
 
 class _AppLocalizationsDelegate

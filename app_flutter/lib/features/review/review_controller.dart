@@ -89,6 +89,14 @@ class ReviewState {
 
   /// The last submit failure; the screen maps it to a localized message.
   final Object? error;
+
+  /// be#18: the field whose text the server refused for contact data
+  /// (`text` or `studio.text`), shown under that field until the next edit.
+  String? get contactLeakField => switch (error) {
+    ReviewException(code: ReviewErrorCode.contactLeak, :final field) =>
+      field ?? 'text',
+    _ => null,
+  };
   final bool isConflict;
 
   /// Which submit is running (or ran last): true for "chia sẻ", false for

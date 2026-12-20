@@ -248,7 +248,8 @@ class CreateEventState {
   /// publish.
   final Set<EventField> touched;
 
-  /// Codes the server refused with: `taken` (hashtag), `day_taken` (day).
+  /// Codes the server refused with: `taken` (hashtag), `day_taken` (day),
+  /// `contact` (title, description, faq: `contact_leak`, be#18).
   final Map<EventField, String> serverErrors;
 
   /// True after a failed publish: the error summary is shown at the top.
@@ -672,6 +673,16 @@ class CreateEventController extends Notifier<CreateEventState> {
           serverErrors: {...state.serverErrors, EventField.hashtag: 'taken'},
           failure: CreateEventFailure.none,
         );
+      case 'contact_leak'
+          when _contactFields.containsKey(eventErrorFieldOf(error)):
+        // be#18 C4: contact data in public text; the field shows where.
+        state = state.copyWith(
+          serverErrors: {
+            ...state.serverErrors,
+            _contactFields[eventErrorFieldOf(error)]!: 'contact',
+          },
+          failure: CreateEventFailure.none,
+        );
       case 'spot_archived':
         _spotRefused('archived');
       case 'not_found' when eventErrorFieldOf(error) == 'spotId':
@@ -707,6 +718,13 @@ class CreateEventController extends Notifier<CreateEventState> {
         );
     }
   }
+
+  /// `contact_leak` fields (be#18) → where they show.
+  static const _contactFields = {
+    'title': EventField.title,
+    'description': EventField.description,
+    'faq': EventField.faq,
+  };
 
   /// `invalid_argument` fields of the venue block → where they show.
   static const _venueCodes = {

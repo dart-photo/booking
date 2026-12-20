@@ -120,6 +120,7 @@ class ReviewFormBlock extends StatelessWidget {
     required this.textLabel,
     required this.textKey,
     required this.enabled,
+    this.errorText,
   });
 
   final String label;
@@ -133,6 +134,9 @@ class ReviewFormBlock extends StatelessWidget {
   final String textLabel;
   final Key textKey;
   final bool enabled;
+
+  /// Shown under the comment field (the server's `contact_leak`, be#18).
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +188,7 @@ class ReviewFormBlock extends StatelessWidget {
             decoration: InputDecoration(
               labelText: textLabel,
               alignLabelWithHint: true,
+              errorText: errorText,
             ),
           ),
         ],

@@ -23,7 +23,7 @@ class HttpReviewRepository implements ReviewRepository {
     try {
       return await run();
     } on ApiException catch (e) {
-      throw ReviewException(reviewErrorCodeOf(e.code), e.toString());
+      throw ReviewException(reviewErrorCodeOf(e.code), e.toString(), e.field);
     }
   }
 
@@ -106,6 +106,7 @@ ReviewErrorCode reviewErrorCodeOf(String code) => switch (code) {
   'permission_denied' || 'unauthenticated' => ReviewErrorCode.permissionDenied,
   'not_found' => ReviewErrorCode.notFound,
   'invalid_argument' => ReviewErrorCode.invalidArgument,
+  'contact_leak' => ReviewErrorCode.contactLeak,
   ApiException.network => ReviewErrorCode.network,
   _ => ReviewErrorCode.unknown,
 };

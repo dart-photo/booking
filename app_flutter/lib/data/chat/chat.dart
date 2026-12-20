@@ -250,8 +250,11 @@ class ChatThread {
   /// Group chats: current members.
   final int? memberCount;
 
-  /// Group chats read with `getChat`: customer contact is still locked, so a
-  /// phone number is refused (`contact_leak`). Null in lists and 1-1 chats.
+  /// Read with `getChat`: contact is still locked, so a phone number, e-mail
+  /// or link is refused (`contact_leak`). Group chats: a customer in the group
+  /// has not paid (be#137). `inquiry` / `booking` chats: the pair has no
+  /// booking or paid Chụp ngay request that unlocks contact (be#18). Null for
+  /// `collab` chats and always null in lists.
   final bool? contactLocked;
   final DateTime? photographerRepliedAt;
   final int customerMessagesBeforeReply;

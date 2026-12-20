@@ -65,6 +65,10 @@ String eventFieldErrorText(AppLocalizations l, EventField field, String code) {
   if (code == 'taken') {
     return l.createEventHashtagTaken;
   }
+  if (code == 'contact') {
+    // be#18: the server found contact data in a public text.
+    return l.fieldErrContactLeak;
+  }
   return switch ((field, code)) {
     (EventField.cover, _) => l.createEventErrCover,
     (EventField.title, 'too_long') => l.createEventErrTitleLong,

@@ -411,6 +411,33 @@ void main() {
     });
 
     testWidgets(
+      'contact_leak drops the bubble and puts the text back (be#18)',
+      (tester) async {
+        // The host is checked too (C3): moderators get the same refusal.
+        final w = _world(
+          uid: 'p1',
+          me: const GroupMemberState(role: GroupRole.moderator),
+        );
+        await w.pump(tester, path: '/e/ev1/chat', size: _sw);
+        w.chat.failWith = const ChatException(ChatErrorCode.contactLeak);
+        await tester.enterText(find.byType(TextField), 'Inbox fb.com/abc nhé');
+        await tester.pump();
+        await tester.tap(find.bySemanticsLabel('Gửi tin nhắn'));
+        await settle(tester);
+        expect(
+          find.text(
+            'Không gửi số điện thoại, email hay link trong nhóm sự kiện.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Gửi lại'), findsNothing);
+        final field = tester.widget<TextField>(find.byType(TextField));
+        expect(field.controller!.text, 'Inbox fb.com/abc nhé');
+        expect(find.text('Inbox fb.com/abc nhé'), findsOneWidget); // field only
+      },
+    );
+
+    testWidgets(
       'a refusal the screen cannot explain says the general text (M2)',
       (tester) async {
         final w = _world();
