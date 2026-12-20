@@ -185,6 +185,8 @@ Quy tắc:
 | chat của cặp khách–thợ của khiếu nại (`messages` của chat `<khách>_<thợ>`, một chat mỗi cặp, có thể gồm tin của booking khác của cặp) | staff `dispute.chat_view` (A, support), chỉ đọc, chỉ khi khiếu nại booking đang mở hoặc mới có kết quả trong 7 ngày (khiếu nại vé loại trừ); mỗi lần mở ghi `audit_log` `dispute.chat_view` | — |
 | `albums` | U (album rỗng: chủ) | S (chủ, qua API) |
 | `awards`, `award_proofs`, `award_audit` | U nếu `approved`, còn lại chủ và staff; bằng chứng: chủ, staff | S (chủ); duyệt: staff `award.review`; `award_audit`: Svc |
+| `areas`, `area_aliases`, `hot_places` (be#66) | U (chỉ khu và địa điểm `active`) | A (seed và migration `content`) |
+| `user_recent_places` (be#66) | S | S (qua `PUT /v1/me/recent-places/{kind}/{placeId}`) |
 | `spots`, `spot_access_fees` | U (`archived` không đọc được) | staff `spot.manage` (admin) |
 | `spot_viewpoints`, `spot_viewpoint_photos` (be#77) | U chỉ bản `approved`; C bản của mình và bản đã duyệt; A tất cả | C tạo, sửa và nộp bản của mình; chỉ A duyệt, lưu trữ và sửa bản của người khác |
 | `spot_zones`, `spot_floors`, `spot_paths` (be#77) | U | chỉ A, qua `PUT …/layout` |

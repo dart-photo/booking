@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/data/album/album.dart';
 import 'package:photobooking/data/album/album_providers.dart';
 import 'package:photobooking/data/content/service_summary.dart';
@@ -48,19 +49,16 @@ class CreatePostScreen extends ConsumerStatefulWidget {
 
 class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   late final TextEditingController _caption;
-  late final TextEditingController _location;
 
   @override
   void initState() {
     super.initState();
     final s = ref.read(postComposerProvider);
     _caption = TextEditingController(text: s.caption);
-    _location = TextEditingController(text: s.locationName ?? '');
     // A new form (after a publish, or another account): show its fields.
     ref.listenManual(postComposerProvider.select((s) => s.draftId), (_, _) {
       final now = ref.read(postComposerProvider);
       _caption.text = now.caption;
-      _location.text = now.locationName ?? '';
     });
     _applyInitialCaption();
   }
@@ -96,7 +94,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   @override
   void dispose() {
     _caption.dispose();
-    _location.dispose();
     super.dispose();
   }
 
@@ -230,17 +227,21 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     }
     final canAdd = s.images.length < PostComposerController.maxImages;
 
-    final location = TextField(
-      key: const Key('create-location'),
-      controller: _location,
+    // Any place name is valid (a cafe, a street); the suggestions are the
+    // hot places and spots people already use (be#66). A new draft starts a
+    // new field.
+    final location = PlaceSuggestField(
+      key: ValueKey('create-location-${s.draftId}'),
+      fieldKey: const Key('create-location'),
+      repository: ref.watch(placeRepositoryProvider),
+      label: l.createLocationLabel,
+      initialText: s.locationName,
       enabled: !s.publishing,
       maxLength: 60,
+      allowFreeText: true,
       textInputAction: TextInputAction.done,
-      onChanged: ctl.setLocation,
-      decoration: InputDecoration(
-        labelText: l.createLocationLabel,
-        counterText: '',
-      ),
+      onText: ctl.setLocation,
+      onChanged: (_) {},
     );
     final style = _PickField(
       key: const Key('create-style'),

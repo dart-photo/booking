@@ -119,6 +119,12 @@ void main() {
     expect(
       {
         ApiPaths.config,
+        ApiPaths.areas,
+        ApiPaths.areaSuggest,
+        ApiPaths.areaResolve,
+        ApiPaths.area('id1'),
+        ApiPaths.placeSuggest,
+        ApiPaths.recentPlace('id1', 'id1'),
         ApiPaths.me,
         ApiPaths.user('id1'),
         ApiPaths.userRole('id1'),

@@ -14,7 +14,7 @@ void main() {
     final styles = [
       for (final s in kStyles) (id: s.id, label: s.labelVi),
     ];
-    final areas = builtInAreas;
+    final areas = configAreas;
     final photographers = [
       const PhotographerSummary(
         id: 'p1',

@@ -1,12 +1,12 @@
 import 'package:photobooking/data/location/area.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
 
-/// S27 labels of a post's ids: `builtInAreas` and `kSpecialties` (both from
+/// S27 labels of a post's ids: `legacyRecruitAreas` and `kSpecialties` (both from
 /// the API config, be#65; an unknown id shows as is).
 
 /// The area's short name: "Quận 3" for "Quận 3, TP.HCM", "Huế" for "Huế".
 String recruitAreaName(String id) {
-  for (final a in builtInAreas) {
+  for (final a in legacyRecruitAreas) {
     if (a.id == id) {
       final comma = a.name.indexOf(',');
       return comma < 0 ? a.name : a.name.substring(0, comma);

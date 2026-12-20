@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/location/area.dart';
+import 'package:photobooking/data/location/area_catalog_repository.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
@@ -59,6 +62,8 @@ class ContactSetupDraft {
     this.providerType = ProviderType.individual,
     this.studioAddress,
     this.studioDistrict,
+    this.areaOption,
+    this.studioAreaOption,
   });
   final ServiceArea? area;
   final ContactChannels? channels;
@@ -70,6 +75,29 @@ class ContactSetupDraft {
 
   /// The public district on the profile, when the private address is unread.
   final String? studioDistrict;
+
+  /// The catalogue areas behind [area] and [studioAddress] (be#66); null when
+  /// the saved city matches none (an old free-text city the user confirms).
+  final AreaOption? areaOption;
+  final AreaOption? studioAreaOption;
+}
+
+/// The catalogue area of a saved city: by code, else by the one it names.
+Future<AreaOption?> _areaOf(
+  AreaCatalogRepository repo,
+  String? code,
+  String? city,
+) async {
+  try {
+    if (code != null && code.isNotEmpty) {
+      final byCode = await repo.byCode(code);
+      if (byCode != null) return byCode;
+    }
+    if (city != null && city.trim().isNotEmpty) return await repo.resolve(city);
+  } on Object {
+    // Offline: the field starts with the old text, to be picked again.
+  }
+  return null;
 }
 
 final contactSetupPrefillProvider =
@@ -77,6 +105,7 @@ final contactSetupPrefillProvider =
       final uid = ref.read(authRepositoryProvider).currentUser?.uid;
       if (uid == null) return const ContactSetupDraft();
       final repo = ref.read(photographerContactRepositoryProvider);
+      final catalog = ref.read(areaCatalogRepositoryProvider);
       final area = await repo.watchServiceArea(uid).first;
       final channels = await repo.watchChannels(uid).first;
       final numbers = await repo.watchNumbers(uid).first;
@@ -102,5 +131,9 @@ final contactSetupPrefillProvider =
         providerType: type,
         studioAddress: address,
         studioDistrict: district,
+        areaOption: await _areaOf(catalog, area?.areaCode, area?.city),
+        studioAreaOption: address == null
+            ? null
+            : await _areaOf(catalog, address.areaCode, address.city),
       );
     });

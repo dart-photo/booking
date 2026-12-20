@@ -61,7 +61,7 @@ class _RecruitListViewState extends ConsumerState<RecruitListView> {
     final picked = await _showPicker(
       context,
       title: l.recruitFilterArea,
-      options: [for (final a in builtInAreas) (a.id, a.name)],
+      options: [for (final a in legacyRecruitAreas) (a.id, a.name)],
       selected: _filter.area,
     );
     if (picked != null && mounted) {

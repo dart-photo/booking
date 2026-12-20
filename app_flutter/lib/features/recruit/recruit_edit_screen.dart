@@ -221,7 +221,7 @@ class _FormState extends ConsumerState<_Form> {
             key: const Key('recruit-areas'),
             label: l.recruitAreasPick,
             options: [
-              for (final a in builtInAreas) (a.id, recruitAreaName(a.id)),
+              for (final a in legacyRecruitAreas) (a.id, recruitAreaName(a.id)),
             ],
             selected: _c.areas,
             canPick: _c.canPickArea,

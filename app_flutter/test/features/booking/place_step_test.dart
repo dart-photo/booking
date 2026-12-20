@@ -77,25 +77,31 @@ void main() {
     expect(tester.widget<AppButton>(continueBtn).onPressed, isNull);
   });
 
-  testWidgets('a suggestion chip fills the field and enables Tiếp tục', (tester) async {
+  testWidgets('a listed place fills the field and enables Tiếp tục', (
+    tester,
+  ) async {
     await navigateToPlaceStep(tester);
 
     final continueBtn = find.widgetWithText(AppButton, 'Tiếp tục · 1.500.000₫');
     expect(tester.widget<AppButton>(continueBtn).onPressed, isNull);
 
-    // Photographer summary area is 'Quận 3'
-    final chip = find.widgetWithText(AppChip, 'Quận 3');
-    expect(chip, findsOneWidget);
+    // Focus alone lists the hot places (no keystroke yet).
+    await tester.tap(find.byKey(const Key('book-place-field')));
+    await tester.pumpAndSettle();
+    expect(find.text('Hồ Gươm'), findsOneWidget);
 
-    await tester.tap(chip);
+    await tester.tap(find.text('Hồ Gươm'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(TextField, 'Quận 3'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Hồ Gươm'), findsOneWidget);
     expect(tester.widget<AppButton>(continueBtn).onPressed, isNotNull);
   });
 
   testWidgets('the S02.06 area is offered as a chip', (tester) async {
-    await navigateToPlaceStep(tester, path: '/u/p1/book?serviceId=s1&area=Th%E1%BA%A3o%20C%E1%BA%A7m%20Vi%C3%AAn');
+    await navigateToPlaceStep(
+      tester,
+      path: '/u/p1/book?serviceId=s1&area=Th%E1%BA%A3o%20C%E1%BA%A7m%20Vi%C3%AAn',
+    );
 
     expect(find.widgetWithText(AppChip, 'Thảo Cầm Viên'), findsOneWidget);
     expect(find.widgetWithText(AppChip, 'Quận 3'), findsOneWidget);
@@ -104,6 +110,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(TextField, 'Thảo Cầm Viên'), findsOneWidget);
+    final continueBtn = find.widgetWithText(AppButton, 'Tiếp tục · 1.500.000₫');
+    expect(tester.widget<AppButton>(continueBtn).onPressed, isNotNull);
+  });
+
+  testWidgets('typed text that matches no place is still a valid place', (
+    tester,
+  ) async {
+    await navigateToPlaceStep(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('book-place-field')),
+      '12 Hàng Bạc, nhà riêng',
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chọn một địa điểm trong danh sách'), findsNothing);
     final continueBtn = find.widgetWithText(AppButton, 'Tiếp tục · 1.500.000₫');
     expect(tester.widget<AppButton>(continueBtn).onPressed, isNotNull);
   });

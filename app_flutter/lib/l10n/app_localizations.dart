@@ -634,6 +634,12 @@ abstract class AppLocalizations {
   /// **'Chưa có địa chỉ'**
   String get settingsStudioAddressEmpty;
 
+  /// No description provided for @settingsAreaConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lại khu vực hoạt động của bạn'**
+  String get settingsAreaConfirm;
+
   /// No description provided for @settingsVerify.
   ///
   /// In vi, this message translates to:
@@ -1647,6 +1653,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tìm thấy khu vực'**
   String get areaPickerNoMatch;
+
+  /// No description provided for @suggestPickFromList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn một địa điểm trong danh sách'**
+  String get suggestPickFromList;
+
+  /// No description provided for @suggestFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được gợi ý. Thử lại sau.'**
+  String get suggestFailed;
+
+  /// No description provided for @suggestNoMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có gợi ý phù hợp'**
+  String get suggestNoMatch;
+
+  /// No description provided for @placeRecentTag.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn gần đây'**
+  String get placeRecentTag;
 
   /// No description provided for @areaDeviceFailed.
   ///

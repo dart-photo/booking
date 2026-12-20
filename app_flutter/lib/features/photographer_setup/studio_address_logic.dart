@@ -26,12 +26,16 @@ class StudioAddressForm {
     this.ward = '',
     this.district = '',
     this.city = '',
+    this.areaCode,
   });
 
   final String line;
   final String ward;
   final String district;
   final String city;
+
+  /// Catalogue area the city was picked from (be#66).
+  final String? areaCode;
 }
 
 @immutable
@@ -80,6 +84,7 @@ StudioAddressResult validateStudioAddress(
       ward: ward.isEmpty ? null : ward,
       district: district,
       city: city,
+      areaCode: f.areaCode,
       lat: lat,
       lng: lng,
     ),

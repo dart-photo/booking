@@ -116,7 +116,7 @@ void main() {
     // Hoàn Kiếm (Hanoi): the fake events are in Ho Chi Minh City.
     await c
         .read(locationControllerProvider.notifier)
-        .chooseArea(builtInAreas[5]);
+        .chooseArea(configAreas[5]);
     expect(await c.read(exploreBadgeCountProvider.future), 0);
   });
 

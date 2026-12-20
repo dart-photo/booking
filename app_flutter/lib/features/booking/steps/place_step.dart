@@ -5,6 +5,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
 
 class PlaceStep extends ConsumerStatefulWidget {
@@ -21,12 +22,31 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
   bool _edited = false;
   bool _pickupEdited = false;
 
+  /// Catalogue area of the photographer's area label: its hot places show
+  /// before the first keystroke (be#66).
+  String? _areaCode;
+
+  /// Bumped when a chip fills the field, so the field restarts on the new text.
+  int _fieldEpoch = 0;
+
   @override
   void initState() {
     super.initState();
     final state = ref.read(bookingFlowControllerProvider(widget.args));
     _controller = TextEditingController(text: state.placeName);
     _pickupController = TextEditingController(text: state.pickupName);
+    _resolveArea();
+  }
+
+  Future<void> _resolveArea() async {
+    try {
+      final label = widget.args.area?.trim();
+      if (label == null || label.isEmpty) return;
+      final area = await ref.read(areaCatalogRepositoryProvider).resolve(label);
+      if (mounted && area != null) setState(() => _areaCode = area.id);
+    } on Object {
+      // Offline or unknown: the field simply starts without hot places.
+    }
   }
 
   @override
@@ -50,18 +70,19 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
     ref.read(bookingFlowControllerProvider(widget.args).notifier).setPickup(text);
   }
 
+  void _chooseSuggestion(String text) {
+    setState(() {
+      _edited = true;
+      _fieldEpoch++;
+    });
+    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(text);
+  }
+
   void _onChanged(String value) {
     if (!_edited) {
       setState(() => _edited = true);
     }
     ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(value);
-  }
-
-  void _chooseSuggestion(String text) {
-    _controller.text = text;
-    _controller.selection = TextSelection.collapsed(offset: text.length);
-    setState(() => _edited = true);
-    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(text);
   }
 
   @override
@@ -155,16 +176,20 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                       ],
                     ),
                   ] else
-                    TextField(
-                      controller: _controller,
+                    // Any address is a valid place (a home, a cafe), so typed
+                    // text stays valid; picks from the list are a shortcut.
+                    PlaceSuggestField(
+                      key: ValueKey('book-place-$_fieldEpoch'),
+                      fieldKey: const Key('book-place-field'),
+                      repository: ref.watch(placeRepositoryProvider),
+                      areaCode: _areaCode,
+                      label: l10n.bookPlaceHint,
+                      initialText: state.placeName,
                       maxLength: kPlaceMaxLength,
-                      autofocus: true,
-                      onChanged: _onChanged,
-                      decoration: InputDecoration(
-                        hintText: l10n.bookPlaceHint,
-                        errorText: hasError ? l10n.bookPlaceTooShort : null,
-                        counterText: '',
-                      ),
+                      autofocus: _fieldEpoch == 0,
+                      allowFreeText: true,
+                      onText: _onChanged,
+                      onChanged: (_) {},
                     ),
                   if (suggestions.isNotEmpty && !locked) ...[
                     const SizedBox(height: AppSpace.s3),
@@ -174,6 +199,7 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                       children: [
                         for (final s in suggestions)
                           AppChip(
+                            key: Key('book-place-chip-$s'),
                             label: s,
                             selected: state.placeName == s,
                             kind: AppChipKind.context,
@@ -182,6 +208,16 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                       ],
                     ),
                   ],
+                  if (hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s1),
+                      child: Text(
+                        l10n.bookPlaceTooShort,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
                   if (transport != null) ...[
                     const SizedBox(height: AppSpace.s4),
                     Row(

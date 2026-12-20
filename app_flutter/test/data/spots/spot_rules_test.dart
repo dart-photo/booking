@@ -6,6 +6,7 @@ import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
 
 import '../../support/spot_entry_fixture.dart';
+import '../../support/test_config.dart';
 
 void main() {
   group('regionOfArea & regionForLocation', () {
@@ -21,11 +22,42 @@ void main() {
       expect(regionOfArea(''), 'all');
     });
 
-    test('regionForLocation picks the nearest built-in area (21.07, 105.82 → hn)', () {
+    test('regionForLocation picks the nearest area (21.07, 105.82 -> hn)', () {
       expect(regionForLocation(lat: 21.07, lng: 105.82), 'hn');
       expect(regionForLocation(lat: 10.78, lng: 106.69), 'hcm');
       expect(regionForLocation(areaId: 'da-lat'), 'da-lat');
-      expect(regionForLocation(), 'all');
+      expect(regionForLocation(), isNull);
+    });
+
+    test('regionForLocation uses the catalogue provinces, 60 km at most', () {
+      useEditedConfig(
+        (j) => j['areas'] = [
+          for (final (c, n, lat, lng) in [
+            ('can-tho', 'Cần Thơ', 10.0452, 105.7469),
+            ('hn', 'Hà Nội', 21.0285, 105.8542),
+          ])
+            {
+              'code': c,
+              'parentCode': null,
+              'level': 'province',
+              'name': n,
+              'lat': lat,
+              'lng': lng,
+            },
+          {
+            'code': 'can-tho-ninh-kieu',
+            'parentCode': 'can-tho',
+            'level': 'area',
+            'name': 'Ninh Kiều',
+            'lat': 10.03,
+            'lng': 105.78,
+          },
+        ],
+      );
+      expect(regionForLocation(lat: 10.03, lng: 105.78), 'can-tho');
+      expect(regionOfArea('can-tho-ninh-kieu'), 'can-tho');
+      // About 150 km from every province centre.
+      expect(regionForLocation(lat: 11.4, lng: 105.78), isNull);
     });
   });
 

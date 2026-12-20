@@ -62,7 +62,10 @@ import 'package:photobooking/data/viewpoints/http_staff_viewpoints_repository.da
 import 'package:photobooking/data/viewpoints/http_viewpoints_repository.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_cache.dart';
 
+import 'package:photobooking/data/location/http_area_catalog_repository.dart';
+
 import 'account_repository_contract.dart';
+import 'area_contract.dart';
 import 'addon_contract.dart';
 import 'availability_contract.dart';
 import 'booking_contract.dart';
@@ -151,6 +154,12 @@ void main() {
       : null;
 
   group('selfhosted', skip: skip, () {
+    // be#66: the seeded catalogue answers the query table like the fake.
+    areaCatalogContract(
+      'HTTP',
+      () async => HttpAreaCatalogRepository(_api(ContactWorld.load().customer)),
+    );
+
     userRepositoryContract('HTTP', () async {
       final uid = _freshUid();
       return (repo: HttpUserRepository(api: _api(uid)), uid: uid);

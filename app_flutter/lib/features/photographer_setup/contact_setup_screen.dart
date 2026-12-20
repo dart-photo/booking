@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/location/area.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/photographer_setup/contact_setup_controller.dart';
 import 'package:photobooking/features/photographer_setup/contact_setup_logic.dart';
 import 'package:photobooking/features/photographer_setup/studio_address_logic.dart';
@@ -74,7 +76,10 @@ class _ContactSetupForm extends ConsumerStatefulWidget {
 }
 
 class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
-  late final _city = TextEditingController(text: widget.draft.area?.city ?? '');
+  // The service city and the studio city are picked from the catalogue (be#66).
+  late AreaOption? _area = widget.draft.areaOption;
+  bool _cityPending = false;
+  bool _studioCityPending = false;
   late final _phone = TextEditingController(
     text: widget.draft.numbers == null
         ? ''
@@ -98,9 +103,9 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
         '',
   );
   // City starts from the service area city when nothing is saved.
-  late final _studioCity = TextEditingController(
-    text: widget.draft.studioAddress?.city ?? widget.draft.area?.city ?? '',
-  );
+  late AreaOption? _studioArea = widget.draft.studioAddress == null
+      ? widget.draft.areaOption
+      : widget.draft.studioAreaOption;
   late final _whatsappOwn = TextEditingController(
     text: widget.draft.numbers?.whatsappPhone ?? '',
   );
@@ -118,14 +123,12 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
 
   @override
   void dispose() {
-    _city.dispose();
     _phone.dispose();
     _zaloOwn.dispose();
     _whatsappOwn.dispose();
     _studioLine.dispose();
     _studioWard.dispose();
     _studioDistrict.dispose();
-    _studioCity.dispose();
     super.dispose();
   }
 
@@ -135,11 +138,13 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
     line: _studioLine.text,
     ward: _studioWard.text,
     district: _studioDistrict.text,
-    city: _studioCity.text,
+    city: _studioArea?.name ?? '',
+    areaCode: _studioArea?.id,
   );
 
   ContactSetupInput get _input => ContactSetupInput(
-    city: _city.text,
+    city: _area?.name ?? '',
+    areaCode: _area?.id,
     radiusKm: _radius,
     phone: _phone.text,
     call: _call,
@@ -163,6 +168,10 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
   };
 
   void _finish() {
+    if (_cityPending || _studioCityPending) {
+      setState(() => _submitted = true);
+      return;
+    }
     final r = validateContactSetup(_input);
     final area = r.area;
     final channels = r.channels;
@@ -351,19 +360,33 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.s3),
-                  TextFormField(
-                    key: const Key('studio-city'),
-                    controller: _studioCity,
+                  AreaSuggestField(
+                    fieldKey: const Key('studio-city'),
+                    repository: ref.watch(areaCatalogRepositoryProvider),
+                    label: l.setupStudioCity,
+                    initial: _studioArea,
+                    initialText:
+                        widget.draft.studioAddress?.city ??
+                        widget.draft.area?.city,
                     enabled: !saving,
-                    textInputAction: TextInputAction.next,
-                    textCapitalization: TextCapitalization.words,
+                    prefixIcon: null,
                     autofillHints: const [AutofillHints.addressCity],
-                    onChanged: (_) => changed(),
-                    decoration: InputDecoration(
-                      labelText: l.setupStudioCity,
-                      errorText: studioErr(StudioAddressField.city),
-                    ),
+                    forceError: _submitted,
+                    onChanged: (a) => setState(() => _studioArea = a),
+                    onPendingChanged: (p) =>
+                        setState(() => _studioCityPending = p),
                   ),
+                  if (!_studioCityPending &&
+                      studioErr(StudioAddressField.city) != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s1),
+                      child: Text(
+                        studioErr(StudioAddressField.city)!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: AppSpace.s2),
                   Text(
                     l.setupStudioAddressNote,
@@ -373,20 +396,28 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
                 ],
                 Text(l.setupContactArea, style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpace.s2),
-                TextFormField(
-                  key: const Key('setup-city'),
-                  controller: _city,
+                AreaSuggestField(
+                  fieldKey: const Key('setup-city'),
+                  repository: ref.watch(areaCatalogRepositoryProvider),
+                  label: l.setupContactCity,
+                  initial: _area,
+                  initialText: widget.draft.area?.city,
                   enabled: !saving,
-                  textInputAction: TextInputAction.next,
-                  textCapitalization: TextCapitalization.words,
                   autofillHints: const [AutofillHints.addressCity],
-                  onChanged: (_) => changed(),
-                  decoration: InputDecoration(
-                    labelText: l.setupContactCity,
-                    prefixIcon: const AppIcon(AppIcons.city),
-                    errorText: err(ContactSetupField.city),
-                  ),
+                  forceError: _submitted,
+                  onChanged: (a) => setState(() => _area = a),
+                  onPendingChanged: (p) => setState(() => _cityPending = p),
                 ),
+                if (!_cityPending && err(ContactSetupField.city) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.s1),
+                    child: Text(
+                      err(ContactSetupField.city)!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: AppSpace.s3),
                 Text(l.setupContactRadius, style: theme.textTheme.bodySmall),
                 const SizedBox(height: AppSpace.s2),
@@ -529,7 +560,9 @@ class _ContactSetupFormState extends ConsumerState<_ContactSetupForm> {
                     l.setupContactFinish,
                     key: const Key('setup-finish'),
                     loading: saving,
-                    onPressed: _finish,
+                    onPressed: (_cityPending || _studioCityPending)
+                        ? null
+                        : _finish,
                   ),
                 ),
               ],

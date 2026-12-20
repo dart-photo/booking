@@ -91,10 +91,10 @@ class BuiltInAreaRepository implements AreaRepository {
   const BuiltInAreaRepository();
 
   @override
-  Future<List<AreaOption>> list() async => builtInAreas;
+  Future<List<AreaOption>> list() async => configAreas;
 }
 
-final _builtInAreas = ConfigDerived<List<AreaOption>>(
+final _configAreas = ConfigDerived<List<AreaOption>>(
   (c) => List.unmodifiable(
     c.areas.map(
       (a) => AreaOption(id: a.code, name: a.name, lat: a.lat, lng: a.lng),
@@ -102,7 +102,28 @@ final _builtInAreas = ConfigDerived<List<AreaOption>>(
   ),
 );
 
-/// The area catalogue of the API config (`GET /v1/config` `areas`, be#65): the
-/// 12 built-in districts until booking-be#66 registers its catalogue. May be
-/// empty; area pickers then show their empty state.
-List<AreaOption> get builtInAreas => _builtInAreas.value;
+/// The area rows of the API config (`GET /v1/config` `areas`, be#65): the
+/// active catalogue of booking-be#66 (provinces and areas), or the 12 legacy
+/// districts of an older server. Available synchronously; pickers that search
+/// use `AreaCatalogRepository`. May be empty; area pickers then show their
+/// empty state.
+List<AreaOption> get configAreas => _configAreas.value;
+
+/// The 12 area ids recruit posts are still validated against server-side
+/// (`RECRUIT_AREAS`, until be#54).
+final legacyRecruitAreaIds = <String>{
+  ...'hcm-q1 hcm-q3 hcm-q7 hcm-binh-thanh hcm-thu-duc'.split(' '),
+  ...'hn-hoan-kiem hn-ba-dinh hn-cau-giay dn-hai-chau'.split(' '),
+  ...'hue da-lat nha-trang'.split(' '),
+};
+
+final _legacyRecruitAreas = ConfigDerived<List<AreaOption>>(
+  (c) => List.unmodifiable([
+    for (final a in c.areas)
+      if (legacyRecruitAreaIds.contains(a.code))
+        AreaOption(id: a.code, name: a.name, lat: a.lat, lng: a.lng),
+  ]),
+);
+
+/// The config areas a recruit post may name: the 12 legacy ids only.
+List<AreaOption> get legacyRecruitAreas => _legacyRecruitAreas.value;

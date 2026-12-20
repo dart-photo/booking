@@ -251,7 +251,7 @@ void main() {
         status: LocationPermissionStatus.granted,
         prefsValues: {
           LocationController.areaKey: jsonEncode(
-            builtInAreas.first.toSaved().toJson(),
+            configAreas.first.toSaved().toJson(),
           ),
         },
       );
