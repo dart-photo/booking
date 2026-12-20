@@ -10,6 +10,9 @@ info:
     integer VND, string enum codes, opaque ids. Every error uses the Error schema; clients
     branch on `code`, never on `message`. Every operation may answer `429` with `code: 'resource_exhausted'`
     (per-IP or per-user throttle; header `retry-after`). Phone numbers appear only in owner-only operations.
+    be#27: when the server enforces Firebase App Check, every non-public operation also needs a valid
+    App Check token in `X-Firebase-AppCheck` (scheme `appCheck`) and answers `401 unauthenticated`
+    without one; public operations ignore it. It is server configuration, so operations do not list it.
     The server builds its routes and validators from this file.
 servers:
   - url: http://localhost:8787
@@ -13430,6 +13433,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: Firebase ID token (Auth emulator tokens when AUTH_MODE=firebase-emulator and ALLOW_UNSIGNED_TOKENS=true, development/test only)
+    appCheck:
+      type: apiKey
+      in: header
+      name: X-Firebase-AppCheck
+      description: "be#27: Firebase App Check token. Required on non-public routes when the server enforces App Check; public routes ignore it."
   parameters:
     UserId:
       name: userId

@@ -1,8 +1,8 @@
 # Setup Firebase cho app Flutter (Android)
 
-Tài liệu này hướng dẫn nối app `app_flutter/` với một Firebase project để chạy được đăng nhập bằng email, Google và Facebook (Firebase Auth) và nhận push (FCM). Bạn làm các bước 1–7 một lần cho mỗi project. Bước 8 làm lại trên mỗi máy dev.
+Tài liệu này hướng dẫn nối app `app_flutter/` với một Firebase project để chạy được đăng nhập bằng email, Google và Facebook (Firebase Auth), nhận push (FCM) và gửi token App Check cho API. Bạn làm các bước 1–7 và 9 một lần cho mỗi project. Bước 8 làm lại trên mỗi máy dev.
 
-Từ booking-be#60, Firebase chỉ còn Auth và FCM: dữ liệu, file và logic nghiệp vụ nằm ở API tự host trong repo riêng (private) https://github.com/dart-photo/booking-be (Fastify + PostgreSQL, `docker compose up`). Không còn Firestore, Cloud Functions, Firebase Storage, rules hay gói Blaze. Các mục cũ (6 Firestore và rules, 9 Storage rules, 10 deploy qua GitHub Actions, 11 Cloud Functions, 12 khoá mã hoá tài khoản nhận tiền, test rules) đã bỏ; khoá `PAYOUT_ACCOUNT_KEY` giờ là biến môi trường của API (`src/platform/money-config.ts` của booking-be).
+Từ booking-be#60, Firebase chỉ còn Auth và FCM (và từ be#27 thêm App Check, chỉ để app lấy token cho API): dữ liệu, file và logic nghiệp vụ nằm ở API tự host trong repo riêng (private) https://github.com/dart-photo/booking-be (Fastify + PostgreSQL, `docker compose up`). Không còn Firestore, Cloud Functions, Firebase Storage, rules hay gói Blaze. Các mục cũ (6 Firestore và rules, 9 Storage rules, 10 deploy qua GitHub Actions, 11 Cloud Functions, 12 khoá mã hoá tài khoản nhận tiền, test rules) đã bỏ; khoá `PAYOUT_ACCOUNT_KEY` giờ là biến môi trường của API (`src/platform/money-config.ts` của booking-be).
 
 ## Thông số của repo
 
@@ -37,7 +37,7 @@ Mở https://console.firebase.google.com.
 
 Project cũ `time-96441` của app Java không dùng cho app Flutter.
 
-Gói Spark (miễn phí) là đủ: app chỉ dùng Auth và FCM.
+Gói Spark (miễn phí) là đủ: app chỉ dùng Auth, FCM và App Check.
 
 ## 2. Thêm (hoặc kiểm tra) app Android
 
@@ -144,6 +144,19 @@ Kiểm tra lần lượt:
 | Đăng nhập Facebook | Thành công nếu đã điền client token và tài khoản có vai trò trong app Meta. |
 | Tắt app rồi mở lại | Hiện màn splash ngắn, rồi vào thẳng tab, không thấy form đăng nhập. |
 
+## 9. App Check (be#27)
+
+API chỉ nhận lời gọi từ bản build thật của app: mọi request không công khai mang token Firebase App Check trong header `X-Firebase-AppCheck`, API kiểm tra bằng Firebase Admin SDK. Firebase ở đây chỉ phát token; việc chặn là của API (biến `APP_CHECK_ENABLED` / `APP_CHECK_ENFORCE`, xem mục "9. App Check" trong `deploy/README.md` của booking-be).
+
+Trong app: `lib/data/app_check/` (kích hoạt và `AppCheckTokenSource`), gọi từ `lib/main.dart`; `ApiClient` và kênh realtime (`/v1/events`) tự thêm header. Không lấy được token (máy không có Play Services, bị giới hạn, mất mạng) thì app vẫn gửi request, chỉ thiếu header; API quyết định.
+
+1. **Android (Play Integrity).** Firebase console → **Security → App Check** → tab **Apps** → app Android `com.thanhbk.photobooking` → **Play Integrity** → **Register**. Cần liên kết project Play Console với Firebase và đăng ký SHA‑256 của khoá Play App Signing ở bước 3 (xem `docs/RELEASE-SIGNING.md`). Play Integrity chỉ cho token với bản cài từ Google Play.
+2. **iOS (App Attest, dự phòng DeviceCheck).** Cùng tab, app iOS → **App Attest** (và **DeviceCheck**): nhập Team ID và khoá `.p8` của Apple. Khoá `.p8` do chủ dự án giữ, không bao giờ đưa vào git. Entitlement `com.apple.developer.devicecheck.appattest-environment = production` đã có trong `ios/Runner/Runner.entitlements`.
+3. **Debug provider.** Bản debug và mọi lần chạy với `--dart-define=USE_EMULATORS=true` dùng debug provider. Lần chạy đầu, máy in ra một debug secret: Android logcat có dòng `Enter this debug secret into the allow list in the Firebase Console for your project: <uuid>`, Xcode có `Firebase App Check Debug Token: <uuid>`. Thêm nó ở **App Check → Apps → ⋮ → Manage debug tokens**. Hoặc truyền một token đã đăng ký: `flutter run … --dart-define=APP_CHECK_DEBUG_TOKEN=<uuid>` (CI, emulator dùng chung). Debug token là bí mật: không commit, không dán vào issue.
+4. **Không** bấm **Enforce** cho Firestore, Storage hay Cloud Functions trong console: app không còn dùng chúng (be#60). Bật chặn là việc của API (`APP_CHECK_ENFORCE=true`), chỉ sau khi bản app có App Check là phiên bản tối thiểu được hỗ trợ.
+
+Chạy local (`docker compose up` của booking-be) App Check tắt: app vẫn gửi header nếu có token, API bỏ qua. API từ chối khởi động nếu bật App Check với Auth emulator.
+
 ## Sự cố thường gặp
 
 | Triệu chứng | Nguyên nhân và cách sửa |
@@ -155,3 +168,5 @@ Kiểm tra lần lượt:
 | Đăng ký hoặc đăng nhập nào cũng báo lỗi chung | Chưa bấm **Get started** ở Security → Authentication, hoặc provider chưa bật (bước 4). |
 | Kẹt ở màn "Không tải được tài khoản" | API chưa chạy, `BASE_URL` sai, hoặc project id của token khác `FIREBASE_PROJECT_ID` của API. Bấm "Thử lại" sau khi sửa. |
 | Build lỗi `File google-services.json is missing` | Chưa làm bước 7. |
+| Logcat có `App attestation failed` hoặc lỗi 403 từ App Check | SHA‑256 chưa đăng ký ở bước 3, Play Integrity chưa bật (bước 9), hoặc app không cài từ Google Play. Bản debug: debug secret chưa thêm vào **Manage debug tokens**. |
+| API trả 401 ngay sau khi bật `APP_CHECK_ENFORCE=true` | Bản app cũ chưa gửi token App Check: đúng như thiết kế, cập nhật app. Tắt lại bằng `APP_CHECK_ENFORCE=false` rồi khởi động lại `api` nếu cần. |
