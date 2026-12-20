@@ -716,7 +716,7 @@
     }
   },
   "viewpoints": {
-    "comment": "#77: viewpoints on the first content spot. Created by seed-staff-creator (staff role creator), reviewed by seed-staff-admin. Photo files are external placeholder URLs (test values); the path profile is stored as given, no elevation lookup; its elevations sit around the spot's ground elevation (about 6 m). ctr_viewpoint_approved_2 is on floor L1, so its elevationM is null by design (floor implies elevation_m null, R8).",
+    "comment": "#77: viewpoints on the first content spot. Created by seed-staff-creator (staff role creator), reviewed by seed-staff-admin. Photo files are external placeholder URLs (test values); the path profile is stored as given, no elevation lookup; its elevations sit around the spot's ground elevation (about 6 m). ctr_viewpoint_approved_2 is on floor L1, so its elevationM is null by design (floor implies elevation_m null, R8). be#81: ctr_viewpoint_approved_2 is pinned (rank 1), so the public list shows it before ctr_viewpoint_approved_1 although its id sorts after; ctr_viewpoint_approved_1 has the short name, ctr_path_walk leads to it; ctr_viewpoint_submitted_old and _new carry a fixed updatedAt so the review queue (sort=oldest) has a known order.",
     "spotId": "ctr_spot_nha_tho",
     "creator": "seed-staff-creator",
     "reviewer": "seed-staff-admin",
@@ -826,7 +826,8 @@
             "minM": 6,
             "maxM": 8
           }
-        }
+        },
+        "viewpointId": "ctr_viewpoint_approved_1"
       }
     ],
     "items": [
@@ -834,6 +835,8 @@
         "id": "ctr_viewpoint_approved_1",
         "status": "approved",
         "name": "Hoàng hôn trước nhà thờ",
+        "shortName": "Đầu cầu",
+        "pinnedRank": null,
         "description": "Góc nhìn thẳng vào mặt tiền, đẹp nhất lúc chiều muộn.",
         "point": {
           "lat": 10.7802,
@@ -865,6 +868,8 @@
         "id": "ctr_viewpoint_approved_2",
         "status": "approved",
         "name": "Ban công tầng 1",
+        "shortName": null,
+        "pinnedRank": 1,
         "description": null,
         "point": {
           "lat": 10.7794,
@@ -891,6 +896,8 @@
         "id": "ctr_viewpoint_draft",
         "status": "draft",
         "name": "Góc phố buổi sáng",
+        "shortName": null,
+        "pinnedRank": null,
         "description": null,
         "point": {
           "lat": 10.7799,
@@ -916,6 +923,8 @@
         "id": "ctr_viewpoint_submitted",
         "status": "submitted",
         "name": "Lối vào công viên",
+        "shortName": null,
+        "pinnedRank": null,
         "description": "Chờ duyệt.",
         "point": {
           "lat": 10.7792,
@@ -941,6 +950,8 @@
         "id": "ctr_viewpoint_rejected",
         "status": "rejected",
         "name": "Mái nhà đối diện",
+        "shortName": null,
+        "pinnedRank": null,
         "description": null,
         "point": {
           "lat": 10.7805,
@@ -962,6 +973,62 @@
         "photoFileIds": [
           "01KFVP00000000000000000E01"
         ]
+      },
+      {
+        "id": "ctr_viewpoint_submitted_old",
+        "status": "submitted",
+        "name": "Bậc thềm bên hông",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": "Chờ duyệt (hàng chờ cũ nhất trước).",
+        "point": {
+          "lat": 10.7795,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted_old",
+        "photoFileIds": [
+          "01KFVP00000000000000000F01"
+        ],
+        "updatedAt": "2026-11-28T08:00:00.000Z"
+      },
+      {
+        "id": "ctr_viewpoint_submitted_new",
+        "status": "submitted",
+        "name": "Hàng cây cổng phụ",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": "Chờ duyệt (hàng chờ cũ nhất trước).",
+        "point": {
+          "lat": 10.7797,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted_new",
+        "photoFileIds": [
+          "01KFVP00000000000000000G01"
+        ],
+        "updatedAt": "2026-11-29T08:00:00.000Z"
       }
     ]
   },
