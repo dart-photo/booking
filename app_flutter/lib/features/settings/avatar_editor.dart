@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/features/settings/avatar_controller.dart';
 
 /// The avatar and its "Đổi ảnh đại diện" button (S09.03, S08.01 step 1), centred as
@@ -20,6 +21,9 @@ class AvatarEditor extends ConsumerWidget {
         return;
       }
       // An error counts even when the picker failed before the upload began.
+      if (next.hasError && showUploadRejection(context, next.error)) {
+        return; // be#84: contact details in the photo, or uploads suspended
+      }
       final text = next.hasError
           ? l.editProfileAvatarError
           : (prev?.isLoading ?? false) && (next.value ?? false)

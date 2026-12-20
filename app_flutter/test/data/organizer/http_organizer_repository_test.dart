@@ -23,6 +23,7 @@ class _IdUploader extends FakeMediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     purposesUsed.add(purpose);
     final id = 'file${++_n}';

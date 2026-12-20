@@ -10,6 +10,8 @@ import 'package:photobooking/data/album/album.dart';
 import 'package:photobooking/data/album/album_providers.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/features/create_post/album_picker_sheet.dart';
 import 'package:photobooking/features/create_post/create_post_providers.dart';
 import 'package:photobooking/features/create_post/post_composer.dart';
@@ -251,6 +253,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       onTap: s.publishing ? null : () => _pickStyle(s.styleId),
     );
 
+    final suspended = ref.watch(uploadSuspendedUntilProvider) != null;
+
     return ScreenCode(
       ScreenCodes.createPost,
       child: Scaffold(
@@ -283,6 +287,18 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 ),
                 const SizedBox(height: AppSpace.s3),
               ],
+              // be#84: why a photo was refused, or the suspension before any
+              // photo is picked.
+              if (s.rejection != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.s3),
+                  child: UploadRejectedCard(
+                    s.rejection!,
+                    key: const Key('create-upload-rejected'),
+                  ),
+                )
+              else
+                const UploadSuspendedBanner(key: Key('create-upload-suspended')),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -296,7 +312,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   if (i == s.images.length) {
                     return _AddTile(
                       key: const Key('create-add'),
-                      onTap: s.publishing ? null : ctl.pickImages,
+                      onTap: s.publishing || suspended ? null : ctl.pickImages,
                     );
                   }
                   final img = s.images[i];
@@ -762,6 +778,7 @@ class _ImageTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final failed = image.status == ComposerImageStatus.failed;
+    final blocked = image.status == ComposerImageStatus.blocked;
     final uploading = image.status == ComposerImageStatus.uploading;
     final editable = !locked && !uploading;
     const ink = AppColors.foregroundInverse;
@@ -787,6 +804,18 @@ class _ImageTile extends StatelessWidget {
               ),
               if (failed || uploading)
                 const ColoredBox(color: AppColors.overlay),
+              // A refused photo is not stored: darkened, with its glyph.
+              if (blocked) ...[
+                const ColoredBox(color: AppColors.overlay),
+                const Center(
+                  child: AppIcon(
+                    AppIcons.hideImage,
+                    key: Key('create-blocked-icon'),
+                    size: 28,
+                    color: AppColors.error,
+                  ),
+                ),
+              ],
               if (editable) ...[
                 Positioned(
                   top: 0,

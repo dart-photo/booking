@@ -622,6 +622,7 @@ class _ManualUploader implements MediaUploader {
   Stream<UploadEvent> upload(PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) {
     final controller = StreamController<UploadEvent>();
     pending[storagePath] = controller;

@@ -25538,6 +25538,366 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chuẩn hoá'**
   String get normalisationRequiredAction;
+
+  /// No description provided for @uploadContactInfoTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh có thông tin liên hệ'**
+  String get uploadContactInfoTitle;
+
+  /// No description provided for @uploadContactInfoBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại, Zalo, link, mã QR không được đăng. Liên hệ chỉ mở sau khi thanh toán.'**
+  String get uploadContactInfoBody;
+
+  /// No description provided for @uploadContactInfoSnack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh có thông tin liên hệ (số điện thoại, Zalo, link, mã QR). Liên hệ chỉ mở sau khi thanh toán.'**
+  String get uploadContactInfoSnack;
+
+  /// No description provided for @uploadRulesLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem quy định'**
+  String get uploadRulesLink;
+
+  /// No description provided for @uploadSuspendedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn tạm không tải được ảnh tới {until}'**
+  String uploadSuspendedTitle(String until);
+
+  /// No description provided for @uploadSuspendedReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Do vi phạm quy định thông tin liên hệ.'**
+  String get uploadSuspendedReason;
+
+  /// No description provided for @uploadSuspendedDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết'**
+  String get uploadSuspendedDetails;
+
+  /// No description provided for @uploadUntilToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} hôm nay'**
+  String uploadUntilToday(String time);
+
+  /// No description provided for @uploadBlockedTile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ ảnh bị chặn'**
+  String get uploadBlockedTile;
+
+  /// No description provided for @settingsViolations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi phạm của tôi'**
+  String get settingsViolations;
+
+  /// No description provided for @settingsViolationsUploadLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá tải ảnh tới {until}'**
+  String settingsViolationsUploadLocked(String until);
+
+  /// No description provided for @settingsViolationsOrdersPaused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng nhận đơn tới {until}'**
+  String settingsViolationsOrdersPaused(String until);
+
+  /// No description provided for @settingsViolationsBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do và khiếu nại'**
+  String get settingsViolationsBody;
+
+  /// No description provided for @violationsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi phạm của tôi'**
+  String get violationsTitle;
+
+  /// No description provided for @violationsUploadLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn tạm không tải được ảnh tới {until}'**
+  String violationsUploadLocked(String until);
+
+  /// No description provided for @violationsUploadLockedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chat và booking vẫn dùng bình thường.'**
+  String get violationsUploadLockedBody;
+
+  /// No description provided for @violationsOrdersPaused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn tạm không nhận đơn mới tới {date}'**
+  String violationsOrdersPaused(String date);
+
+  /// No description provided for @violationsOrdersPausedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Booking đã nhận vẫn chạy.'**
+  String get violationsOrdersPausedBody;
+
+  /// No description provided for @violationsRuleIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh có số điện thoại, Zalo, link hoặc mã QR bị chặn khi liên hệ chưa mở. Vi phạm tính trong 90 ngày;'**
+  String get violationsRuleIntro;
+
+  /// No description provided for @violationsNextWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần tới sẽ là cảnh cáo chính thức.'**
+  String get violationsNextWarning;
+
+  /// No description provided for @violationsNextUploadLock.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần tới sẽ khoá tải ảnh 24 giờ.'**
+  String get violationsNextUploadLock;
+
+  /// No description provided for @violationsNextOrdersPause.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần tới sẽ tạm dừng nhận đơn 7 ngày.'**
+  String get violationsNextOrdersPause;
+
+  /// No description provided for @violationsNextStaffReview.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần tới nhân viên sẽ xem xét tài khoản.'**
+  String get violationsNextStaffReview;
+
+  /// No description provided for @violationsNextOrdersPausedLast.
+  ///
+  /// In vi, this message translates to:
+  /// **'nhân viên sẽ xem xét tài khoản nếu còn vi phạm.'**
+  String get violationsNextOrdersPausedLast;
+
+  /// No description provided for @violationsRulesLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem quy định'**
+  String get violationsRulesLink;
+
+  /// No description provided for @violationsRowImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh · {kind}'**
+  String violationsRowImage(String kind);
+
+  /// No description provided for @violationsRowText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung · {kind}'**
+  String violationsRowText(String kind);
+
+  /// No description provided for @violationsKindPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'số điện thoại'**
+  String get violationsKindPhone;
+
+  /// No description provided for @violationsKindEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'email'**
+  String get violationsKindEmail;
+
+  /// No description provided for @violationsKindLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'link'**
+  String get violationsKindLink;
+
+  /// No description provided for @violationsKindZalo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Zalo'**
+  String get violationsKindZalo;
+
+  /// No description provided for @violationsKindSocial.
+  ///
+  /// In vi, this message translates to:
+  /// **'mạng xã hội'**
+  String get violationsKindSocial;
+
+  /// No description provided for @violationsKindQr.
+  ///
+  /// In vi, this message translates to:
+  /// **'mã QR'**
+  String get violationsKindQr;
+
+  /// No description provided for @violationsMeta.
+  ///
+  /// In vi, this message translates to:
+  /// **'{date} · \"{evidence}\"'**
+  String violationsMeta(String date, String evidence);
+
+  /// No description provided for @violationsAppealUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'khiếu nại tới {date}'**
+  String violationsAppealUntil(String date);
+
+  /// No description provided for @violationsAppealExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'hết hạn khiếu nại'**
+  String get violationsAppealExpired;
+
+  /// No description provided for @violationsVoidedNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'đọc nhầm, không tính'**
+  String get violationsVoidedNote;
+
+  /// No description provided for @violationsLevel1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nhở'**
+  String get violationsLevel1;
+
+  /// No description provided for @violationsLevel2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh cáo'**
+  String get violationsLevel2;
+
+  /// No description provided for @violationsLevel3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá tải ảnh'**
+  String get violationsLevel3;
+
+  /// No description provided for @violationsLevel4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng nhận đơn'**
+  String get violationsLevel4;
+
+  /// No description provided for @violationsLevel5.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân viên xem xét'**
+  String get violationsLevel5;
+
+  /// No description provided for @violationsVoided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get violationsVoided;
+
+  /// No description provided for @violationsAppealPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xem khiếu nại'**
+  String get violationsAppealPending;
+
+  /// No description provided for @violationsAppealUpheld.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên'**
+  String get violationsAppealUpheld;
+
+  /// No description provided for @violationsAppealAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh không có thông tin liên hệ?'**
+  String get violationsAppealAction;
+
+  /// No description provided for @violationsAppealTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại vi phạm {date}'**
+  String violationsAppealTitle(String date);
+
+  /// No description provided for @violationsAppealIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đội hỗ trợ xem lại ảnh gốc trong 24 giờ. Nếu máy đọc nhầm, vi phạm được huỷ, hình phạt tính lại và bạn gửi lại được đúng ảnh này.'**
+  String get violationsAppealIntro;
+
+  /// No description provided for @violationsAppealNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao ảnh không có thông tin liên hệ? (tuỳ chọn)'**
+  String get violationsAppealNoteLabel;
+
+  /// No description provided for @violationsAppealCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} / 300'**
+  String violationsAppealCount(int n);
+
+  /// No description provided for @violationsAppealOnce.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi vi phạm chỉ khiếu nại một lần.'**
+  String get violationsAppealOnce;
+
+  /// No description provided for @violationsAppealSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi khiếu nại'**
+  String get violationsAppealSend;
+
+  /// No description provided for @violationsAppealSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi khiếu nại. Bạn sẽ nhận kết quả trong 24 giờ.'**
+  String get violationsAppealSent;
+
+  /// No description provided for @violationsAppealAlready.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi phạm này đã được khiếu nại.'**
+  String get violationsAppealAlready;
+
+  /// No description provided for @violationsAppealLate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá hạn khiếu nại 14 ngày.'**
+  String get violationsAppealLate;
+
+  /// No description provided for @violationsAppealFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được khiếu nại. Thử lại.'**
+  String get violationsAppealFailed;
+
+  /// No description provided for @violationsLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách vi phạm.'**
+  String get violationsLoadFailed;
+
+  /// No description provided for @violationsRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get violationsRetry;
+
+  /// No description provided for @violationsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có vi phạm nào'**
+  String get violationsEmptyTitle;
+
+  /// No description provided for @violationsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi có, lý do và cách khiếu nại hiện ở đây.'**
+  String get violationsEmptyBody;
 }
 
 class _AppLocalizationsDelegate

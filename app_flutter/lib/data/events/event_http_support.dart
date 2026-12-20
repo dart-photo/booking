@@ -5,6 +5,7 @@ import 'dart:io' show SocketException;
 import 'package:photobooking/data/chat/chat_wire.dart' show listFromJson;
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 
 /// Runs [run] and leaves a failure as an [EventError] with the server's code
 /// (the same mapping as `HttpEventRepository`).
@@ -19,6 +20,8 @@ Future<T> guardEvent<T>(Future<T> Function() run) async {
     };
   } on EventError {
     rethrow;
+  } on UploadRejected {
+    rethrow; // be#84: the screen explains the refusal
   } on TimeoutException {
     throw const EventError('network');
   } on SocketException {

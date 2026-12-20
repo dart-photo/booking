@@ -21,6 +21,7 @@ import 'package:photobooking/features/chat/widgets/quick_actions.dart';
 import 'package:photobooking/features/chat/widgets/reschedule_sheet.dart';
 import 'package:photobooking/features/safety/block_confirm.dart';
 import 'package:photobooking/features/safety/report_sheet.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -171,6 +172,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (code == null || next.errorSeq == prev?.errorSeq) return;
       if (code == ChatErrorCode.contactLeak && next.rejectedText != null) {
         _restoreDraft(next.rejectedText!);
+      }
+      if (code == ChatErrorCode.imageContact ||
+          code == ChatErrorCode.uploadSuspended) {
+        showUploadRejection(
+          context,
+          ChatException(code, null, next.errorUntil),
+        );
+        return;
       }
       _showError(code);
     });

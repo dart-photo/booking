@@ -11,12 +11,22 @@ import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:photobooking/data/media/upload_flow.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 
 Duration _defaultPollDelay(int attempt) => attempt == 0
     ? const Duration(milliseconds: 500)
     : attempt == 1
     ? const Duration(seconds: 1)
     : const Duration(seconds: 2);
+
+/// `upload_suspended` (403, `details.until`) as a typed rejection.
+UploadRejected? _rejectionOf(ApiException e) {
+  if (e.code != 'upload_suspended') return null;
+  final until = DateTime.tryParse(
+    '${e.details?['until'] ?? e.rawDetails?['until'] ?? ''}',
+  );
+  return until == null ? null : UploadRejected.suspended(until.toUtc());
+}
 
 class HttpMediaUploader implements MediaUploader {
   HttpMediaUploader({
@@ -38,6 +48,7 @@ class HttpMediaUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) {
     var uploadCancelled = false;
 
@@ -50,15 +61,21 @@ class HttpMediaUploader implements MediaUploader {
         final file = File(localPath);
         final fileLength = await file.length();
 
-        final createRes = await api.post(
-          ApiPaths.files,
-          {
-            'purpose': purpose.code,
-            'contentType': 'image/jpeg',
-            'size': fileLength,
-          },
-          idempotencyKey: newUlid(),
-        );
+        final Object? createRes;
+        try {
+          createRes = await api.post(
+            ApiPaths.files,
+            {
+              'purpose': purpose.code,
+              'contentType': 'image/jpeg',
+              'size': fileLength,
+              'chatId': ?chatId,
+            },
+            idempotencyKey: newUlid(),
+          );
+        } on ApiException catch (e) {
+          throw _rejectionOf(e) ?? e;
+        }
 
         final createMap = (createRes as Map).cast<String, dynamic>();
         final fileId = createMap['fileId'] as String;
@@ -131,6 +148,10 @@ class HttpMediaUploader implements MediaUploader {
               storagePath: fileId,
               fileId: fileId,
             );
+          }
+          if (status == 'blocked' ||
+              (status == 'failed' && resMap['failure'] == 'contact_info')) {
+            throw const UploadRejected.contactInfo();
           }
           if (status == 'failed') {
             throw StateError('upload failed: ${resMap['failure']}');

@@ -18,6 +18,7 @@ import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
@@ -25,7 +26,16 @@ import 'package:photobooking/features/create_post/create_post_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 
-enum ComposerImageStatus { local, uploading, uploaded, failed }
+enum ComposerImageStatus {
+  local,
+  uploading,
+  uploaded,
+  failed,
+
+  /// The server refused the photo for good (contact details in it, or the
+  /// account's uploads are suspended; be#84): the user removes it.
+  blocked,
+}
 
 @immutable
 class ComposerImage {
@@ -35,6 +45,7 @@ class ComposerImage {
     this.status = ComposerImageStatus.local,
     this.progress = 0,
     this.media,
+    this.rejection,
   });
 
   /// Stable id inside the form; also the file name in Storage.
@@ -44,16 +55,21 @@ class ComposerImage {
   final double progress;
   final UploadedMedia? media;
 
+  /// Why the photo is [ComposerImageStatus.blocked].
+  final UploadRejected? rejection;
+
   ComposerImage copyWith({
     ComposerImageStatus? status,
     double? progress,
     UploadedMedia? media,
+    UploadRejected? rejection,
   }) => ComposerImage(
     key: key,
     picked: picked,
     status: status ?? this.status,
     progress: progress ?? this.progress,
     media: media ?? this.media,
+    rejection: rejection ?? this.rejection,
   );
 }
 
@@ -92,11 +108,22 @@ class ComposerState {
   final String? spotOffId;
   final bool publishing;
 
+  /// A photo the server refused: "Đăng" waits until it is removed.
+  bool get hasBlockedImage =>
+      images.any((i) => i.status == ComposerImageStatus.blocked);
+
+  /// The refusal to explain above the photo grid (the first blocked photo's).
+  UploadRejected? get rejection => images
+      .where((i) => i.status == ComposerImageStatus.blocked)
+      .map((i) => i.rejection)
+      .firstOrNull;
+
   bool get canPublish =>
       images.isNotEmpty &&
       serviceId != null &&
       !publishing &&
       !images.any((i) => i.status == ComposerImageStatus.uploading) &&
+      !hasBlockedImage &&
       caption.length <= PostComposerController.maxCaption;
 
   ComposerState copyWith({
@@ -493,8 +520,17 @@ class PostComposerController extends Notifier<ComposerState> {
         }
       }
       return _image(key)?.status == ComposerImageStatus.uploaded;
-    } catch (_) {
-      _update(key, (i) => i.copyWith(status: ComposerImageStatus.failed));
+    } catch (e) {
+      final rejected = e is UploadRejected ? e : null;
+      _update(
+        key,
+        (i) => rejected == null
+            ? i.copyWith(status: ComposerImageStatus.failed)
+            : i.copyWith(
+                status: ComposerImageStatus.blocked,
+                rejection: rejected,
+              ),
+      );
       return false;
     }
   }

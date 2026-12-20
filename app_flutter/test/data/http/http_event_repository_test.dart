@@ -70,6 +70,7 @@ class _CoverUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     last = (storagePath: storagePath, purpose: purpose);
     if (failure != null) throw failure!;

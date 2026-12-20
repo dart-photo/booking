@@ -9,6 +9,7 @@ import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 
 import '../http/mock_api.dart';
 
@@ -47,14 +48,18 @@ Map<String, Object?> _msg(String id, String at, {String body = 'x'}) => {
 };
 
 class _FileIdUploader implements MediaUploader {
-  ({String storagePath, ImagePurpose purpose})? last;
+  UploadRejected? rejection;
+  ({String storagePath, ImagePurpose purpose, String? chatId})? last;
   @override
   Stream<UploadEvent> upload(
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
-    last = (storagePath: storagePath, purpose: purpose);
+    last = (storagePath: storagePath, purpose: purpose, chatId: chatId);
+    final r = rejection;
+    if (r != null) throw r;
     yield const UploadEvent.progress(0.5);
     yield const UploadEvent.done(
       UploadedMedia(
@@ -406,8 +411,41 @@ void main() {
       );
       expect(id, 'f9');
       expect(uploader.last!.purpose, ImagePurpose.chat);
+      // be#84: the server needs the chat to know whether contact is locked.
+      expect(uploader.last!.chatId, 'c1');
     },
   );
+
+  test('uploadChatImage maps a refused photo to a typed chat error', () async {
+    uploader.rejection = UploadRejected.suspended(DateTime.utc(2026, 12, 20, 13));
+    await expectLater(
+      make(MockApi()).uploadChatImage(
+        'c1',
+        const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg'),
+        clientId: 'k5',
+      ),
+      throwsA(
+        isA<ChatException>()
+            .having((e) => e.code, 'code', ChatErrorCode.uploadSuspended)
+            .having((e) => e.until, 'until', DateTime.utc(2026, 12, 20, 13)),
+      ),
+    );
+    uploader.rejection = const UploadRejected.contactInfo();
+    await expectLater(
+      make(MockApi()).uploadChatImage(
+        'c1',
+        const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg'),
+        clientId: 'k6',
+      ),
+      throwsA(
+        isA<ChatException>().having(
+          (e) => e.code,
+          'code',
+          ChatErrorCode.imageContact,
+        ),
+      ),
+    );
+  });
 
   test(
     'markRead sends PUT /v1/chats/{id}/read and swallows failures',

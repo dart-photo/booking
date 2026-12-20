@@ -8823,7 +8823,8 @@ paths:
       description: |
         Public and cacheable (`cache-control: public, max-age=300`). Only `approved` viewpoints, with the spot's
         zones, floors and paths (with profiles) and the photos whose public copy exists. Not paginated. An unknown
-        or archived spot is 404 `not_found`.
+        or archived spot is 404 `not_found`. Order (be#81): pinned viewpoints first by `pinnedRank` (equal ranks by
+        `id`), then the unpinned ones by `id`. A path's `viewpointId` is null unless that viewpoint is in `viewpoints`.
       responses:
         "200":
           description: The public payload
@@ -12083,9 +12084,11 @@ paths:
       operationId: listStaffViewpoints
       summary: Viewpoints of every spot (viewpoint.draft)
       description: |
-        The collector's "Của tôi" (`mine=true`) and "Chờ duyệt" (`status=submitted`, `order=oldest`) lists.
-        Same visibility as the per-spot list. `order` defaults to `newest` (last update first); the cursor
-        follows the chosen direction.
+        The collector's "Của tôi" (`mine=true`) and "Chờ duyệt" (`status=submitted`, `sort=oldest`) lists.
+        Same visibility as the per-spot list. `sort` (be#81) defaults to `newest` (last update first); `oldest`
+        is the review queue, oldest `updatedAt` first, ties by `id`. `order` is the be#77 name of the same
+        parameter, read only when `sort` is absent. A cursor is valid only for the sort it came from: reused
+        with the other one it is 400 `invalid_argument` on `after`.
       parameters:
         - name: status
           in: query
@@ -12103,6 +12106,7 @@ paths:
         - name: order
           in: query
           required: false
+          description: be#77 name of `sort`; ignored when `sort` is given.
           schema:
             type: string
             enum:
@@ -12111,6 +12115,7 @@ paths:
         - name: sort
           in: query
           required: false
+          description: "`newest` (default) or `oldest` `updatedAt` first; a cursor is valid only for the sort it came from."
           schema:
             type: string
             enum:
@@ -22383,10 +22388,12 @@ components:
           description: 1–60 characters after trim.
         viewpointId:
           type: string
-          minLength: 1
-          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]{1,64}$
           nullable: true
-          description: Non-archived viewpoint of this spot that this path leads to (admin only).
+          description: |
+            Non-archived viewpoint of this spot that this path leads to (the layout PUT is admin only); absent or null
+            leaves the path unlinked. A foreign, archived or unknown id is 400 `invalid_argument` with
+            `details.viewpointIds`.
         line:
           type: array
           minItems: 2
@@ -23862,9 +23869,11 @@ components:
         shortName:
           type: string
           nullable: true
+          description: Map pin label; null means use name.
         pinnedRank:
           type: integer
           nullable: true
+          description: 1–99 set by an admin; pinned viewpoints come first on the public list.
         description:
           type: string
           nullable: true
@@ -30130,9 +30139,11 @@ components:
         shortName:
           type: string
           nullable: true
+          description: Map pin label; null means use name.
         pinnedRank:
           type: integer
           nullable: true
+          description: 1–99 set by an admin; pinned viewpoints come first on the public list.
         description:
           type: string
           nullable: true
@@ -32524,6 +32535,7 @@ components:
           type: string
           nullable: true
           maxLength: 60
+          description: 2–24 characters after trim; null or blank clears it (the app then shows name).
         pinnedRank:
           type: integer
           nullable: true

@@ -35,6 +35,7 @@ class _GatedUploader extends FakeMediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     uploadCalls++;
     yield const UploadEvent.progress(0.3);

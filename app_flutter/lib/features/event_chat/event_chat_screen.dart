@@ -14,6 +14,7 @@ import 'package:photobooking/features/event_chat/event_chat_controller.dart';
 import 'package:photobooking/features/event_chat/members_sheet.dart';
 import 'package:photobooking/features/safety/block_confirm.dart';
 import 'package:photobooking/features/safety/report_sheet.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -281,8 +282,15 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
       _,
       _,
     ) {
-      final code = ref.read(eventChatControllerProvider(id)).errorCode;
-      if (code != null) {
+      final chatState = ref.read(eventChatControllerProvider(id));
+      final code = chatState.errorCode;
+      if (code == ChatErrorCode.imageContact ||
+          code == ChatErrorCode.uploadSuspended) {
+        showUploadRejection(
+          context,
+          ChatException(code!, null, chatState.errorUntil),
+        );
+      } else if (code != null) {
         _say(_errorText(l, code, uid));
       }
     });

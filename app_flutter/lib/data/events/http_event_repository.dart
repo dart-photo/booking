@@ -20,6 +20,7 @@ import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
 
@@ -59,6 +60,8 @@ class HttpEventRepository implements EventRepository {
       };
     } on EventError {
       rethrow;
+    } on UploadRejected {
+      rethrow; // be#84: the screen explains the refusal
     } on TimeoutException {
       throw const EventError('network');
     } on SocketException {

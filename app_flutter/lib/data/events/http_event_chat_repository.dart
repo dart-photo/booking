@@ -16,6 +16,7 @@ import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 
 /// `EventChatRepository` over the booking-be API (#56). The group's chat id is
 /// `event_{eventId}`: messages, pins and the read marker are #58's chat reads
@@ -59,6 +60,14 @@ class HttpEventChatRepository implements EventChatRepository {
       throw ChatException(chatErrorCodeOf(e.code), e.toString());
     } on ChatException {
       rethrow;
+    } on UploadRejected catch (e) {
+      throw ChatException(
+        e.kind == UploadRejection.suspended
+            ? ChatErrorCode.uploadSuspended
+            : ChatErrorCode.imageContact,
+        e.toString(),
+        e.until,
+      );
     } on TimeoutException catch (e) {
       throw ChatException(ChatErrorCode.network, e.toString());
     } on Object catch (e) {
@@ -193,6 +202,7 @@ class HttpEventChatRepository implements EventChatRepository {
           image,
           storagePath: 'chats/${_chatId(eventId)}/$me/$clientId.jpg',
           purpose: ImagePurpose.chat,
+          chatId: _chatId(eventId),
         )
         .lastWhere((e) => e.isDone);
     final fileId = done.media!.fileId;

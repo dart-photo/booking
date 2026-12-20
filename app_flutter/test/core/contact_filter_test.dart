@@ -1,31 +1,38 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 
-/// Same rows as packages/domain/test/contact_filter.test.ts: the client and
-/// the server filter must agree on every one.
-const _table = <(String, ContactLeak?)>[
-  ('0903 123 456', ContactLeak.phone),
-  ('+84 903.123.456', ContactLeak.phone),
-  ('84912345678', ContactLeak.phone),
-  ('0 9 0 3 1 2 3 4 5 6', ContactLeak.phone),
-  ('liên hệ a@b.vn', ContactLeak.email),
-  ('xem www.abc.com', ContactLeak.link),
-  ('fb.com/abc', ContactLeak.link),
-  ('studio.vn', ContactLeak.link),
-  ('zalo.me/0912345678', ContactLeak.link),
-  ('nhắn Zalo nhé', ContactLeak.zalo),
-  ('42 bạn, 12A1, 2025', null),
-  ('giá 3.000.000đ', null),
-  ('ngân sách 1.000.000.000₫', null),
-  ('từ 7:00 đến 11:00', null),
-  ('70-200mm f2.8', null),
-  ('Kỷ yếu lớp 12A1, 42 bạn', null),
-];
+/// Runs every row of test/fixtures/contact_filter_cases.json, a copy of
+/// packages/domain/test/fixtures/contact_filter_cases.json in booking-be
+/// (be#84): the client and the server filter must agree on every one. Copy the
+/// file again when the backend changes it (see test/data/contracts/README.md).
+/// Row shape: `{text, lines?, expect, note}`; rows with `lines` also run
+/// through [findContactLeakInLines].
+ContactLeak? _leak(String? name) =>
+    name == null ? null : ContactLeak.values.firstWhere((l) => l.name == name);
 
 void main() {
+  final rows = (jsonDecode(
+    File('test/fixtures/contact_filter_cases.json').readAsStringSync(),
+  ) as List).cast<Map<String, dynamic>>();
+
+  test('the table is not empty', () => expect(rows.length, greaterThan(20)));
+
   group('findContactLeak matches the server table', () {
-    for (final (text, want) in _table) {
-      test('"$text" -> $want', () => expect(findContactLeak(text), want));
+    for (final row in rows) {
+      final text = row['text'] as String;
+      final want = _leak(row['expect'] as String?);
+      test('"$text" -> ${row['expect']} (${row['note']})', () {
+        expect(findContactLeak(text), want);
+      });
+      final lines = row['lines'] as List?;
+      if (lines != null) {
+        test('lines ${lines.join(' | ')} -> ${row['expect']}', () {
+          expect(findContactLeakInLines(lines.cast<String>()), want);
+        });
+      }
     }
   });
 

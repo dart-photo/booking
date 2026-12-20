@@ -53,6 +53,7 @@ class _ChatUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     this.purpose = purpose;
     path = storagePath;

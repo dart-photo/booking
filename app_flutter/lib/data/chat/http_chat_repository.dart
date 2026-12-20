@@ -10,6 +10,7 @@ import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 
 /// `ChatRepository` over the booking-be API (#58): a chat lives on
@@ -80,6 +81,14 @@ class HttpChatRepository implements ChatRepository {
       throw ChatException(chatErrorCodeOf(e.code), e.toString());
     } on ChatException {
       rethrow;
+    } on UploadRejected catch (e) {
+      throw ChatException(
+        e.kind == UploadRejection.suspended
+            ? ChatErrorCode.uploadSuspended
+            : ChatErrorCode.imageContact,
+        e.toString(),
+        e.until,
+      );
     } on TimeoutException catch (e) {
       throw ChatException(ChatErrorCode.network, e.toString());
     } on Object catch (e) {
@@ -232,6 +241,7 @@ class HttpChatRepository implements ChatRepository {
           image,
           storagePath: 'chats/$chatId/$uid/$clientId.jpg',
           purpose: ImagePurpose.chat,
+          chatId: chatId,
         )
         .lastWhere((event) => event.isDone);
     final media = done.media!;

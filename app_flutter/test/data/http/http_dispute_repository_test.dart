@@ -45,6 +45,7 @@ class _FakeUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     last = (storagePath: storagePath, purpose: purpose);
     yield const UploadEvent.progress(0.5);
