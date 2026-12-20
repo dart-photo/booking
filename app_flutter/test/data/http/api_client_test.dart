@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/http/api_client.dart';
 
@@ -16,6 +17,21 @@ class _CountingTokens implements IdTokenSource {
     refreshes.add(forceRefresh);
     return forceRefresh ? 'fresh' : 'stale';
   }
+}
+
+class _CountingAppCheck implements AppCheckTokenSource {
+  final refreshes = <bool>[];
+  @override
+  Future<String?> token({bool forceRefresh = false}) async {
+    refreshes.add(forceRefresh);
+    return forceRefresh ? 'ac-fresh' : 'ac-stale';
+  }
+}
+
+class _ThrowingAppCheck implements AppCheckTokenSource {
+  @override
+  Future<String?> token({bool forceRefresh = false}) async =>
+      throw StateError('attestation failed');
 }
 
 void main() {
@@ -175,5 +191,77 @@ void main() {
             .having((e) => e.status, 'status', 404),
       ),
     );
+  });
+
+  group('App Check (be#27)', () {
+    MockApi echo() => MockApi({
+      'GET /v1/x': (_) => (200, {'ok': true}),
+      'POST /v1/x': (_) => (200, {'ok': true}),
+      'DELETE /v1/x': (_) => (204, null),
+    });
+
+    test('every request carries x-firebase-appcheck', () async {
+      final api = echo();
+      final client = api.api(appCheck: const StaticAppCheckTokenSource('ac'));
+      await client.get('/v1/x');
+      await client.post('/v1/x', {'a': 1});
+      await client.delete('/v1/x');
+      await client.getConditional('/v1/x', ifNoneMatch: '"e1"');
+      expect(api.requests, hasLength(4));
+      for (final r in api.requests) {
+        expect(r.headers['x-firebase-appcheck'], 'ac', reason: r.method);
+        expect(r.headers['authorization'], 'Bearer t0');
+      }
+      expect(api.requests.last.headers['if-none-match'], '"e1"');
+    });
+
+    test('no token: the request is still sent, without the header', () async {
+      for (final source in const <AppCheckTokenSource>[
+        NoAppCheckTokenSource(),
+        StaticAppCheckTokenSource(null),
+      ]) {
+        final api = echo();
+        expect(await api.api(appCheck: source).get('/v1/x'), {'ok': true});
+        expect(
+          api.requests.single.headers,
+          isNot(contains('x-firebase-appcheck')),
+        );
+      }
+    });
+
+    test('a throwing source counts as no token', () async {
+      final api = echo();
+      expect(await api.api(appCheck: _ThrowingAppCheck()).get('/v1/x'), {
+        'ok': true,
+      });
+      expect(
+        api.requests.single.headers,
+        isNot(contains('x-firebase-appcheck')),
+      );
+    });
+
+    test('a 401 retry refreshes the App Check token once', () async {
+      final appCheck = _CountingAppCheck();
+      final api = MockApi({
+        'GET /v1/x': (r) => r.headers['x-firebase-appcheck'] == 'ac-fresh'
+            ? (200, {'ok': true})
+            : (401, apiError('unauthenticated')),
+      });
+      expect(await api.api(appCheck: appCheck).get('/v1/x'), {'ok': true});
+      expect(appCheck.refreshes, [false, true]);
+      expect(api.requests, hasLength(2));
+    });
+
+    test('the conditional GET retry refreshes it too', () async {
+      final appCheck = _CountingAppCheck();
+      final api = MockApi({
+        'GET /v1/x': (r) => r.headers['x-firebase-appcheck'] == 'ac-fresh'
+            ? (200, {'ok': true})
+            : (401, apiError('unauthenticated')),
+      });
+      final res = await api.api(appCheck: appCheck).getConditional('/v1/x');
+      expect(res.body, {'ok': true});
+      expect(appCheck.refreshes, [false, true]);
+    });
   });
 }

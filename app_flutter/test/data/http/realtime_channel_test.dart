@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:photobooking/data/app_check/app_check_providers.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
@@ -41,6 +43,15 @@ class _MockTokenSource implements IdTokenSource {
   Future<String?> token({bool forceRefresh = false}) async {
     refreshes.add(forceRefresh);
     return forceRefresh ? refreshedToken : initialToken;
+  }
+}
+
+class _CountingAppCheck implements AppCheckTokenSource {
+  final refreshes = <bool>[];
+  @override
+  Future<String?> token({bool forceRefresh = false}) async {
+    refreshes.add(forceRefresh);
+    return forceRefresh ? 'ac-fresh' : 'ac-stale';
   }
 }
 
@@ -369,6 +380,9 @@ void main() {
         idTokenSourceProvider.overrideWithValue(
           const StaticIdTokenSource('token'),
         ),
+        appCheckTokenSourceProvider.overrideWithValue(
+          const NoAppCheckTokenSource(),
+        ),
       ],
     );
 
@@ -380,5 +394,60 @@ void main() {
 
     container.dispose();
     expect(RealtimeChannelHolder.current, isNull);
+  });
+
+  group('App Check (be#27)', () {
+    Future<List<http.BaseRequest>> connect(
+      AppCheckTokenSource appCheck, {
+      List<int> statuses = const [200],
+    }) async {
+      final requests = <http.BaseRequest>[];
+      final bodies = <StreamController<List<int>>>[];
+      var i = 0;
+      final channel = RealtimeChannel(
+        baseUrl: Uri.parse('http://api.test'),
+        tokens: _MockTokenSource(),
+        appCheck: appCheck,
+        clientFactory: () => TestHttpClient((req) async {
+          requests.add(req);
+          final body = StreamController<List<int>>();
+          bodies.add(body);
+          final status =
+              statuses[i < statuses.length ? i++ : statuses.length - 1];
+          return http.StreamedResponse(body.stream, status);
+        }),
+        backoff: (_) => const Duration(hours: 1),
+      );
+      final sub = channel.on('topic').listen((_) {});
+      await pumpEventQueue();
+      await sub.cancel();
+      channel.dispose();
+      // A 401 body is never listened to, so its close never completes.
+      for (final b in bodies) {
+        unawaited(b.close());
+      }
+      return requests;
+    }
+
+    test('the SSE request carries x-firebase-appcheck', () async {
+      final requests = await connect(const StaticAppCheckTokenSource('ac'));
+      expect(requests, isNotEmpty);
+      expect(requests.first.headers['x-firebase-appcheck'], 'ac');
+      expect(requests.first.headers['authorization'], 'Bearer token0');
+    });
+
+    test('no App Check token: still connects, without the header', () async {
+      final requests = await connect(const NoAppCheckTokenSource());
+      expect(requests, isNotEmpty);
+      expect(requests.first.headers, isNot(contains('x-firebase-appcheck')));
+    });
+
+    test('a 401 retry refreshes the App Check token', () async {
+      final appCheck = _CountingAppCheck();
+      final requests = await connect(appCheck, statuses: [401, 200]);
+      expect(requests, hasLength(2));
+      expect(appCheck.refreshes, [false, true]);
+      expect(requests.last.headers['x-firebase-appcheck'], 'ac-fresh');
+    });
   });
 }

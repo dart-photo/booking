@@ -8,6 +8,8 @@ import 'package:photobooking/data/account/account_providers.dart';
 import 'package:photobooking/data/addons/addon_providers.dart';
 import 'package:photobooking/data/album/album_providers.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/app_check/app_check_providers.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/award/award_providers.dart';
 import 'package:photobooking/data/backend_config.dart';
@@ -62,6 +64,9 @@ ProviderContainer _container(SharedPreferences prefs) {
         BackendConfig.parse(baseUrl: 'http://localhost:8787'),
       ),
       idTokenSourceProvider.overrideWithValue(const StaticIdTokenSource('t')),
+      appCheckTokenSourceProvider.overrideWithValue(
+        const NoAppCheckTokenSource(),
+      ),
       sharedPreferencesProvider.overrideWithValue(prefs),
       appSupportDirProvider.overrideWithValue(Directory.systemTemp),
     ],

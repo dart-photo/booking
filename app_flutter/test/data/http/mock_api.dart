@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:photobooking/data/app_check/app_check_token_source.dart';
 import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -39,12 +40,15 @@ class MockApi {
     return jsonResponse(status, body);
   });
 
-  ApiClient api({IdTokenSource tokens = const StaticIdTokenSource('t0')}) =>
-      ApiClient(
-        baseUrl: Uri.parse('http://api.test'),
-        tokens: tokens,
-        client: client,
-      );
+  ApiClient api({
+    IdTokenSource tokens = const StaticIdTokenSource('t0'),
+    AppCheckTokenSource appCheck = const NoAppCheckTokenSource(),
+  }) => ApiClient(
+    baseUrl: Uri.parse('http://api.test'),
+    tokens: tokens,
+    appCheck: appCheck,
+    client: client,
+  );
 
   List<String> get calls => [
     for (final r in requests) '${r.method} ${r.url.path}',

@@ -13,6 +13,7 @@ import 'package:photobooking/app/app.dart';
 import 'package:photobooking/app/router.dart';
 import 'package:photobooking/app/viewpoint_sync_host.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/app_check/app_check_activation.dart';
 import 'package:photobooking/data/backend/backend_config.dart';
 import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/config/config_providers.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
     getApplicationSupportDirectory(),
   ).wait;
   final emulators = emulatorConfigFromEnvironment();
+  await _activateAppCheck(debug: kDebugMode || emulators != null);
   if (emulators != null) await _connectEmulators(emulators);
   final configRepo = HttpConfigRepository(
     uriFor: (path) => apiUri(backend.baseUrl, path),
@@ -85,11 +87,25 @@ Future<void> _loadConfig(ConfigRepository repo) async {
   await loaded.future;
 }
 
+/// be#27: App Check tokens go with every API call. A failure here is logged
+/// only; the app starts and sends requests without the token (G8).
+Future<void> _activateAppCheck({required bool debug}) async {
+  const debugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
+  try {
+    await activateAppCheck(
+      debug: debug,
+      debugToken: debugToken.isEmpty ? null : debugToken,
+    );
+  } catch (e) {
+    debugPrint('App Check: activation failed ($e)');
+  }
+}
+
 /// Debug builds started with `--dart-define=USE_EMULATORS=true` sign in
 /// against the local Firebase Auth emulator (booking-be `docker/auth-emulator`)
-/// instead of the cloud project. Runs before any other Firebase call. The host
-/// is already resolved for the device, so the SDK's own localhost mapping is
-/// turned off.
+/// instead of the cloud project. Runs before any other Firebase Auth call. The
+/// host is already resolved for the device, so the SDK's own localhost mapping
+/// is turned off.
 Future<void> _connectEmulators(EmulatorConfig e) async {
   await FirebaseAuth.instance.useAuthEmulator(
     e.host,
