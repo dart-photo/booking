@@ -7,6 +7,7 @@ import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
+import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 
@@ -54,5 +55,18 @@ void main() {
     await _signedIn(container);
     final signedIn = container.read(jobRepositoryProvider);
     expect((signedIn as HttpJobRepository).uid, 'u1');
+  });
+
+  group('openJobsRetry', () {
+    test('never retries permission_denied', () {
+      expect(openJobsRetry(0, const JobError('permission_denied')), isNull);
+    });
+    test('retries other job errors like the default', () {
+      expect(
+        openJobsRetry(0, const JobError('network')),
+        ProviderContainer.defaultRetry(0, const JobError('network')),
+      );
+      expect(openJobsRetry(0, const JobError('network')), isNotNull);
+    });
   });
 }

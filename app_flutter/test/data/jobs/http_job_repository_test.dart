@@ -318,6 +318,16 @@ void main() {
       'myQuote': null,
     };
 
+    test('a 403 permission_denied (not accepting orders, be#19) is JobError(permission_denied)', () async {
+      final mock = MockApi({
+        'GET /v1/jobs': (_) => (403, apiError('permission_denied')),
+      });
+      await expectLater(
+        make(mock).openJobs(const OpenJobsFilter()),
+        throwsA(const JobError('permission_denied')),
+      );
+    });
+
     test('keeps paging until next is null and never stops at an empty page', () async {
       final queries = <Map<String, String>>[];
       final mock = MockApi({

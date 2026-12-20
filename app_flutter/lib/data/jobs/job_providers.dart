@@ -9,6 +9,7 @@ import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/jobs/http_job_repository.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_repository.dart';
+import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
@@ -178,12 +179,23 @@ final sortedQuotesProvider = Provider.autoDispose.family<List<Quote>, String>((
   return list;
 });
 
+/// A 403 from `GET /v1/jobs` means the photographer does not accept orders
+/// yet (be#19); it is final, so the tab shows the S21 prompt at once instead
+/// of a retrying skeleton. Any other error retries like
+/// [ProviderContainer.defaultRetry].
+Duration? openJobsRetry(int retryCount, Object error) {
+  if (jobErrorOf(error).code == 'permission_denied') {
+    return null;
+  }
+  return ProviderContainer.defaultRetry(retryCount, error);
+}
+
 /// Fetches open jobs for a photographer with the given filter.
 final openJobsProvider = FutureProvider.autoDispose
     .family<List<OpenJobItem>, OpenJobsFilter>((ref, filter) async {
       final repo = ref.watch(jobRepositoryProvider);
       return repo.openJobs(filter);
-    });
+    }, retry: openJobsRetry);
 
 /// Watches the photographer's quote on a specific job.
 final myQuoteProvider = StreamProvider.autoDispose.family<Quote?, String>((
