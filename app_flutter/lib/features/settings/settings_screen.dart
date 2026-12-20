@@ -22,6 +22,9 @@ import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
 import 'package:photobooking/data/verification/verification_providers.dart';
+import 'package:photobooking/data/violations/violation.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/features/collab/collab_controller.dart';
 import 'package:photobooking/features/onboarding/role_controller.dart';
 import 'package:photobooking/features/organizer/organizer_routes.dart';
@@ -76,6 +79,7 @@ class SettingsScreen extends ConsumerWidget {
         (ref.watch(myIntroProvider).value?.verified ?? false);
     final studioReady = ref.watch(studioRoutesReadyProvider);
     final isStaff = ref.watch(staffRoleProvider).value != null;
+    final violations = ref.watch(myViolationsProvider).value;
     // While the mode switches, only the mode card reacts.
     final switching = ref.watch(roleSwitchControllerProvider).isLoading;
     // Here, not in the card: the card can scroll out and be disposed.
@@ -152,6 +156,8 @@ class SettingsScreen extends ConsumerWidget {
         subtitle: l.settingsBlockedBody,
         path: '/settings/blocked',
       ),
+      if (violations != null && violations.items.isNotEmpty)
+        _ViolationsTile(violations),
       if (isStaff)
         _LinkTile(
           key: const Key('settings-manage-events'),
@@ -583,6 +589,34 @@ class _LinkTile extends StatelessWidget {
     trailing: const AppIcon(AppIcons.chevron),
     onTap: () => context.push(path),
   );
+}
+
+/// "Vi phạm của tôi" (S20.03, be#84): only once the user has a violation; the
+/// subtitle is the penalty in force, if any.
+class _ViolationsTile extends ConsumerWidget {
+  const _ViolationsTile(this.v);
+
+  final MyViolations v;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final now = ref.watch(clockProvider)();
+    final upload = v.penalties.uploadSuspendedAt(now);
+    final orders = v.penalties.ordersPausedAt(now);
+    final subtitle = upload != null
+        ? l.settingsViolationsUploadLocked(uploadUntilLabel(l, upload, now))
+        : orders != null
+        ? l.settingsViolationsOrdersPaused(formatDayMonth(toVn(orders)))
+        : l.settingsViolationsBody;
+    return _LinkTile(
+      key: const Key('settings-violations'),
+      icon: AppIcons.violation,
+      title: l.settingsViolations,
+      subtitle: subtitle,
+      path: '/settings/violations',
+    );
+  }
 }
 
 /// "Xác minh & nhận đơn" (S21.02) with where the provider stands: the intro

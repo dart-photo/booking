@@ -176,6 +176,24 @@ import 'package:photobooking/l10n/app_localizations.dart';
     case 'verification_rejected':
     case 'verification_revoked':
       return (icon: AppIcons.verified, tone: NotificationTone.danger);
+    // be#84: the contact-info violation ladder; the tone follows the level
+    // when the caller knows it (`reminder`, `warning`, `upload_suspended`,
+    // `orders_paused`, `staff_review`), else the row needs a look.
+    case 'contact_violation':
+      return (
+        icon: AppIcons.violation,
+        tone: switch (variant) {
+          'reminder' => NotificationTone.neutral,
+          'upload_suspended' ||
+          'orders_paused' ||
+          'staff_review' => NotificationTone.danger,
+          _ => NotificationTone.action,
+        },
+      );
+    case 'violation_voided':
+      return (icon: AppIcons.violation, tone: NotificationTone.success);
+    case 'violation_upheld':
+      return (icon: AppIcons.violation, tone: NotificationTone.neutral);
     case 'dispute_opened':
       return (icon: AppIcons.flag, tone: NotificationTone.action);
     case 'support_reply':

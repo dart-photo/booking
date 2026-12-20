@@ -40,6 +40,8 @@ const _accepted = [
   '/help/chat',
   // Payments
   '/me/payments',
+  // be#84: Vi phạm của tôi (S20.03); the backend list gets it with be#84
+  '/settings/violations',
   // Recruiting and collaborators
   '/recruit/x',
   '/studio/recruit?post=x',
