@@ -53,6 +53,12 @@ class FakeJobRepository implements JobRepository {
   Object? nextWithdrawError;
   Object? nextInquiryError;
 
+  /// Thrown by every [openJobs] call while set (e.g. a be#19 403).
+  Object? openJobsError;
+
+  /// How many times [openJobs] was called.
+  int openJobsCalls = 0;
+
   final _jobControllers = <String, StreamController<Job?>>{};
   final _quotesControllers = <String, StreamController<List<Quote>>>{};
   final _myJobsController = StreamController<List<Job>>.broadcast();
@@ -430,6 +436,10 @@ class FakeJobRepository implements JobRepository {
 
   @override
   Future<List<OpenJobItem>> openJobs(OpenJobsFilter filter) async {
+    openJobsCalls++;
+    if (openJobsError != null) {
+      throw openJobsError!;
+    }
     List<OpenJobItem> items;
     if (openJobsOverride != null) {
       items = List<OpenJobItem>.from(openJobsOverride!);

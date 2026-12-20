@@ -18045,6 +18045,24 @@ abstract class AppLocalizations {
   /// **'Hoàn tất hồ sơ'**
   String get openJobsNeedSetupAction;
 
+  /// No description provided for @openJobsNeedVerifyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh để nhận việc đang tuyển'**
+  String get openJobsNeedVerifyTitle;
+
+  /// No description provided for @openJobsNeedVerifyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Việc đang tuyển và báo giá chỉ mở sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.'**
+  String get openJobsNeedVerifyBody;
+
+  /// No description provided for @openJobsNeedVerifyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu nhận đơn'**
+  String get openJobsNeedVerifyAction;
+
   /// No description provided for @openJobsEmpty.
   ///
   /// In vi, this message translates to:

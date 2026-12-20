@@ -10,6 +10,7 @@ import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
+import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/jobs/quote.dart';
 import 'package:photobooking/data/photographer/photographer_intro.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
@@ -73,6 +74,7 @@ void main() {
     String? initialTab,
     PhotographerProfile? profile,
     PhotographerIntro? intro,
+    bool introLoading = false,
   }) {
     final effectiveProfile = profile ??
         const PhotographerProfile(
@@ -111,6 +113,10 @@ void main() {
           path: '/me/awards',
           builder: (_, _) => const Scaffold(body: Text('AwardsScreen')),
         ),
+        GoRoute(
+          path: '/verify/start',
+          builder: (_, _) => const Scaffold(body: Text('VerifyStartScreen')),
+        ),
       ],
     );
 
@@ -120,7 +126,19 @@ void main() {
         clockProvider.overrideWithValue(() => now),
         authStateProvider.overrideWith((ref) => Stream.value(const AuthUser(uid: 'p1'))),
         publicProfileRepositoryProvider.overrideWithValue(fakeProfileRepo),
-        myIntroProvider.overrideWith((ref) => Stream.value(intro ?? const PhotographerIntro(bio: 'Hello', onboardingComplete: true))),
+        myIntroProvider.overrideWith(
+          (ref) => introLoading
+              ? const Stream<PhotographerIntro?>.empty()
+              : Stream.value(
+                  intro ??
+                      const PhotographerIntro(
+                        bio: 'Hello',
+                        onboardingComplete: true,
+                        acceptingOrders: true,
+                        verified: true,
+                      ),
+                ),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -348,5 +366,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Refreshable Job'), findsOneWidget);
+  });
+
+  testWidgets('onboarded but not accepting orders: the S21 prompt replaces the chips and list and opens /verify/start', (tester) async {
+    final repo = FakeJobRepository(currentUid: 'p1', clock: () => now);
+    await tester.pumpWidget(buildTestWidget(
+      repo: repo,
+      initialTab: 'jobs',
+      intro: const PhotographerIntro(onboardingComplete: true, acceptingOrders: false),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Xác minh để nhận việc đang tuyển'), findsOneWidget);
+    expect(find.byKey(const Key('filter-fit')), findsNothing);
+
+    await tester.tap(find.text('Bắt đầu nhận đơn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VerifyStartScreen'), findsOneWidget);
+  });
+
+  testWidgets('a 403 permission_denied while the own intro is unknown shows the S21 prompt, not Thử lại', (tester) async {
+    final repo = FakeJobRepository(currentUid: 'p1', clock: () => now)
+      ..openJobsError = const JobError('permission_denied');
+    await tester.pumpWidget(buildTestWidget(repo: repo, initialTab: 'jobs', introLoading: true));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('open-jobs-verify')), findsOneWidget);
+    expect(find.text('Thử lại'), findsNothing);
+    // no retry storm: the tab's read and work_screen's count read, one each at most
+    expect(repo.openJobsCalls, lessThanOrEqualTo(2));
+  });
+
+  testWidgets('another job error keeps the generic error with Thử lại', (tester) async {
+    final repo = FakeJobRepository(currentUid: 'p1', clock: () => now)
+      ..openJobsError = const JobError('not_found');
+    await tester.pumpWidget(buildTestWidget(repo: repo, initialTab: 'jobs'));
+    await tester.pumpAndSettle();
+    // Other errors keep Riverpod's default retry (provider retry wins over a
+    // ProviderScope retry), so run the fake clock past its 10 retries.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 7));
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('open-jobs-verify')), findsNothing);
+    expect(find.text('Thử lại'), findsOneWidget);
+  });
+
+  testWidgets('setup not finished keeps the setup gate before the verify prompt', (tester) async {
+    final repo = FakeJobRepository(currentUid: 'p1', clock: () => now);
+    await tester.pumpWidget(buildTestWidget(
+      repo: repo,
+      initialTab: 'jobs',
+      intro: const PhotographerIntro(onboardingComplete: false, acceptingOrders: false),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hoàn tất hồ sơ để thấy việc đang tuyển'), findsOneWidget);
+    expect(find.byKey(const Key('open-jobs-verify')), findsNothing);
   });
 }

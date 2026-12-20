@@ -10571,6 +10571,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openJobsNeedSetupAction => 'Hoàn tất hồ sơ';
 
   @override
+  String get openJobsNeedVerifyTitle => 'Xác minh để nhận việc đang tuyển';
+
+  @override
+  String get openJobsNeedVerifyBody =>
+      'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Việc đang tuyển và báo giá chỉ mở sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.';
+
+  @override
+  String get openJobsNeedVerifyAction => 'Bắt đầu nhận đơn';
+
+  @override
   String get openJobsEmpty =>
       'Chưa có việc hợp với bạn. Thêm thể loại hoặc mở rộng khu vực.';
 
