@@ -170,7 +170,7 @@ class RecruitPost {
   /// `kSpecialties` ids.
   final List<String> specialties;
 
-  /// `builtInAreas` ids.
+  /// `configAreas` ids.
   final List<String> areas;
   final RecruitFrequency frequency;
   final FeeHint fee;

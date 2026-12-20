@@ -127,7 +127,7 @@ void main() {
     final (app, _, _) = await _app(
       prefsValues: {
         LocationController.areaKey: jsonEncode(
-          builtInAreas[5].toSaved().toJson(),
+          configAreas[5].toSaved().toJson(),
         ),
       },
     );
@@ -170,6 +170,22 @@ void main() {
     expect(find.text('Không tìm thấy khu vực'), findsOneWidget);
   });
 
+  testWidgets('the search reaches the whole catalogue, not only the list', (
+    tester,
+  ) async {
+    final (app, _, _) = await _app();
+    await _open(tester, app);
+    expect(find.byKey(const Key('area-can-tho')), findsNothing);
+    await tester.enterText(find.byKey(const Key('area-search')), 'can tho');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Cần Thơ'), findsOneWidget);
+    expect(find.byKey(const Key('area-hcm-q1')), findsNothing);
+    await tester.tap(find.byKey(const Key('area-can-tho')));
+    await tester.pumpAndSettle();
+    expect(_enabled(tester, 'area-use'), isTrue);
+  });
+
   testWidgets('open-settings button only for denied-forever, and it works', (
     tester,
   ) async {
@@ -194,7 +210,7 @@ void main() {
         status: LocationPermissionStatus.granted,
         prefsValues: {
           LocationController.areaKey: jsonEncode(
-            builtInAreas.first.toSaved().toJson(),
+            configAreas.first.toSaved().toJson(),
           ),
         },
       );
@@ -241,7 +257,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AppSkeleton), findsWidgets);
     expect(find.text('Không tìm thấy khu vực'), findsNothing);
-    delayed.completer.complete(builtInAreas);
+    delayed.completer.complete(configAreas);
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('area-hcm-q1')), findsOneWidget);

@@ -37,7 +37,7 @@ ExploreWorld _nearbyWorld({bool routesReady = true}) => ExploreWorld(
   routesReady: routesReady,
   prefsValues: {
     LocationController.areaKey: jsonEncode(
-      builtInAreas.first.toSaved().toJson(),
+      configAreas.first.toSaved().toJson(),
     ),
   },
 );

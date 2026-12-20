@@ -41,9 +41,9 @@ final areaRepositoryProvider = Provider<AreaRepository>(
 final areasProvider = FutureProvider<List<AreaOption>>((ref) async {
   try {
     final list = await ref.watch(areaRepositoryProvider).list();
-    return list.isEmpty ? builtInAreas : list;
+    return list.isEmpty ? configAreas : list;
   } catch (_) {
-    return builtInAreas;
+    return configAreas;
   }
 });
 

@@ -116,12 +116,12 @@ void main() {
       final (c, _, spy) = await _make();
       await c
           .read(locationControllerProvider.notifier)
-          .chooseArea(builtInAreas.first);
+          .chooseArea(configAreas.first);
       await c.read(findResultsProvider.future);
       expect(spy.queries.last.geohash6, hasLength(6));
       expect(
         spy.queries.last.geohash6,
-        startsWith(builtInAreas.first.geohash5),
+        startsWith(configAreas.first.geohash5),
       );
     });
 

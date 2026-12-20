@@ -858,6 +858,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get areaPickerNoMatch => 'Không tìm thấy khu vực';
 
   @override
+  String get suggestPickFromList => 'Chọn một địa điểm trong danh sách';
+
+  @override
+  String get suggestFailed => 'Không tải được gợi ý. Thử lại sau.';
+
+  @override
+  String get suggestNoMatch => 'Không có gợi ý phù hợp';
+
+  @override
+  String get placeRecentTag => 'Đã chọn gần đây';
+
+  @override
   String get areaDeviceFailed =>
       'Không lấy được vị trí. Chọn một khu vực hoặc thử lại.';
 

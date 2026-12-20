@@ -47,7 +47,7 @@ class RecruitEditController extends ChangeNotifier {
 
   RecruitKind kind;
 
-  /// `kSpecialties` / `builtInAreas` ids in the order they were picked.
+  /// `kSpecialties` / `configAreas` ids in the order they were picked.
   final List<String> specialties;
   final List<String> areas;
   RecruitFrequency frequency;

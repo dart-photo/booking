@@ -44,7 +44,7 @@ void _tallPhone(WidgetTester tester) {
 }
 
 final _savedArea = {
-  LocationController.areaKey: jsonEncode(builtInAreas.first.toSaved().toJson()),
+  LocationController.areaKey: jsonEncode(configAreas.first.toSaved().toJson()),
 };
 
 void main() {

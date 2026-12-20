@@ -78,7 +78,7 @@ void main() {
   });
 
   test(
-    'builtInAreas follows the config and BuiltInAreaRepository returns them',
+    'configAreas follows the config and BuiltInAreaRepository returns them',
     () async {
       useEditedConfig(
         (j) => j['areas'] = [
@@ -98,7 +98,7 @@ void main() {
         lat: 10.346,
         lng: 107.0843,
       );
-      expect(builtInAreas, [vt]);
+      expect(configAreas, [vt]);
       expect(await const BuiltInAreaRepository().list(), [vt]);
     },
   );
@@ -107,7 +107,7 @@ void main() {
     'an empty areas list gives an empty picker list without throwing',
     () async {
       useEditedConfig((j) => j['areas'] = []);
-      expect(builtInAreas, isEmpty);
+      expect(configAreas, isEmpty);
       expect(await const BuiltInAreaRepository().list(), isEmpty);
     },
   );

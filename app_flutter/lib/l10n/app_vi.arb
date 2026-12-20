@@ -413,6 +413,10 @@
   "areaPickerUseDevice": "Dùng vị trí của tôi",
   "areaPickerSearch": "Tìm quận, thành phố",
   "areaPickerNoMatch": "Không tìm thấy khu vực",
+  "suggestPickFromList": "Chọn một địa điểm trong danh sách",
+  "suggestFailed": "Không tải được gợi ý. Thử lại sau.",
+  "suggestNoMatch": "Không có gợi ý phù hợp",
+  "placeRecentTag": "Đã chọn gần đây",
   "areaDeviceFailed": "Không lấy được vị trí. Chọn một khu vực hoặc thử lại.",
   "exploreAround": "Quanh {area} · vị trí gần đúng",
   "@exploreAround": {

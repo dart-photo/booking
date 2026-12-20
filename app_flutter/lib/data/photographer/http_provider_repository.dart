@@ -43,6 +43,7 @@ class HttpProviderRepository implements ProviderRepository {
       final ward = res['ward'];
       final lat = res['lat'];
       final lng = res['lng'];
+      final code = res['areaCode'];
       return StudioAddressInput(
         line: line,
         ward: ward is String ? ward : null,
@@ -50,6 +51,7 @@ class HttpProviderRepository implements ProviderRepository {
         city: city,
         lat: lat is num ? lat.toDouble() : null,
         lng: lng is num ? lng.toDouble() : null,
+        areaCode: code is String ? code : null,
       );
     } on ApiException catch (e) {
       if (e.code == 'not_found' || e.statusCode == 404) return null;

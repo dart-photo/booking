@@ -91,10 +91,10 @@ class BuiltInAreaRepository implements AreaRepository {
   const BuiltInAreaRepository();
 
   @override
-  Future<List<AreaOption>> list() async => builtInAreas;
+  Future<List<AreaOption>> list() async => configAreas;
 }
 
-final _builtInAreas = ConfigDerived<List<AreaOption>>(
+final _configAreas = ConfigDerived<List<AreaOption>>(
   (c) => List.unmodifiable(
     c.areas.map(
       (a) => AreaOption(id: a.code, name: a.name, lat: a.lat, lng: a.lng),
@@ -107,7 +107,7 @@ final _builtInAreas = ConfigDerived<List<AreaOption>>(
 /// districts of an older server. Available synchronously; pickers that search
 /// use `AreaCatalogRepository`. May be empty; area pickers then show their
 /// empty state.
-List<AreaOption> get builtInAreas => _builtInAreas.value;
+List<AreaOption> get configAreas => _configAreas.value;
 
 /// The 12 area ids recruit posts are still validated against server-side
 /// (`RECRUIT_AREAS`, until be#54).

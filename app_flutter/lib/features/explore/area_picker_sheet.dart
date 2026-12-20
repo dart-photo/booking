@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/location/area.dart';
+import 'package:photobooking/data/location/fallback_areas.dart'
+    show normalizeAreaQuery;
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
@@ -40,14 +44,55 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
   String? _selected;
   bool _seeded = false;
   String _query = '';
+
+  /// Search over the whole catalogue (be#66): [_found] answers [_query] once
+  /// the typing paused; null while that is pending or when nothing is typed.
+  List<AreaOption>? _found;
+  bool _searchFailed = false;
+  Timer? _debounce;
+  int _seq = 0;
+
+  /// Every area the user could tap, by id, so a pick survives a new search.
+  final _known = <String, AreaOption>{};
   bool _saving = false;
   bool _deviceFailed = false;
   final _searchController = TextEditingController();
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onQuery(String v) {
+    _debounce?.cancel();
+    final seq = ++_seq;
+    setState(() {
+      _query = v;
+      _found = null;
+      _searchFailed = false;
+    });
+    if (normalizeAreaQuery(v).length < 2) return;
+    _debounce = Timer(kSuggestDebounce, () async {
+      List<AreaOption>? found;
+      var failed = false;
+      try {
+        found = await ref
+            .read(areaCatalogRepositoryProvider)
+            .suggest(v.trim(), limit: 20);
+      } on Object {
+        failed = true;
+      }
+      if (!mounted || seq != _seq) return;
+      setState(() {
+        _found = found;
+        _searchFailed = failed;
+        for (final a in found ?? const <AreaOption>[]) {
+          _known[a.id] = a;
+        }
+      });
+    });
   }
 
   @override
@@ -73,10 +118,18 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
       LocationPermissionStatus.denied => true,
       _ => false,
     };
+    for (final a in areas) {
+      _known[a.id] = a;
+    }
     final folded = foldVietnamese(_query.trim());
-    final shown = folded.isEmpty
-        ? areas
-        : areas.where((a) => foldVietnamese(a.name).contains(folded)).toList();
+    // A typed query is answered by the catalogue search; while it is pending
+    // the rows narrow down locally so the list never jumps to empty.
+    final searching = normalizeAreaQuery(_query).length >= 2;
+    final local = areas
+        .where((a) => foldVietnamese(a.name).contains(folded))
+        .toList();
+    final shown = folded.isEmpty ? areas : (_found ?? local);
+    final waiting = searching && _found == null && !_searchFailed;
 
     return ScreenCode(
       ScreenCodes.pickArea,
@@ -117,12 +170,12 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
                             : l.areaPickerBody,
                         style: theme.textTheme.bodySmall,
                       ),
-                      if (areas.length > 8) ...[
+                      ...[
                         const SizedBox(height: AppSpace.s3),
                         TextField(
                           key: const Key('area-search'),
                           controller: _searchController,
-                          onChanged: (v) => setState(() => _query = v),
+                          onChanged: _onQuery,
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
                             hintText: l.areaPickerSearch,
@@ -154,7 +207,7 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
                       _deviceFailed = false;
                     }),
                   ),
-                if (loadingAreas)
+                if (loadingAreas || (waiting && shown.isEmpty))
                   const _AreaSkeletons()
                 else if (shown.isEmpty)
                   Padding(
@@ -209,7 +262,7 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
                   l.areaPickerUse,
                   key: const Key('area-use'),
                   loading: _saving,
-                  onPressed: _selected == null ? null : () => _confirm(areas),
+                  onPressed: _selected == null ? null : () => _confirm(_known),
                 ),
               ],
             ),
@@ -219,15 +272,15 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
     );
   }
 
-  Future<void> _confirm(List<AreaOption> areas) async {
+  Future<void> _confirm(Map<String, AreaOption> known) async {
     final id = _selected;
     if (id == null) {
       return;
     }
     if (widget.onSelect != null) {
-      final match = areas.where((a) => a.id == id);
-      if (match.isNotEmpty) {
-        widget.onSelect!(match.first);
+      final match = known[id];
+      if (match != null) {
+        widget.onSelect!(match);
       }
       return;
     }
@@ -254,9 +307,9 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
           _deviceFailed = true;
         }
       } else if (ref.read(locationControllerProvider).area?.id != id) {
-        final match = areas.where((a) => a.id == id);
-        if (match.isNotEmpty) {
-          await controller.chooseArea(match.first);
+        final match = known[id];
+        if (match != null) {
+          await controller.chooseArea(match);
         }
       }
     } finally {

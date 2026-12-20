@@ -23273,6 +23273,9 @@ components:
         serviceCity:
           type: string
           nullable: true
+        serviceAreaCode:
+          type: string
+          nullable: true
         serviceRadiusKm:
           type: integer
           nullable: true
@@ -23288,6 +23291,12 @@ components:
         studioCity:
           type: string
           nullable: true
+        studioAreaCode:
+          type: string
+          nullable: true
+        needsAreaConfirmation:
+          type: boolean
+          description: "Owner only: a city text matched no catalogue area; the app asks for a pick."
         bio:
           type: string
         equipment:
@@ -26147,6 +26156,12 @@ components:
           type: integer
           minimum: 1
           maximum: 200
+        areaCode:
+          type: string
+          nullable: true
+          maxLength: 64
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+          description: Catalogue area code (be#66). When sent it must name an active area; `city` stays the display text. Reads return the stored code.
     ServiceList:
       type: array
       items:
@@ -30319,6 +30334,12 @@ components:
           type: string
           minLength: 2
           maxLength: 60
+        areaCode:
+          type: string
+          nullable: true
+          maxLength: 64
+          pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+          description: Catalogue area code (be#66); must name an active area when sent.
         lat:
           type: number
           nullable: true
