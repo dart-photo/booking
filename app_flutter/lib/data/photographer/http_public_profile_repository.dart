@@ -38,6 +38,14 @@ class HttpPublicProfileRepository implements PublicProfileRepository {
     if (summary == null) {
       throw const ApiException(200, ApiException.malformed);
     }
-    return PhotographerProfile(summary: summary, intro: introFromMap(json));
+    final serviceCode = json['serviceAreaCode'];
+    final studioCode = json['studioAreaCode'];
+    return PhotographerProfile(
+      summary: summary,
+      intro: introFromMap(json),
+      serviceAreaCode: serviceCode is String ? serviceCode : null,
+      studioAreaCode: studioCode is String ? studioCode : null,
+      needsAreaConfirmation: json['needsAreaConfirmation'] == true,
+    );
   }
 }

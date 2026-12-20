@@ -116,6 +116,8 @@ create table photographers (
   bio                  text not null default '',
   years_experience     smallint check (years_experience between 0 and 50),
   service_city         text,
+  service_area_code    text references areas(code) deferrable initially deferred,   -- be#66: khu vực chọn từ danh mục; service_city giữ tên hiển thị
+  needs_area_confirmation boolean not null default false,   -- be#66: chỉ chủ hồ sơ đọc; bật khi chữ thành phố cũ không khớp khu nào, tắt khi lưu mã
   service_lat          double precision, service_lng double precision,
   service_radius_km    smallint,
   cover_file_id        text references files(id),
@@ -228,6 +230,74 @@ create table availability_days (
   primary key (photographer_id, day)
 );
 ```
+
+#### Danh mục khu vực và địa điểm nổi bật (be#66)
+
+Migration `1797420000001_content_areas.sql` (cụm `content`): danh mục khu vực 2 cấp (34 tỉnh/thành sau sáp nhập 2025 và các khu con) thay cho danh sách thành phố gõ tay. Mã khu vực là slug ổn định, không đánh số lại (`hcm-q1`, `hue`, `can-tho`…); seed upsert theo mã, không xoá dữ liệu người dùng. Đọc qua `GET /v1/areas*`, `GET /v1/places/suggest` và `GET /v1/config` (`areas`).
+
+```sql
+create extension if not exists pg_trgm;
+
+create table areas (
+  code         text primary key check (code ~ '^[a-z0-9][a-z0-9-]{0,63}$'),
+  parent_code  text references areas(code) deferrable initially deferred,
+  level        text not null check (level in ('province','area')),   -- tỉnh/thành hoặc khu (quận, thành phố thuộc tỉnh, điểm du lịch)
+  name         text not null,
+  name_key     text not null,                                         -- tên bỏ dấu, hạ chữ (foldVietnamese), bỏ tiền tố "tp.", "thanh pho", "tinh"
+  lat          double precision not null check (lat between -90 and 90),
+  lng          double precision not null check (lng between -180 and 180),
+  geog         geography(Point, 4326) generated always as (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) stored,
+  sort_order   int not null default 0,
+  active       boolean not null default true,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),   -- trigger trg_areas_updated_at
+  check ((level = 'province') = (parent_code is null))
+);
+create index ix_areas_name_key_trgm on areas using gin (name_key gin_trgm_ops);
+create index ix_areas_parent on areas (parent_code, sort_order);
+create index ix_areas_geog on areas using gist (geog);
+
+create table area_aliases (                          -- tên viết tắt, không dấu, tên cũ trước 2025
+  alias_key  text not null check (alias_key <> ''),
+  area_code  text not null references areas(code) on delete cascade deferrable initially deferred,
+  kind       text not null check (kind in ('abbr','unaccented','former','other')),
+  primary key (alias_key, area_code)
+);
+create index ix_area_aliases_area on area_aliases (area_code);
+create index ix_area_aliases_trgm on area_aliases using gin (alias_key gin_trgm_ops);
+
+create table hot_places (                            -- địa điểm nổi bật gợi ý khi gõ; có thể trỏ tới một điểm chụp (`spots`)
+  id          text primary key,
+  area_code   text not null references areas(code) deferrable initially deferred,
+  name        text not null,
+  name_key    text not null,
+  kind        text not null check (kind in ('old_quarter','park','beach','cafe','studio','landmark','mountain','other')),
+  lat         double precision not null check (lat between -90 and 90),
+  lng         double precision not null check (lng between -180 and 180),
+  geog        geography(Point, 4326) generated always as (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) stored,
+  cover_url   text,
+  priority    int not null default 100 check (priority >= 0),
+  spot_id     text references spots(id) on delete set null deferrable initially deferred,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()   -- trigger trg_hot_places_updated_at
+);
+create unique index ux_hot_places_area_name on hot_places (area_code, name_key);
+create index ix_hot_places_area on hot_places (area_code, priority) where active;
+create index ix_hot_places_geog on hot_places using gist (geog);
+create index ix_hot_places_name_key_trgm on hot_places using gin (name_key gin_trgm_ops);
+
+create table user_recent_places (                    -- nơi người dùng chọn gần đây (đưa lên đầu gợi ý)
+  user_id   text not null references users(id) on delete cascade deferrable initially deferred,
+  kind      text not null check (kind in ('hot_place','spot')),
+  place_id  text not null,
+  used_at   timestamptz not null default now(),
+  primary key (user_id, kind, place_id)
+);
+create index ix_user_recent_places_used on user_recent_places (user_id, used_at desc);
+```
+
+Cột mã khu vực của các bảng khác (migration `1797420000003_content_area_codes.sql`): `photographers.service_area_code`, `photographers.studio_area_code` và `studio_addresses.area_code` (xem §2.9), mỗi cột khoá ngoại tới `areas(code)`. `photographers.needs_area_confirmation` bật khi job điền lại không khớp được chữ `service_city` cũ với khu nào; ứng dụng hiện một dải "Chọn lại khu vực hoạt động của bạn" ở S09.02 cho chủ hồ sơ, và lưu một mã (S08.05 `PUT …/contact-setup` với `area.areaCode`) tắt cờ.
 
 ### 2.3 Nội dung
 
@@ -1311,11 +1381,13 @@ alter table photographers
   add column artist_since  timestamptz,
   add column studio_district text,   -- công khai, sao từ studio_addresses.district (chỉ server ghi)
   add column studio_city     text,   -- công khai, sao từ studio_addresses.city (chỉ server ghi)
+  add column studio_area_code text references areas(code) deferrable initially deferred,   -- be#66: sao từ studio_addresses.area_code
   add column approved_award_count int not null default 0,
   add column accepting_orders boolean not null default false;   -- dẫn xuất = verified and onboarding_complete (chỉ server ghi, #133)
 create table studio_addresses (
   photographer_id text primary key references photographers(user_id) on delete cascade,
   line text not null, ward text, district text not null, city text not null, lat double precision, lng double precision,
+  area_code text references areas(code) deferrable initially deferred,   -- be#66: khu vực chọn từ danh mục
   updated_at timestamptz not null default now()   -- trigger set_updated_at như các bảng khác
 );
 
@@ -2717,6 +2789,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `instant_presence/{uid}` | `dispatch.instant_presence` | 🔒 Một dòng mỗi thợ: `priceListVersion`, `helpReady`, `cityId`, `lat/lng` (+ `geog` sinh), `geohash5/4`, `heartbeatAt`, `activeRequestId`, `online` là cột; `pendingOffers`, `profile` jsonb; `reliability.*` → `rel_*` |
 | `instant_tracks/{requestId}` | `dispatch.instant_tracks` | Chỉ tồn tại khi đang đến, chỉ điểm cuối; xoá khi hết đường đi, không lưu lịch sử |
 | `config/{key}` | `app_config` | |
+| (mới, be#66) danh mục khu vực | `areas`, `area_aliases`, `hot_places`, `user_recent_places` | Không có đường dẫn Firestore: nội dung danh mục do migration và seed `content` tạo; `serviceArea.areaCode` (và `studio.areaCode`) ↔ `photographers.service_area_code` (`studio_area_code`, `studio_addresses.area_code`); `needsAreaConfirmation` ↔ `needs_area_confirmation` |
 | `blocks/{blockerId}_{blockedId}` | `blocks` | Id ghép `blockerId_blockedId`; `source`, `createdAt` |
 | `users/{uid}/private/blocks` | (dẫn xuất từ `blocks`) | Chỉ mục hai chiều do server duy trì; không có bảng riêng (được tạo bởi query/trigger trên `blocks`) |
 | `reports/{id}` | `reports` | Id báo cáo; client không đọc/ghi; staff quản lý |

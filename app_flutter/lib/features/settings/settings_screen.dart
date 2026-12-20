@@ -94,7 +94,8 @@ class SettingsScreen extends ConsumerWidget {
       ),
       const _PhoneTile(),
       if (isPhotographer) ...[
-        _SkillsTile(uid: profile!.uid),
+        _AreaConfirmationBanner(uid: profile!.uid),
+        _SkillsTile(uid: profile.uid),
         _ProviderTypeTile(uid: profile.uid),
         _LinkTile(
           key: const Key('settings-addons'),
@@ -752,6 +753,40 @@ class _BusinessTile extends StatelessWidget {
       title: l.settingsBusiness,
       subtitle: l.settingsBusinessTodo,
       path: '/verify/business',
+    );
+  }
+}
+
+/// One banner "Chọn lại khu vực hoạt động của bạn" while the server flags the
+/// owner's legacy city text as matching no catalogue area (be#66). Opens the
+/// S08.05 city field; the profile is read again on return, and the flag is
+/// gone once a code is saved.
+class _AreaConfirmationBanner extends ConsumerWidget {
+  const _AreaConfirmationBanner({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(photographerProfileProvider(uid)).value;
+    final needs = profile?.needsAreaConfirmation ?? false;
+    if (!needs) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s4,
+        vertical: AppSpace.s2,
+      ),
+      child: EscrowNotice(
+        key: const Key('settings-area-confirm'),
+        text: context.l10n.settingsAreaConfirm,
+        icon: AppIcons.place,
+        onTap: () async {
+          await context.push('/setup/4?from=settings');
+          if (context.mounted) {
+            ref.invalidate(photographerProfileProvider(uid));
+          }
+        },
+      ),
     );
   }
 }

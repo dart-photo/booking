@@ -634,6 +634,12 @@ abstract class AppLocalizations {
   /// **'Chưa có địa chỉ'**
   String get settingsStudioAddressEmpty;
 
+  /// No description provided for @settingsAreaConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lại khu vực hoạt động của bạn'**
+  String get settingsAreaConfirm;
+
   /// No description provided for @settingsVerify.
   ///
   /// In vi, this message translates to:

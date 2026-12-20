@@ -11,10 +11,22 @@ class PhotographerProfile {
   const PhotographerProfile({
     required this.summary,
     this.intro = const PhotographerIntro(),
+    this.serviceAreaCode,
+    this.studioAreaCode,
+    this.needsAreaConfirmation = false,
   });
 
   final PhotographerSummary summary;
   final PhotographerIntro intro;
+
+  /// Catalogue areas of the service city and the studio address (be#66);
+  /// null until picked from the catalogue.
+  final String? serviceAreaCode;
+  final String? studioAreaCode;
+
+  /// Owner's own read only: a legacy city text matched no catalogue area, so
+  /// S09.02 asks for a pick. The server clears it when a code is saved.
+  final bool needsAreaConfirmation;
 
   String get id => summary.id;
 

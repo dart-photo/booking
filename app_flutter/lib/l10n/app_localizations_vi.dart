@@ -288,6 +288,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsStudioAddressEmpty => 'Chưa có địa chỉ';
 
   @override
+  String get settingsAreaConfirm => 'Chọn lại khu vực hoạt động của bạn';
+
+  @override
   String get settingsVerify => 'Xác minh & nhận đơn';
 
   @override
