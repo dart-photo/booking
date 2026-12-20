@@ -137,6 +137,15 @@ abstract final class AppIcons {
   static const IconData personSearch = Symbols.person_search_rounded;
   static const IconData hourglass = Symbols.hourglass_empty_rounded;
   static const IconData flag = Symbols.flag_rounded;
+
+  /// be#84: a photo blocked for contact details (S10.01-contact).
+  static const IconData hideImage = Symbols.hide_image_rounded;
+
+  /// be#84: uploads suspended (S10.01-suspended, S20.03).
+  static const IconData noPhotography = Symbols.no_photography_rounded;
+
+  /// be#84: S09.02 "Vi phạm của tôi".
+  static const IconData violation = Symbols.gpp_maybe_rounded;
   static const IconData help = Symbols.help_rounded;
   static const IconData car = Symbols.directions_car_rounded;
   static const IconData checkroom = Symbols.checkroom_rounded;

@@ -36,6 +36,7 @@ class _ShareUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     purposes.add(purpose);
     n++;

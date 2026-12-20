@@ -14,6 +14,10 @@ import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/violations/violation.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/data/violations/violations_repository.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/push/notification_permission.dart';
@@ -53,6 +57,7 @@ Future<Widget> _app({
   FakeSkillsRepository? skills,
   FakeDeviceRegistry? devices,
   FakePublicProfileRepository? profiles,
+  FakeViolationsRepository? violations,
   bool flags = false,
 }) async {
   Widget stub(BuildContext _, GoRouterState s) =>
@@ -105,6 +110,9 @@ Future<Widget> _app({
       userRepositoryProvider.overrideWithValue(users),
       userContactRepositoryProvider.overrideWithValue(
         contacts ?? FakeUserContactRepository(),
+      ),
+      violationsRepositoryProvider.overrideWithValue(
+        violations ?? FakeViolationsRepository(),
       ),
       sharedPreferencesProvider.overrideWithValue(prefs),
       imagePickerProvider.overrideWithValue(picker ?? FakeImagePicker()),
@@ -687,6 +695,92 @@ void main() {
       tester.widget<AppAvatar>(find.byType(AppAvatar)).url,
       'https://storage.test/${uploader.uploaded.single}',
     );
+  });
+
+  testWidgets('S09.03 a photo with contact details is refused with the message', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final (auth, users) = await _signedIn();
+    final uploader = FakeMediaUploader()
+      ..rejectNames['a.jpg'] = const UploadRejected.contactInfo();
+    await tester.pumpWidget(
+      await _app(
+        auth: auth,
+        users: users,
+        prefs: prefs,
+        picker: FakeImagePicker([
+          [const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg')],
+        ]),
+        uploader: uploader,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-edit-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('change-avatar')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('upload-rejected-snack')), findsOneWidget);
+    expect(find.textContaining('Ảnh có thông tin liên hệ'), findsOneWidget);
+    expect(find.text('Xem quy định'), findsOneWidget);
+    expect(uploader.uploaded, isEmpty);
+  });
+
+  group('S09.02 Vi phạm của tôi (S20.03)', () {
+    Future<void> open(
+      WidgetTester tester,
+      FakeViolationsRepository violations,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final (auth, users) = await _signedIn();
+      await tester.pumpWidget(
+        await _app(
+          auth: auth,
+          users: users,
+          prefs: prefs,
+          violations: violations,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    ContactViolation violation() => ContactViolation(
+      id: 'v1',
+      createdAt: DateTime.now().toUtc(),
+      source: ViolationSource.image,
+      kind: 'phone',
+      evidence: '09•• ••• 678',
+      level: 3,
+      status: ViolationStatus.active,
+      appealStatus: AppealStatus.none,
+      appealDeadline: DateTime.now().toUtc().add(const Duration(days: 14)),
+    );
+
+    testWidgets('hidden until the user has a violation', (tester) async {
+      await open(tester, FakeViolationsRepository());
+      expect(find.byKey(const Key('settings-violations')), findsNothing);
+    });
+
+    testWidgets('shown with the penalty as subtitle, opens the screen', (
+      tester,
+    ) async {
+      final until = DateTime.now().toUtc().add(const Duration(hours: 2));
+      await open(
+        tester,
+        FakeViolationsRepository(
+          MyViolations(
+            items: [violation()],
+            penalties: ViolationPenalties(uploadSuspendedUntil: until),
+          ),
+        ),
+      );
+      final tile = find.byKey(const Key('settings-violations'));
+      await tester.ensureVisible(tile);
+      expect(find.text('Vi phạm của tôi'), findsOneWidget);
+      expect(find.textContaining('Khoá tải ảnh tới'), findsOneWidget);
+    });
   });
 
   group('S09.02 account rows', () {

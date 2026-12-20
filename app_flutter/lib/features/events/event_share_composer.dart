@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/events/event_detail.dart';
@@ -106,9 +107,11 @@ class ShareController extends Notifier<ShareState> {
           );
     } catch (e) {
       if (ref.mounted) {
+        // be#84: contact details in a photo, or uploads suspended.
+        final rejected = ref.read(uploadRejectionProvider.notifier).report(e);
         state = state.copyWith(
           sharing: false,
-          error: () => eventErrorCodeOf(e),
+          error: () => rejected ? null : eventErrorCodeOf(e),
         );
       }
       return false;

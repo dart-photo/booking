@@ -15026,4 +15026,219 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get normalisationRequiredAction => 'Chuẩn hoá';
+
+  @override
+  String get uploadContactInfoTitle => 'Ảnh có thông tin liên hệ';
+
+  @override
+  String get uploadContactInfoBody =>
+      'Số điện thoại, Zalo, link, mã QR không được đăng. Liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get uploadContactInfoSnack =>
+      'Ảnh có thông tin liên hệ (số điện thoại, Zalo, link, mã QR). Liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get uploadRulesLink => 'Xem quy định';
+
+  @override
+  String uploadSuspendedTitle(String until) {
+    return 'Bạn tạm không tải được ảnh tới $until';
+  }
+
+  @override
+  String get uploadSuspendedReason => 'Do vi phạm quy định thông tin liên hệ.';
+
+  @override
+  String get uploadSuspendedDetails => 'Xem chi tiết';
+
+  @override
+  String uploadUntilToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String get uploadBlockedTile => 'Gỡ ảnh bị chặn';
+
+  @override
+  String get settingsViolations => 'Vi phạm của tôi';
+
+  @override
+  String settingsViolationsUploadLocked(String until) {
+    return 'Khoá tải ảnh tới $until';
+  }
+
+  @override
+  String settingsViolationsOrdersPaused(String until) {
+    return 'Tạm dừng nhận đơn tới $until';
+  }
+
+  @override
+  String get settingsViolationsBody => 'Lý do và khiếu nại';
+
+  @override
+  String get violationsTitle => 'Vi phạm của tôi';
+
+  @override
+  String violationsUploadLocked(String until) {
+    return 'Bạn tạm không tải được ảnh tới $until';
+  }
+
+  @override
+  String get violationsUploadLockedBody =>
+      'Chat và booking vẫn dùng bình thường.';
+
+  @override
+  String violationsOrdersPaused(String date) {
+    return 'Bạn tạm không nhận đơn mới tới $date';
+  }
+
+  @override
+  String get violationsOrdersPausedBody => 'Booking đã nhận vẫn chạy.';
+
+  @override
+  String get violationsRuleIntro =>
+      'Ảnh có số điện thoại, Zalo, link hoặc mã QR bị chặn khi liên hệ chưa mở. Vi phạm tính trong 90 ngày;';
+
+  @override
+  String get violationsNextWarning => 'lần tới sẽ là cảnh cáo chính thức.';
+
+  @override
+  String get violationsNextUploadLock => 'lần tới sẽ khoá tải ảnh 24 giờ.';
+
+  @override
+  String get violationsNextOrdersPause =>
+      'lần tới sẽ tạm dừng nhận đơn 7 ngày.';
+
+  @override
+  String get violationsNextStaffReview =>
+      'lần tới nhân viên sẽ xem xét tài khoản.';
+
+  @override
+  String get violationsNextOrdersPausedLast =>
+      'nhân viên sẽ xem xét tài khoản nếu còn vi phạm.';
+
+  @override
+  String get violationsRulesLink => 'Xem quy định';
+
+  @override
+  String violationsRowImage(String kind) {
+    return 'Ảnh · $kind';
+  }
+
+  @override
+  String violationsRowText(String kind) {
+    return 'Nội dung · $kind';
+  }
+
+  @override
+  String get violationsKindPhone => 'số điện thoại';
+
+  @override
+  String get violationsKindEmail => 'email';
+
+  @override
+  String get violationsKindLink => 'link';
+
+  @override
+  String get violationsKindZalo => 'Zalo';
+
+  @override
+  String get violationsKindSocial => 'mạng xã hội';
+
+  @override
+  String get violationsKindQr => 'mã QR';
+
+  @override
+  String violationsMeta(String date, String evidence) {
+    return '$date · \"$evidence\"';
+  }
+
+  @override
+  String violationsAppealUntil(String date) {
+    return 'khiếu nại tới $date';
+  }
+
+  @override
+  String get violationsAppealExpired => 'hết hạn khiếu nại';
+
+  @override
+  String get violationsVoidedNote => 'đọc nhầm, không tính';
+
+  @override
+  String get violationsLevel1 => 'Nhắc nhở';
+
+  @override
+  String get violationsLevel2 => 'Cảnh cáo';
+
+  @override
+  String get violationsLevel3 => 'Khoá tải ảnh';
+
+  @override
+  String get violationsLevel4 => 'Tạm dừng nhận đơn';
+
+  @override
+  String get violationsLevel5 => 'Nhân viên xem xét';
+
+  @override
+  String get violationsVoided => 'Đã huỷ';
+
+  @override
+  String get violationsAppealPending => 'Đang xem khiếu nại';
+
+  @override
+  String get violationsAppealUpheld => 'Giữ nguyên';
+
+  @override
+  String get violationsAppealAction => 'Ảnh không có thông tin liên hệ?';
+
+  @override
+  String violationsAppealTitle(String date) {
+    return 'Khiếu nại vi phạm $date';
+  }
+
+  @override
+  String get violationsAppealIntro =>
+      'Đội hỗ trợ xem lại ảnh gốc trong 24 giờ. Nếu máy đọc nhầm, vi phạm được huỷ, hình phạt tính lại và bạn gửi lại được đúng ảnh này.';
+
+  @override
+  String get violationsAppealNoteLabel =>
+      'Vì sao ảnh không có thông tin liên hệ? (tuỳ chọn)';
+
+  @override
+  String violationsAppealCount(int n) {
+    return '$n / 300';
+  }
+
+  @override
+  String get violationsAppealOnce => 'Mỗi vi phạm chỉ khiếu nại một lần.';
+
+  @override
+  String get violationsAppealSend => 'Gửi khiếu nại';
+
+  @override
+  String get violationsAppealSent =>
+      'Đã gửi khiếu nại. Bạn sẽ nhận kết quả trong 24 giờ.';
+
+  @override
+  String get violationsAppealAlready => 'Vi phạm này đã được khiếu nại.';
+
+  @override
+  String get violationsAppealLate => 'Đã quá hạn khiếu nại 14 ngày.';
+
+  @override
+  String get violationsAppealFailed => 'Chưa gửi được khiếu nại. Thử lại.';
+
+  @override
+  String get violationsLoadFailed => 'Chưa tải được danh sách vi phạm.';
+
+  @override
+  String get violationsRetry => 'Thử lại';
+
+  @override
+  String get violationsEmptyTitle => 'Bạn chưa có vi phạm nào';
+
+  @override
+  String get violationsEmptyBody =>
+      'Khi có, lý do và cách khiếu nại hiện ở đây.';
 }

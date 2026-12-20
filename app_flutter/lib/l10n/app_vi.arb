@@ -9582,5 +9582,152 @@
   "normalisationErrorConflict": "Đang có khoản chi chưa xong, thử lại sau.",
   "normalisationErrorGeneric": "Chưa gửi được. Thử lại.",
   "normalisationRequired": "Bạn đã dùng hết đơn miễn phí. Chuẩn hoá dữ liệu để tiếp tục.",
-  "normalisationRequiredAction": "Chuẩn hoá"
+  "normalisationRequiredAction": "Chuẩn hoá",
+  "uploadContactInfoTitle": "Ảnh có thông tin liên hệ",
+  "uploadContactInfoBody": "Số điện thoại, Zalo, link, mã QR không được đăng. Liên hệ chỉ mở sau khi thanh toán.",
+  "uploadContactInfoSnack": "Ảnh có thông tin liên hệ (số điện thoại, Zalo, link, mã QR). Liên hệ chỉ mở sau khi thanh toán.",
+  "uploadRulesLink": "Xem quy định",
+  "uploadSuspendedTitle": "Bạn tạm không tải được ảnh tới {until}",
+  "@uploadSuspendedTitle": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadSuspendedReason": "Do vi phạm quy định thông tin liên hệ.",
+  "uploadSuspendedDetails": "Xem chi tiết",
+  "uploadUntilToday": "{time} hôm nay",
+  "@uploadUntilToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadBlockedTile": "Gỡ ảnh bị chặn",
+  "settingsViolations": "Vi phạm của tôi",
+  "settingsViolationsUploadLocked": "Khoá tải ảnh tới {until}",
+  "@settingsViolationsUploadLocked": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsViolationsOrdersPaused": "Tạm dừng nhận đơn tới {until}",
+  "@settingsViolationsOrdersPaused": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsViolationsBody": "Lý do và khiếu nại",
+  "violationsTitle": "Vi phạm của tôi",
+  "violationsUploadLocked": "Bạn tạm không tải được ảnh tới {until}",
+  "@violationsUploadLocked": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsUploadLockedBody": "Chat và booking vẫn dùng bình thường.",
+  "violationsOrdersPaused": "Bạn tạm không nhận đơn mới tới {date}",
+  "@violationsOrdersPaused": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsOrdersPausedBody": "Booking đã nhận vẫn chạy.",
+  "violationsRuleIntro": "Ảnh có số điện thoại, Zalo, link hoặc mã QR bị chặn khi liên hệ chưa mở. Vi phạm tính trong 90 ngày;",
+  "violationsNextWarning": "lần tới sẽ là cảnh cáo chính thức.",
+  "violationsNextUploadLock": "lần tới sẽ khoá tải ảnh 24 giờ.",
+  "violationsNextOrdersPause": "lần tới sẽ tạm dừng nhận đơn 7 ngày.",
+  "violationsNextStaffReview": "lần tới nhân viên sẽ xem xét tài khoản.",
+  "violationsNextOrdersPausedLast": "nhân viên sẽ xem xét tài khoản nếu còn vi phạm.",
+  "violationsRulesLink": "Xem quy định",
+  "violationsRowImage": "Ảnh · {kind}",
+  "@violationsRowImage": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsRowText": "Nội dung · {kind}",
+  "@violationsRowText": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsKindPhone": "số điện thoại",
+  "violationsKindEmail": "email",
+  "violationsKindLink": "link",
+  "violationsKindZalo": "Zalo",
+  "violationsKindSocial": "mạng xã hội",
+  "violationsKindQr": "mã QR",
+  "violationsMeta": "{date} · \"{evidence}\"",
+  "@violationsMeta": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "evidence": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsAppealUntil": "khiếu nại tới {date}",
+  "@violationsAppealUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsAppealExpired": "hết hạn khiếu nại",
+  "violationsVoidedNote": "đọc nhầm, không tính",
+  "violationsLevel1": "Nhắc nhở",
+  "violationsLevel2": "Cảnh cáo",
+  "violationsLevel3": "Khoá tải ảnh",
+  "violationsLevel4": "Tạm dừng nhận đơn",
+  "violationsLevel5": "Nhân viên xem xét",
+  "violationsVoided": "Đã huỷ",
+  "violationsAppealPending": "Đang xem khiếu nại",
+  "violationsAppealUpheld": "Giữ nguyên",
+  "violationsAppealAction": "Ảnh không có thông tin liên hệ?",
+  "violationsAppealTitle": "Khiếu nại vi phạm {date}",
+  "@violationsAppealTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "violationsAppealIntro": "Đội hỗ trợ xem lại ảnh gốc trong 24 giờ. Nếu máy đọc nhầm, vi phạm được huỷ, hình phạt tính lại và bạn gửi lại được đúng ảnh này.",
+  "violationsAppealNoteLabel": "Vì sao ảnh không có thông tin liên hệ? (tuỳ chọn)",
+  "violationsAppealCount": "{n} / 300",
+  "@violationsAppealCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "violationsAppealOnce": "Mỗi vi phạm chỉ khiếu nại một lần.",
+  "violationsAppealSend": "Gửi khiếu nại",
+  "violationsAppealSent": "Đã gửi khiếu nại. Bạn sẽ nhận kết quả trong 24 giờ.",
+  "violationsAppealAlready": "Vi phạm này đã được khiếu nại.",
+  "violationsAppealLate": "Đã quá hạn khiếu nại 14 ngày.",
+  "violationsAppealFailed": "Chưa gửi được khiếu nại. Thử lại.",
+  "violationsLoadFailed": "Chưa tải được danh sách vi phạm.",
+  "violationsRetry": "Thử lại",
+  "violationsEmptyTitle": "Bạn chưa có vi phạm nào",
+  "violationsEmptyBody": "Khi có, lý do và cách khiếu nại hiện ở đây."
 }

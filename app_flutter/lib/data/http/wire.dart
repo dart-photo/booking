@@ -66,6 +66,9 @@ abstract final class ApiPaths {
   static const blocks = '/v1/me/blocks';
   static String block(String userId) =>
       '/v1/me/blocks/${Uri.encodeComponent(userId)}';
+  static const myViolations = '/v1/me/violations';
+  static String appealViolation(String id) =>
+      '/v1/me/violations/${Uri.encodeComponent(id)}/appeal';
   static const reports = '/v1/reports';
   static const providerType = '/v1/me/provider-type';
   static const studioAddress = '/v1/me/studio-address';
@@ -488,6 +491,8 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/me/blocks'),
   ('PUT', '/v1/me/blocks/{userId}'),
   ('DELETE', '/v1/me/blocks/{userId}'),
+  ('GET', '/v1/me/violations'),
+  ('POST', '/v1/me/violations/{id}/appeal'),
   ('POST', '/v1/reports'),
   ('GET', '/v1/photographers/{photographerId}'),
   ('PUT', '/v1/me/photographer/intro'),

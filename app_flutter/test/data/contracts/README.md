@@ -13,6 +13,10 @@ When the backend contract changes, copy both files again and make the app follow
 repository; `test/data/pricing/price_rules_test.dart` runs every section of it against the Dart port
 (`lib/core/lunar.dart`, `lib/data/pricing/price_rules.dart`). Copy it again when it changes.
 
+`../../fixtures/contact_filter_cases.json` is a copy of `packages/domain/test/fixtures/contact_filter_cases.json` in the same
+repository (be#84); `test/core/contact_filter_test.dart` runs every row against `lib/core/contact_filter.dart`. Copy it again
+when it changes.
+
 `config.json` is a copy of `test/fixtures/config-snapshot.json` in the backend repository, the exact
 `GET /v1/config` response on the seeded test database (be#65). `test/flutter_test_config.dart` loads it as
 `AppConfig.current` before every test file, so tests see the server's banks, limits, areas, taxonomy, upload

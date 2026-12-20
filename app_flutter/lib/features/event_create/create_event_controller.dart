@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart'
     show immutable, StringCharacters, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
@@ -654,6 +655,11 @@ class CreateEventController extends Notifier<CreateEventState> {
   }
 
   void _fail(Object error, {required bool saving}) {
+    // be#84: a cover with contact details, or uploads suspended.
+    if (ref.read(uploadRejectionProvider.notifier).report(error)) {
+      state = state.copyWith(failure: CreateEventFailure.none);
+      return;
+    }
     final code = eventErrorCodeOf(error);
     switch (code) {
       case 'day_taken':

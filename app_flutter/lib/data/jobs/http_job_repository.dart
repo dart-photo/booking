@@ -22,6 +22,7 @@ import 'package:photobooking/data/jobs/quote_draft.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 
 /// `JobRepository` over the booking-be API (#57): a job, a list or a quote
 /// lives on the topics of [JobTopics]; an event says "something changed" and
@@ -75,6 +76,8 @@ class HttpJobRepository implements JobRepository {
       };
     } on JobError {
       rethrow;
+    } on UploadRejected {
+      rethrow; // be#84: the screen explains the refusal
     } on TimeoutException {
       throw const JobError('network');
     } on SocketException {
@@ -278,6 +281,8 @@ class HttpJobRepository implements JobRepository {
           .lastWhere((e) => e.isDone);
       media = done.media!;
     } on ApiException {
+      rethrow;
+    } on UploadRejected {
       rethrow;
     } on TimeoutException {
       rethrow;

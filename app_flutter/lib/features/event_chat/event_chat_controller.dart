@@ -23,6 +23,7 @@ class EventChatState {
     this.uploading = false,
     this.errorCode,
     this.errorSeq = 0,
+    this.errorUntil,
   });
 
   /// Messages sent from this device that the stream has not returned yet.
@@ -34,15 +35,20 @@ class EventChatState {
   final ChatErrorCode? errorCode;
   final int errorSeq;
 
+  /// End of the upload suspension behind [errorCode] `uploadSuspended`.
+  final DateTime? errorUntil;
+
   EventChatState copyWith({
     List<ChatMessage>? pending,
     bool? uploading,
     ChatErrorCode? errorCode,
+    DateTime? errorUntil,
   }) => EventChatState(
     pending: pending ?? this.pending,
     uploading: uploading ?? this.uploading,
     errorCode: errorCode ?? this.errorCode,
     errorSeq: errorCode == null ? errorSeq : errorSeq + 1,
+    errorUntil: errorCode == null ? this.errorUntil : errorUntil,
   );
 }
 
@@ -187,7 +193,23 @@ class EventChatController extends Notifier<EventChatState> {
     try {
       await send();
     } catch (e) {
-      _set(id, MessageSendState.failed, error: _codeOf(e));
+      final code = _codeOf(e);
+      if ((code == ChatErrorCode.imageContact ||
+              code == ChatErrorCode.uploadSuspended) &&
+          ref.mounted) {
+        // Refused for good (be#84): the photo bubble goes, the screen says why.
+        _images.remove(id);
+        state = state.copyWith(
+          pending: [
+            for (final m in state.pending)
+              if (m.id != id) m,
+          ],
+          errorCode: code,
+          errorUntil: e is ChatException ? e.until : null,
+        );
+        return;
+      }
+      _set(id, MessageSendState.failed, error: code);
     }
   }
 

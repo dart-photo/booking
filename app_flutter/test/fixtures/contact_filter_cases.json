@@ -1,0 +1,185 @@
+[
+  {
+    "text": "0903 123 456",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "+84 903.123.456",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "84912345678",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "0 9 0 3 1 2 3 4 5 6",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "liên hệ a@b.vn",
+    "expect": "email",
+    "note": "flagged as email"
+  },
+  {
+    "text": "xem www.abc.com",
+    "expect": "link",
+    "note": "flagged as link"
+  },
+  {
+    "text": "fb.com/abc",
+    "expect": "link",
+    "note": "flagged as link"
+  },
+  {
+    "text": "studio.vn",
+    "expect": "link",
+    "note": "flagged as link"
+  },
+  {
+    "text": "zalo.me/0912345678",
+    "expect": "link",
+    "note": "flagged as link"
+  },
+  {
+    "text": "nhắn Zalo nhé",
+    "expect": "zalo",
+    "note": "flagged as zalo"
+  },
+  {
+    "text": "42 bạn, 12A1, 2025",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "giá 3.000.000đ",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "ngân sách 1.000.000.000₫",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "từ 7:00 đến 11:00",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "70-200mm f2.8",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "Kỷ yếu lớp 12A1, 42 bạn",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "Giá 1.500.000₫",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "2/9/2026",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "Gói 3 giờ 40 ảnh",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "Studio Mây",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "0912 345 678",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "không chín một hai ba bốn năm sáu bảy tám",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "khong chin mot hai ba bon nam sau bay tam",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "không chín một hai ba tư năm sáu bảy tám",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "zalo: minhtri",
+    "expect": "zalo",
+    "note": "flagged as zalo"
+  },
+  {
+    "text": "@minhtri.photo",
+    "expect": "social",
+    "note": "flagged as social"
+  },
+  {
+    "text": "+84 912 345 678",
+    "expect": "phone",
+    "note": "flagged as phone"
+  },
+  {
+    "text": "instagram: minhtri.photo",
+    "expect": "social",
+    "note": "flagged as social"
+  },
+  {
+    "text": "minh.tri@gmail.com",
+    "expect": "email",
+    "note": "flagged as email"
+  },
+  {
+    "text": "https://minhtri.com/lien-he",
+    "expect": "link",
+    "note": "flagged as link"
+  },
+  {
+    "text": "Đặt lịch chụp kỷ yếu 15/10, giá 2.500.000₫",
+    "expect": null,
+    "note": "clean"
+  },
+  {
+    "text": "0912 345 678",
+    "lines": [
+      "0912 345",
+      "678"
+    ],
+    "expect": "phone",
+    "note": "number split over two OCR lines"
+  },
+  {
+    "text": "Liên hệ minhtri@gmail.com",
+    "lines": [
+      "Liên hệ",
+      "minhtri@gmail.com"
+    ],
+    "expect": "email",
+    "note": "email on the second OCR line"
+  },
+  {
+    "text": "Studio Mây Gói 3 giờ 40 ảnh 1.500.000₫",
+    "lines": [
+      "Studio Mây",
+      "Gói 3 giờ 40 ảnh",
+      "1.500.000₫"
+    ],
+    "expect": null,
+    "note": "clean multi-line price card"
+  }
+]

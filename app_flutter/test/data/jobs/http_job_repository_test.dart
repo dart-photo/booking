@@ -35,6 +35,7 @@ class _FileIdUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     paths.add(storagePath);
     purposes.add(purpose);

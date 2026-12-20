@@ -14,14 +14,24 @@ enum ChatErrorCode {
   /// A message or title in a contact-locked group carries a phone number or
   /// link (be#137 D5, wire `contact_leak`); nothing was stored.
   contactLeak,
+
+  /// A chat photo the scan refused: it shows contact details while the
+  /// chat's contact is locked (be#84).
+  imageContact,
+
+  /// The account may not upload photos for now (be#84, `ChatException.until`).
+  uploadSuspended,
   network,
   unknown,
 }
 
 class ChatException implements Exception {
-  const ChatException(this.code, [this.message]);
+  const ChatException(this.code, [this.message, this.until]);
   final ChatErrorCode code;
   final String? message;
+
+  /// End of the upload suspension, for [ChatErrorCode.uploadSuspended].
+  final DateTime? until;
 
   @override
   String toString() => 'ChatException($code, $message)';

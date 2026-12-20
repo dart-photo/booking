@@ -61,6 +61,7 @@ String? safeTarget(String raw) {
         ['verify', 'business'] ||
         ['help', 'chat'] ||
         ['me', 'payments'] ||
+        ['settings', 'violations'] ||
         ['organizer', 'spots', 'claim'] ||
         ['organizer', 'gate-staff'] ||
         ['internal', 'viewpoints']:

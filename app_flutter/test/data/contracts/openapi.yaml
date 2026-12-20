@@ -3526,6 +3526,12 @@ paths:
       operationId: createFile
       x-mcp-tool: file_upload_create
       summary: Request a presigned URL to upload a file
+      description: |
+        Purpose `chat` needs `chatId` (the caller must be a current member, else `permission_denied`); `chatId` with any
+        other purpose is `invalid_argument` (`details.field` is `chatId`). While a violation penalty holds uploads the
+        call is `upload_suspended` (403) with `details.until` (ISO 8601 UTC, when the suspension ends).
+        An image in a chat whose contact channels are still locked is scanned for phone numbers, links and QR codes after
+        upload; a hit ends as status `failed` (or `blocked`) with failure `contact_info`.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -3546,7 +3552,11 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
-          $ref: "#/components/responses/Forbidden"
+          description: permission_denied (not a member of `chatId`), upload_suspended (`details.until`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "409":
           $ref: "#/components/responses/Conflict"
   /v1/files/{fileId}:
@@ -8823,7 +8833,8 @@ paths:
       description: |
         Public and cacheable (`cache-control: public, max-age=300`). Only `approved` viewpoints, with the spot's
         zones, floors and paths (with profiles) and the photos whose public copy exists. Not paginated. An unknown
-        or archived spot is 404 `not_found`.
+        or archived spot is 404 `not_found`. Order (be#81): pinned viewpoints first by `pinnedRank` (equal ranks by
+        `id`), then the unpinned ones by `id`. A path's `viewpointId` is null unless that viewpoint is in `viewpoints`.
       responses:
         "200":
           description: The public payload
@@ -9980,7 +9991,7 @@ paths:
   /v1/staff/image-flags:
     get:
       operationId: listImageFlags
-      summary: Pending appeals and unchecked_final image scans (support/admin)
+      summary: Pending appeals, unchecked_final image scans and repeat offenders (support/admin)
       responses:
         "200":
           description: Oldest first queue
@@ -12083,9 +12094,11 @@ paths:
       operationId: listStaffViewpoints
       summary: Viewpoints of every spot (viewpoint.draft)
       description: |
-        The collector's "Của tôi" (`mine=true`) and "Chờ duyệt" (`status=submitted`, `order=oldest`) lists.
-        Same visibility as the per-spot list. `order` defaults to `newest` (last update first); the cursor
-        follows the chosen direction.
+        The collector's "Của tôi" (`mine=true`) and "Chờ duyệt" (`status=submitted`, `sort=oldest`) lists.
+        Same visibility as the per-spot list. `sort` (be#81) defaults to `newest` (last update first); `oldest`
+        is the review queue, oldest `updatedAt` first, ties by `id`. `order` is the be#77 name of the same
+        parameter, read only when `sort` is absent. A cursor is valid only for the sort it came from: reused
+        with the other one it is 400 `invalid_argument` on `after`.
       parameters:
         - name: status
           in: query
@@ -12103,6 +12116,7 @@ paths:
         - name: order
           in: query
           required: false
+          description: be#77 name of `sort`; ignored when `sort` is given.
           schema:
             type: string
             enum:
@@ -12111,6 +12125,7 @@ paths:
         - name: sort
           in: query
           required: false
+          description: "`newest` (default) or `oldest` `updatedAt` first; a cursor is valid only for the sort it came from."
           schema:
             type: string
             enum:
@@ -12323,7 +12338,12 @@ paths:
           $ref: "#/components/schemas/Id"
     post:
       operationId: decideViolation
-      summary: Uphold or void a contact violation (support/admin)
+      summary: Uphold or void a contact violation, or an unchecked_final file (support/admin)
+      description: |
+        `id` is a violation, or the id of an `unchecked_final` file from the image-flags queue. A violation answers 200
+        with it; voiding recomputes the user's penalties and lets the same image be uploaded again. For a file, uphold
+        blocks it, deletes its objects and records a violation (200 with that violation); void marks the file clean
+        and answers 204.
       requestBody:
         required: true
         content:
@@ -12337,6 +12357,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContactViolation"
+        "204":
+          description: An unchecked_final file was voided (marked clean)
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -16656,6 +16678,7 @@ components:
             - too_large
             - unreadable
             - processing_error
+            - contact_info
             - null
     ConfigArea:
       type: object
@@ -17169,6 +17192,11 @@ components:
         size:
           type: integer
           minimum: 1
+        chatId:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Required for purpose `chat` (the caller must be a current member); refused for any other purpose.
     CreateFileResponse:
       type: object
       required:
@@ -18986,6 +19014,7 @@ components:
         - too_large
         - unreadable
         - processing_error
+        - contact_info
         - null
     FileResponse:
       type: object
@@ -19027,6 +19056,7 @@ components:
             - too_large
             - unreadable
             - processing_error
+            - contact_info
             - null
         width:
           type: integer
@@ -19063,6 +19093,7 @@ components:
         - processing
         - ready
         - failed
+        - blocked
     FindAccountForStaffRequest:
       type: object
       additionalProperties: false
@@ -19733,6 +19764,7 @@ components:
         - id
         - kind
         - userId
+        - userName
         - evidence
         - imageUrl
         - createdAt
@@ -19745,8 +19777,15 @@ components:
           enum:
             - appeal
             - unchecked_final
+            - contact_repeat
+          description: |
+            `appeal`: id is the violation. `unchecked_final`: id is the file (decide it with decideViolation).
+            `contact_repeat`: id is the user, who has 5 or more active violations in 90 days.
         userId:
           type: string
+        userName:
+          type: string
+          nullable: true
         evidence:
           type: string
           nullable: true
@@ -22383,10 +22422,12 @@ components:
           description: 1–60 characters after trim.
         viewpointId:
           type: string
-          minLength: 1
-          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]{1,64}$
           nullable: true
-          description: Non-archived viewpoint of this spot that this path leads to (admin only).
+          description: |
+            Non-archived viewpoint of this spot that this path leads to (the layout PUT is admin only); absent or null
+            leaves the path unlinked. A foreign, archived or unknown id is 400 `invalid_argument` with
+            `details.viewpointIds`.
         line:
           type: array
           minItems: 2
@@ -23862,9 +23903,11 @@ components:
         shortName:
           type: string
           nullable: true
+          description: Map pin label; null means use name.
         pinnedRank:
           type: integer
           nullable: true
+          description: 1–99 set by an admin; pinned viewpoints come first on the public list.
         description:
           type: string
           nullable: true
@@ -30130,9 +30173,11 @@ components:
         shortName:
           type: string
           nullable: true
+          description: Map pin label; null means use name.
         pinnedRank:
           type: integer
           nullable: true
+          description: 1–99 set by an admin; pinned viewpoints come first on the public list.
         description:
           type: string
           nullable: true
@@ -32524,6 +32569,7 @@ components:
           type: string
           nullable: true
           maxLength: 60
+          description: 2–24 characters after trim; null or blank clears it (the app then shows name).
         pinnedRank:
           type: integer
           nullable: true

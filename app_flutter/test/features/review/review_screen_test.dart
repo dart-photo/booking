@@ -1065,6 +1065,7 @@ class _HangingUploader implements MediaUploader {
   Stream<UploadEvent> upload(PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) {
     final c = StreamController<UploadEvent>()
       ..add(const UploadEvent.progress(0.3));

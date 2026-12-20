@@ -97,6 +97,7 @@ import 'package:photobooking/features/recruit/recruit_edit_screen.dart';
 import 'package:photobooking/features/recruit/recruit_list_screen.dart';
 import 'package:photobooking/features/recruit/studio_recruit_screen.dart';
 import 'package:photobooking/features/safety/blocked_users_screen.dart';
+import 'package:photobooking/features/safety/my_violations_screen.dart';
 import 'package:photobooking/features/settings/edit_profile_screen.dart';
 import 'package:photobooking/features/settings/settings_screen.dart';
 import 'package:photobooking/features/shell/placeholder_tabs.dart';
@@ -384,6 +385,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'blocked',
             builder: (_, _) => const BlockedUsersScreen(),
+          ),
+          GoRoute(
+            path: 'violations',
+            builder: (_, _) => const MyViolationsScreen(),
           ),
           GoRoute(
             path: 'privacy',

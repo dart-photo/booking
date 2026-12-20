@@ -57,6 +57,7 @@ class _FileIdUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     yield UploadEvent.done(
       UploadedMedia(
@@ -150,6 +151,8 @@ void main() {
         ApiPaths.blockIndex,
         ApiPaths.blocks,
         ApiPaths.block('id1'),
+        ApiPaths.myViolations,
+        ApiPaths.appealViolation('id1'),
         ApiPaths.reports,
         ApiPaths.myIntro,
         ApiPaths.photographerSkills('id1'),

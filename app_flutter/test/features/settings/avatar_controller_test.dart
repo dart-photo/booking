@@ -61,9 +61,10 @@ class _GatedUploader extends FakeMediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     await gate.future;
-    yield* super.upload(image, storagePath: storagePath, purpose: purpose);
+    yield* super.upload(image, storagePath: storagePath, purpose: purpose, chatId: chatId);
   }
 }
 

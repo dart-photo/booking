@@ -14,6 +14,9 @@ import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
+import 'package:photobooking/data/clock/clock.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
 import 'package:photobooking/features/create_post/create_post_screen.dart';
 import 'package:photobooking/features/create_post/post_composer.dart';
 import 'package:photobooking/features/shell/placeholder_tabs.dart';
@@ -138,6 +141,70 @@ Future<void> _pickService(WidgetTester tester) async {
 }
 
 void main() {
+  group('be#84 refused photos', () {
+    testWidgets(
+      'a photo with contact details is blocked: red tile, card, "Đăng" locked until it is removed',
+      (tester) async {
+        final uploader = FakeMediaUploader()
+          ..rejectNames['1.jpg'] = const UploadRejected.contactInfo();
+        final c = await _open(tester, create: _Create(uploader: uploader));
+        await _addPhotos(tester);
+        await _pickService(tester);
+        // Photos upload when the post is published: the server refuses 1.jpg.
+        await _tap(tester, find.byKey(const Key('create-publish')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('create-blocked-icon')), findsOneWidget);
+        expect(find.byKey(const Key('create-upload-rejected')), findsOneWidget);
+        expect(find.text('Ảnh có thông tin liên hệ'), findsOneWidget);
+        expect(find.text('Xem quy định'), findsOneWidget);
+        expect(
+          _state(tester).images.map((i) => i.status),
+          contains(ComposerImageStatus.blocked),
+        );
+        expect(_state(tester).canPublish, isFalse);
+
+        await _tap(tester, find.byKey(const Key('create-remove-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('create-upload-rejected')), findsNothing);
+        expect(_state(tester).canPublish, isTrue);
+        expect(c.uploader, same(uploader));
+      },
+    );
+
+    testWidgets(
+      'while uploads are suspended the card says until when and the plus tile is locked',
+      (tester) async {
+        final c = _Create();
+        await c.init();
+        await tester.pumpWidget(
+          screenApp(
+            home: c.screen(),
+            overrides: [
+              ...c.overrides,
+              // 20:31 Vietnam time, the same day as the pinned clock.
+              uploadSuspendedUntilProvider.overrideWithValue(
+                DateTime.utc(2026, 12, 20, 13, 31),
+              ),
+              clockProvider.overrideWithValue(
+                () => DateTime.utc(2026, 12, 20, 10),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Bạn tạm không tải được ảnh tới 20:31 hôm nay'),
+          findsOneWidget,
+        );
+        expect(find.text('Xem chi tiết'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('create-add')));
+        await tester.pumpAndSettle();
+        expect(c.picker.calls, 0);
+      },
+    );
+  });
+
   testWidgets(
     'an empty form: the plus tile, the fields, the album field, "Đăng" disabled',
     (tester) async {
@@ -777,6 +844,7 @@ class _SlowUploader implements MediaUploader {
     PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) async* {
     yield const UploadEvent.progress(0.4);
     await _gate.future;

@@ -237,6 +237,32 @@ void main() {
       );
     });
 
+    test(
+      'a photo refused for contact details drops the bubble and reports why (be#84)',
+      () async {
+        final controller = withPhoto();
+        fakeChat.failNext = ChatErrorCode.imageContact;
+
+        await controller.pickAndSendImage();
+
+        final state = container.read(chatControllerProvider(chatId));
+        expect(state.pendingMessages, isEmpty);
+        expect(state.errorCode, ChatErrorCode.imageContact);
+        expect(fakeChat.imageSends, isEmpty);
+      },
+    );
+
+    test('a suspended account reports the same way', () async {
+      final controller = withPhoto();
+      fakeChat.failNext = ChatErrorCode.uploadSuspended;
+
+      await controller.pickAndSendImage();
+
+      final state = container.read(chatControllerProvider(chatId));
+      expect(state.pendingMessages, isEmpty);
+      expect(state.errorCode, ChatErrorCode.uploadSuspended);
+    });
+
     test('retry after an upload failure uploads again then posts', () async {
       final controller = withPhoto();
       fakeChat.failNext = ChatErrorCode.network;

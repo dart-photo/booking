@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/content/content_providers.dart';
@@ -373,7 +374,9 @@ class ReviewController extends Notifier<ReviewState> {
           _updateTile(tile.key, (t) => t.copyWith(progress: event.fraction));
         }
       }
-    } catch (_) {
+    } catch (e) {
+      // be#84: say why a photo was refused (contact details, suspension).
+      if (ref.mounted) ref.read(uploadRejectionProvider.notifier).report(e);
       _markFailed(tile.key);
     }
   }

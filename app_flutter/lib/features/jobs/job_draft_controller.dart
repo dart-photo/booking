@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/core/ulid.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/jobs/job.dart';
@@ -185,7 +186,9 @@ class JobDraftController extends Notifier<JobDraftState> {
       try {
         final refObj = await repo.uploadReference(img, draftId: draftId);
         currentRefs.add(refObj);
-      } catch (_) {
+      } catch (e) {
+        // be#84: contact details in a photo, or uploads suspended.
+        if (ref.read(uploadRejectionProvider.notifier).report(e)) return;
         final errs = Map<String, String>.from(state.errors);
         errs['references'] = 'Chưa tải được ảnh. Thử lại.';
         state = state.copyWith(errors: errs);
