@@ -183,7 +183,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | **S20** | **Báo cáo & chặn** | | | | | |
 | S20.01 | Báo cáo (sheet dùng chung cho người dùng, bài, tin nhắn, sự kiện): lý do, mô tả tuỳ chọn, tuỳ chọn chặn luôn | — (sheet) | cả hai | mới | ✅ đã làm (#144) | — |
 | S20.02 | Người đã chặn: danh sách, bỏ chặn | `/settings/blocked` | cả hai | mới | ✅ đã làm (#144) | — |
-| S20.03 | Vi phạm của tôi: vi phạm chia sẻ liên hệ (ảnh), mức phạt đang có hiệu lực, khiếu nại "Ảnh không có thông tin liên hệ" | `/settings/violations` | cả hai | spec 12-01 quét ảnh | ⬜ có mock (`ui-mock.html`, kèm biến thể lỗi tải ảnh S10.01-contact / S10.01-suspended), có plan ([be#84](https://github.com/dart-photo/booking-be/issues/84)) | — |
+| S20.03 | Vi phạm của tôi: vi phạm chia sẻ liên hệ (ảnh), mức phạt đang có hiệu lực, khiếu nại "Ảnh không có thông tin liên hệ" | `/settings/violations` | cả hai | spec 12-01 quét ảnh | ✅ đã làm ([be#84](https://github.com/dart-photo/booking-be/issues/84)) · lệch mock ghi ở `handover/ledger-image-contact-scan.md` | — |
 | **S21** | **Xác minh** | | | | | |
 | S21.01 | Xác minh số điện thoại (OTP) | `/verify/phone` | cả hai | mới | ✅ đã làm (#135) · danh tính/thuế giả lập | — |
 | S21.02 | Bắt đầu nhận đơn: danh sách bước (SĐT, phí xác minh, danh tính, quy định), chờ duyệt, bị từ chối | `/verify/start` | thợ ảnh · studio | spec 10-06 xác minh | ✅ đã làm (#135, phí xác minh #203) · danh tính/thuế giả lập | — |
@@ -220,7 +220,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S23.21 | Khuyến mãi (promo): soạn, xem trước, gửi thử, gửi (1 promo / người / 7 ngày) | `/staff/promos` (web) | admin · sales | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.22 | Cấu hình: Chụp ngay, kiểm soát tiền, lịch sử phiên bản (trường tiền cần admin thứ hai) | `/staff/config` (web) | admin | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
 | S23.23 | Chỉ số studio (bộ đếm vi phạm) | `/staff/studios` (web) | admin · support | Phase 1.5 (`screens/staff-config-content.md`, #168) | ⬜ có mock (`dashboard-mock.html`), chưa có plan (#168) | — |
-| S23.24 | Ảnh bị chặn và khiếu nại: hàng đợi khiếu nại và ảnh chưa quét được, xem ảnh và đoạn đã che, Giữ / Huỷ vi phạm | `/staff/image-flags` (web) | admin · support | spec 12-01 quét ảnh | ⬜ có mock (`dashboard-mock.html`), có plan ([be#84](https://github.com/dart-photo/booking-be/issues/84)) | — |
+| S23.24 | Ảnh bị chặn và khiếu nại: hàng đợi khiếu nại và ảnh chưa quét được, xem ảnh và đoạn đã che, Giữ / Huỷ vi phạm | `/staff/image-flags` (web) | admin · support | spec 12-01 quét ảnh | ✅ đã làm ([be#84](https://github.com/dart-photo/booking-be/issues/84), dashboard) · lệch mock ghi ở `handover/ledger-image-contact-scan.md` | — |
 | S23.30 | Khách cần chuẩn hoá dữ liệu: hàng đợi theo mục còn thiếu, nhân viên nhập giúp tài khoản nhận tiền để chủ tài khoản xác nhận (không hiện số đầy đủ) | `/staff/normalisation` (web) | admin · sales (support xem) | be#67 | ⬜ chưa làm ([booking-be](https://github.com/dart-photo/booking-be), be#67 P12) | — |
 | **S24** | **Portfolio album** | | | | | |
 | S24.01 | Chi tiết album | `/u/:uid/albums/:albumId` | cả hai | C (spec 10-05) | ✅ đã làm (c2) · khớp mock | — |

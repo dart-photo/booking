@@ -3526,6 +3526,12 @@ paths:
       operationId: createFile
       x-mcp-tool: file_upload_create
       summary: Request a presigned URL to upload a file
+      description: |
+        Purpose `chat` needs `chatId` (the caller must be a current member, else `permission_denied`); `chatId` with any
+        other purpose is `invalid_argument` (`details.field` is `chatId`). While a violation penalty holds uploads the
+        call is `upload_suspended` (403) with `details.until` (ISO 8601 UTC, when the suspension ends).
+        An image in a chat whose contact channels are still locked is scanned for phone numbers, links and QR codes after
+        upload; a hit ends as status `failed` (or `blocked`) with failure `contact_info`.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -3546,7 +3552,11 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
-          $ref: "#/components/responses/Forbidden"
+          description: permission_denied (not a member of `chatId`), upload_suspended (`details.until`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "409":
           $ref: "#/components/responses/Conflict"
   /v1/files/{fileId}:
@@ -9981,7 +9991,7 @@ paths:
   /v1/staff/image-flags:
     get:
       operationId: listImageFlags
-      summary: Pending appeals and unchecked_final image scans (support/admin)
+      summary: Pending appeals, unchecked_final image scans and repeat offenders (support/admin)
       responses:
         "200":
           description: Oldest first queue
@@ -12328,7 +12338,12 @@ paths:
           $ref: "#/components/schemas/Id"
     post:
       operationId: decideViolation
-      summary: Uphold or void a contact violation (support/admin)
+      summary: Uphold or void a contact violation, or an unchecked_final file (support/admin)
+      description: |
+        `id` is a violation, or the id of an `unchecked_final` file from the image-flags queue. A violation answers 200
+        with it; voiding recomputes the user's penalties and lets the same image be uploaded again. For a file, uphold
+        blocks it, deletes its objects and records a violation (200 with that violation); void marks the file clean
+        and answers 204.
       requestBody:
         required: true
         content:
@@ -12342,6 +12357,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContactViolation"
+        "204":
+          description: An unchecked_final file was voided (marked clean)
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -16661,6 +16678,7 @@ components:
             - too_large
             - unreadable
             - processing_error
+            - contact_info
             - null
     ConfigArea:
       type: object
@@ -17174,6 +17192,11 @@ components:
         size:
           type: integer
           minimum: 1
+        chatId:
+          type: string
+          minLength: 1
+          maxLength: 160
+          description: Required for purpose `chat` (the caller must be a current member); refused for any other purpose.
     CreateFileResponse:
       type: object
       required:
@@ -18991,6 +19014,7 @@ components:
         - too_large
         - unreadable
         - processing_error
+        - contact_info
         - null
     FileResponse:
       type: object
@@ -19032,6 +19056,7 @@ components:
             - too_large
             - unreadable
             - processing_error
+            - contact_info
             - null
         width:
           type: integer
@@ -19068,6 +19093,7 @@ components:
         - processing
         - ready
         - failed
+        - blocked
     FindAccountForStaffRequest:
       type: object
       additionalProperties: false
@@ -19738,6 +19764,7 @@ components:
         - id
         - kind
         - userId
+        - userName
         - evidence
         - imageUrl
         - createdAt
@@ -19750,8 +19777,15 @@ components:
           enum:
             - appeal
             - unchecked_final
+            - contact_repeat
+          description: |
+            `appeal`: id is the violation. `unchecked_final`: id is the file (decide it with decideViolation).
+            `contact_repeat`: id is the user, who has 5 or more active violations in 90 days.
         userId:
           type: string
+        userName:
+          type: string
+          nullable: true
         evidence:
           type: string
           nullable: true
