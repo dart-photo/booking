@@ -25268,6 +25268,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa tải được danh sách thành viên'**
   String get chatGroupMembersError;
+
+  /// No description provided for @configErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được dữ liệu ứng dụng'**
+  String get configErrorTitle;
+
+  /// No description provided for @configErrorBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần mở đầu tiên cần kết nối mạng để tải danh sách ngân hàng, khu vực và danh mục. Kiểm tra mạng rồi thử lại.'**
+  String get configErrorBody;
+
+  /// No description provided for @configErrorRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại'**
+  String get configErrorRetry;
 }
 
 class _AppLocalizationsDelegate

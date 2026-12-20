@@ -2180,17 +2180,37 @@ paths:
   /v1/config:
     get:
       operationId: getAppConfig
-      summary: Server-decided flags the app reads (no token)
+      summary: Banks, payout-account limits, areas, taxonomy, upload limits and money policy the app loads at start-up (no token)
       description: |
-        `monetization` (be#67): while `enabled` is false nothing in the app asks for money; the first `freeBookingsPerAccount` orders of an account carry no platform fee. A missing or malformed stored value reads the launch values.
+        Public and read-only: it carries nothing private (no phone, no staff threshold, no secret). The core sections (`version`, `banks`, `payoutAccount`, `areas`, `taxonomy`, `money`) only report the domain's values. Modules add top-level sections (`monetization` (be#67), `upload`); a section that fails is left out, so a client treats every non-core section as optional. `taxonomy` and `areas` may be empty lists. The strong `ETag` changes whenever any value changes; send it back in `If-None-Match` to get `304` with no body.
       security: []
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 1024
       responses:
         "200":
-          description: The flags
+          description: The config
+          headers:
+            ETag:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AppConfig"
+        "304":
+          description: The client's copy (its `If-None-Match`) is current; empty body, same `ETag`
+          headers:
+            ETag:
+              schema:
+                type: string
   /v1/contact-links:
     post:
       operationId: getContactLink
@@ -13216,12 +13236,38 @@ components:
           type: boolean
     AppConfig:
       type: object
-      additionalProperties: false
+      additionalProperties: true
       required:
-        - monetization
+        - version
+        - banks
+        - payoutAccount
+        - areas
+        - taxonomy
+        - money
       properties:
+        version:
+          type: integer
+          enum:
+            - 1
+          description: Schema version; a client refuses another one
+        banks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigBank"
+        payoutAccount:
+          $ref: "#/components/schemas/ConfigPayoutAccount"
+        areas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigArea"
+        taxonomy:
+          $ref: "#/components/schemas/ConfigTaxonomy"
+        money:
+          $ref: "#/components/schemas/ConfigMoney"
         monetization:
           $ref: "#/components/schemas/Monetization"
+        upload:
+          $ref: "#/components/schemas/ConfigUpload"
     AppealViolationRequest:
       type: object
       additionalProperties: false
@@ -15629,6 +15675,232 @@ components:
             - unreadable
             - processing_error
             - null
+    ConfigArea:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - parentCode
+        - level
+        - name
+        - lat
+        - lng
+      properties:
+        code:
+          type: string
+        parentCode:
+          type: string
+          nullable: true
+        level:
+          type: string
+          enum:
+            - province
+            - area
+        name:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+    ConfigBank:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - bin
+        - shortName
+        - name
+      properties:
+        code:
+          type: string
+          description: VietQR bank code
+        bin:
+          type: string
+          description: NAPAS bin
+        shortName:
+          type: string
+        name:
+          type: string
+    ConfigMoney:
+      type: object
+      additionalProperties: false
+      required:
+        - upfrontPercent
+        - draftExpiryMinutes
+        - maxBookingDaysAhead
+        - acceptDeadlineHours
+        - paymentExpiryMinutes
+        - maxPaymentAttempts
+        - disputeWindowHours
+        - escrowReleaseDelayHours
+        - defaultRevisions
+        - revisionsMax
+        - paymentMethods
+        - payout
+      properties:
+        upfrontPercent:
+          type: integer
+        draftExpiryMinutes:
+          type: integer
+        maxBookingDaysAhead:
+          type: integer
+        acceptDeadlineHours:
+          type: integer
+        paymentExpiryMinutes:
+          type: integer
+        maxPaymentAttempts:
+          type: integer
+        disputeWindowHours:
+          type: integer
+        escrowReleaseDelayHours:
+          type: integer
+        defaultRevisions:
+          type: integer
+        revisionsMax:
+          type: integer
+        paymentMethods:
+          type: array
+          items:
+            type: string
+        payout:
+          $ref: "#/components/schemas/ConfigPayoutPolicy"
+    ConfigOption:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - labelVi
+      properties:
+        id:
+          type: string
+        labelVi:
+          type: string
+    ConfigPayoutAccount:
+      type: object
+      additionalProperties: false
+      required:
+        - accountNumberMin
+        - accountNumberMax
+        - holderNameMin
+        - holderNameMax
+        - accountChangeDelayHours
+      properties:
+        accountNumberMin:
+          type: integer
+        accountNumberMax:
+          type: integer
+        holderNameMin:
+          type: integer
+        holderNameMax:
+          type: integer
+        accountChangeDelayHours:
+          type: integer
+    ConfigPayoutPolicy:
+      type: object
+      additionalProperties: false
+      required:
+        - feeBp
+        - individualTaxBp
+      properties:
+        feeBp:
+          type: object
+          additionalProperties: false
+          required:
+            - individual
+            - artist
+            - studio
+            - partner
+            - organizer
+          properties:
+            individual:
+              type: integer
+            artist:
+              type: integer
+            studio:
+              type: integer
+            partner:
+              type: integer
+            organizer:
+              type: integer
+        individualTaxBp:
+          type: object
+          additionalProperties: false
+          required:
+            - vat
+            - pit
+          properties:
+            vat:
+              type: integer
+            pit:
+              type: integer
+    ConfigTaxonomy:
+      type: object
+      additionalProperties: false
+      required:
+        - specialties
+        - styles
+        - extras
+        - languages
+        - audiences
+      properties:
+        specialties:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigOption"
+        styles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigOption"
+        extras:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigOption"
+        languages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigOption"
+        audiences:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigOption"
+    ConfigUpload:
+      type: object
+      additionalProperties: false
+      required:
+        - purposes
+      properties:
+        purposes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigUploadPurpose"
+    ConfigUploadPurpose:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - longSide
+        - quality
+        - maxBytes
+        - cacheControl
+        - visibility
+      properties:
+        code:
+          type: string
+        longSide:
+          type: integer
+          nullable: true
+        quality:
+          type: integer
+          nullable: true
+        maxBytes:
+          type: integer
+        cacheControl:
+          type: string
+        visibility:
+          type: string
+          enum:
+            - public
+            - private
     ConfirmCollabPayRequest:
       type: object
       additionalProperties: false

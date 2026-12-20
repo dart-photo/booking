@@ -9533,5 +9533,8 @@
   "@chatGroupSysRenamed": {"placeholders": {"actor": {"type": "String"}, "title": {"type": "String"}}},
   "chatGroupMemberFallback": "Thành viên",
   "chatGroupSysClosed": "Nhóm đã đóng",
-  "chatGroupMembersError": "Chưa tải được danh sách thành viên"
+  "chatGroupMembersError": "Chưa tải được danh sách thành viên",
+  "configErrorTitle": "Chưa tải được dữ liệu ứng dụng",
+  "configErrorBody": "Lần mở đầu tiên cần kết nối mạng để tải danh sách ngân hàng, khu vực và danh mục. Kiểm tra mạng rồi thử lại.",
+  "configErrorRetry": "Thử lại"
 }

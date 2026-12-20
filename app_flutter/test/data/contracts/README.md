@@ -13,6 +13,12 @@ When the backend contract changes, copy both files again and make the app follow
 repository; `test/data/pricing/price_rules_test.dart` runs every section of it against the Dart port
 (`lib/core/lunar.dart`, `lib/data/pricing/price_rules.dart`). Copy it again when it changes.
 
+`config.json` is a copy of `test/fixtures/config-snapshot.json` in the backend repository, the exact
+`GET /v1/config` response on the seeded test database (be#65). `test/flutter_test_config.dart` loads it as
+`AppConfig.current` before every test file, so tests see the server's banks, limits, areas, taxonomy, upload
+limits and money policy without a network; `openapi_drift_test.dart` checks it against the `AppConfig` schema.
+Copy it again when it changes.
+
 `upload-policy.json` is a copy of `test/fixtures/upload-policy.json` in the backend repository;
 `test/data/media/image_purpose_sync_test.dart` verifies `ImagePurpose` stays in sync with it. Copy it again
 when it changes.

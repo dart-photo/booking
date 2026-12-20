@@ -14877,4 +14877,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatGroupMembersError => 'Chưa tải được danh sách thành viên';
+
+  @override
+  String get configErrorTitle => 'Chưa tải được dữ liệu ứng dụng';
+
+  @override
+  String get configErrorBody =>
+      'Lần mở đầu tiên cần kết nối mạng để tải danh sách ngân hàng, khu vực và danh mục. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get configErrorRetry => 'Thử lại';
 }

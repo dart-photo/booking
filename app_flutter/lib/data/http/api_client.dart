@@ -52,7 +52,8 @@ Map<String, String>? errorDetailsOf(String body) {
     if (json is! Map || json['details'] is! Map) return null;
     final out = <String, String>{
       for (final e in (json['details'] as Map).entries)
-        if (e.key is String && e.value is String) e.key as String: e.value as String,
+        if (e.key is String && e.value is String)
+          e.key as String: e.value as String,
     };
     return out.isEmpty ? null : out;
   } on FormatException {
@@ -73,6 +74,19 @@ Map<String, Object?>? errorRawDetailsOf(String body) {
   } on FormatException {
     return null;
   }
+}
+
+/// [path] (starting with `/v1/`) under [baseUrl], which may carry a path
+/// prefix of its own. Shared by [ApiClient.uriFor] and the clients that must
+/// call the API without a token (the config at start-up).
+Uri apiUri(Uri baseUrl, String path, [Map<String, String>? query]) {
+  final prefix = baseUrl.path.endsWith('/')
+      ? baseUrl.path.substring(0, baseUrl.path.length - 1)
+      : baseUrl.path;
+  return baseUrl.replace(
+    path: '$prefix$path',
+    queryParameters: query == null || query.isEmpty ? null : query,
+  );
 }
 
 /// One instance per app: a single `http.Client` keeps connections alive and
@@ -143,15 +157,8 @@ class ApiClient {
 
   void close() => _http.close();
 
-  Uri uriFor(String path, [Map<String, String>? query]) {
-    final prefix = baseUrl.path.endsWith('/')
-        ? baseUrl.path.substring(0, baseUrl.path.length - 1)
-        : baseUrl.path;
-    return baseUrl.replace(
-      path: '$prefix$path',
-      queryParameters: query == null || query.isEmpty ? null : query,
-    );
-  }
+  Uri uriFor(String path, [Map<String, String>? query]) =>
+      apiUri(baseUrl, path, query);
 
   Future<Object?> _send(
     String method,

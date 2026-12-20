@@ -32,6 +32,8 @@ import 'package:photobooking/data/viewpoints/viewpoint_wire.dart'
 
 /// Paths of the booking-be contract. Ids are opaque [A-Za-z0-9_-].
 abstract final class ApiPaths {
+  /// Public app configuration (be#65); read before sign-in.
+  static const config = '/v1/config';
   static const me = '/v1/me';
   static const myStaffRole = '/v1/me/staff-role';
   static String user(String id) => '/v1/users/${Uri.encodeComponent(id)}';
@@ -434,6 +436,7 @@ abstract final class ApiPaths {
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
+  ('GET', '/v1/config'),
   ('PUT', '/v1/me'),
   ('GET', '/v1/me/staff-role'),
   ('GET', '/v1/users/{userId}'),

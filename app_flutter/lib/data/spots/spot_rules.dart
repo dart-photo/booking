@@ -8,7 +8,7 @@ import 'package:photobooking/data/spots/spot.dart';
 
 const int spotBookingGapMinutes = 15;
 
-/// Maps an areaId (e.g. 'hcm-q1', 'hn-ba-dinh', 'dn-hai-chau', 'da-lat') to region.
+/// Maps an areaId (e.g. `hcm-q1`, `hn-ba-dinh`, `dn-hai-chau`, `da-lat`) to region.
 /// Decision 2: null/empty → 'all'. Prefix before first '-' when hcm, hn or dn, else id itself.
 String regionOfArea(String? areaId) {
   if (areaId == null || areaId.isEmpty) return 'all';
