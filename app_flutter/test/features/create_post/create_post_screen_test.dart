@@ -150,6 +150,8 @@ void main() {
         final c = await _open(tester, create: _Create(uploader: uploader));
         await _addPhotos(tester);
         await _pickService(tester);
+        // Photos upload when the post is published: the server refuses 1.jpg.
+        await _tap(tester, find.byKey(const Key('create-publish')));
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('create-blocked-icon')), findsOneWidget);
