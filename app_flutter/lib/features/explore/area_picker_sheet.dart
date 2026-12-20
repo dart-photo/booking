@@ -170,19 +170,17 @@ class _AreaPickerSheetState extends ConsumerState<AreaPickerSheet> {
                             : l.areaPickerBody,
                         style: theme.textTheme.bodySmall,
                       ),
-                      ...[
-                        const SizedBox(height: AppSpace.s3),
-                        TextField(
-                          key: const Key('area-search'),
-                          controller: _searchController,
-                          onChanged: _onQuery,
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            hintText: l.areaPickerSearch,
-                            prefixIcon: const AppIcon(AppIcons.search),
-                          ),
+                      const SizedBox(height: AppSpace.s3),
+                      TextField(
+                        key: const Key('area-search'),
+                        controller: _searchController,
+                        onChanged: _onQuery,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText: l.areaPickerSearch,
+                          prefixIcon: const AppIcon(AppIcons.search),
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),

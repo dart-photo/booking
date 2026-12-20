@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/location/area.dart';
 
 void main() {
-  test('built-in areas: unique ids, 12 entries, valid centres', () {
+  test('config areas: unique ids, more than 8 entries, valid centres', () {
     expect(
       configAreas.length,
       greaterThan(8),
@@ -21,7 +21,7 @@ void main() {
     expect(configAreas.map((a) => a.name), contains('Quận 1, TP.HCM'));
   });
 
-  test('the repository returns the built-in list', () async {
+  test('the built-in repository returns the config areas', () async {
     expect(await const BuiltInAreaRepository().list(), configAreas);
   });
 

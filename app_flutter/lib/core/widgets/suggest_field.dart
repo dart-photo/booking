@@ -128,7 +128,11 @@ class _SuggestFieldState<T extends Object> extends State<SuggestField<T>> {
     if (old.scope != widget.scope) {
       _items = const [];
       _loaded = false;
-      if (_focus.hasFocus || _controller.text.isNotEmpty) _schedule(0);
+      final q = _controller.text.trim();
+      if (q.length >= widget.minChars &&
+          (_focus.hasFocus || q.isNotEmpty)) {
+        _schedule(0);
+      }
     }
   }
 

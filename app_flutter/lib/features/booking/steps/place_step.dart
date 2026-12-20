@@ -26,6 +26,9 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
   /// before the first keystroke (be#66).
   String? _areaCode;
 
+  /// Bumped when a chip fills the field, so the field restarts on the new text.
+  int _fieldEpoch = 0;
+
   @override
   void initState() {
     super.initState();
@@ -65,6 +68,14 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
     _pickupController.selection = TextSelection.collapsed(offset: text.length);
     setState(() => _pickupEdited = true);
     ref.read(bookingFlowControllerProvider(widget.args).notifier).setPickup(text);
+  }
+
+  void _chooseSuggestion(String text) {
+    setState(() {
+      _edited = true;
+      _fieldEpoch++;
+    });
+    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(text);
   }
 
   void _onChanged(String value) {
@@ -168,17 +179,35 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                     // Any address is a valid place (a home, a cafe), so typed
                     // text stays valid; picks from the list are a shortcut.
                     PlaceSuggestField(
+                      key: ValueKey('book-place-$_fieldEpoch'),
                       fieldKey: const Key('book-place-field'),
                       repository: ref.watch(placeRepositoryProvider),
                       areaCode: _areaCode,
                       label: l10n.bookPlaceHint,
                       initialText: state.placeName,
                       maxLength: kPlaceMaxLength,
-                      autofocus: true,
+                      autofocus: _fieldEpoch == 0,
                       allowFreeText: true,
                       onText: _onChanged,
                       onChanged: (_) {},
                     ),
+                  if (suggestions.isNotEmpty && !locked) ...[
+                    const SizedBox(height: AppSpace.s3),
+                    Wrap(
+                      spacing: AppSpace.s2,
+                      runSpacing: AppSpace.s2,
+                      children: [
+                        for (final s in suggestions)
+                          AppChip(
+                            key: Key('book-place-chip-$s'),
+                            label: s,
+                            selected: state.placeName == s,
+                            kind: AppChipKind.context,
+                            onChanged: (_) => _chooseSuggestion(s),
+                          ),
+                      ],
+                    ),
+                  ],
                   if (hasError)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpace.s1),

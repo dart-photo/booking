@@ -97,6 +97,23 @@ void main() {
     expect(tester.widget<AppButton>(continueBtn).onPressed, isNotNull);
   });
 
+  testWidgets('the S02.06 area is offered as a chip', (tester) async {
+    await navigateToPlaceStep(
+      tester,
+      path: '/u/p1/book?serviceId=s1&area=Th%E1%BA%A3o%20C%E1%BA%A7m%20Vi%C3%AAn',
+    );
+
+    expect(find.widgetWithText(AppChip, 'Thảo Cầm Viên'), findsOneWidget);
+    expect(find.widgetWithText(AppChip, 'Quận 3'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(AppChip, 'Thảo Cầm Viên'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'Thảo Cầm Viên'), findsOneWidget);
+    final continueBtn = find.widgetWithText(AppButton, 'Tiếp tục · 1.500.000₫');
+    expect(tester.widget<AppButton>(continueBtn).onPressed, isNotNull);
+  });
+
   testWidgets('typed text that matches no place is still a valid place', (
     tester,
   ) async {
