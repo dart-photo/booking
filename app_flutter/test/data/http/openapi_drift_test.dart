@@ -7,6 +7,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/config/app_config.dart';
 import 'package:photobooking/data/delivery/delivery.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
 import 'package:photobooking/data/events/event_chat.dart';
@@ -117,6 +118,7 @@ void main() {
         template.replaceAll(RegExp(r'\{\w+\}'), 'id1');
     expect(
       {
+        ApiPaths.config,
         ApiPaths.me,
         ApiPaths.user('id1'),
         ApiPaths.userRole('id1'),
@@ -1395,6 +1397,44 @@ void main() {
           (m, p),
     }, cluster.keys.toSet());
   });
+
+  test('GET /v1/config exists in the snapshot and ApiPaths builds it (be#65)', () {
+    expect(ApiPaths.config, '/v1/config');
+    expect(apiOperations, contains(('GET', '/v1/config')));
+    final op = (paths['/v1/config'] as YamlMap)['get'] as YamlMap;
+    expect(op['operationId'], 'getAppConfig');
+    // Public: read before sign-in, so no token is required.
+    expect(op['security'], isEmpty);
+    expect((op['responses'] as YamlMap).keys, containsAll(['200', '304']));
+  });
+
+  test(
+    'config.json parses with AppConfig.fromJson and carries every required '
+    'top-level property of the AppConfig schema (be#65)',
+    () {
+      final json =
+          jsonDecode(File('test/data/contracts/config.json').readAsStringSync())
+              as Map<String, Object?>;
+      final ok = ((paths['/v1/config'] as YamlMap)['get'] as YamlMap)['responses']
+          as YamlMap;
+      final content = (ok['200'] as YamlMap)['content'] as YamlMap;
+      final schema = resolve((content['application/json'] as YamlMap)['schema']);
+      final required = (schema['required'] as YamlList).cast<String>();
+      expect(required, containsAll(['version', 'banks', 'money']));
+      expect(json.keys, containsAll(required));
+      // Every section the app models is declared by the schema.
+      final props = (schema['properties'] as YamlMap).keys.cast<String>();
+      expect(
+        props,
+        containsAll(
+          ['version', 'banks', 'payoutAccount', 'areas', 'taxonomy', 'money'],
+        ),
+      );
+      final config = AppConfig.fromJson(json);
+      expect(config.version, AppConfig.schemaVersion);
+      expect(config.banks, isNotEmpty);
+    },
+  );
 
   test('snapshot has the check-in operations the adapter uses (be#64)', () async {
     const cluster = <(String, String), String>{

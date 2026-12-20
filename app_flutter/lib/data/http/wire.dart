@@ -436,6 +436,7 @@ abstract final class ApiPaths {
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
+  ('GET', '/v1/config'),
   ('PUT', '/v1/me'),
   ('GET', '/v1/me/staff-role'),
   ('GET', '/v1/users/{userId}'),

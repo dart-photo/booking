@@ -88,6 +88,10 @@ Thực thể phẳng, quan hệ qua khoá ngoại. Mảng của Firestore (`spec
 
 Xoá mềm (`deleted_at`) cho nội dung người dùng (bài đăng, đánh giá, tin nhắn); xoá cứng/ẩn danh cho dữ liệu cá nhân theo yêu cầu (quy trình `erase_user`). Số điện thoại trong `booking_contacts` bị xoá sau 30 ngày kể từ `completed` (spec chính mục 3b). `audit_log` không xoá.
 
+### 2.11 Hằng số dùng chung với backend (`GET /v1/config`, be#65)
+
+App không giữ bản sao hằng số của miền. Danh sách ngân hàng, giới hạn tài khoản nhận tiền, khu vực, danh mục (taxonomy), giới hạn tải ảnh và chính sách tiền đến từ `GET /v1/config` (công khai, không cần token, có `ETag`), với các mục `version`, `banks`, `payoutAccount`, `areas`, `taxonomy`, `upload`, `money`; các cụm sau thêm mục riêng bằng `registerConfigSection` (ví dụ `monetization`, be#67). App tải cấu hình trước `runApp` (bản lưu trước, làm mới ở nền cho lần mở sau; không có bản lưu và không có mạng thì hiện màn hình thử lại) và đọc đồng bộ qua `AppConfig.current`. Bản chụp hợp đồng: `app_flutter/test/data/contracts/config.json`.
+
 ## 3. Cổng và bộ chuyển đổi
 
 Mỗi cổng là một interface ở lớp miền/ứng dụng; hiện thực Firebase nằm trong `lib/data/firebase/` (ứng dụng) và `functions/` (máy chủ). Thay thế cho hệ thống riêng chỉ cần viết cài đặt mới.
