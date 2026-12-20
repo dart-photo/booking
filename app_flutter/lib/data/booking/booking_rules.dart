@@ -1,13 +1,17 @@
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+import 'package:photobooking/data/config/app_config.dart';
 
-/// Client-side mirror of booking domain policies and math (matches booking_policy.ts).
+/// Client-side booking math (matches booking_policy.ts); the policy numbers
+/// come from the API config (`GET /v1/config` `money`, be#65).
 class BookingRules {
   const BookingRules._();
 
-  static const int upfrontPercent = 100;
-  static const int draftExpiryMinutes = 30;
-  static const int maxBookingDaysAhead = 365;
+  static int get upfrontPercent => AppConfig.current.money.upfrontPercent;
+  static int get draftExpiryMinutes =>
+      AppConfig.current.money.draftExpiryMinutes;
+  static int get maxBookingDaysAhead =>
+      AppConfig.current.money.maxBookingDaysAhead;
 
   /// Up-front payment for a service price (integer VND): the whole price, so
   /// `remaining` is always 0. The name and fields stay for now (Decision 1 of #129).

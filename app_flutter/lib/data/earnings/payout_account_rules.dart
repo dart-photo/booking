@@ -1,27 +1,34 @@
-/// Input rules for the payout account form (S06.06). Mirrors booking-be
-/// `packages/domain/src/payout_account.ts`; `payout_account.json` keeps both
-/// equal.
+/// Input rules for the payout account form (S06.06). The limits come from the
+/// API config (`GET /v1/config` `payoutAccount`, be#65); the holder-name fold
+/// is the domain's algorithm (`payout_account.json` keeps both equal).
 library;
+
+import 'package:photobooking/data/config/app_config.dart';
 
 part 'holder_name_fold.g.dart';
 
-const int accountNumberMin = 6;
-const int accountNumberMax = 20;
-const int holderNameMin = 2;
-const int holderNameMax = 50;
+int get accountNumberMin => AppConfig.current.payoutAccount.accountNumberMin;
+int get accountNumberMax => AppConfig.current.payoutAccount.accountNumberMax;
+int get holderNameMin => AppConfig.current.payoutAccount.holderNameMin;
+int get holderNameMax => AppConfig.current.payoutAccount.holderNameMax;
 
 final _numberChars = RegExp(r'[ .-]');
-final _digits = RegExp(r'^[0-9]{6,20}$');
+final _digits = ConfigDerived<RegExp>((c) {
+  final l = c.payoutAccount;
+  return RegExp('^[0-9]{${l.accountNumberMin},${l.accountNumberMax}}\$');
+});
 
-/// Digits only after dropping spaces, dots and dashes; 6-20 of them, else null.
+/// Digits only after dropping spaces, dots and dashes; between
+/// [accountNumberMin] and [accountNumberMax] of them (6-20 today), else null.
 String? normalizeAccountNumber(String raw) {
   final digits = raw.replaceAll(_numberChars, '');
-  return _digits.hasMatch(digits) ? digits : null;
+  return _digits.value.hasMatch(digits) ? digits : null;
 }
 
-/// Upper-case ASCII without diacritics, `Đ` to `D`, single spaces, 2-50 letters
-/// or spaces; else null. Same result as the domain for every input: the
-/// non-ASCII folding comes from the generated table in `holder_name_fold.g.dart`.
+/// Upper-case ASCII without diacritics, `Đ` to `D`, single spaces,
+/// [holderNameMin]-[holderNameMax] (2-50 today) letters or spaces; else null.
+/// Same result as the domain for every input: the non-ASCII folding comes from
+/// the generated table in `holder_name_fold.g.dart`.
 String? normalizeHolderName(String raw) {
   final b = StringBuffer();
   var lastSpace = true; // drops leading spaces

@@ -1,69 +1,45 @@
+import 'package:photobooking/data/config/app_config.dart';
+
 /// One entry of a stable-code catalogue (`taxonomy/skills/items/{id}`).
 class TaxonomyOption {
   const TaxonomyOption(this.id, this.labelVi);
   final String id;
   final String labelVi;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TaxonomyOption && other.id == id && other.labelVi == labelVi;
+
+  @override
+  int get hashCode => Object.hash(id, labelVi);
 }
 
-/// Built-in copy of the specialty catalogue (data-model/domain-model.md §4).
-/// The `taxonomy` repository of plan 2c supersedes it; ids never change.
-const List<TaxonomyOption> kSpecialties = [
-  TaxonomyOption('portrait', 'Chân dung'),
-  TaxonomyOption('wedding', 'Cưới'),
-  TaxonomyOption('couple', 'Cặp đôi'),
-  TaxonomyOption('family', 'Gia đình'),
-  TaxonomyOption('graduation', 'Kỷ yếu'),
-  TaxonomyOption('event', 'Sự kiện'),
-  TaxonomyOption('product', 'Sản phẩm'),
-  TaxonomyOption('travel', 'Du lịch'),
-  TaxonomyOption('fashion', 'Thời trang'),
-  TaxonomyOption('food', 'Ẩm thực'),
-  TaxonomyOption('real_estate', 'Bất động sản'),
-  TaxonomyOption('newborn', 'Em bé'),
-  TaxonomyOption('street', 'Đường phố'),
-  TaxonomyOption('commercial', 'Thương mại'),
-];
+List<TaxonomyOption> _options(AppConfig c, String group) => List.unmodifiable(
+  c.taxonomyGroup(group).map((o) => TaxonomyOption(o.id, o.labelVi)),
+);
 
-const List<TaxonomyOption> kStyles = [
-  TaxonomyOption('natural_light', 'Ánh sáng tự nhiên'),
-  TaxonomyOption('film', 'Film'),
-  TaxonomyOption('minimal', 'Tối giản'),
-  TaxonomyOption('editorial', 'Editorial'),
-  TaxonomyOption('documentary', 'Tư liệu'),
-];
+final _specialties = ConfigDerived((c) => _options(c, 'specialties'));
+final _styles = ConfigDerived((c) => _options(c, 'styles'));
+final _extras = ConfigDerived((c) => _options(c, 'extras'));
+final _languages = ConfigDerived((c) => _options(c, 'languages'));
+final _audiences = ConfigDerived((c) => _options(c, 'audiences'));
 
-/// Extra skills (spec 3e.2 `extras`). Mirrored in booking-be firestore.rules
-/// (`skillExtraIds`); a test keeps the two lists equal.
-const List<TaxonomyOption> kExtras = [
-  TaxonomyOption('retouch', 'Hậu kỳ'),
-  TaxonomyOption('posing', 'Chỉ đạo tạo dáng'),
-  TaxonomyOption('video', 'Quay video'),
-  TaxonomyOption('drone', 'Flycam'),
-  TaxonomyOption('studio', 'Studio'),
-  TaxonomyOption('kids', 'Chụp trẻ em'),
-  TaxonomyOption('pets', 'Thú cưng'),
-  TaxonomyOption('low_light', 'Thiếu sáng'),
-  TaxonomyOption('outdoor', 'Ngoài trời'),
-];
+/// The specialty catalogue (data-model/domain-model.md §4) from the API config
+/// (`GET /v1/config` `taxonomy`, be#65, rows of `taxonomy_items`); ids never
+/// change. Every list may be empty.
+List<TaxonomyOption> get kSpecialties => _specialties.value;
+
+List<TaxonomyOption> get kStyles => _styles.value;
+
+/// Extra skills (spec 3e.2 `extras`).
+List<TaxonomyOption> get kExtras => _extras.value;
 
 /// Languages a photographer works in, labelled in their own language.
-const List<TaxonomyOption> kLanguages = [
-  TaxonomyOption('vi', 'Tiếng Việt'),
-  TaxonomyOption('en', 'English'),
-  TaxonomyOption('zh', '中文'),
-  TaxonomyOption('ko', '한국어'),
-  TaxonomyOption('ja', '日本語'),
-];
+List<TaxonomyOption> get kLanguages => _languages.value;
 
 /// Suitable clients (spec 3e.2 `audiences`): matching signals, not
 /// techniques. `couple` is also a specialty code; look items up by group.
-const List<TaxonomyOption> kAudiences = [
-  TaxonomyOption('couple', 'Cặp đôi'),
-  TaxonomyOption('family_kids', 'Gia đình có bé nhỏ'),
-  TaxonomyOption('business', 'Doanh nghiệp'),
-  TaxonomyOption('foreigner', 'Khách nước ngoài'),
-  TaxonomyOption('shy_subjects', 'Người ngại ống kính'),
-];
+List<TaxonomyOption> get kAudiences => _audiences.value;
 
 String _label(List<TaxonomyOption> list, String id) {
   for (final o in list) {

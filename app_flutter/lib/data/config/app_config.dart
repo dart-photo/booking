@@ -514,3 +514,23 @@ Map<String, int> _intMap(Map<String, Object?> m, String key) {
   final inner = _map(m[key], key);
   return Map.unmodifiable({for (final k in inner.keys) k: _int(inner, k)});
 }
+
+/// A value computed from [AppConfig.current], rebuilt only when another
+/// config is [AppConfig.use]d, so the getters that replaced the old constants
+/// return the same instances for the whole session.
+class ConfigDerived<T> {
+  ConfigDerived(this._build);
+
+  final T Function(AppConfig config) _build;
+  AppConfig? _from;
+  T? _value;
+
+  T get value {
+    final c = AppConfig.current;
+    if (!identical(c, _from)) {
+      _value = _build(c);
+      _from = c;
+    }
+    return _value as T;
+  }
+}
