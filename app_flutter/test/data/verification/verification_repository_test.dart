@@ -122,9 +122,7 @@ final List<_Case> _cases = [
 ];
 
 void main() {
-
-  group('FirestoreVerificationRepository', () {
-  });
+  group('FirestoreVerificationRepository', () {});
 
   group('FakeVerificationRepository', () {
     test('callables send the documented payloads', () async {
@@ -450,6 +448,8 @@ void main() {
           userContactRepositoryProvider.overrideWithValue(contacts),
           photographerIntroRepositoryProvider.overrideWithValue(intros),
           clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 15, 3)),
+          // The fee path is covered here; the launch default is off (be#67).
+          verificationFeeRequiredProvider.overrideWithValue(true),
         ],
       );
       addTearDown(container.dispose);
@@ -480,7 +480,6 @@ void main() {
         VerifyStep.rules,
       ]);
       expect(s.phoneDone, isFalse);
-      // #203 turns the fee on together with the server's feeRequired.
       expect(container.read(verificationFeeRequiredProvider), isTrue);
       expect(container.read(identityModeRealProvider), isFalse);
     });
@@ -497,6 +496,7 @@ void main() {
             ),
             verificationRepositoryProvider.overrideWithValue(verifications),
             currentContactProvider.overrideWith((ref) => contact.stream),
+            verificationFeeRequiredProvider.overrideWithValue(true),
             photographerIntroRepositoryProvider.overrideWithValue(intros),
             clockProvider.overrideWithValue(
               () => DateTime.utc(2026, 10, 15, 3),

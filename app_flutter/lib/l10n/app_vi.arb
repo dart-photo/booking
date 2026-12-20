@@ -228,6 +228,11 @@
   "roleSaveError": "Không lưu được lựa chọn. Kiểm tra mạng rồi thử lại.",
   "verifiedLabel": "Đã xác minh",
   "freeTag": "Không thu phí",
+  "freeOrdersLeft": "Còn {count} đơn miễn phí",
+  "@freeOrdersLeft": {
+    "description": "S04.03 (be#67) badge near the money summary: orders left without platform fee.",
+    "placeholders": {"count": {"type": "int"}}
+  },
   "freeBannerBody": "Đăng ký để giữ chỗ, không cần thanh toán",
   "capacityUsed": "{used} / {total} đã đăng ký",
   "@capacityUsed": {

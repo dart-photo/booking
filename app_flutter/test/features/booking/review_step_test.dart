@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/money/money_providers.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/content/service_summary.dart';
@@ -18,6 +19,7 @@ import 'package:photobooking/features/booking/steps/review_step.dart';
 
 import '../../support/booking_world.dart';
 import '../../support/calendar_finders.dart';
+import '../../support/fake_normalisation_repository.dart';
 import '../../support/spot_booking_fixtures.dart';
 
 void main() {
@@ -224,6 +226,22 @@ void main() {
       );
     },
   );
+
+  testWidgets('shows the free orders badge from the normalisation status', (
+    tester,
+  ) async {
+    await navigateToReviewStep(
+      tester,
+      extraOverrides: [
+        normalisationRepositoryProvider.overrideWithValue(
+          FakeNormalisationRepository(
+            status: FakeNormalisationRepository.freeOrders(2),
+          ),
+        ),
+      ],
+    );
+    expect(find.text('Còn 2 đơn miễn phí'), findsOneWidget);
+  });
 
   testWidgets('no "cọc" or "Còn lại" text anywhere', (tester) async {
     await navigateToReviewStep(tester);

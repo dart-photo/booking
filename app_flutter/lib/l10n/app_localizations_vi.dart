@@ -496,6 +496,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get freeTag => 'Không thu phí';
 
   @override
+  String freeOrdersLeft(int count) {
+    return 'Còn $count đơn miễn phí';
+  }
+
+  @override
   String get freeBannerBody => 'Đăng ký để giữ chỗ, không cần thanh toán';
 
   @override

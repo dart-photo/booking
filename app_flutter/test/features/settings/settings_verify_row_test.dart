@@ -128,6 +128,7 @@ Future<GoRouter> _open(
         ),
         photographerIntroRepositoryProvider.overrideWithValue(intros),
         verificationRepositoryProvider.overrideWithValue(verifications),
+        verificationFeeRequiredProvider.overrideWithValue(true),
       ],
       child: MaterialApp.router(
         routerConfig: router,

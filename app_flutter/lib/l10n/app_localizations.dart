@@ -1012,6 +1012,12 @@ abstract class AppLocalizations {
   /// **'Không thu phí'**
   String get freeTag;
 
+  /// S04.03 (be#67) badge near the money summary: orders left without platform fee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} đơn miễn phí'**
+  String freeOrdersLeft(int count);
+
   /// No description provided for @freeBannerBody.
   ///
   /// In vi, this message translates to:

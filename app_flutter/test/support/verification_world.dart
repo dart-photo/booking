@@ -66,7 +66,7 @@ class VerificationWorld {
   /// Mirrors `identityModeRealProvider`: false shows the fake VNeID sheet.
   final bool identityReal;
 
-  /// Mirrors `verificationFeeRequiredProvider` (true in the app since #203;
+  /// Mirrors `verificationFeeRequiredProvider` (off at launch, be#67;
   /// false here keeps the three-step tests of #135) and the fake server's
   /// `feeRequired`.
   final bool feeRequired;

@@ -187,6 +187,7 @@ void main() {
         ApiPaths.awards,
         ApiPaths.award('id1'),
         ApiPaths.myAwards,
+        ApiPaths.myNormalisation,
         ApiPaths.photographerAwards('id1'),
         ApiPaths.badges,
         ApiPaths.userBadges('id1'),

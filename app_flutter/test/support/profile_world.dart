@@ -159,6 +159,7 @@ class ProfileWorld {
     awardRepositoryProvider.overrideWithValue(awards),
     badgeRepositoryProvider.overrideWithValue(badges),
     verificationRepositoryProvider.overrideWithValue(verifications),
+    verificationFeeRequiredProvider.overrideWithValue(true),
     photographerIntroRepositoryProvider.overrideWithValue(intros),
     recruitRepositoryProvider.overrideWithValue(recruits),
     priceRuleRepositoryProvider.overrideWithValue(priceRules),
