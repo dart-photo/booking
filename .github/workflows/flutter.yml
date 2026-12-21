@@ -137,6 +137,46 @@ jobs:
           rm -f "$ANDROID_UPLOAD_STORE_FILE"
       - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
 
+  # ── 1c. iOS builds for the Simulator (#420) ──────────────────────
+  # No signing and no secrets: Secrets.xcconfig comes from the committed example, the Firebase
+  # options are a stub. Plugins come through Swift Package Manager (Flutter's default; every
+  # plugin ships a Package.swift), so there is no CocoaPods step.
+  ios-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      # Resolved Swift packages (firebase-ios-sdk and friends) are the slow part of a cold build.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('app_flutter/pubspec.lock') }}
+          restore-keys: spm-${{ runner.os }}-
+      - run: flutter pub get
+      - name: Stub Firebase options and iOS secrets (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => ios;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+            static const FirebaseOptions ios = FirebaseOptions(apiKey: 'ci', appId: '1:1:ios:1', messagingSenderId: '1', projectId: 'demo-nag', iosBundleId: 'com.thanhbk.photobooking');
+          }
+          DART
+          cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
+      - run: xcodebuild -version
+      - name: Build for the iOS Simulator (no signing)
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=BASE_URL=http://127.0.0.1:8787
+
   # ── 2. Unit / widget tests — 8 shards in parallel ────────────────
   # Each shard detects the affected tests itself (import graph + git diff,
   # ~1 s: app_flutter/tool/affected_test.dart, docs/testing/affected-tests.md);
