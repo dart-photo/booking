@@ -162,4 +162,27 @@ void main() {
       contains('FlutterGeneratedPluginSwiftPackage'),
     );
   });
+
+  test('the privacy manifest ships in the app bundle, with no tracking', () {
+    final manifest = File('ios/Runner/PrivacyInfo.xcprivacy')
+        .readAsStringSync();
+    expect(
+      manifest,
+      matches(RegExp(r'<key>NSPrivacyTracking</key>\s*<false/>')),
+    );
+    expect(manifest, contains('NSPrivacyAccessedAPICategoryUserDefaults'));
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains('PrivacyInfo.xcprivacy in Resources'),
+    );
+  });
+
+  test('the launch screen sits on the dark aurora canvas', () {
+    final storyboard = File('ios/Runner/Base.lproj/LaunchScreen.storyboard')
+        .readAsStringSync();
+    // tokens.json dark background (forest.900) = #031A0D.
+    expect(storyboard, contains('red="0.011764705882352941"'));
+    expect(storyboard, contains('green="0.10196078431372549"'));
+    expect(storyboard, contains('blue="0.050980392156862744"'));
+  });
 }
