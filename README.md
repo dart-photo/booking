@@ -5,11 +5,10 @@
 - **App chính hiện tại (`app_flutter/`, nhánh `develop`)**: Flutter (package `photobooking`, `com.thanhbk.photobooking`), Riverpod + `go_router` + `freezed`.
 - **Backend Phase 2 (`../booking-be`)**: self-hosted API trên Fastify 5 + PostgreSQL 16 + PostGIS + MinIO / Cloudflare R2 + dashboard web Next.js (`https://github.com/dart-photo/booking-be`).
 - **Firebase**: chỉ dùng cho **Auth** (đăng nhập, ID token), **FCM** (thông báo đẩy) và **App Check** (`be#27`) — Firestore, Cloud Functions và Firebase Storage đã được gỡ bỏ (`be#60`).
-- **App Android Java cũ (`app/`, 2017)**: chỉ giữ làm tài liệu tham chiếu (xem `app/AGENTS.md`).
 
 | Thành phần | Thông số hiện tại |
 |---|---|
-| `applicationId` | `com.thanhbk.photobooking` (Flutter) · `com.thanhbk.timnhay` (app Java cũ) |
+| `applicationId` | `com.thanhbk.photobooking` |
 | Kiến trúc app | Flutter 3.50.1 (`scripts/install-flutter.sh`), Riverpod, `go_router`, `freezed` |
 | Android build | Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, JDK 21 |
 | Backend API | `booking-be` (Fastify 5, PostgreSQL 16 + PostGIS, pg-boss, SSE `/v1/events`) |
