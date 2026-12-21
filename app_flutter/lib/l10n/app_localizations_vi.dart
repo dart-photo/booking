@@ -114,6 +114,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get continueWithFacebook => 'Tiếp tục với Facebook';
 
   @override
+  String get authContinueWithApple => 'Tiếp tục với Apple';
+
+  @override
   String get haveAccountPrompt => 'Đã có tài khoản?';
 
   @override

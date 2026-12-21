@@ -35,6 +35,8 @@ class _FakeAuthRepo implements AuthRepository {
   @override
   Future<AuthUser> signInWithFacebook() async => currentUser!;
   @override
+  Future<AuthUser> signInWithApple() async => currentUser!;
+  @override
   Future<void> signOut() async {}
 }
 

@@ -52,6 +52,9 @@ class AuthController extends AsyncNotifier<AuthError?> {
 
   Future<void> facebook() =>
       _run(() => ref.read(authRepositoryProvider).signInWithFacebook());
+
+  Future<void> apple() =>
+      _run(() => ref.read(authRepositoryProvider).signInWithApple());
 }
 
 /// The TOTP step a sign-in is waiting for; the login screen shows it and

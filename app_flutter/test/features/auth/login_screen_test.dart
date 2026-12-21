@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -148,5 +149,31 @@ void main() {
       tester.widget<TextButton>(find.byKey(const Key('register'))).onPressed,
       isNull,
     );
+  });
+
+  group('Sign in with Apple', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    testWidgets('iOS shows the Apple button and it signs in', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final repo = FakeAuthRepository();
+      await tester.pumpWidget(_wrap(const LoginScreen(), repo));
+      await tester.pumpAndSettle();
+      expect(find.text('Tiếp tục với Apple'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('apple')));
+      await tester.tap(find.byKey(const Key('apple')));
+      await tester.pumpAndSettle();
+      expect(repo.currentUser?.uid, startsWith('apple-'));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Android has no Apple button', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await tester.pumpWidget(_wrap(const LoginScreen(), FakeAuthRepository()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('apple')), findsNothing);
+      expect(find.byKey(const Key('google')), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 }

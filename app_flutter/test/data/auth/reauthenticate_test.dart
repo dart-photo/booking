@@ -95,4 +95,30 @@ void main() {
     await auth.reauthenticate();
     expect(auth.reauthentications, 2);
   });
+
+  test('an Apple account re-authenticates through AppleAuthProvider', () async {
+    registerFallbackValue(fb.AppleAuthProvider());
+    final auth = _MockAuth();
+    final user = _MockUser();
+    final info = _MockInfo();
+    when(() => info.providerId).thenReturn('apple.com');
+    when(() => auth.currentUser).thenReturn(user);
+    when(() => user.providerData).thenReturn([info]);
+    when(() => user.reauthenticateWithProvider(any()))
+        .thenAnswer((_) async => _MockCredential());
+    when(() => user.getIdToken(any())).thenAnswer((_) async => 'token');
+    final repo = FirebaseAuthRepository(
+      auth: auth,
+      google: _MockGoogle(),
+      facebook: _MockFacebook(),
+    );
+    expect(repo.reauthMethod, ReauthMethod.apple);
+    await repo.reauthenticate();
+    verifyInOrder([
+      () => user.reauthenticateWithProvider(
+        any(that: isA<fb.AppleAuthProvider>()),
+      ),
+      () => user.getIdToken(true),
+    ]);
+  });
 }
