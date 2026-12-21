@@ -9340,7 +9340,7 @@
   "@s2909_savedLocal": {"description": "S29.09 toast: a draft kept on the device only (new copy, D17)."},
   "s2909_updated": "Đã lưu thay đổi",
   "@s2909_updated": {"description": "S29.09 toast: an admin edit before approval (new copy, D17)."},
-  "s2909_reducedAccuracy": "Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.",
+  "s2909_reducedAccuracy": "Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho DartBooking trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.",
   "@s2909_reducedAccuracy": {"description": "S29.09 hint when the OS only gives approximate location (iOS Precise Location off, Android Approximate) even after asking."},
   "s2909_locked": "Chỗ đứng này đang được gửi. Đợi gửi xong rồi sửa.",
   "@s2909_locked": {"description": "S29.09 an item the sync engine may be sending cannot be edited (new copy, D17)."},

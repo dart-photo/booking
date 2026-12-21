@@ -14514,7 +14514,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2909_reducedAccuracy =>
-      'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.';
+      'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho DartBooking trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.';
 
   @override
   String get s2909_locked =>

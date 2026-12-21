@@ -3,7 +3,7 @@ info:
   title: Recommender service
   version: 1.0.0
   description: |
-    Dịch vụ gợi ý chạy riêng cho ứng dụng Cộng đồng nhiếp ảnh gia.
+    Dịch vụ gợi ý chạy riêng cho ứng dụng DartBooking.
     Ứng dụng KHÔNG gọi thẳng dịch vụ này: gọi hàm Firebase callable `recommend`
     (xác thực, App Check, giới hạn tần suất), hàm đó gọi dịch vụ bằng danh tính dịch vụ.
     Hợp đồng ổn định theo phiên bản đường dẫn (/v1). Thuật toán đổi bên trong, hợp đồng không đổi.

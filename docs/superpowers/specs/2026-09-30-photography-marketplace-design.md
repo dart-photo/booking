@@ -1,8 +1,8 @@
-# Spec — Cộng đồng nhiếp ảnh gia v1 (Flutter)
+# Spec — DartBooking v1 (Flutter)
 
 Ngày: 2026-09-30 · Branch: `flutter-rewrite` · Trạng thái: chờ review
 
-Bản thiết kế cho phiên bản viết lại bằng Flutter của app "Cộng đồng nhiếp ảnh gia". Sản phẩm là **marketplace nhiếp ảnh vận hành bởi cộng đồng**: ảnh đẹp tạo khám phá, khám phá tạo tin cậy, tin cậy chuyển thành buổi chụp thật, buổi chụp tạo review và ảnh mới.
+Bản thiết kế cho phiên bản viết lại bằng Flutter của app "DartBooking". Sản phẩm là **marketplace nhiếp ảnh vận hành bởi cộng đồng**: ảnh đẹp tạo khám phá, khám phá tạo tin cậy, tin cậy chuyển thành buổi chụp thật, buổi chụp tạo review và ảnh mới.
 
 Tài liệu liên quan:
 - UI hi‑fi 14 màn hình: https://claude.ai/artifact/LptNpoqnt5KjQ5tUaPjYDM
@@ -289,4 +289,4 @@ Mỗi sub‑project đi qua: spec con ngắn (nếu cần) → kế hoạch → 
 1. Cổng thanh toán: có sẵn tài khoản merchant MoMo/VNPay chưa? Nếu chưa, sub‑project 4 dùng cổng giả và bật thật sau.
 2. Ai là admin duyệt Verified và hoàn cọc thủ công? Cần một trang admin tối thiểu (Firebase console + Function callable) hay app riêng?
 3. Tỉ lệ cọc 30% và bảng hoàn cọc là giả định; cần xác nhận với nhiếp ảnh gia thật trước khi ra mắt.
-4. Có giữ tên "Cộng đồng nhiếp ảnh gia" và applicationId cũ để cập nhật đè lên app đang phát hành, hay ra app mới?
+4. Có giữ tên "DartBooking" và applicationId cũ để cập nhật đè lên app đang phát hành, hay ra app mới?

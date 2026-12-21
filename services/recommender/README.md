@@ -1,6 +1,6 @@
 # recommender-service
 
-Dịch vụ gợi ý chạy riêng của app Cộng đồng nhiếp ảnh gia. Thiết kế đầy đủ ở `docs/superpowers/specs/2026-10-01-remaining-screens.md` mục 3e. Thư mục này hiện chỉ có **hợp đồng API**; chưa có mã chạy.
+Dịch vụ gợi ý chạy riêng của app DartBooking. Thiết kế đầy đủ ở `docs/superpowers/specs/2026-10-01-remaining-screens.md` mục 3e. Thư mục này hiện chỉ có **hợp đồng API**; chưa có mã chạy.
 
 ## Vì sao tách riêng
 

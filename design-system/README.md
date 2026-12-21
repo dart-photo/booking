@@ -1,4 +1,4 @@
-# Design System — Cộng đồng nhiếp ảnh gia
+# Design System — DartBooking
 
 Bộ token thiết kế cho app Android booking nhiếp ảnh gia. Xây dựng theo 3 lớp:
 
