@@ -65,7 +65,7 @@ Màn của phần A–C trong [`../2026-10-05-provider-types-portfolio-jobs-desi
 
 - **Thông tin**: sheet trên S24.02 / S24.01 / S24.05 · thợ ảnh · C3 · Chưa có.
 - **Bố cục**: tiêu đề "Album mới" / "Sửa album" + nút đóng; ô Tên (bắt buộc, đếm "n / 40"); ô Mô tả (tuỳ chọn, ≤ 300); hàng "Ảnh bìa" (giá trị "Tự động: ảnh đầu tiên của album" + nút "Chọn ảnh", vô hiệu khi album trống); ghi chú; nút chính "Tạo và thêm bài" (mới) hoặc "Lưu" (sửa); ở chế độ sửa thêm chữ đỏ "Xoá album".
-- **Kiểm tra**: tên trống hoặc trùng → lỗi dưới ô ("Bạn đã có album tên này"); 30 album → nút "+" ở S24.02 vô hiệu kèm lý do.
+- **Kiểm tra**: tên trống hoặc trùng → lỗi dưới ô ("Bạn đã có album tên này"); tên hoặc mô tả có số điện thoại, email, link → `contact_leak` (`details.field` `title` / `description`, be#153; khi sửa chỉ kiểm tra ô được gửi) → lỗi dưới đúng ô "Không ghi số điện thoại, email hay link ở đây.", sheet vẫn mở, giữ chữ; 30 album → nút "+" ở S24.02 vô hiệu kèm lý do.
 - **Tương tác**: tạo xong mở thẳng S24.04 cho album mới; mở từ S24.05 thì quay lại S24.05 với album mới đã chọn. Đóng khi đã nhập → hỏi "Bỏ thay đổi?".
 - **Chuỗi**: `s2403_new` "Album mới", `s2403_edit` "Sửa album", `s2403_name` "Tên album · bắt buộc", `s2403_desc` "Mô tả · tuỳ chọn", `s2403_cover` "Ảnh bìa", `s2403_coverAuto` "Tự động: ảnh đầu tiên của album", `s2403_create` "Tạo và thêm bài", `s2403_delete` "Xoá album", `s2403_deleteBody` "Bài trong album không bị xoá, chuyển về Chưa xếp album.", `s2403_dup` "Bạn đã có album tên này".
 - **Chấp nhận**: xoá album → mọi bài có `albumId = null`, hồ sơ cập nhật ngay.

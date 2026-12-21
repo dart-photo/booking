@@ -109,6 +109,12 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title` or `description`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           description: limit_exceeded (30 albums)
           content:
@@ -183,6 +189,10 @@ paths:
     patch:
       operationId: updateAlbum
       summary: Edit title, description or cover (owner)
+      description: |
+        Partial: only the fields sent change. Contact data in a `title` or `description` that is sent is
+        `contact_leak` (422), checked after `not_found` / `permission_denied`; a field not sent is never
+        re-checked (be#153).
       requestBody:
         required: true
         content:
@@ -202,6 +212,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `title` or `description`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
     delete:
       operationId: deleteAlbum
       summary: Delete an album (owner); its posts return to the timeline
@@ -3512,7 +3528,7 @@ paths:
       operationId: shareEventPost
       summary: A paid attendee (or a manager) shares 1 to 10 photos to the event; `postId` makes a retry return the same post
       description: |
-        `images` are the caller's own ready `share` files. The post is `event_share`; its caption gets the event hashtag when it lacks it. Visible at once for a paid attendee, a photographer or a manager. Not a ticket holder or manager is `permission_denied`; a closed timeline is `not_eligible`; a `postId` of someone else's post is `conflict`.
+        `images` are the caller's own ready `share` files. The post is `event_share`; its caption gets the event hashtag when it lacks it. Visible at once for a paid attendee, a photographer or a manager. Not a ticket holder or manager is `permission_denied`; a closed timeline is `not_eligible`; a `postId` of someone else's post is `conflict`. A caption with a phone number, e-mail, link, Zalo or social handle is `contact_leak` (422) and nothing is stored (be#153); it is checked after the permission and closed-timeline errors.
       parameters:
         - name: eventId
           in: path
@@ -3542,6 +3558,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `caption`; the matched text is never returned)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/events/{eventId}/venue-consent:
     post:
       operationId: respondVenueConsent
@@ -7486,7 +7508,9 @@ paths:
       summary: Publish a `work` post (photographer, own active service, own ready portfolio files)
       description: |
         201 when created. The same `id` sent again by its author returns the stored post with 200 and no
-        side effect; by anyone else it is `conflict`.
+        side effect; by anyone else it is `conflict`. A phone number, e-mail, link, Zalo or social handle in
+        `caption` or `locationName` is `contact_leak` (422) and nothing is stored or recorded (be#153); it is
+        checked after the retry, conflict and permission errors.
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
@@ -7519,7 +7543,7 @@ paths:
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
-          description: not_ready (an image is still processing) or spot_archived
+          description: not_ready (an image is still processing), spot_archived, or contact_leak (`details.field` is `caption` or `locationName`; the matched text is never returned)
           content:
             application/json:
               schema:
@@ -17767,9 +17791,11 @@ components:
         title:
           type: string
           maxLength: 200
+          description: Never contact data (contact_leak)
         description:
           type: string
           maxLength: 2000
+          description: Never contact data (contact_leak)
     CreateAwardRequest:
       type: object
       additionalProperties: false
@@ -18042,6 +18068,7 @@ components:
         caption:
           type: string
           maxLength: 2000
+          description: Never contact data (contact_leak)
         specialtyId:
           $ref: "#/components/schemas/Id"
         styleId:
@@ -18049,6 +18076,7 @@ components:
         locationName:
           type: string
           maxLength: 120
+          description: Never contact data (contact_leak)
         inPortfolio:
           type: boolean
         albumId:
@@ -27324,7 +27352,7 @@ components:
         caption:
           type: string
           maxLength: 4000
-          description: At most 2000 characters with the hashtag (the domain's rule)
+          description: At most 2000 characters with the hashtag (the domain's rule); never contact data (contact_leak)
         images:
           type: array
           minItems: 1
@@ -33754,9 +33782,11 @@ components:
         title:
           type: string
           maxLength: 200
+          description: Never contact data (contact_leak)
         description:
           type: string
           maxLength: 2000
+          description: Never contact data (contact_leak)
         cover:
           type: object
           nullable: true
