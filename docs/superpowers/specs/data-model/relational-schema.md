@@ -1285,6 +1285,75 @@ create table app_config (
   constraint pk_app_config primary key (key)
 );
 create trigger trg_app_config_updated_at before update on app_config for each row execute function set_updated_at();
+
+-- be#45 (S23.18–S23.23, migration 1797811200001_backoffice_staff_content): hành động staff và kind duyệt mới là mã trong code, không có bảng.
+-- Hành động: event.view_all, event.manage_any, config.view, config.change, config.decide (admin); event.create, event.manage_own,
+-- promo.view, promo.send (admin, sales); studio_stats.view (admin, support). APPROVAL_KINDS thêm event_cancel (duyệt: event.manage_any)
+-- và config_change (duyệt: config.decide); người duyệt luôn là admin khác người đề xuất.
+
+-- be#45 (S23.21): chiến dịch khuyến mãi do staff soạn. `created_by` / `sent_by` là uid staff như `audit_log.actor_id`: không khoá ngoại.
+-- Domain (`validatePromoDraft`) giới hạn title ≤ 60, body ≤ 160 ký tự và `target` trong `PROMO_TARGETS`; ràng buộc CHECK của bảng rộng hơn
+-- (200 / 500) để không phải migration khi đổi giới hạn. `next_cursor` = id người dùng mà lô kế tiếp (500 người, job `staff.sendPromoBatch`)
+-- bắt đầu sau ('' = từ đầu) khi chiến dịch đang `sending`. Bốn cột đếm là `stats` {eligible, sent, skippedRecent, skippedOptOut}.
+create table promo_campaigns (
+  id text primary key,
+  title text not null,
+  body text not null,
+  target text not null,                            -- route của app: /home, /explore, /events, /instant, /spots, /e/:id, /spots/:id, /u/:id
+  audience text not null,
+  status text not null default 'draft',
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  sent_by text,
+  sent_at timestamptz,
+  next_cursor text,
+  eligible integer not null default 0,
+  sent integer not null default 0,
+  skipped_recent integer not null default 0,
+  skipped_opt_out integer not null default 0,
+  version integer not null default 1,
+  updated_at timestamptz not null default now(),   -- trigger trg_promo_campaigns_updated_at (set_updated_at)
+  constraint ck_promo_campaigns_audience check (audience in ('all', 'customers', 'providers')),
+  constraint ck_promo_campaigns_status check (status in ('draft', 'sending', 'sent', 'cancelled')),
+  constraint ck_promo_campaigns_title check (char_length(title) between 1 and 200),
+  constraint ck_promo_campaigns_body check (char_length(body) between 1 and 500)
+);
+create index ix_promo_campaigns_status on promo_campaigns (status, created_at desc);
+create trigger trg_promo_campaigns_updated_at before update on promo_campaigns for each row execute function set_updated_at();
+
+-- be#45: hạn mức 1 promo mỗi người mỗi 7 ngày (C3). Thay `users/{uid}/private/promo_quota` của bản Firestore.
+create table promo_quota (
+  user_id text primary key,
+  last_promo_at timestamptz not null,
+  constraint fk_promo_quota_user foreign key (user_id) references users(id) on delete cascade deferrable initially deferred
+);
+
+-- be#45: mỗi chiến dịch tới mỗi người đúng một lần. Lô ghi dòng này trước khi gửi thông báo (loại nội dung `promo`, category `promo`),
+-- nên chạy lại lô sau sự cố hay gửi lần hai không bao giờ gửi trùng.
+create table promo_deliveries (
+  campaign_id text not null,
+  user_id text not null,
+  delivered_at timestamptz not null default now(),
+  constraint pk_promo_deliveries primary key (campaign_id, user_id),
+  constraint fk_promo_deliveries_campaign foreign key (campaign_id) references promo_campaigns(id) on delete cascade deferrable initially deferred,
+  constraint fk_promo_deliveries_user foreign key (user_id) references users(id) on delete cascade deferrable initially deferred
+);
+
+-- be#45 (S23.22): mỗi thay đổi cấu hình đã áp dụng (`app_config` khoá `instant` và `money`), trước và sau. `approved_by` là admin thứ hai
+-- của một thay đổi có trường tiền (kind `config_change`), null khi một admin áp dụng ngay. Không bao giờ xoá. Mỗi lần ghi kèm một dòng
+-- `audit_log` `config.change`; "Dùng lại bản này" là một đề xuất mới với giá trị cũ, theo đúng luật duyệt.
+create table config_history (
+  id text primary key,
+  key text not null,
+  before jsonb not null,
+  after jsonb not null,
+  proposed_by text not null,
+  approved_by text,
+  reason text not null,
+  at timestamptz not null,
+  constraint ck_config_history_key check (key in ('instant', 'money'))
+);
+create index ix_config_history_key_at on config_history (key, at desc, id desc);
 ```
 
 ### 2.8 Chụp ngay (schema `dispatch`)
@@ -2737,6 +2806,10 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `staff_members/{uid}` | `staff_members` | Chỉ server (#162); `uid`→`user_id` |
 | `staff_approvals/{id}` + `staff_approval_locks/{entityType}:{entityId}` | `staff_approvals` | Chỉ server; `claimedBy`/`claimedAt`→`claimed_by`/`claimed_at` (#163); `params`→`jsonb`; tài liệu khoá không thành bảng, chỉ mục duy nhất từng phần `ux_staff_approvals_pending` thay nó |
 | `platform_config/money` | `app_config` (key `money`) | Chỉ server (#163); `twoPersonThreshold` mặc định 10.000.000₫ khi thiếu tài liệu |
+| `promo_campaigns/{id}` | `promo_campaigns` | Chỉ server (be#45); `stats` {eligible, sent, skippedRecent, skippedOptOut} thành bốn cột `eligible`, `sent`, `skipped_recent`, `skipped_opt_out`; thêm `next_cursor` cho lô 500 |
+| `users/{uid}/private/promo_quota` | `promo_quota` | Chỉ server (be#45); `lastPromoAt` → `last_promo_at` |
+| — | `promo_deliveries` | Mới (be#45): một dòng mỗi (chiến dịch, người nhận), chặn gửi trùng |
+| `config_history/{id}` | `config_history` | Chỉ server (be#45); thêm `reason` |
 | `audit_log/{ulid}` | `audit_log` | Chỉ server; thêm `actorRole`→`actor_role`, `reason` (#162); `actorId` có thể là `system` hoặc `cli:<user>` |
 | `bookings/{id}.assigneeKind`, `.assigneeAccepted`; `assignments[].offerExpiresAt/acceptedAt/declinedAt` | `bookings.assignee_kind`, `assignee_accepted`; cột cùng tên của `booking_assignments` | Booking không có `assigneeAccepted` đọc là `true` (thành viên S26) |
 | `chats/collab_{studioId}_{uid}` | `chats` (kind `collab`), `chat_members` | Studio ở `customer_id`, CTV ở `photographer_id`; `readOnlyAt`→cột |
@@ -2820,7 +2893,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 
 ## 5. Thứ tự xuất/nhập (phụ thuộc khoá ngoại)
 
-`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `spot_zones`, `spot_floors`, `spot_paths` → `spot_viewpoints` → `spot_viewpoint_photos` (sau `files`) → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows`, `saved_spots` (be#63, sau `spots`) → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`.
+`files` (không `owner_user_id`) → `users` → cập nhật `files.owner_user_id` → `taxonomy_items` → `organizers` → `organizer_gate_staff` → `spots` (+`spot_access_fees`) → `spot_claims` → `spot_zones`, `spot_floors`, `spot_paths` → `spot_viewpoints` → `spot_viewpoint_photos` (sau `files`) → `photographers` và bảng con → `spot_residents` → `services` → `spot_schedules` → `spot_schedule_days` → `spot_slot_offers` → `badge_definitions` → `posts`(+`post_images`, `post_hashtags`) → `recruit_posts`(+`recruit_post_specialties`, `recruit_post_areas`) → `recruit_applications`(+`recruit_application_samples`) → `studio_members`, `studio_collaborations`, `bookings`(+con, `booking_assignments`) → `collab_jobs` → `spot_day_intervals` → `chats` → cập nhật `bookings.chat_id` → `payments`, `refunds`, `payment_notifications`, `payout_accounts`, `payouts`, `payout_items`, `ledger_entries` → `reviews` → `studio_quotas`, `studio_day_load_bookings`, `recruit_counters`, `photographer_recruit_match_keys`, `staff_flags` → `events` (+`event_ticket_types`, `entry_days`) → `event_registrations` (+`event_registration_items`), `event_posts` → `support_threads` (chưa `dispute_id`), `support_thread_participants` → `disputes`, `dispute_evidence` → cập nhật `payments.dispute_id`, `support_threads.dispute_id` → `support_messages` → `availability_days` → `messages`, `chat_members`, `chat_pins` → `likes/saves/follows`, `saved_spots` (be#63, sau `spots`) → `notifications`, `user_badges`, `badge_progress` → `recommendation_logs`, `spot_candidates`, `audit_log`, `staff_members`, `staff_approvals`, `config_history` → `promo_campaigns` → `promo_quota`, `promo_deliveries` (be#45, sau `users`).
 
 Công cụ `tools/export` xuất mỗi bảng thành NDJSON `<bảng>.ndjson` (một đối tượng/dòng, khoá `snake_case`, thời điểm ISO‑8601 UTC, tiền số nguyên) kèm `manifest.json` (số dòng, SHA‑256 từng tệp, phiên bản lược đồ). Nhập kiểm tra khoá ngoại theo thứ tự trên và so khớp số dòng/checksum.
 
