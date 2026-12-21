@@ -19,7 +19,6 @@ Copilot, Claude Code, …). Claude Code imports this file from `CLAUDE.md`; Anti
   reading files broadly; after changing code run `graphify update .`.
 - **Subagents**: implementer and reviewer subagents run on Sonnet; use Opus only for design-heavy work
   (writing a plan or a spec).
-- **Legacy Android app** (`app/`, Java, 2017): its guidance is `app/AGENTS.md`, loaded when working there.
 
 ## Product
 
@@ -29,9 +28,9 @@ open projects; both roles chat 1-1. UI strings are Vietnamese. The product today
 below; the phase-2 self-hosted backend is the separate repository
 https://github.com/dart-photo/booking-be.
 
-## Flutter rewrite (`app_flutter/`, branch `flutter-rewrite`)
+## Flutter app (`app_flutter/`)
 
-The 2017 Java app in `app/` is kept as reference only (`app/AGENTS.md`). The rewrite is a Flutter app (package `photobooking`, Riverpod + go_router + freezed) on the self-hosted API of booking-be; since booking-be#60 Firebase is only Auth (sign-in, ID tokens), FCM (push) and, since be#27, App Check (tokens the API verifies). Design and specs are written in Vietnamese.
+The app is built in Flutter (package `photobooking`, Riverpod + go_router + freezed) on the self-hosted API of booking-be; since booking-be#60 Firebase is only Auth (sign-in, ID tokens), FCM (push) and, since be#27, App Check (tokens the API verifies). Design and specs are written in Vietnamese.
 
 ### Design and specs (read before building or changing a screen)
 
