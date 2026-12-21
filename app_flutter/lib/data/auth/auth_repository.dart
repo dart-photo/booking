@@ -49,7 +49,7 @@ typedef TotpAssertionFactory = Future<fb.MultiFactorAssertion> Function(
 );
 
 /// How the current user proves who they are again before a sensitive change.
-enum ReauthMethod { password, google, facebook }
+enum ReauthMethod { password, google, facebook, apple }
 
 abstract class AuthRepository {
   Stream<AuthUser?> authStateChanges();
@@ -64,6 +64,10 @@ abstract class AuthRepository {
   /// Throws [AuthException] with [AuthError.cancelled] when the user backs out.
   Future<AuthUser> signInWithGoogle();
   Future<AuthUser> signInWithFacebook();
+
+  /// Sign in with Apple (App Store guideline 4.8: required next to Google and
+  /// Facebook on iOS); the login screen offers it on iOS only.
+  Future<AuthUser> signInWithApple();
   Future<void> signOut();
 
   /// From the current user's sign-in providers; null when signed out.
@@ -231,6 +235,30 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  /// Apple's sheet asks for email and name; Firebase verifies the identity
+  /// token natively, so booking-be needs no change.
+  static fb.AppleAuthProvider _appleProvider() => fb.AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
+
+  /// The codes FlutterFire uses when the user closes Apple's sheet.
+  static bool _appleCancelled(Object e) =>
+      e is fb.FirebaseAuthException &&
+      (e.code == 'canceled' || e.code == 'web-context-canceled');
+
+  @override
+  Future<AuthUser> signInWithApple() async {
+    try {
+      final c = await _auth.signInWithProvider(_appleProvider());
+      return _map(c.user!);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(e);
+    } catch (e) {
+      if (_appleCancelled(e)) throw const AuthException(AuthError.cancelled);
+      throw AuthException(mapAuthException(e));
+    }
+  }
+
   @override
   Future<void> signOut() async {
     // Social logouts are best-effort: a provider that was never used (or whose
@@ -256,12 +284,16 @@ class FirebaseAuthRepository implements AuthRepository {
     if (ids.contains('password')) return ReauthMethod.password;
     if (ids.contains('google.com')) return ReauthMethod.google;
     if (ids.contains('facebook.com')) return ReauthMethod.facebook;
+    if (ids.contains('apple.com')) return ReauthMethod.apple;
     return ReauthMethod.password;
   }
 
   @override
   Future<void> reauthenticate({String? password}) async {
     final user = _auth.currentUser;
+    if (user != null && reauthMethod == ReauthMethod.apple) {
+      return _reauthenticateWithApple(user);
+    }
     final method = reauthMethod;
     if (user == null || method == null) {
       throw const AuthException(AuthError.unknown);
@@ -281,6 +313,9 @@ class FirebaseAuthRepository implements AuthRepository {
         cred = await _googleCredential();
       case ReauthMethod.facebook:
         cred = await _facebookCredential();
+      case ReauthMethod.apple:
+        // Handled above: Apple has no credential to build up front.
+        throw const AuthException(AuthError.unknown);
     }
     try {
       await user.reauthenticateWithCredential(cred);
@@ -294,6 +329,23 @@ class FirebaseAuthRepository implements AuthRepository {
         },
       );
     } catch (e) {
+      throw AuthException(mapAuthException(e));
+    }
+  }
+
+  Future<void> _reauthenticateWithApple(fb.User user) async {
+    try {
+      await user.reauthenticateWithProvider(_appleProvider());
+      await user.getIdToken(true);
+    } on fb.FirebaseAuthMultiFactorException catch (e) {
+      throw _secondFactor(
+        e,
+        afterResolved: (c) async {
+          await c.user?.getIdToken(true);
+        },
+      );
+    } catch (e) {
+      if (_appleCancelled(e)) throw const AuthException(AuthError.cancelled);
       throw AuthException(mapAuthException(e));
     }
   }
@@ -448,6 +500,9 @@ class FakeAuthRepository implements AuthRepository {
   Future<AuthUser> signInWithFacebook() => _social('facebook');
 
   @override
+  Future<AuthUser> signInWithApple() => _social('apple');
+
+  @override
   Future<void> signOut() async => _emit(null);
 
   @override
@@ -457,6 +512,7 @@ class FakeAuthRepository implements AuthRepository {
     if (initialReauthMethod != null) return initialReauthMethod;
     if (u.uid.startsWith('google-')) return ReauthMethod.google;
     if (u.uid.startsWith('facebook-')) return ReauthMethod.facebook;
+    if (u.uid.startsWith('apple-')) return ReauthMethod.apple;
     return ReauthMethod.password;
   }
 

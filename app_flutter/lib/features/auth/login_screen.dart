@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,11 +10,13 @@ import 'package:photobooking/features/auth/auth_controller.dart';
 import 'package:photobooking/features/auth/auth_form_validators.dart';
 import 'package:photobooking/features/auth/totp_sheet.dart';
 
-enum _Method { email, google, facebook }
+enum _Method { email, google, facebook, apple }
 
 // Provider colours from the Google and Meta sign-in brand guidelines.
 const _googleText = Color(0xFF1F1F1F);
 const _facebookBlue = Color(0xFF0866FF); // white text 4.8:1
+// Apple's "Sign in with Apple" black style (HIG), white logo and label.
+const _appleBlack = Color(0xFF000000);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -120,6 +123,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
 
+    // App Store guideline 4.8: an iOS app with Google/Facebook sign-in also
+    // offers Sign in with Apple, at least as prominent, so it sits above them.
+    final apple = defaultTargetPlatform == TargetPlatform.iOS
+        ? AppButton.outline(
+            l.authContinueWithApple,
+            key: const Key('apple'),
+            icon: SvgPicture.asset(
+              'assets/social/apple.svg',
+              width: 18,
+              height: 18,
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: _appleBlack,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: _appleBlack.withValues(alpha: 0.5),
+              disabledForegroundColor: Colors.white70,
+              // A thin outline keeps the black button visible on the dark card.
+              side: const BorderSide(color: Colors.white24),
+            ),
+            loading: busy(_Method.apple),
+            onPressed: start(_Method.apple, notifier.apple),
+          )
+        : null;
+
     final cardTheme = theme;
     final secondary = theme.textTheme.bodySmall?.color;
     final card = Theme(
@@ -197,6 +224,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: AppSpace.s4),
                 _OrDivider(label: l.loginOrDivider),
                 const SizedBox(height: AppSpace.s3),
+                if (apple != null) ...[
+                  apple,
+                  const SizedBox(height: AppSpace.s3),
+                ],
                 LayoutBuilder(
                   // Side by side when both labels fit, stacked otherwise (at 280 the
                   // "Facebook" label was cut on a 375dp phone).

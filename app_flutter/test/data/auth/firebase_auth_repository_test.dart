@@ -13,6 +13,10 @@ class _Auth extends Mock implements fb.FirebaseAuth {}
 
 class _Google extends Mock implements GoogleSignIn {}
 
+class _Credential extends Mock implements fb.UserCredential {}
+
+class _User extends Mock implements fb.User {}
+
 void main() {
   test('a native Facebook SDK failure becomes a typed AuthException', () async {
     final facebook = _Fb();
@@ -26,5 +30,48 @@ void main() {
       facebook: facebook,
     );
     await expectLater(repo.signInWithFacebook(), throwsA(isA<AuthException>()));
+  });
+
+  group('Sign in with Apple', () {
+    setUpAll(() => registerFallbackValue(fb.AppleAuthProvider()));
+
+    FirebaseAuthRepository repo(_Auth auth) =>
+        FirebaseAuthRepository(auth: auth, google: _Google(), facebook: _Fb());
+
+    test('signs in through AppleAuthProvider with email and name', () async {
+      final auth = _Auth();
+      final cred = _Credential();
+      final user = _User();
+      when(() => user.uid).thenReturn('apple-uid');
+      when(() => user.email).thenReturn('x@privaterelay.appleid.com');
+      when(() => user.displayName).thenReturn(null);
+      when(() => user.photoURL).thenReturn(null);
+      when(() => cred.user).thenReturn(user);
+      when(() => auth.signInWithProvider(any())).thenAnswer((_) async => cred);
+
+      final signedIn = await repo(auth).signInWithApple();
+
+      expect(signedIn.uid, 'apple-uid');
+      final provider =
+          verify(() => auth.signInWithProvider(captureAny())).captured.single
+              as fb.AppleAuthProvider;
+      expect(provider.scopes, containsAll(['email', 'name']));
+    });
+
+    test('a cancelled Apple sheet is AuthError.cancelled', () async {
+      final auth = _Auth();
+      when(() => auth.signInWithProvider(any()))
+          .thenThrow(fb.FirebaseAuthException(code: 'canceled'));
+      await expectLater(
+        repo(auth).signInWithApple(),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.error,
+            'error',
+            AuthError.cancelled,
+          ),
+        ),
+      );
+    });
   });
 }

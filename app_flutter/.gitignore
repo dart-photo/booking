@@ -59,3 +59,7 @@ app.*.map.json
 /firebase/local.properties
 /firebase/rules-test/.certs/
 /firebase/rules-test/local.properties
+
+# iOS secrets and Firebase config (see ios/Flutter/Secrets.xcconfig.example)
+/ios/Flutter/Secrets.xcconfig
+/ios/Runner/GoogleService-Info.plist

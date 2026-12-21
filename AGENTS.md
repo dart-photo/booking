@@ -79,4 +79,15 @@ flutter run --dart-define=BASE_URL=http://10.0.2.2:8787 --dart-define=USE_EMULAT
 ../scripts/check-device.sh         # adb, connected devices, shared debug key: compare machines
 ```
 
+iOS (#420; Mac with Xcode, run in a normal terminal without the `HOME` override; setup in `app_flutter/README.md` § iOS):
+
+```bash
+../scripts/ios-doctor.sh           # Xcode, Simulator runtime, Swift Package Manager, Secrets.xcconfig, GoogleService-Info.plist, iOS Firebase options
+flutter run -d "iPhone 16" --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true   # Simulator → local API + Auth emulator
+flutter test integration_test -d "iPhone 16"   # smoke test on fakes (host copy: test/app/app_smoke_test.dart)
+flutter build ios --simulator --debug --no-codesign --dart-define=BASE_URL=http://127.0.0.1:8787   # what CI job ios-build runs
+```
+
+iOS secrets (Google/Facebook ids, Firebase encoded app id, Apple team id) live in the gitignored `ios/Flutter/Secrets.xcconfig` (template `Secrets.xcconfig.example`); `Info.plist` holds only `$(VARIABLE)` references and `test/platform/ios_config_test.dart` enforces it. Plugins come through Swift Package Manager: do not add a `Podfile`. A new iOS permission needs its Vietnamese `NS*UsageDescription` in `Info.plist` (permission_handler compiles in only the permissions listed there) and an update to that test.
+
 Firebase setup (project, sign-in providers, SHA keys, config download) is in `docs/FIREBASE-SETUP.md`. Deploys of the API belong to booking-be (`.github/workflows/deploy.yml`); nothing in Firebase is deployed any more.

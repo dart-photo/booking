@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the pinned Flutter stable into ./.flutter (no admin rights). Delete .flutter to reset.
 set -euo pipefail
-FLUTTER_VERSION="3.50.1"  # keep in step with flutter-version in .github/workflows/flutter.yml (2 jobs)
+FLUTTER_VERSION="3.50.1"  # keep in step with flutter-version in .github/workflows/flutter.yml (every job)
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="$ROOT/.flutter"
 # Worktrees link .flutter to the main checkout's SDK (as env.sh and scripts/bin/flutter use it):

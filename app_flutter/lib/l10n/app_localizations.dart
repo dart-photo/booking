@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'Tiếp tục với Facebook'**
   String get continueWithFacebook;
 
+  /// No description provided for @authContinueWithApple.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Apple'**
+  String get authContinueWithApple;
+
   /// No description provided for @haveAccountPrompt.
   ///
   /// In vi, this message translates to:
