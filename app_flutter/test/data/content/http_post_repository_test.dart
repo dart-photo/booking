@@ -283,6 +283,28 @@ void main() {
       });
     });
 
+    test('contact_leak becomes PostPublishError with its field and does not look for a landed post (be#153)', () async {
+      final api = MockApi({
+        'POST /v1/posts': (r) => (
+          422,
+          {
+            ...apiError('contact_leak'),
+            'details': {'field': 'caption'},
+          },
+        ),
+        'GET /v1/posts/01JDRAFT': (r) => (200, wirePost('01JDRAFT')),
+      });
+      await expectLater(
+        HttpPostPublisher(api.api()).publish(draft()),
+        throwsA(
+          isA<PostPublishError>()
+              .having((e) => e.code, 'code', 'contact_leak')
+              .having((e) => e.field, 'field', 'caption'),
+        ),
+      );
+      expect(api.requests.map((r) => r.method), ['POST']);
+    });
+
     test(
       'an image uploaded without a file id cannot be published over HTTP',
       () async {

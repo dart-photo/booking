@@ -395,6 +395,67 @@ void main() {
     expect(c.published, hasLength(1));
   });
 
+  testWidgets('a refused caption shows the error under it, no toast, and keeps the text (be#153)', (
+    tester,
+  ) async {
+    final c = await _open(tester);
+    await _addPhotos(tester);
+    await _pickService(tester);
+    await tester.enterText(
+      find.byKey(const Key('create-caption')),
+      'Zalo 0901234567',
+    );
+    c.publisher.failWith = const PostPublishError(
+      'contact_leak',
+      field: 'caption',
+    );
+    await _tap(tester, find.byKey(const Key('create-publish')));
+    await tester.pumpAndSettle();
+    const msg = 'Không ghi số điện thoại, email hay link ở đây.';
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('create-caption')),
+        matching: find.text(msg),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Zalo 0901234567'), findsOneWidget);
+    expect(c.published, isEmpty);
+
+    await tester.enterText(
+      find.byKey(const Key('create-caption')),
+      'Chiều Hồ Gươm',
+    );
+    await tester.pump();
+    expect(find.text(msg), findsNothing);
+  });
+
+  testWidgets('a refused place shows the error under the place field (be#153)', (
+    tester,
+  ) async {
+    final c = await _open(tester);
+    await _addPhotos(tester);
+    await _pickService(tester);
+    await tester.enterText(
+      find.byKey(const Key('create-location')),
+      'fb.com/abc',
+    );
+    await tester.pump();
+    c.publisher.failWith = const PostPublishError(
+      'contact_leak',
+      field: 'locationName',
+    );
+    await _tap(tester, find.byKey(const Key('create-publish')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Không ghi số điện thoại, email hay link ở đây.'),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    expect(_state(tester).locationName, 'fb.com/abc');
+  });
+
   testWidgets(
     'a photo shows its progress while it uploads, and the button spins',
     (tester) async {

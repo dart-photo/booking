@@ -91,6 +91,13 @@ class ShareController extends Notifier<ShareState> {
     );
   }
 
+  /// The caption changed: a contact refusal on it no longer applies (be#153).
+  void captionEdited() {
+    if (state.error == 'contact_leak') {
+      state = state.copyWith(error: () => null);
+    }
+  }
+
   /// True when the post landed.
   Future<bool> share(String caption) async {
     if (state.sharing || state.photos.isEmpty) {
@@ -217,6 +224,7 @@ class _EventShareComposerState extends ConsumerState<EventShareComposer> {
 
   String _errorText(String code) => switch (code) {
     'not_eligible' => context.l10n.shareClosed,
+    'contact_leak' => context.l10n.fieldErrContactLeak,
     _ => context.l10n.shareFailed,
   };
 
@@ -302,13 +310,19 @@ class _EventShareComposerState extends ConsumerState<EventShareComposer> {
                     maxLines: 6,
                     maxLength: shareMaxCaption,
                     textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => ctl.captionEdited(),
                     decoration: InputDecoration(
                       labelText: l.createCaptionLabel,
                       hintText: l.shareCaptionHint,
                       alignLabelWithHint: true,
+                      // A phone number, e-mail or link in the caption is
+                      // shown under it; the text and photos stay (be#153).
+                      errorText: s.error == 'contact_leak'
+                          ? _errorText(s.error!)
+                          : null,
                     ),
                   ),
-                  if (s.error != null)
+                  if (s.error != null && s.error != 'contact_leak')
                     Semantics(
                       liveRegion: true,
                       child: Padding(

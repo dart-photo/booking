@@ -215,6 +215,37 @@ void main() {
     });
   });
 
+  group('HttpAlbumRepository contact_leak (be#153)', () {
+    Map<String, Object?> leak(String field) => {
+      ...apiError('contact_leak'),
+      'details': {'field': field},
+    };
+
+    test('create and update carry the refused field on AlbumError', () async {
+      final api = MockApi({
+        'POST /v1/albums': (r) => (422, leak('description')),
+        'PATCH /v1/albums/a1': (r) => (422, leak('title')),
+      });
+      final repo = HttpAlbumRepository(api.api());
+      await expectLater(
+        repo.create(title: 'Cưới', description: 'gọi 0901234567'),
+        throwsA(
+          isA<AlbumError>()
+              .having((e) => e.code, 'code', 'contact_leak')
+              .having((e) => e.field, 'field', 'description'),
+        ),
+      );
+      await expectLater(
+        repo.update('a1', title: 'zalo 0901234567'),
+        throwsA(
+          isA<AlbumError>()
+              .having((e) => e.code, 'code', 'contact_leak')
+              .having((e) => e.field, 'field', 'title'),
+        ),
+      );
+    });
+  });
+
   group('HttpAwardRepository', () {
     test(
       'watchMine reads /v1/me/awards and refreshes on user:<uid>:awards',

@@ -86,6 +86,7 @@ class ComposerState {
     this.albumId,
     this.spotOffId,
     this.publishing = false,
+    this.contactLeakField,
   });
 
   /// The id the post will have (a ULID), fixed for the life of the form so a
@@ -107,6 +108,11 @@ class ComposerState {
   /// chip stays off while that spot is the suggestion.
   final String? spotOffId;
   final bool publishing;
+
+  /// The field the server refused for a phone number, e-mail or link
+  /// (`caption` or `locationName`, be#153); the screen shows the error under
+  /// it until that field is edited. The typed text is kept.
+  final String? contactLeakField;
 
   /// A photo the server refused: "Đăng" waits until it is removed.
   bool get hasBlockedImage =>
@@ -130,6 +136,8 @@ class ComposerState {
     List<ComposerImage>? images,
     String? caption,
     bool? publishing,
+    String? contactLeakField,
+    bool clearContactLeak = false,
   }) => ComposerState(
     draftId: draftId,
     images: images ?? this.images,
@@ -141,6 +149,9 @@ class ComposerState {
     albumId: albumId,
     spotOffId: spotOffId,
     publishing: publishing ?? this.publishing,
+    contactLeakField: clearContactLeak
+        ? null
+        : contactLeakField ?? this.contactLeakField,
   );
 
   ComposerState withService(String? id, String? specialty) => ComposerState(
@@ -154,6 +165,7 @@ class ComposerState {
     albumId: albumId,
     spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 
   ComposerState withLocation(String? v) => ComposerState(
@@ -167,6 +179,10 @@ class ComposerState {
     albumId: albumId,
     spotOffId: spotOffId,
     publishing: publishing,
+    // Editing the location clears its contact error (be#153).
+    contactLeakField: contactLeakField == 'locationName'
+        ? null
+        : contactLeakField,
   );
 
   ComposerState withStyle(String? v) => ComposerState(
@@ -180,6 +196,7 @@ class ComposerState {
     albumId: albumId,
     spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 }
 
@@ -195,6 +212,7 @@ extension on ComposerState {
     albumId: albumId,
     spotOffId: id,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 
   ComposerState withAlbum(String? id) => ComposerState(
@@ -208,10 +226,20 @@ extension on ComposerState {
     albumId: id,
     spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 }
 
-enum PublishOutcome { published, imageFailed, publishFailed, notReady }
+enum PublishOutcome {
+  published,
+  imageFailed,
+  publishFailed,
+  notReady,
+
+  /// The caption or location holds a phone number, e-mail or link (be#153):
+  /// nothing was posted; [ComposerState.contactLeakField] names the field.
+  contactLeak,
+}
 
 @immutable
 class PostPublishResult {
@@ -389,7 +417,10 @@ class PostComposerController extends Notifier<ComposerState> {
     if (state.publishing) {
       return;
     }
-    state = state.copyWith(caption: v);
+    state = state.copyWith(
+      caption: v,
+      clearContactLeak: state.contactLeakField == 'caption',
+    );
     _persist();
   }
 
@@ -561,7 +592,7 @@ class PostComposerController extends Notifier<ComposerState> {
     final gen = _gen;
     final prefs = _prefs;
     final publisher = ref.read(postPublisherProvider);
-    state = state.copyWith(publishing: true);
+    state = state.copyWith(publishing: true, clearContactLeak: true);
     for (final key in [for (final i in state.images) i.key]) {
       final img = _image(key);
       if (img == null || img.status == ComposerImageStatus.uploaded) {
@@ -621,7 +652,18 @@ class PostComposerController extends Notifier<ComposerState> {
         state = ComposerState(draftId: newUlid(), albumId: albumId);
       }
       return PostPublishResult(PublishOutcome.published, post.id);
-    } catch (_) {
+    } catch (e) {
+      if (e is PostPublishError && e.code == 'contact_leak') {
+        // Refused before anything was written: keep the text, the photos and
+        // the spot tag; the screen shows the error under the field.
+        if (ref.mounted && gen == _gen) {
+          state = state.copyWith(
+            publishing: false,
+            contactLeakField: e.field ?? 'caption',
+          );
+        }
+        return const PostPublishResult(PublishOutcome.contactLeak);
+      }
       if (ref.mounted && gen == _gen) {
         _publishAttempted = true;
         state = state.copyWith(publishing: false);

@@ -120,6 +120,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
         _toast(l.createPublishFailed);
       case PublishOutcome.notReady:
         break;
+      case PublishOutcome.contactLeak:
+        // Shown under the refused field (be#153); no toast.
+        break;
     }
   }
 
@@ -232,7 +235,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     // Any place name is valid (a cafe, a street); the suggestions are the
     // hot places and spots people already use (be#66). A new draft starts a
     // new field.
-    final location = PlaceSuggestField(
+    final locationLeak = s.contactLeakField == 'locationName';
+    final locationField = PlaceSuggestField(
       key: ValueKey('create-location-${s.draftId}'),
       fieldKey: const Key('create-location'),
       repository: ref.watch(placeRepositoryProvider),
@@ -242,9 +246,18 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       maxLength: 60,
       allowFreeText: true,
       textInputAction: TextInputAction.done,
+      forceError: locationLeak,
       onText: ctl.setLocation,
       onChanged: (_) {},
     );
+    // PlaceSuggestField has no errorText: a contact refusal goes under it.
+    final location = locationLeak
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [locationField, _FieldError(l.fieldErrContactLeak)],
+          )
+        : locationField;
     final style = _PickField(
       key: const Key('create-style'),
       label: l.createStyleLabel,
@@ -355,6 +368,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   labelText: l.createCaptionLabel,
                   hintText: l.createCaptionHint,
                   alignLabelWithHint: true,
+                  errorText: s.contactLeakField == 'caption'
+                      ? l.fieldErrContactLeak
+                      : null,
                 ),
               ),
               const SizedBox(height: AppSpace.s3),

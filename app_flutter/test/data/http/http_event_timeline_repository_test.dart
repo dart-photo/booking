@@ -185,6 +185,28 @@ void main() {
     expect(mock.calls, contains('DELETE /v1/files/f2'));
   });
 
+  test('share maps contact_leak to EventError with field caption and deletes the files (be#153)', () async {
+    final mock = MockApi({
+      'POST /v1/events/e1/timeline/posts': (_) => (
+        422,
+        {
+          ...apiError('contact_leak'),
+          'details': {'field': 'caption'},
+        },
+      ),
+      'DELETE /v1/files/f1': (_) => (204, null),
+    });
+    await expectLater(
+      make(mock).share('e1', images: [image], caption: 'zalo 0901234567'),
+      throwsA(
+        isA<EventError>()
+            .having((e) => e.code, 'code', 'contact_leak')
+            .having((e) => e.field, 'field', 'caption'),
+      ),
+    );
+    expect(mock.calls, contains('DELETE /v1/files/f1'));
+  });
+
   test('share keeps the files when the answer is lost', () async {
     final mock = MockApi({
       'POST /v1/events/e1/timeline/posts': (_) => (500, apiError('internal')),
