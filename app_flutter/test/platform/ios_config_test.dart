@@ -138,4 +138,28 @@ void main() {
       ),
     );
   });
+
+  test('only the permissions the app uses have a prompt', () {
+    // Under Swift Package Manager permission_handler compiles in the
+    // permission APIs whose usage description is in Info.plist; an unused one
+    // is an App Store rejection (ITMS-90683).
+    final keys = RegExp(r'<key>(NS\w+UsageDescription(?:Dictionary)?)</key>')
+        .allMatches(plist)
+        .map((m) => m.group(1))
+        .toSet();
+    expect(keys, {
+      'NSCameraUsageDescription',
+      'NSPhotoLibraryUsageDescription',
+      'NSLocationWhenInUseUsageDescription',
+      'NSLocationTemporaryUsageDescriptionDictionary',
+    });
+  });
+
+  test('plugins come through Swift Package Manager, not CocoaPods', () {
+    expect(File('ios/Podfile').existsSync(), isFalse);
+    expect(
+      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(),
+      contains('FlutterGeneratedPluginSwiftPackage'),
+    );
+  });
 }

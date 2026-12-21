@@ -63,6 +63,3 @@ app.*.map.json
 # iOS secrets and Firebase config (see ios/Flutter/Secrets.xcconfig.example)
 /ios/Flutter/Secrets.xcconfig
 /ios/Runner/GoogleService-Info.plist
-# Bundler (CocoaPods pinned in ios/Gemfile)
-/ios/vendor/
-/ios/.bundle/
