@@ -28,7 +28,7 @@ flutter gen-l10n
 flutter run                                              # or: flutter build apk --debug
 ```
 
-Firebase setup (project, SHA‑1, sign-in providers; Auth and FCM only): `../docs/FIREBASE-SETUP.md`.
+Firebase setup (project, SHA‑1, sign-in providers; Auth, FCM and App Check): `../docs/FIREBASE-SETUP.md`.
 
 `lib/firebase_options.dart` is gitignored. Recreate it from `android/app/google-services.json`
 (fields `api_key`, `mobilesdk_app_id`, `project_number`, `project_id`, `storage_bucket`) or run
@@ -49,7 +49,7 @@ On pull requests CI runs only the affected tests and falls back to all of them w
 
 ## Local backend (booking-be `docker compose`)
 
-The only backend is the self-hosted API of booking-be; Firebase is Auth and FCM only (booking-be#60). Start the
+The only backend is the self-hosted API of booking-be; Firebase is Auth, FCM and App Check only (booking-be#60, be#27). Start the
 stack in the booking-be checkout (the sibling `../booking-be`:
 `git clone https://github.com/dart-photo/booking-be.git ../booking-be`):
 
