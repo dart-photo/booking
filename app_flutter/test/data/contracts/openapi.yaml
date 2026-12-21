@@ -9349,6 +9349,95 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/staff/config:
+    get:
+      operationId: getStaffConfig
+      summary: The Chụp ngay config and the money controls, each with its pending change (S23.22, `config.view`)
+      description: |
+        `instant.value` is null when the stored config does not parse (Chụp ngay is then unavailable). `money.value` is the
+        default (`twoPersonThreshold` 10.000.000) when no row exists. `pending` is the change waiting for a second admin.
+      responses:
+        "200":
+          description: The configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffConfig"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/config/history:
+    get:
+      operationId: listConfigHistory
+      summary: Applied configuration changes, newest first (S23.22, `config.view`)
+      parameters:
+        - name: key
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - instant
+              - money
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of changes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigHistoryPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/config/{key}/propose:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+            - instant
+            - money
+    post:
+      operationId: proposeConfigChange
+      summary: Change the configuration (S23.22, `config.change`)
+      description: |
+        `patch` holds the fields to change. `instant`: `enabled`, `platformFeeBp` (0–10000), `instantArrivedCancelPhotographerPercent`
+        (0–100), and whole lists `packages`, `cities`, `areas`; `priceListVersion` goes up by one when a package price
+        changes (running requests keep their price). `money`: `twoPersonThreshold` (> 0). A change touching a money field
+        (platform fee, arrived share, a package price, a city surge, the threshold) opens a `config_change` approval and
+        changes nothing until another admin approves it; anything else is applied at once. A patch changing nothing is
+        `unchanged`. While a change of the key is pending, another is `approval_pending`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposeConfigChangeRequest"
+      responses:
+        "200":
+          description: Applied, waiting for approval, or unchanged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProposeConfigChangeResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/content/areas:
     post:
       operationId: staffUpsertArea
@@ -10038,6 +10127,237 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/events:
+    get:
+      operationId: listStaffEvents
+      summary: Events for staff (S23.18; `event.manage_own`, admin sees all)
+      description: |
+        `tab`: `upcoming` (open or full, not yet ended; soonest first), `draft` (newest first), `past` (ended or
+        completed; latest start first), `cancelled` (latest cancellation first). `creator` filters by the creating
+        staff uid and is ignored for a caller without `event.view_all` (sales always sees only its own events).
+        `organizer` filters by host type.
+      parameters:
+        - name: tab
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffEventTab"
+        - name: organizer
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - platform
+              - photographer
+              - organizer
+        - name: creator
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of events
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/events/counts:
+    get:
+      operationId: getStaffEventCounts
+      summary: Tab counts of S23.18 (`event.manage_own`; sales counts only its own events)
+      responses:
+        "200":
+          description: Counts per tab
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventCounts"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/events/hosts:
+    get:
+      operationId: searchHostsForStaff
+      summary: Photographers to host a staff-created event (S23.19, `event.create`)
+      description: "`q` is at least 2 characters after trim, matched case-insensitively anywhere in the display name of an onboarded photographer. At most 20 rows."
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 80
+      responses:
+        "200":
+          description: Matching photographers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventHostList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/events/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffEvent
+      summary: One event for staff (S23.20; `event.manage_own`; another sales' event is not_found)
+      description: "`ticketRevenue` is the sum of the paid tickets. No phone number is returned."
+      responses:
+        "200":
+          description: The event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventDetail"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/events/{eventId}/cancel:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffCancelEvent
+      summary: Cancel an event and refund every ticket (S23.20; `event.manage_own`, sales only its own events)
+      description: |
+        Below the two-person threshold the event is cancelled at once (as a host cancel: every held ticket refunded 100%,
+        once) and one `event.cancel` audit row is written. At or above it an `event_cancel` approval is opened instead
+        and nothing changes until another admin approves it (`decideStaffApproval`); a second request while one is
+        pending is `approval_pending`. Cancelling an event that is already cancelled answers the stored result and
+        refunds nothing again. Another sales' event is `permission_denied`; an ended or completed event is `not_eligible`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: Cancelled, or waiting for the second approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventCancelResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/events/{eventId}/cancel-preview:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStaffEventCancelPreview
+      summary: What cancelling the event would refund (S23.20; `event.manage_own`)
+      description: |
+        `tickets` and `refundTotal` count every ticket whose money is still held and that a cancellation refunds 100%
+        (paid tickets, and late-cancelled unused tickets whose money is held); `refundTotal` is what `staffCancelEvent`
+        then refunds. `needsSecondApproval`: the total is at least the two-person threshold (`GET /v1/staff/money/controls`).
+      responses:
+        "200":
+          description: The preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventCancelPreview"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/events/{eventId}/moderation:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: listStaffEventModeration
+      summary: The latest timeline posts and group chat messages with their visibility (S23.20; `event.manage_own`)
+      description: At most 50 of each, newest first. Moderation itself is `moderateEventTimeline` / `moderateEventChat`.
+      responses:
+        "200":
+          description: Posts and messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventModeration"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/events/{eventId}/registrations:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: listStaffEventRegistrations
+      summary: The event's tickets, newest first (S23.20; `event.manage_own`; no phone numbers)
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of tickets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffEventRegistrationPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/image-flags:
     get:
       operationId: listImageFlags
@@ -10667,6 +10987,226 @@ paths:
                 $ref: "#/components/schemas/GetSensitiveFileUrlResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/promos:
+    get:
+      operationId: listPromoCampaigns
+      summary: Promo campaigns, newest first (S23.21, `promo.view`)
+      description: "`targets` lists the app screens a promo may open (`:id` = one id)."
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PromoStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of campaigns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCampaignPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: savePromoDraft
+      summary: Create a promo draft (S23.21, `promo.send`)
+      description: |
+        Title 1–60 and body 1–160 characters after trim; `target` must be on the allowed list (`targets` of
+        `listPromoCampaigns`); `audience` `all | customers | providers`. One `promo.save_draft` audit row.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromoDraftRequest"
+      responses:
+        "200":
+          description: The draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCampaign"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/promos/estimate:
+    get:
+      operationId: estimatePromoAudience
+      summary: How many users a send now would reach (S23.21, `promo.view`)
+      description: Live accounts of the audience with promo notifications on and no promo in the last 7 days.
+      parameters:
+        - name: audience
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/PromoAudience"
+      responses:
+        "200":
+          description: The estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoAudienceEstimate"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/promos/{campaignId}:
+    parameters:
+      - name: campaignId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getPromoCampaign
+      summary: One campaign with its counters (S23.21, `promo.view`)
+      responses:
+        "200":
+          description: The campaign
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCampaign"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      operationId: updatePromoDraft
+      summary: Edit a draft (S23.21, `promo.send`); a sending, sent or cancelled campaign is `conflict`
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromoDraftRequest"
+      responses:
+        "200":
+          description: The draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCampaign"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/promos/{campaignId}/cancel:
+    parameters:
+      - name: campaignId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: cancelPromoDraft
+      summary: Cancel a draft (S23.21, `promo.send`); anything but a draft is `conflict`
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffReasonRequest"
+      responses:
+        "200":
+          description: The cancelled campaign
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCampaign"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/promos/{campaignId}/send:
+    parameters:
+      - name: campaignId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: sendPromoCampaign
+      summary: Send a draft (S23.21, `promo.send`; no second approval)
+      description: |
+        The draft becomes `sending` and its first batch is queued; batches of 500 users then deliver it once per user to
+        everyone of the audience with promo on and no promo in the last 7 days, and the campaign ends `sent`. A second
+        send is `conflict`. One `promo.send` audit row.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Sending
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoSendResult"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/staff/promos/{campaignId}/test:
+    parameters:
+      - name: campaignId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: sendPromoTest
+      summary: Send the campaign to the caller only (S23.21, `promo.send`)
+      description: |
+        Goes through the notification layer like a real send (the caller's own prefs and quiet hours apply; `result`
+        `suppressed` when the caller has promo off). No quota, no delivery row, the campaign does not change.
+      responses:
+        "200":
+          description: The notification layer's answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoTestResult"
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -11412,6 +11952,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/staff/studios:
+    get:
+      operationId: listStudioStats
+      summary: Studio violation counters (S23.23, `studio_stats.view`; read-only)
+      description: |
+        One row per studio (`provider_type` studio). `sort`: `lateDeliveryCount` (default), `lateAssignCount`,
+        `bookings90d` (highest first) or `name` (A-Z); ties by id. `bookings90d` counts the studio's bookings created in
+        the last 90 days, `unpaidFlags90d` the unpaid-collab flags of the last 90 days. The counters are written by the
+        server; per-booking causes are not recorded. There is no write operation.
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - lateDeliveryCount
+              - lateAssignCount
+              - bookings90d
+              - name
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of studios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioStatsPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/studios/{studioId}:
+    parameters:
+      - name: studioId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getStudioStats
+      summary: One studio's counters (S23.23, `studio_stats.view`)
+      responses:
+        "200":
+          description: The studio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudioStatsRow"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/support/counts:
     get:
       operationId: getStaffSupportCounts
@@ -16781,6 +17379,56 @@ components:
           type: string
         name:
           type: string
+    ConfigHistoryPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConfigHistoryRow"
+        next:
+          type: string
+          nullable: true
+    ConfigHistoryRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - key
+        - before
+        - after
+        - proposedBy
+        - approvedBy
+        - reason
+        - at
+      properties:
+        id:
+          type: string
+        key:
+          type: string
+          enum:
+            - instant
+            - money
+        before:
+          type: object
+          additionalProperties: true
+        after:
+          type: object
+          additionalProperties: true
+        proposedBy:
+          type: string
+        approvedBy:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        at:
+          type: string
+          format: date-time
     ConfigMoney:
       type: object
       additionalProperties: false
@@ -23892,6 +24540,195 @@ components:
         elevationM:
           type: number
           nullable: true
+    PromoAudience:
+      type: string
+      enum:
+        - all
+        - customers
+        - providers
+    PromoAudienceEstimate:
+      type: object
+      additionalProperties: false
+      required:
+        - audience
+        - count
+      properties:
+        audience:
+          $ref: "#/components/schemas/PromoAudience"
+        count:
+          type: integer
+    PromoCampaign:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - body
+        - target
+        - audience
+        - status
+        - createdBy
+        - createdAt
+        - sentBy
+        - sentAt
+        - stats
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        body:
+          type: string
+        target:
+          type: string
+        audience:
+          $ref: "#/components/schemas/PromoAudience"
+        status:
+          $ref: "#/components/schemas/PromoStatus"
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        sentBy:
+          type: string
+          nullable: true
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        stats:
+          $ref: "#/components/schemas/PromoStats"
+    PromoCampaignPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+        - targets
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PromoCampaign"
+        next:
+          type: string
+          nullable: true
+        targets:
+          type: array
+          items:
+            type: string
+    PromoDraftRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - body
+        - target
+        - audience
+      properties:
+        title:
+          type: string
+          maxLength: 400
+          description: 1–60 characters after trim.
+        body:
+          type: string
+          maxLength: 1000
+          description: 1–160 characters after trim.
+        target:
+          type: string
+          maxLength: 200
+        audience:
+          $ref: "#/components/schemas/PromoAudience"
+    PromoSendResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - sending
+    PromoStats:
+      type: object
+      additionalProperties: false
+      required:
+        - eligible
+        - sent
+        - skippedRecent
+        - skippedOptOut
+      properties:
+        eligible:
+          type: integer
+        sent:
+          type: integer
+        skippedRecent:
+          type: integer
+        skippedOptOut:
+          type: integer
+    PromoStatus:
+      type: string
+      enum:
+        - draft
+        - sending
+        - sent
+        - cancelled
+    PromoTestResult:
+      type: object
+      additionalProperties: false
+      required:
+        - result
+      properties:
+        result:
+          type: string
+          enum:
+            - created
+            - grouped
+            - duplicate
+            - suppressed
+    ProposeConfigChangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - patch
+        - reason
+      properties:
+        patch:
+          type: object
+          additionalProperties: true
+          maxProperties: 6
+          description: The fields to change (see the operation); at most the six instant keys, checked by the domain.
+        reason:
+          type: string
+          maxLength: 1000
+          description: 5–500 characters after trim.
+    ProposeConfigChangeResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - historyId
+        - approvalId
+        - fields
+      properties:
+        status:
+          type: string
+          enum:
+            - applied
+            - awaiting_second_approval
+            - unchanged
+        historyId:
+          type: string
+          nullable: true
+        approvalId:
+          type: string
+          nullable: true
+        fields:
+          type: array
+          items:
+            type: string
+          description: The changed fields, dotted (e.g. packages.p30.priceVnd).
     ProposeNormalisationRequest:
       type: object
       additionalProperties: false
@@ -27847,6 +28684,72 @@ components:
         createdAt:
           type: string
           format: date-time
+    StaffConfig:
+      type: object
+      additionalProperties: false
+      required:
+        - instant
+        - money
+      properties:
+        instant:
+          type: object
+          additionalProperties: false
+          required:
+            - value
+            - version
+            - pending
+          properties:
+            value:
+              allOf:
+                - $ref: "#/components/schemas/StaffInstantConfig"
+              nullable: true
+            version:
+              type: integer
+            pending:
+              allOf:
+                - $ref: "#/components/schemas/StaffConfigPending"
+              nullable: true
+        money:
+          type: object
+          additionalProperties: false
+          required:
+            - value
+            - version
+            - pending
+          properties:
+            value:
+              $ref: "#/components/schemas/MoneyControls"
+            version:
+              type: integer
+            pending:
+              allOf:
+                - $ref: "#/components/schemas/StaffConfigPending"
+              nullable: true
+    StaffConfigPending:
+      type: object
+      additionalProperties: false
+      required:
+        - approvalId
+        - requestedBy
+        - requestedAt
+        - fields
+        - after
+      properties:
+        approvalId:
+          type: string
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        fields:
+          type: array
+          items:
+            type: string
+        after:
+          type: object
+          additionalProperties: true
+          description: The value the change would apply.
     StaffContextMessage:
       type: object
       additionalProperties: false
@@ -28288,6 +29191,443 @@ components:
       type: object
       additionalProperties: false
       properties: {}
+    StaffEventCancelPreview:
+      type: object
+      additionalProperties: false
+      required:
+        - tickets
+        - refundTotal
+        - needsSecondApproval
+      properties:
+        tickets:
+          type: integer
+        refundTotal:
+          type: integer
+          description: VND refunded by a cancellation now.
+        needsSecondApproval:
+          type: boolean
+    StaffEventCancelResult:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - refunded
+        - approvalId
+      properties:
+        status:
+          type: string
+          enum:
+            - cancelled
+            - awaiting_second_approval
+        refunded:
+          type: integer
+          nullable: true
+          description: VND refunded by the cancellation; null while awaiting approval.
+        approvalId:
+          type: string
+          nullable: true
+    StaffEventCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - upcoming
+        - draft
+        - past
+        - cancelled
+      properties:
+        upcoming:
+          type: integer
+        draft:
+          type: integer
+        past:
+          type: integer
+        cancelled:
+          type: integer
+    StaffEventDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - type
+        - status
+        - startsAt
+        - place
+        - registered
+        - capacity
+        - price
+        - host
+        - hostConsent
+        - createdBy
+        - createdByRole
+        - description
+        - endsAt
+        - hashtag
+        - held
+        - hostConsentExpiresAt
+        - registrationDeadline
+        - chatId
+        - postCount
+        - publishedAt
+        - cancelledAt
+        - ticketRevenue
+        - version
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - open
+            - full
+            - closed
+            - cancelled
+            - completed
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        place:
+          type: string
+          nullable: true
+        registered:
+          type: integer
+        capacity:
+          type: integer
+          nullable: true
+        price:
+          type: integer
+        host:
+          $ref: "#/components/schemas/StaffEventHostRef"
+        hostConsent:
+          type: string
+          enum:
+            - not_required
+            - pending
+            - accepted
+            - declined
+            - expired
+        createdBy:
+          type: string
+        createdByRole:
+          type: string
+          enum:
+            - photographer
+            - admin
+            - sales
+        description:
+          type: string
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+        hashtag:
+          type: string
+        held:
+          type: integer
+          description: Seats held by unpaid tickets.
+        hostConsentExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        registrationDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        chatId:
+          type: string
+          nullable: true
+        postCount:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        ticketRevenue:
+          type: integer
+          description: Sum of the paid tickets (VND).
+        version:
+          type: integer
+    StaffEventHost:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - verified
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        verified:
+          type: boolean
+    StaffEventHostList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffEventHost"
+    StaffEventHostRef:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - id
+        - name
+      properties:
+        type:
+          type: string
+          enum:
+            - platform
+            - photographer
+            - organizer
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    StaffEventModeration:
+      type: object
+      additionalProperties: false
+      required:
+        - chatId
+        - posts
+        - messages
+      properties:
+        chatId:
+          type: string
+          nullable: true
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffEventModerationPost"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffEventModerationMessage"
+    StaffEventModerationMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - senderId
+        - type
+        - body
+        - visible
+        - createdAt
+      properties:
+        id:
+          type: string
+        senderId:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - text
+            - image
+            - location
+            - system
+        body:
+          type: string
+          nullable: true
+        visible:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    StaffEventModerationPost:
+      type: object
+      additionalProperties: false
+      required:
+        - postId
+        - authorId
+        - authorName
+        - source
+        - status
+        - isHost
+        - addedAt
+      properties:
+        postId:
+          type: string
+        authorId:
+          type: string
+          nullable: true
+        authorName:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum:
+            - hashtag
+            - explicit
+        status:
+          type: string
+          enum:
+            - visible
+            - pending
+            - hidden
+        isHost:
+          type: boolean
+        addedAt:
+          type: string
+          format: date-time
+    StaffEventPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffEventRow"
+        next:
+          type: string
+          nullable: true
+    StaffEventRegistrationPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffEventRegistrationRow"
+        next:
+          type: string
+          nullable: true
+    StaffEventRegistrationRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - userId
+        - name
+        - quantity
+        - amount
+        - status
+        - checkedIn
+        - checkedInAt
+        - registeredAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        userId:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+        amount:
+          type: integer
+        status:
+          type: string
+          enum:
+            - held
+            - paid
+            - cancelled
+            - refunded
+        checkedIn:
+          type: boolean
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        registeredAt:
+          type: string
+          format: date-time
+    StaffEventRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - type
+        - status
+        - startsAt
+        - place
+        - registered
+        - capacity
+        - price
+        - host
+        - hostConsent
+        - createdBy
+        - createdByRole
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        title:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+          enum:
+            - draft
+            - open
+            - full
+            - closed
+            - cancelled
+            - completed
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+        place:
+          type: string
+          nullable: true
+        registered:
+          type: integer
+        capacity:
+          type: integer
+          nullable: true
+        price:
+          type: integer
+          description: VND per ticket; 0 is a free event ("Không thu phí").
+        host:
+          $ref: "#/components/schemas/StaffEventHostRef"
+        hostConsent:
+          type: string
+          enum:
+            - not_required
+            - pending
+            - accepted
+            - declined
+            - expired
+        createdBy:
+          type: string
+        createdByRole:
+          type: string
+          enum:
+            - photographer
+            - admin
+            - sales
+    StaffEventTab:
+      type: string
+      enum:
+        - upcoming
+        - draft
+        - past
+        - cancelled
     StaffExposedBooking:
       type: object
       additionalProperties: false
@@ -28325,6 +29665,20 @@ components:
           format: date-time
         reviewNote:
           type: string
+    StaffInstantArea:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - lat
+        - lng
+      properties:
+        name:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
     StaffInstantCancelResult:
       type: object
       additionalProperties: false
@@ -28338,6 +29692,65 @@ components:
             - awaiting_second_approval
         approvalId:
           $ref: "#/components/schemas/Id"
+    StaffInstantCity:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - south
+        - west
+        - north
+        - east
+        - surgeBp
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        south:
+          type: number
+        west:
+          type: number
+        north:
+          type: number
+        east:
+          type: number
+        surgeBp:
+          type: integer
+          description: 10000 = x1.0
+    StaffInstantConfig:
+      type: object
+      additionalProperties: false
+      required:
+        - enabled
+        - priceListVersion
+        - platformFeeBp
+        - instantArrivedCancelPhotographerPercent
+        - packages
+        - cities
+        - areas
+      properties:
+        enabled:
+          type: boolean
+        priceListVersion:
+          type: integer
+        platformFeeBp:
+          type: integer
+        instantArrivedCancelPhotographerPercent:
+          type: integer
+        packages:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstantPackage"
+        cities:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffInstantCity"
+        areas:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffInstantArea"
     StaffInstantRequest:
       type: object
       description: A paid request nobody took (`no_match` for over 7 days). No phone number.
@@ -31415,6 +32828,65 @@ components:
             next:
               type: string
               nullable: true
+    StudioStatsPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudioStatsRow"
+        next:
+          type: string
+          nullable: true
+    StudioStatsRow:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - members
+        - businessVerified
+        - bookings90d
+        - lateAssignCount
+        - changeDeclinedCount
+        - lateReassignCount
+        - lateDeliveryCount
+        - unpaidFlags90d
+        - lastUnpaidFlagAt
+        - recruitBlockedUntil
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        members:
+          type: integer
+        businessVerified:
+          type: boolean
+        bookings90d:
+          type: integer
+        lateAssignCount:
+          type: integer
+        changeDeclinedCount:
+          type: integer
+        lateReassignCount:
+          type: integer
+        lateDeliveryCount:
+          type: integer
+        unpaidFlags90d:
+          type: integer
+        lastUnpaidFlagAt:
+          type: string
+          format: date-time
+          nullable: true
+        recruitBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
     StudioVerdictInput:
       type: object
       additionalProperties: false

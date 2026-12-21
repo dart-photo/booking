@@ -146,9 +146,13 @@ Quy tắc:
 | `audit_log` | A | Svc (chỉ thêm) (#48) |
 | `staff_approvals` | staff có thẩm quyền duyệt | người yêu cầu (tạo qua use case), duyệt bởi approver khác (không bao giờ là requester) (#48) |
 | `idempotency_keys` | Svc | Svc (lưu giữ 48 giờ) (#48) |
+| `promo_campaigns` (S23.21) | A, X (`promo.view`) qua `/v1/staff/promos`; người dùng không bao giờ đọc | A, X (`promo.send`) qua Svc: soạn/sửa bản `draft`, gửi thử cho chính mình, gửi, huỷ (chỉ khi `draft`); không cần người thứ hai; mỗi thao tác một dòng `audit_log` (`promo.save_draft`, `promo.send`, `promo.cancel`) (be#45) |
+| `promo_quota`, `promo_deliveries` | Svc | Svc (job `staff.sendPromoBatch`, lô 500; chỉ người bật kênh `promo`, chưa nhận promo trong 7 ngày; mỗi chiến dịch tới mỗi người một lần) (be#45) |
+| `config_history` (S23.22) | A (`config.view`) qua `/v1/staff/config/history` | Svc khi áp dụng một thay đổi `app_config` khoá `instant`/`money` (`config.change`, chỉ A); trường tiền chờ admin khác duyệt (`config_change`, `config.decide`) (be#45) |
+| `app_config` | khoá công khai qua `GET /v1/config` (U); `instant` và `money` đầy đủ qua `/v1/staff/config` (A) | Svc; `instant`/`money` qua `proposeConfigChange` (A, tiền cần admin thứ hai) (be#45) |
 | `user_contacts` | S | S |
 | `auth_identities`, `push_tokens` | S | Svc/S |
-| `photographers` (công khai) | U (nếu đã `onboarding_complete`), S luôn | S (nội dung); thống kê và `verified` chỉ Svc/A |
+| `photographers` (công khai) | U (nếu đã `onboarding_complete`), S luôn; bộ đếm vi phạm của studio (`late_*_count`, `change_declined_count`) chỉ staff `studio_stats.view` (A, support) qua `/v1/staff/studios`, chỉ đọc (be#45) | S (nội dung); thống kê và `verified` chỉ Svc/A |
 | `photographer_contact_channels` | U | S |
 | `photographer_contact_numbers` | S; người khác chỉ qua use case `get_contact_link` | S |
 | `services`, kỹ năng, minh chứng | U | S |
@@ -167,7 +171,7 @@ Quy tắc:
 | `chats`, `chat_members`, `messages` | thành viên (nhóm sự kiện: người đăng ký, chủ, staff) | thành viên (gửi tin); `kind`, hạn mức, vai điều hành do Svc |
 | `notifications` | S | Svc; S đánh dấu đã đọc |
 | `event_posts`, `post_hashtags` | U (bài `visible`); `pending/hidden` chỉ điều hành | Svc (`linkEventPosts`, `moderateEventContent`) |
-| `events` | U (không phải `draft`), người quản lý luôn | Svc (`create_event`/`update_event`): NAG host, A, X (sự kiện mình tạo) |
+| `events` | U (không phải `draft`), người quản lý luôn; staff qua `/v1/staff/events`: A mọi sự kiện, X chỉ sự kiện mình tạo (`created_by`; của người khác là `not_found` khi đọc, `permission_denied` khi ghi) (be#45) | Svc (`create_event`/`update_event`): NAG host, A, X (sự kiện mình tạo); huỷ của staff (`staffCancelEvent`) tổng hoàn từ ngưỡng hai người (10.000.000₫) chờ admin khác duyệt (`event_cancel`) (be#45) |
 | `event_registrations` | S, người quản lý sự kiện, A | Svc |
 | `entry_days` (sự kiện vào cửa, S30) | U xem số đã bán/đang giữ của sự kiện không phải `draft`; `checked_in` chỉ chủ sự kiện và nhân viên soát vé của chủ đó; sự kiện `draft` chỉ người quản lý đọc (người khác nhận `not_found` như id không tồn tại) (be#54) | Svc (`closeEntryDay` chỉ chủ sự kiện; nhân viên soát vé không đóng được ngày) |
 | `passes`, `pass_registrations` | chủ vé hoặc chủ booking; chủ sự kiện, nhân viên soát vé và người lạ nhận `not_found` (không lộ vé tồn tại) (be#54) | Svc (`scanPass`: nhân viên soát vé của đúng chủ sự kiện; của chủ khác bị `permission_denied`) |
