@@ -24648,7 +24648,7 @@ abstract class AppLocalizations {
   /// S29.09 hint when the OS only gives approximate location (iOS Precise Location off, Android Approximate) even after asking.
   ///
   /// In vi, this message translates to:
-  /// **'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho Cộng đồng nhiếp ảnh gia trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.'**
+  /// **'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho DartBooking trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.'**
   String get s2909_reducedAccuracy;
 
   /// S29.09 an item the sync engine may be sending cannot be edited (new copy, D17).

@@ -422,7 +422,7 @@ for a, n, body in WIDE:
       {body}
     </section>''')
 
-page = f'''<!-- Gallery shared component của app "Cộng đồng nhiếp ảnh gia" (Flutter). Sinh bởi scripts/tools/build_ui_components.py
+page = f'''<!-- Gallery shared component của app "DartBooking" (Flutter). Sinh bởi scripts/tools/build_ui_components.py
      từ CSS và icon của docs/design/ui-mock.html; sửa script rồi chạy lại, không sửa file này bằng tay.
      Đặc tả: docs/superpowers/specs/components/shared-components.md -->
 <title>DartNow Components</title>
@@ -432,7 +432,7 @@ page = f'''<!-- Gallery shared component của app "Cộng đồng nhiếp ảnh
 {SPRITE}
 <div class="gwrap">
   <div class="top">
-    <div class="eyebrow">Cộng đồng nhiếp ảnh gia · shared component · theme dark aurora</div>
+    <div class="eyebrow">DartBooking · shared component · theme dark aurora</div>
     <div class="tog" role="group" aria-label="Chế độ giao diện"><button id="t-dark" aria-pressed="true" type="button">Tối</button><button id="t-light" aria-pressed="false" type="button">Sáng</button></div>
   </div>
   <h1>Component <span class="gt">dùng chung</span></h1>

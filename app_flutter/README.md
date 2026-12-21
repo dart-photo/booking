@@ -1,6 +1,6 @@
 # app_flutter
 
-Flutter client (Android first) for DartNow ("Đặt nhanh, chụp ngay, trả ảnh cấp tốc"; formerly "Cộng đồng nhiếp ảnh gia").
+Flutter client (Android first) for DartNow ("Đặt nhanh, chụp ngay, trả ảnh cấp tốc"; formerly DartNow).
 Spec: `../docs/superpowers/specs/2026-09-30-photography-marketplace-design.md` ·
 Plan: `../docs/superpowers/plans/2026-09-30-flutter-foundation.md`.
 

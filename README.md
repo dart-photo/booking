@@ -1,4 +1,4 @@
-# DartPhoto / DartNow (Cộng đồng nhiếp ảnh gia)
+# DartBooking
 
 Ứng dụng marketplace kết nối khách hàng với nhiếp ảnh gia và studio: tìm theo vị trí và khoảng giá, đặt lịch (booking), chụp ngay (instant dispatch), đăng dự án mở, sự kiện, chat 1‑1 và nhóm studio, giao ảnh và đánh giá hai chiều.
 

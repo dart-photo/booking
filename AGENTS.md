@@ -22,7 +22,7 @@ Copilot, Claude Code, …). Claude Code imports this file from `CLAUDE.md`; Anti
 
 ## Product
 
-"Cộng đồng nhiếp ảnh gia" is a marketplace app for booking photographers: customers find and book
+"DartBooking" is a photography booking marketplace app: customers find and book
 photographers and post open projects; photographers manage albums, accept or decline bookings and attend
 open projects; both roles chat 1-1. UI strings are Vietnamese. The product today is the Flutter rewrite
 below; the phase-2 self-hosted backend is the separate repository
