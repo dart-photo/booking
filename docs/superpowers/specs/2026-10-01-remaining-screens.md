@@ -464,7 +464,14 @@ Chủ dự án chốt 2026-12-20 (be#18): **chặn**, không che, không chỉ c
 - **C4 Luôn kiểm tra chữ công khai:** tên, mô tả và từng câu hỏi / trả lời FAQ của sự kiện (cả sự kiện vé vào cửa), khi lưu nháp, sửa và đăng; nội dung đánh giá và phần đánh giá studio.
 - **C5 Dữ liệu cũ không bị sửa.** Tin, sự kiện, đánh giá lưu trước be#18 giữ nguyên. Sự kiện cũ có liên hệ trong tên / mô tả / FAQ bị `contact_leak` ở lần lưu hoặc đăng kế tiếp (kiểm tra trên giá trị sau khi gộp) cho tới khi chủ sửa; lỗi nêu đúng ô.
 - **C6 Ảnh và vị trí không đổi:** ảnh chat theo be#84 (quét OCR, `contact_violations`); tin vị trí không có chữ.
-- **C7 Chưa ghi vi phạm.** Lần bị từ chối chưa ghi vào `contact_violations` (be#84), vì người dùng sửa được trước khi gửi; ghi lại các lần cố gửi là issue sau.
+- **C7 Ghi vi phạm tin nhắn (be#151).** Tin chat (1-1, nhóm studio, nhóm sự kiện, thông báo ghim) bị từ chối thì ghi một vi phạm `source = text`, tối đa một lần mỗi người, mỗi chat, mỗi ngày (giờ Việt Nam), dùng chung thang phạt với ảnh. Các ô biểu mẫu (tên, mô tả, FAQ, add-on, đánh giá, tin tuyển…) chỉ báo lỗi, không ghi vi phạm.
+  - Câu trả lời không đổi: vẫn `contact_leak` (422) cùng `details.field`, không lưu tin. Vi phạm được ghi trong một unit of work riêng sau khi lần gửi bị huỷ; ghi lỗi thì chỉ ghi log (không có chữ, không có đoạn che) và vẫn trả `contact_leak`.
+  - Chỉ lưu đoạn đã che (`maskEvidence`, ví dụ `09•• ••• 678`), không bao giờ lưu chữ gốc; `image_sha256` để trống.
+  - Chống đếm trùng: `source_ref = text:<chat|pin>:<chatId>:<uid>:<ngày giờ Việt Nam>` là duy nhất, nên gửi lại (cùng `clientId`), bấm gửi lần nữa hay sửa chữ nhiều lần trong ngày chỉ tính một lần; ngày khác hoặc chat khác tính tiếp. Đoạn che là của lần đầu.
+  - **D1 Phạm vi:** chỉ tin nhắn mới ghi vi phạm, vì đó là lần cố chuyển liên hệ cho người khác. Tên nhóm, tên / mô tả / FAQ sự kiện, add-on, quy tắc giá, headline đối tác, tên điểm chụp, slot, tin tuyển, đánh giá, báo giá vẫn chỉ trả `contact_leak` dưới ô; issue sau có thể mở rộng.
+  - **D3 Staff không bị ghi:** thông báo ghim do staff (vai trò staff) đăng vẫn bị chặn nhưng không ghi vi phạm.
+  - Lỗi thành viên / quyền / chỉ đọc / giới hạn 3 tin hỏi không ghi gì; cặp đã mở khoá, chat `collab` và nhóm studio đã mở khoá không bị chặn nên không ghi.
+  - Thông báo `contact_violation` / `violation_voided` và hàng đợi S23.24 mang `source` (`text` hiện "Tin nhắn", không có ảnh); S20.03 đã liệt kê `source`, ứng dụng không đổi.
 - **C8 Ứng dụng không phải nơi quyết định.** Ứng dụng giữ các kiểm tra `findContactLeak` cục bộ nơi đã có, nhưng mọi quy tắc trên do API ép.
 - **Thứ tự lỗi:** lỗi thành viên / quyền / chặn / chỉ đọc / giới hạn 3 tin hỏi trước đứng **trước** kiểm tra liên hệ, nên người lạ không biết được một đoạn chữ có bị lọc hay không.
 - **`details.field`:** `body` (chat 1-1 và chat sự kiện), `text` (thông báo, đánh giá), `studio.text` (phần đánh giá studio), `title`, `description`, `faq` (sự kiện).

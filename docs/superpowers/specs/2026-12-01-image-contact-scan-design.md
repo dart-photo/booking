@@ -113,8 +113,11 @@ Thứ tự trong job, sau khi `sharp` đã xử lý ảnh:
 
 - Hai khoảng phạt chồng nhau thì lấy thời điểm muộn hơn.
 - Booking đã nhận trước khi bị tạm dừng nhận đơn vẫn chạy bình thường.
-- Vi phạm từ ảnh và từ văn bản (tên dịch vụ, tin tuyển thợ, khi những chỗ đó chuyển sang ghi vi phạm) dùng chung bộ đếm.
-- Văn bản hôm nay chỉ báo lỗi ngay trên form (`contact_leak`) và **chưa** ghi vi phạm, vì người dùng sửa được trước khi gửi. Chỉ ảnh đã tải lên mới ghi vi phạm. be#18 (`2026-10-01-remaining-screens.md` §3b.1a) mở rộng việc chặn chữ sang chat, sự kiện và đánh giá nhưng vẫn chưa ghi vi phạm (C7); ghi các lần cố gửi chữ có liên hệ là issue sau.
+- Vi phạm từ ảnh (`source = image`) và từ văn bản (`source = text`) dùng chung bộ đếm và chung thang phạt này (be#84): lần 3 khoá tải ảnh, lần 4 tạm dừng nhận đơn cũng áp cho vi phạm chữ.
+- **Văn bản (be#151, `2026-10-01-remaining-screens.md` §3b.1a C7):** tin chat (1-1, nhóm studio, nhóm sự kiện, thông báo ghim) bị từ chối thì ghi một vi phạm `source = text`, tối đa một lần mỗi người, mỗi chat, mỗi ngày (giờ Việt Nam), dùng chung thang phạt với ảnh. Các ô biểu mẫu (tên, mô tả, FAQ, add-on, đánh giá, tin tuyển…) chỉ báo lỗi, không ghi vi phạm.
+  - `source_ref = text:<chat|pin>:<chatId>:<uid>:<ngày giờ Việt Nam>`; ràng buộc duy nhất `(source, source_ref)` khiến gửi lại hay sửa chữ trong ngày chỉ tính một lần. Chỉ lưu đoạn đã che, `image_sha256` để trống.
+  - API vẫn trả `contact_leak` (422) và không lưu tin; vi phạm được ghi trong unit of work riêng, ghi lỗi thì không đổi câu trả lời.
+  - D1: chỉ tin nhắn ghi vi phạm, các ô biểu mẫu thì không. D3: thông báo ghim do staff đăng không ghi vi phạm.
 
 ### 4.5 Khiếu nại và staff
 

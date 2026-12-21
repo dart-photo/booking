@@ -10041,7 +10041,7 @@ paths:
   /v1/staff/image-flags:
     get:
       operationId: listImageFlags
-      summary: Pending appeals, unchecked_final image scans and repeat offenders (support/admin)
+      summary: Pending appeals (image and chat-text violations), unchecked_final image scans and repeat offenders (support/admin)
       responses:
         "200":
           description: Oldest first queue
@@ -19818,6 +19818,7 @@ components:
       required:
         - id
         - kind
+        - source
         - userId
         - userName
         - evidence
@@ -19836,6 +19837,16 @@ components:
           description: |
             `appeal`: id is the violation. `unchecked_final`: id is the file (decide it with decideViolation).
             `contact_repeat`: id is the user, who has 5 or more active violations in 90 days.
+        source:
+          type: string
+          enum:
+            - image
+            - text
+          nullable: true
+          description: |
+            be#151: what was refused. `appeal` carries its violation's source (`text` for a refused chat text, which has
+            no image: `imageUrl` is null and `evidence` is the masked match), `unchecked_final` is `image`,
+            `contact_repeat` is null.
         userId:
           type: string
         userName:
