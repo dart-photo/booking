@@ -71,7 +71,7 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  firebase_core_platform_interface: 8.1.1
+  firebase_core_platform_interface: 8.2.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
