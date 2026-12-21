@@ -25,6 +25,11 @@ class HttpPostPublisher implements PostPublisher {
       );
       return postFromJson(json);
     } on ApiException catch (e) {
+      // A refused caption or location (be#153): nothing was written; the
+      // composer shows the error under that field.
+      if (e.code == 'contact_leak') {
+        throw PostPublishError(e.code, field: e.field);
+      }
       // A retry whose body changed (the composer drops a refused spot tag, the
       // user edits the caption) reuses the key and is refused; if the first
       // attempt did land, the post is there: return it instead of failing forever.

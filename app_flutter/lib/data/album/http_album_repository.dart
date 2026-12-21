@@ -22,7 +22,7 @@ class HttpAlbumRepository implements AlbumRepository {
     try {
       return await run();
     } on ApiException catch (e) {
-      throw AlbumError(e.code);
+      throw AlbumError(e.code, field: e.field);
     }
   }
 
@@ -89,7 +89,7 @@ class HttpAlbumRepository implements AlbumRepository {
       return await _withCover(_album(await _api.get(ApiPaths.album(albumId))));
     } on ApiException catch (e) {
       if (e.code == 'not_found') return null;
-      throw AlbumError(e.code);
+      throw AlbumError(e.code, field: e.field);
     }
   }
 
