@@ -15,6 +15,8 @@ import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/spots/spot.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/features/create_post/post_composer.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,6 +80,7 @@ Future<_Env> _env({
   bool signedIn = true,
   Map<String, Object> prefsValues = const {},
   List<String> albumIds = const [],
+  List<SpotEntry>? spots,
 }) async {
   SharedPreferences.setMockInitialValues(prefsValues);
   final prefs = await SharedPreferences.getInstance();
@@ -102,15 +105,22 @@ Future<_Env> _env({
       imagePickerProvider.overrideWithValue(picker),
       mediaUploaderProvider.overrideWithValue(uploader),
       postPublisherProvider.overrideWithValue(publisher),
+      if (spots != null)
+        spotDirectoryProvider.overrideWith((ref) async => spots),
     ],
   );
   addTearDown(c.dispose);
   return _Env(c, picker, uploader, publisher, posts, prefs, uid, albums);
 }
 
-Future<_Env> _ready({int photos = 2, List<String> albumIds = const []}) async {
+Future<_Env> _ready({
+  int photos = 2,
+  List<String> albumIds = const [],
+  List<SpotEntry>? spots,
+}) async {
   final e = await _env(
     albumIds: albumIds,
+    spots: spots,
     picks: [
       [for (var i = 0; i < photos; i++) img(i)],
     ],
@@ -438,6 +448,86 @@ void main() {
       e.ctl.removeImage(e.state.images.first.key);
       await Future<void>.delayed(Duration.zero);
       expect(e.state.images, hasLength(1));
+    });
+  });
+
+  group('contact_leak (be#153)', () {
+    const hoGuom = SpotEntry(
+      spotId: 'sp-hg',
+      name: 'Hồ Gươm',
+      city: 'Hà Nội',
+      areaCode: 'hn',
+      cardUrl: null,
+      lat: 21.03,
+      lng: 105.85,
+      radiusM: 2000,
+      seasonMonths: [10, 11, 12],
+      inSeason: true,
+      pinned: false,
+      hidden: false,
+      hotScore: 10,
+      openSchedules: 0,
+      providersWeek: 0,
+      providersWeekend: 0,
+      upcomingEvents: 0,
+    );
+
+    Future<_Env> leaking(String field) async {
+      final e = await _ready(spots: const [hoGuom]);
+      await e.c.read(spotDirectoryProvider.future);
+      e.ctl.setCaption('Gọi 0901234567 nhé');
+      e.ctl.setLocation('Hồ Gươm');
+      expect(e.c.read(postSpotSuggestionProvider)?.spotId, 'sp-hg');
+      e.publisher.failWith = PostPublishError('contact_leak', field: field);
+      return e;
+    }
+
+    test('a refused caption keeps the text, the photos, the id and the spot tag', () async {
+      final e = await leaking('caption');
+      final id = e.state.draftId;
+      expect((await e.ctl.publish()).outcome, PublishOutcome.contactLeak);
+      expect(e.state.contactLeakField, 'caption');
+      expect(e.state.publishing, isFalse);
+      expect(e.state.caption, 'Gọi 0901234567 nhé');
+      expect(e.state.locationName, 'Hồ Gươm');
+      expect(e.state.draftId, id);
+      expect(e.state.spotOffId, isNull);
+      expect(e.c.read(postSpotSuggestionProvider)?.spotId, 'sp-hg');
+      expect(e.state.images, hasLength(2));
+
+      e.ctl.setLocation('Hồ Gươm, Hoàn Kiếm');
+      expect(e.state.contactLeakField, 'caption', reason: 'not that field');
+      e.ctl.setCaption('Chiều ở Hồ Gươm');
+      expect(e.state.contactLeakField, isNull);
+    });
+
+    test('a refused location is cleared by editing the location', () async {
+      final e = await leaking('locationName');
+      expect((await e.ctl.publish()).outcome, PublishOutcome.contactLeak);
+      expect(e.state.contactLeakField, 'locationName');
+      e.ctl.setCaption('Chiều');
+      expect(e.state.contactLeakField, 'locationName');
+      e.ctl.setLocation('Hồ Gươm');
+      expect(e.state.contactLeakField, isNull);
+    });
+
+    test('the next publish clears the error and can succeed with the same id', () async {
+      final e = await leaking('caption');
+      final id = e.state.draftId;
+      await e.ctl.publish();
+      e.publisher.failWith = null;
+      final again = await e.ctl.publish();
+      expect(again.outcome, PublishOutcome.published);
+      expect(again.postId, id);
+      expect(e.publisher.published.single.spotId, 'sp-hg');
+    });
+
+    test('any other failure still drops the spot tag', () async {
+      final e = await leaking('caption');
+      e.publisher.failWith = StateError('offline');
+      expect((await e.ctl.publish()).outcome, PublishOutcome.publishFailed);
+      expect(e.state.spotOffId, 'sp-hg');
+      expect(e.state.contactLeakField, isNull);
     });
   });
 
