@@ -6126,6 +6126,61 @@ paths:
                 $ref: "#/components/schemas/SocialCounts"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/spot-walks:
+    get:
+      operationId: listMySpotWalks
+      summary: My walks, newest first
+      parameters:
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of walks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWalkPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/me/spot-walks/{walkId}:
+    parameters:
+      - name: walkId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: getMySpotWalk
+      summary: One of my walks
+      responses:
+        "200":
+          description: The walk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWalk"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteMySpotWalk
+      summary: Delete one of my walks and its photo (not once it is on the map or was removed)
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: conflict (the walk is published or removed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/staff-role:
     get:
       operationId: getMyStaffRole
@@ -8549,6 +8604,66 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/spot-walks:
+    post:
+      operationId: submitSpotWalk
+      summary: Submit a recorded walk (signed in, phone number required)
+      description: |
+        Stores the walk and queues its processing; the answer says `processing`. `clientId` dedups: a repeat by the
+        same caller answers 200 with the stored walk and queues nothing. `Idempotency-Key`, when sent, must equal
+        `clientId`. The body may be up to 512 KiB. A user sends a limited number of walks per Vietnam day
+        (`limit_exceeded` past it).
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitSpotWalkRequest"
+      responses:
+        "200":
+          description: The walk this caller already sent with this `clientId`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWalk"
+        "201":
+          description: The new walk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWalk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: not_eligible (recording walks is switched off)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: conflict (the target spot needs no walk, or a request with this `Idempotency-Key` is still running)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: phone_required, or contact_leak (`details.field` is `name` or `description`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: limit_exceeded (too many walks today) or resource_exhausted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/spots/directory:
     get:
       operationId: listSpotDirectory
@@ -11787,6 +11902,149 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/staff/spot-walks:
+    get:
+      operationId: staffListSpotWalks
+      summary: Walks users sent, by status (spot.manage)
+      description: "`status` defaults to `needs_review`. Newest first. Never carries the track."
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/StaffSpotWalkStatus"
+        - $ref: "#/components/parameters/PageAfter"
+        - $ref: "#/components/parameters/PageLimit"
+      responses:
+        "200":
+          description: A page of walks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotWalkPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/spot-walks/{walkId}:
+    parameters:
+      - name: walkId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    get:
+      operationId: staffGetSpotWalk
+      summary: One walk with its track, drawn shapes and neighbours (spot.manage)
+      description: |
+        The shapes are drawn again from the stored track; once the track has expired they are null. `photoUrl` is a
+        one-hour presigned address (null when the photo is gone, e.g. held back by the image scanner).
+      responses:
+        "200":
+          description: The walk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotWalk"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/staff/spot-walks/{walkId}/remove:
+    parameters:
+      - name: walkId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffRemoveSpotWalk
+      summary: Take a published walk off the map (spot.manage)
+      description: |
+        A new spot is archived; a fill loses what it wrote, unless staff changed that part since. The recorder is told.
+        A walk that is not published is 409 `conflict`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemoveSpotWalkRequest"
+      responses:
+        "200":
+          description: The removed walk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotWalk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/spot-walks/{walkId}/review:
+    parameters:
+      - name: walkId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: staffReviewSpotWalk
+      summary: Publish or reject a walk waiting for review (spot.manage)
+      description: |
+        `publish` puts the walk on the map, with the staff `edits` (a new spot may instead fill `edits.fillSpotId`);
+        `reason` is refused. `reject` needs `reason`. The recorder is told either result. A walk not waiting for review,
+        or a fill whose spot is complete meanwhile, is 409 `conflict`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSpotWalkRequest"
+      responses:
+        "200":
+          description: The reviewed walk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSpotWalk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: contact_leak (`details.field` is `name` or `description`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/staff/spots/search:
     get:
       operationId: staffSearchSpots
@@ -14570,6 +14828,8 @@ components:
           $ref: "#/components/schemas/Monetization"
         upload:
           $ref: "#/components/schemas/ConfigUpload"
+        spotWalks:
+          $ref: "#/components/schemas/ConfigSpotWalks"
     AppealViolationRequest:
       type: object
       additionalProperties: false
@@ -17565,6 +17825,15 @@ components:
               type: integer
             pit:
               type: integer
+    ConfigSpotWalks:
+      type: object
+      additionalProperties: false
+      required:
+        - enabled
+      description: be#161 whether the app offers recording a walk.
+      properties:
+        enabled:
+          type: boolean
     ConfigTaxonomy:
       type: object
       additionalProperties: false
@@ -20564,6 +20833,7 @@ components:
         - document
         - claim_proof
         - viewpoint_photo
+        - spot_photo
     InstantCancelQuote:
       type: object
       additionalProperties: false
@@ -26164,6 +26434,17 @@ components:
             - expired
             - left
             - removed
+    RemoveSpotWalkRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          $ref: "#/components/schemas/SpotWalkReason"
+        note:
+          type: string
+          maxLength: 300
     ReorderAlbumPostsRequest:
       type: object
       additionalProperties: false
@@ -26497,6 +26778,24 @@ components:
         reason:
           type: string
           maxLength: 2000
+    ReviewSpotWalkRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - publish
+            - reject
+        reason:
+          $ref: "#/components/schemas/SpotWalkReason"
+        note:
+          type: string
+          maxLength: 300
+        edits:
+          $ref: "#/components/schemas/SpotWalkEdits"
     ReviewVerificationRequest:
       type: object
       additionalProperties: false
@@ -27531,6 +27830,7 @@ components:
         - managedBy
         - access
         - openHours
+        - origin
       properties:
         id:
           type: string
@@ -27659,6 +27959,22 @@ components:
               type: string
             end:
               type: string
+        origin:
+          type: string
+          enum:
+            - staff
+            - walk
+          description: be#161 `walk` when a user's recorded walk made the spot (the recorder is never named).
+        outline:
+          type: array
+          nullable: true
+          description: be#161 the spot's outline (open ring), when one was walked. Only on `getSpot` and `staffGetSpot`.
+          items:
+            $ref: "#/components/schemas/LatLng"
+        walkNeeded:
+          type: boolean
+          description: |
+            be#161 true while the spot is open and still lacks an outline or a path, so a user's walk may fill it. Only on `getSpot` and `staffGetSpot`.
     SpotCandidate:
       type: object
       additionalProperties: false
@@ -28313,9 +28629,20 @@ components:
         - paths
         - viewpoints
         - attribution
+        - outline
+        - walkNeeded
       properties:
         spotId:
           $ref: "#/components/schemas/Id"
+        outline:
+          type: array
+          nullable: true
+          description: be#161 the spot's outline (open ring), when one was walked.
+          items:
+            $ref: "#/components/schemas/LatLng"
+        walkNeeded:
+          type: boolean
+          description: be#161 the spot still lacks an outline or a path (a user's walk may fill it).
         zones:
           type: array
           items:
@@ -28335,6 +28662,143 @@ components:
         attribution:
           type: string
           description: Map credit for the elevation data.
+    SpotWalk:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - clientId
+        - kind
+        - status
+        - name
+        - targetSpotId
+        - reason
+        - existingSpotId
+        - spotId
+        - createdAt
+        - processedAt
+      description: A walk as its recorder sees it. Never carries the track, review flags or the reviewer.
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        clientId:
+          type: string
+          nullable: true
+        kind:
+          $ref: "#/components/schemas/SpotWalkKind"
+        status:
+          $ref: "#/components/schemas/SpotWalkStatus"
+        name:
+          type: string
+          nullable: true
+          description: The new spot's name; for a fill, the target spot's name
+        targetSpotId:
+          type: string
+          nullable: true
+        reason:
+          allOf:
+            - $ref: "#/components/schemas/SpotWalkReason"
+          nullable: true
+        existingSpotId:
+          type: string
+          nullable: true
+          description: "With `already_exists`: the spot that already covers the place"
+        spotId:
+          type: string
+          nullable: true
+          description: The spot the walk made or completed
+          once published: null
+        createdAt:
+          type: string
+          format: date-time
+        processedAt:
+          type: string
+          format: date-time
+          nullable: true
+    SpotWalkEdits:
+      type: object
+      additionalProperties: false
+      description: What staff change when they publish. `fillSpotId` makes a new-spot walk a fill of that spot.
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        areaCode:
+          type: string
+          maxLength: 64
+        radiusM:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        fillSpotId:
+          $ref: "#/components/schemas/Id"
+    SpotWalkFlag:
+      type: string
+      enum:
+        - gaps
+        - mock_location
+        - uniform_speed
+        - drift
+        - area_mismatch
+        - same_name
+        - overlap
+        - overlap_inactive
+        - inside_incomplete_spot
+        - path_off_spot
+        - managed_spot
+        - photo_unchecked
+        - photo_flagged
+        - photo_not_ready
+        - removed_before
+        - too_many_today
+        - auto_publish_off
+        - processing_failed
+      description: Why a walk waits for an admin (staff only).
+    SpotWalkKind:
+      type: string
+      enum:
+        - new_spot
+        - fill_gap
+      description: "`new_spot` adds a place; `fill_gap` adds the outline, path or cover a spot still lacks (`walkNeeded`)."
+    SpotWalkPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotWalk"
+        next:
+          type: string
+          nullable: true
+    SpotWalkReason:
+      type: string
+      enum:
+        - too_short
+        - poor_gps
+        - not_walking
+        - too_large
+        - outside_area
+        - already_exists
+        - content_not_allowed
+        - not_public_place
+        - other
+      description: Why a walk was rejected or removed.
+    SpotWalkStatus:
+      type: string
+      enum:
+        - processing
+        - published
+        - needs_review
+        - rejected
+        - removed
+      description: "`processing` until the server decides; `needs_review` waits for an admin; `removed` was taken off the map."
     SpotWeights:
       type: object
       additionalProperties: false
@@ -30516,6 +30980,7 @@ components:
         - event
         - job
         - recruit_post
+        - spot
     StaffRole:
       type: string
       enum:
@@ -30626,6 +31091,210 @@ components:
         - archived
         - all
       default: all
+    StaffSpotWalk:
+      allOf:
+        - $ref: "#/components/schemas/StaffSpotWalkSummary"
+        - type: object
+          additionalProperties: false
+          required:
+            - description
+            - reason
+            - reviewNote
+            - stats
+            - track
+            - outline
+            - path
+            - centre
+            - radiusM
+            - neighbours
+            - photoUrl
+          properties:
+            description:
+              type: string
+              nullable: true
+            reason:
+              allOf:
+                - $ref: "#/components/schemas/SpotWalkReason"
+              nullable: true
+            reviewNote:
+              type: string
+              nullable: true
+            stats:
+              allOf:
+                - $ref: "#/components/schemas/StaffSpotWalkStats"
+              nullable: true
+            track:
+              type: array
+              nullable: true
+              description: The cleaned track, without times; null once it has expired.
+              items:
+                $ref: "#/components/schemas/LatLng"
+            outline:
+              type: array
+              nullable: true
+              items:
+                $ref: "#/components/schemas/LatLng"
+            path:
+              type: array
+              nullable: true
+              items:
+                $ref: "#/components/schemas/LatLng"
+            centre:
+              allOf:
+                - $ref: "#/components/schemas/LatLng"
+              nullable: true
+            radiusM:
+              type: integer
+              nullable: true
+              description: The radius a new spot would get (at least 100 m)
+            neighbours:
+              type: array
+              items:
+                $ref: "#/components/schemas/StaffSpotWalkNeighbour"
+            photoUrl:
+              type: string
+              nullable: true
+    StaffSpotWalkNeighbour:
+      type: object
+      additionalProperties: false
+      required:
+        - spotId
+        - name
+        - state
+        - overlap
+      properties:
+        spotId:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+          enum:
+            - complete
+            - incomplete
+            - hidden
+            - archived
+        overlap:
+          type: number
+          description: Share of the smaller of the two areas
+    StaffSpotWalkPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSpotWalkSummary"
+        next:
+          type: string
+          nullable: true
+    StaffSpotWalkRecorder:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - displayName
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+    StaffSpotWalkStats:
+      type: object
+      additionalProperties: false
+      required:
+        - total
+        - good
+        - goodShare
+        - lengthM
+        - durationS
+        - extentM
+        - medianSpeedMps
+        - fastShare
+        - gapShare
+        - speedCv
+        - mockCount
+      properties:
+        total:
+          type: integer
+        good:
+          type: integer
+        goodShare:
+          type: number
+        lengthM:
+          type: number
+        durationS:
+          type: number
+        extentM:
+          type: number
+        medianSpeedMps:
+          type: number
+        fastShare:
+          type: number
+        gapShare:
+          type: number
+        speedCv:
+          type: number
+        mockCount:
+          type: integer
+    StaffSpotWalkStatus:
+      type: string
+      enum:
+        - processing
+        - needs_review
+        - published
+        - rejected
+        - removed
+    StaffSpotWalkSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - status
+        - name
+        - areaCode
+        - targetSpotId
+        - spotId
+        - flags
+        - recorder
+        - createdAt
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/SpotWalkKind"
+        status:
+          $ref: "#/components/schemas/StaffSpotWalkStatus"
+        name:
+          type: string
+          nullable: true
+          description: The new spot's name; for a fill, the target spot's name
+        areaCode:
+          type: string
+          nullable: true
+        targetSpotId:
+          type: string
+          nullable: true
+        spotId:
+          type: string
+          nullable: true
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotWalkFlag"
+        recorder:
+          allOf:
+            - $ref: "#/components/schemas/StaffSpotWalkRecorder"
+          nullable: true
+          description: Null once the recorder's account is deleted.
+        createdAt:
+          type: string
+          format: date-time
     StaffSupportAssignee:
       type: object
       additionalProperties: false
@@ -33050,6 +33719,7 @@ components:
             - event
             - job
             - recruit_post
+            - spot
         targetId:
           $ref: "#/components/schemas/Id"
         reason:
@@ -33136,6 +33806,64 @@ components:
         postId:
           type: string
           nullable: true
+    SubmitSpotWalkRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - clientId
+        - kind
+        - startedAt
+        - endedAt
+        - points
+        - publicPlace
+      properties:
+        clientId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/SpotWalkKind"
+        targetSpotId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          description: The spot a `fill_gap` walk completes; absent or null for `new_spot`.
+        name:
+          type: string
+          nullable: true
+          maxLength: 200
+          description: "New spot only: 3–60 characters, no contact details"
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: "New spot only: up to 600 characters, no contact details"
+        areaCode:
+          type: string
+          nullable: true
+          maxLength: 64
+          description: "New spot only: an active area of `GET /v1/areas`"
+        coverFileId:
+          type: string
+          nullable: true
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          description: A `spot_photo` file of the caller (`processing` or `ready`). Required for `new_spot`; optional for a fill.
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+          description: At most 3 hours after `startedAt`
+        publicPlace:
+          type: boolean
+          description: The recorder confirms the place is public; must be true
+        points:
+          type: array
+          minItems: 2
+          maxItems: 5000
+          description: |
+            The track, oldest first. Round `lat`/`lng` to 6 decimals and `acc` to 1: 5,000 rounded points are about 377 KB, unrounded ones can come close to the 512 KiB body limit.
+          items:
+            $ref: "#/components/schemas/WalkPoint"
     SubsidyReport:
       type: object
       additionalProperties: false
@@ -34625,6 +35353,35 @@ components:
       type: string
       description: Vietnamese mobile number, E.164
       pattern: ^\+84[35789][0-9]{8}$
+    WalkPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - acc
+        - t
+      description: One GPS fix. Round `lat` and `lng` to 6 decimals and `acc` to 1.
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        acc:
+          type: number
+          minimum: 0
+          description: Reported horizontal accuracy in metres
+        t:
+          type: integer
+          minimum: 0
+          description: Milliseconds since `startedAt`; never decreasing
+        mock:
+          type: boolean
+          description: True when the phone marked the fix as a mock location
     ZoneInput:
       type: object
       additionalProperties: false
