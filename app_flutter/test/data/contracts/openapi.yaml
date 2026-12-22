@@ -5467,6 +5467,32 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/fee-rewards:
+    get:
+      operationId: getMyFeeRewards
+      summary: The caller's spot contribution rewards (be#162)
+      description: |
+        Each published walk grants one reward (at most `monthlyCap` a Vietnam month); the next eligible order uses the oldest `available` one and takes the platform fee off the price. `active` is false while the platform takes no fee (a reward then waits). Newest first, at most 50 items. Changes are announced on topic `user:<uid>:fee_rewards`.
+      responses:
+        "200":
+          description: The caller's rewards
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyFeeRewards"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/me/following:
     get:
       operationId: listFollowing
@@ -15962,6 +15988,11 @@ components:
           type: integer
         remaining:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: |
+            be#162. The platform fee a spot contribution reward takes off `deposit` (the price): the payment's own once one is opened, a preview on a draft (nothing reserved). The customer pays `deposit − discountVnd`. Absent = none.
         escrowStatus:
           type: string
           maxLength: 32
@@ -16306,6 +16337,11 @@ components:
           type: string
         attempt:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: |
+            be#162. The platform fee a spot contribution reward took off (`amount` is already net of it). Present when the payment has one, and as 0 when the draft previewed one this payment could not keep. Absent = none.
         qrPayload:
           type: string
         bankName:
@@ -18267,6 +18303,7 @@ components:
         - amountVnd
         - round
         - candidateCount
+        - discountVnd
       properties:
         requestId:
           $ref: "#/components/schemas/Id"
@@ -18276,6 +18313,11 @@ components:
           type: integer
         candidateCount:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: |
+            be#162. A preview: what a spot contribution reward would take off the first payment (nothing is reserved until the customer pays). 0 = none.
     CreateJobResult:
       type: object
       additionalProperties: false
@@ -20006,6 +20048,51 @@ components:
         - call
         - zalo
         - whatsapp
+    FeeRewardItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - source
+        - sourceId
+        - status
+        - grantedAt
+        - usedAt
+        - revokedAt
+        - discountVnd
+      description: be#162. One spot contribution reward of the caller.
+      properties:
+        id:
+          $ref: "#/components/schemas/Id"
+        source:
+          type: string
+          enum:
+            - spot_walk
+        sourceId:
+          type: string
+          description: The walk that earned it
+        status:
+          type: string
+          enum:
+            - available
+            - reserved
+            - used
+            - revoked
+        grantedAt:
+          type: string
+          format: date-time
+        usedAt:
+          type: string
+          format: date-time
+          nullable: true
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+        discountVnd:
+          type: integer
+          nullable: true
+          description: What it takes off its order (reserved or used); null otherwise
     FileFailureCode:
       type: string
       nullable: true
@@ -21008,6 +21095,11 @@ components:
           $ref: "#/components/schemas/PaymentInstructions"
         amountVnd:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: |
+            be#162, `kind` payment: the reward discount of the opened payment; `instructions.amount` is `amountVnd − discountVnd`. 0 = none.
         invited:
           type: array
           items:
@@ -21408,6 +21500,7 @@ components:
         - meetPoint
         - areaLabel
         - amountVnd
+        - discountVnd
         - earningVnd
         - platformFeeBp
         - arrivedCancelPhotographerPercent
@@ -21469,6 +21562,11 @@ components:
           type: string
         amountVnd:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: |
+            be#162. The platform fee a spot contribution reward takes off `amountVnd` (the price): the open or paid payment's own. The customer pays `amountVnd − discountVnd`; `earningVnd` stays the price's. 0 = none.
         earningVnd:
           type: integer
         platformFeeBp:
@@ -22518,6 +22616,37 @@ components:
           type: string
           nullable: true
           pattern: ^[A-Za-z0-9_-]{1,64}$
+    MyFeeRewards:
+      type: object
+      additionalProperties: false
+      required:
+        - available
+        - grantedThisMonth
+        - monthlyCap
+        - active
+        - items
+      description: be#162. The caller's spot contribution rewards.
+      properties:
+        available:
+          type: integer
+          minimum: 0
+          description: Rewards waiting for an order
+        grantedThisMonth:
+          type: integer
+          minimum: 0
+          description: Rewards granted in the current Vietnam month (every status)
+        monthlyCap:
+          type: integer
+          minimum: 0
+          description: "At most this many a Vietnam month (0: rewards off)"
+        active:
+          type: boolean
+          description: The platform takes a fee now, so an order can use a reward
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/FeeRewardItem"
     MyNormalisation:
       type: object
       additionalProperties: false
@@ -23519,6 +23648,7 @@ components:
         - day
         - method
         - amount
+        - discountVnd
         - status
         - open
         - toPlatform
@@ -23571,6 +23701,10 @@ components:
             - null
         amount:
           type: integer
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: "be#162: the platform fee a spot contribution reward took off the price; `amount` is after it. 0 = none."
         status:
           type: string
           enum:
@@ -24047,6 +24181,7 @@ components:
         - fee
         - tax
         - net
+        - discount
       properties:
         paymentId:
           type: string
@@ -24058,6 +24193,10 @@ components:
           type: integer
         net:
           type: integer
+        discount:
+          type: integer
+          minimum: 0
+          description: "be#162: the part of a spot contribution reward this item carries (fee 0, tax on amount + discount)"
     PayoutNameLookupResult:
       type: object
       additionalProperties: false
@@ -28677,6 +28816,7 @@ components:
         - spotId
         - createdAt
         - processedAt
+        - reward
       description: A walk as its recorder sees it. Never carries the track, review flags or the reviewer.
       properties:
         id:
@@ -28715,6 +28855,22 @@ components:
           type: string
           format: date-time
           nullable: true
+        reward:
+          type: object
+          nullable: true
+          additionalProperties: false
+          required:
+            - status
+          description: |
+            be#162. The fee reward this walk earned once published (null: none — not published, over the monthly cap, or rewards off). `available` until an order uses it; `revoked` when the walk was removed before it was used.
+          properties:
+            status:
+              type: string
+              enum:
+                - available
+                - reserved
+                - used
+                - revoked
     SpotWalkEdits:
       type: object
       additionalProperties: false
@@ -30256,6 +30412,7 @@ components:
         - durationMin
         - areaLabel
         - amountVnd
+        - discountVnd
         - refundVnd
         - paid
         - searchDeadlineAt
@@ -30276,6 +30433,11 @@ components:
           type: string
         amountVnd:
           type: integer
+          description: The price; the money held is `amountVnd − discountVnd`
+        discountVnd:
+          type: integer
+          minimum: 0
+          description: "be#162: the reward discount of its payment (0 = none)"
         refundVnd:
           type: integer
           description: What a staff cancel refunds the customer now (send it back as `refundVnd`)
@@ -33872,6 +34034,8 @@ components:
         - freeOrders
         - feeWaived
         - gatewayFees
+        - spotRewards
+        - spotRewardDiscounts
         - total
       properties:
         month:
@@ -33886,9 +34050,18 @@ components:
         gatewayFees:
           type: integer
           minimum: 0
+        spotRewards:
+          type: integer
+          minimum: 0
+          description: be#162. Payments a spot contribution reward discounted whose subsidy was booked this month.
+        spotRewardDiscounts:
+          type: integer
+          minimum: 0
+          description: be#162. The platform fee those rewards took off (`spot_reward:<id>` subsidies), VND.
         total:
           type: integer
           minimum: 0
+          description: feeWaived + gatewayFees + spotRewardDiscounts.
     SupportMessageList:
       type: object
       additionalProperties: false
@@ -34130,6 +34303,8 @@ components:
         - idLast4
         - payouts
         - gross
+        - discount
+        - grossBeforeDiscount
         - vat
         - pit
         - net
@@ -34154,6 +34329,14 @@ components:
           type: integer
         gross:
           type: integer
+          description: "What the payee was paid for: the money the customers paid"
+        discount:
+          type: integer
+          minimum: 0
+          description: "be#162: spot contribution reward discounts the platform bore on these payouts"
+        grossBeforeDiscount:
+          type: integer
+          description: "be#162: `gross + discount`, the price tax is withheld on (spec §13)"
         vat:
           type: integer
         pit:
@@ -34165,12 +34348,19 @@ components:
       additionalProperties: false
       required:
         - gross
+        - discount
+        - grossBeforeDiscount
         - vat
         - pit
         - net
         - payees
       properties:
         gross:
+          type: integer
+        discount:
+          type: integer
+          minimum: 0
+        grossBeforeDiscount:
           type: integer
         vat:
           type: integer

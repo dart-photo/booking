@@ -237,6 +237,7 @@ Mỗi use case có tên, đầu vào/ra, điều kiện, phụ thuộc cổng. H
 | `recommend`, `record_recommendation_feedback` | Gợi ý và nhật ký | `recommend`, `recommendFeedback` |
 | `block_user`, `unblock_user` | Chặn/bỏ chặn người dùng, cập nhật chỉ mục hai chiều và đóng/mở chat 1-1 | `blockUser`, `unblockUser` |
 | `submit_report`, `decide_report` | Báo cáo nội dung vi phạm kèm bản chụp, hạn ngạch 20/ngày; staff xử lý | `submitReport`, CLI `reports` |
+| `grant_fee_reward`, `revoke_fee_rewards_of_source`, `get_my_fee_rewards` | Phần thưởng góp điểm (be#162): trao khi đăng lượt đi bộ (trong trần tháng), thu hồi khi gỡ, khách xem ở `GET /v1/me/fee-rewards`; đặt chỗ và đồng bộ trạng thái nằm trong `create_payment` / ghi khoản (cổng `FeeRewardDesk`) | mới (API) |
 | `erase_user`, `export_user_data` | Xoá/ẩn danh, xuất dữ liệu cá nhân | mới |
 
 ## 6. Kế hoạch di trú sang hệ thống riêng
