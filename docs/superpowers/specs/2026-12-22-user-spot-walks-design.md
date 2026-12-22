@@ -21,7 +21,8 @@ Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Ngư�
 | W3 | Phần thưởng: **giảm cho khách số tiền bằng phí nền tảng của một đơn**, nền tảng chịu; thợ nhận như đơn thường | [CDA] 2026-12-22 |
 | W4 | Phần thưởng có giá trị khi `admin` bật thu phí (`monetization.enabled`) | [CDA] 2026-12-22 |
 | W5 | Bản ghi còn nghi ngờ vào hàng chờ của `admin`; `admin` gỡ được điểm bất cứ lúc nào | [ĐX] |
-| W6 | Chỉ thêm **điểm mới**; nơi đã có trên bản đồ không tạo thêm và không có thưởng | [ĐX] |
+| W6 | Chỉ ghi được **nơi còn thiếu dữ liệu**: nơi chưa có trên bản đồ, hoặc điểm đã có nhưng thiếu ranh giới hay đường đi bộ. Điểm đã đủ cả hai thì không ghi, không thưởng | [CDA] 2026-12-22; phần "điểm đã có nhưng thiếu" là cách hiểu của người viết |
+| W6b | Ở điểm đã có, bản ghi **chỉ điền phần đang trống**, không bao giờ ghi đè dữ liệu có sẵn; thưởng như điểm mới | [ĐX] |
 | W7 | Mọi tài khoản đã đăng nhập và có số điện thoại hợp lệ (cùng điều kiện như đặt lịch, `requireCustomerPhone`) đều ghi được, kể cả thợ và studio. Không đòi số **đã xác thực**, vì hiện chỉ nhà cung cấp xác thực được; phần thưởng dùng khi họ đặt đơn với vai trò khách | [ĐX] |
 
 **Thay đổi so với spec cũ:** W2 mở ngoại lệ cho T1 của spec 10-08 (staff tạo danh sách điểm) và cho hai dòng "không cho khách hay thợ đóng góp", "khách thấy điểm chưa duyệt" của spec 12-01 §2. Ngoại lệ chỉ áp dụng cho điểm người dùng ghi. Chỗ đứng chụp (viewpoint) vẫn chỉ `admin` duyệt.
@@ -32,9 +33,9 @@ Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Ngư�
 1. Ghi một vòng đi bộ chạy được khi khoá màn hình, mất mạng hoặc app bị tắt giữa chừng.
 2. Từ một bản ghi, server dựng được: ranh giới, tâm, bán kính, đường đi bộ và mặt cắt độ cao.
 3. Điểm đạt hiện ở S29.01, S29.02 và S29.07 như mọi điểm khác.
-4. Mỗi điểm được đăng tạo đúng một phần thưởng, dùng đúng một lần.
+4. Mỗi bản ghi được đăng (điểm mới hoặc phần bổ sung) tạo đúng một phần thưởng, dùng đúng một lần.
 
-**Không làm ở bản này:** sửa ranh giới điểm đã có, gộp bản ghi của nhiều người, bản đồ trong nhà, người dùng thêm chỗ đứng chụp, chuyển phần thưởng cho người khác, mã giảm giá nói chung.
+**Không làm ở bản này:** sửa hay thay ranh giới, đường đi đã có, gộp bản ghi của nhiều người, bản đồ trong nhà, người dùng thêm chỗ đứng chụp, chuyển phần thưởng cho người khác, mã giảm giá nói chung.
 
 **Phản mục tiêu (dù chạy được vẫn coi là hỏng)**
 - App ghi vị trí khi người dùng không bấm ghi, hoặc còn ghi sau khi đã dừng.
@@ -62,10 +63,12 @@ Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Ngư�
 
 ## 5. Luồng người dùng (app)
 
-Mã màn đề xuất, chốt cùng mock: **S29.14** Ghi điểm mới, **S29.15** Xem lại và gửi, **S29.16** Đóng góp của tôi. Lối vào: nút "Thêm điểm chụp" ở S29.01 (cả hai chế độ danh sách và bản đồ), và Hồ sơ → "Đóng góp của tôi".
+Mã màn đề xuất, chốt cùng mock: **S29.14** Ghi điểm mới, **S29.15** Xem lại và gửi, **S29.16** Đóng góp của tôi. Lối vào: nút "Thêm điểm chụp" ở S29.01 (cả hai chế độ danh sách và bản đồ), Hồ sơ → "Đóng góp của tôi", và nút "Bổ sung bản đồ nơi này" ở S29.02, S29.07, chỉ hiện khi điểm còn thiếu dữ liệu (`walkNeeded`, server trả về).
 
 ### 5.1 S29.14 · Ghi điểm mới
-1. **Trước khi ghi:** ghi gì, dùng để làm gì, phần thưởng, và câu "Chỉ ghi nơi công cộng, ai cũng vào được". Xin vị trí chính xác. Nếu đang đứng trong một điểm đã có: "Nơi này đã có trên bản đồ: {tên}" kèm nút mở S29.02; vẫn cho ghi, vì có thể là nơi khác ở sát bên.
+1. **Trước khi ghi:** ghi gì, dùng để làm gì, phần thưởng, và câu "Chỉ ghi nơi công cộng, ai cũng vào được". Xin vị trí chính xác. Nếu đang đứng trong một điểm đã có:
+   - còn thiếu dữ liệu: "{tên} chưa có ranh giới / đường đi. Bạn đi một vòng để bổ sung nhé?" → ghi để bổ sung cho điểm đó, hoặc chọn "Đây là nơi khác";
+   - đã đủ: "{tên} đã có đủ dữ liệu trên bản đồ" kèm nút mở S29.02; chỉ ghi tiếp được khi chọn "Đây là nơi khác".
 2. **Đang ghi:** bản đồ vẽ đường đi trực tiếp; thời gian, quãng đường, chip độ chính xác GPS. "Tạm dừng" / "Tiếp tục" / "Kết thúc". GPS yếu thì hiện cảnh báo, không chặn.
 3. **Khoá màn hình hoặc chuyển app:** vẫn ghi. Android có thông báo thường trực kèm nút mở lại app; iOS có chỉ báo vị trí của hệ thống.
 4. **App bị tắt:** lần mở sau hỏi "Bạn đang ghi dở một điểm" → Tiếp tục / Kết thúc và xem lại / Xoá.
@@ -74,6 +77,7 @@ Mã màn đề xuất, chốt cùng mock: **S29.14** Ghi điểm mới, **S29.15
 ### 5.2 S29.15 · Xem lại và gửi
 - Bản đồ cả đường đi, hai nút kéo **cắt đầu và cuối** (bỏ đoạn đi từ nhà hay bãi xe). Phần đã cắt không bao giờ được gửi.
 - Tên điểm (3–60 ký tự, như `SPOT_NAME_MIN/MAX`), mô tả (≤ 600), **đúng 1 ảnh** làm ảnh bìa, khu vực (chọn sẵn từ khu gần nhất, sửa được).
+- Bản bổ sung cho điểm đã có: tên, mô tả, khu vực lấy từ điểm và không sửa được; chỉ hỏi ảnh khi điểm chưa có ảnh bìa.
 - Ô bắt buộc: "Đây là nơi công cộng, ai cũng vào được."
 - Nút chính "Gửi". "Xoá bản ghi" là nút đỏ trong sheet xác nhận.
 
@@ -102,7 +106,10 @@ Dùng cách làm của hàng đợi #362 (`lib/data/viewpoints/queue/`): tải �
 | `id` | ULID |
 | `user_id` | người ghi, cho phép null; bước xoá tài khoản đặt về null (§10) |
 | `client_id` | UNIQUE cùng `user_id` |
-| `name`, `description`, `area_code` | như người dùng nhập |
+| `kind` | `new_spot` \| `fill_gap` |
+| `target_spot_id` | điểm cần bổ sung; bắt buộc khi `fill_gap` |
+| `filled` | phần đã điền (`outline`, `path` kèm id, `cover`), để gỡ đúng phần đó |
+| `name`, `description`, `area_code` | như người dùng nhập; null khi `fill_gap` |
 | `cover_file_id` | tệp purpose mới `spot_photo` |
 | `points` jsonb null | đường đi thô; về `null` khi hết hạn giữ (§10) |
 | `started_at`, `ended_at` | null cùng lúc với `points` |
@@ -110,12 +117,13 @@ Dùng cách làm của hàng đợi #362 (`lib/data/viewpoints/queue/`): tải �
 | `reason_code` | mã lý do cho người dùng (§7.3) |
 | `check_result` jsonb | kết quả từng bước kiểm tra, chỉ staff xem |
 | `algo_version` | phiên bản thuật toán đã dùng |
-| `spot_id` | điểm đã tạo; bắt buộc khi `published` hoặc `removed` |
+| `spot_id` | điểm đã tạo hoặc đã bổ sung; bắt buộc khi `published` hoặc `removed` |
 | `reviewed_by`, `reviewed_at`, `review_note` | khi `admin` xử lý |
 | `processed_at`, `created_at`, `updated_at` | UTC |
 
 ### 6.2 Thêm vào `spots`
-- `outline geography(Polygon, 4326) null`: ranh giới, chỉ điểm từ bản ghi mới có.
+- `outline geography(Polygon, 4326) null`: ranh giới, lấy từ bản ghi. Điểm hiện có đều bắt đầu là null, tức là còn thiếu.
+- **Còn thiếu dữ liệu** (`walkNeeded`) = điểm `active`, không ẩn, và `outline` null hoặc chưa có dòng `spot_paths` nào.
 - `origin text not null default 'staff'`: `staff` | `walk`. Công khai chỉ hiện nhãn "Do cộng đồng thêm".
 - Tâm, bán kính, geohash dùng cột có sẵn. `updated_by` = mã hệ thống, **không** phải uid người ghi.
 - Đường đi lưu một dòng `spot_paths`, tên "Đường đi bộ"; mặt cắt do job `viewpoints.fillElevation` (`kind: 'path'`) có sẵn tính.
@@ -156,7 +164,8 @@ Luật thuần (làm sạch, chuyển trạng thái, quyết định đạt) n�
 |---|---|---|
 | Chất lượng | quá ít điểm tốt, quá ngắn, quá lớn, ngoài Việt Nam (`assertInVietnam`) | đường đi đứt đoạn nhiều |
 | Chuyển động | không phải đi bộ | dấu hiệu vị trí giả lập |
-| Trùng | tâm nằm trong một điểm `active`, hoặc hai vùng chồng nhau phần lớn | tên trùng (`spotNameKey`) với điểm gần đó; chồng một phần; trùng điểm đã `archived` hay `hidden` |
+| Trùng (`new_spot`) | tâm nằm trong một điểm `active` đã đủ dữ liệu, hoặc hai vùng chồng nhau phần lớn | tên trùng (`spotNameKey`) với điểm gần đó; chồng một phần; trùng điểm đã `archived` hay `hidden` |
+| Bổ sung (`fill_gap`) | điểm đã đủ dữ liệu; đường đi nằm ngoài vùng của điểm | đường đi lệch nhiều so với tâm và bán kính; điểm có chủ quản lý (`managed_by`) |
 | Nội dung | tên hay mô tả có liên hệ (`contact_leak`, báo ngay lúc gửi) | ảnh bị bộ quét ảnh (be#84) giữ lại |
 | Tài khoản | đang bị khoá | có điểm bị gỡ trước đó; gửi quá nhiều |
 
@@ -166,14 +175,18 @@ Luật thuần (làm sạch, chuyển trạng thái, quyết định đạt) n�
 `too_short`, `poor_gps`, `not_walking`, `too_large`, `outside_area`, `already_exists` (kèm điểm đã có), `content_not_allowed`, `not_public_place`, `other`. Không nói rõ dấu hiệu gian lận nào đã bị phát hiện.
 
 ### 7.4 Đăng (một transaction)
-Tạo `spots` (`active`, `origin = 'walk'`), ranh giới, `spot_paths`; chuyển bản ghi sang `published`; cấp phần thưởng (§8.1); gửi thông báo và realtime. Khoá theo ô geohash để hai bản ghi cùng nơi không cùng lên: bản sau nhận `already_exists`. Ảnh bìa xuất bản sau transaction theo cách của `viewpoints.publishPhotos`; trong lúc chờ, điểm hiện ảnh mặc định.
+Tạo `spots` (`active`, `origin = 'walk'`), ranh giới, `spot_paths`; chuyển bản ghi sang `published`; cấp phần thưởng (§8.1); gửi thông báo và realtime. Khoá theo ô geohash để hai bản ghi cùng nơi không cùng lên: bản sau nhận `already_exists`.
+
+Với `fill_gap`: khoá dòng `spots`, kiểm lại phần nào còn trống rồi chỉ điền phần đó (ranh giới, đường đi, ảnh bìa); tên, mô tả, tâm, bán kính, `origin` giữ nguyên. Nếu trong lúc chờ điểm đã đủ dữ liệu thì bản ghi nhận `already_exists`, không thưởng. Bản `new_spot` mà nằm trong một điểm còn thiếu dữ liệu thì vào hàng chờ để `admin` chọn tạo mới hay bổ sung.
+
+Ảnh bìa xuất bản sau transaction theo cách của `viewpoints.publishPhotos`; trong lúc chờ, điểm hiện ảnh mặc định.
 
 Lưu ý: `validateSpotInput` hiện chỉ nhận 8 mã trong `SPOT_AREAS`. Phải đổi sang kiểm theo bảng `areas` (be#66), nếu không điểm ở tỉnh khác không tạo được.
 
 ### 7.5 `admin`
 - **Hàng chờ:** tab "Người dùng gửi" ở dashboard S23.29 `/staff/spots`, cạnh tab ứng viên có sẵn: bản đồ đường đi và ranh giới, ảnh, kết quả kiểm tra; "Đăng" (sửa được tên, mô tả, khu vực, bán kính) hoặc "Từ chối" kèm lý do.
-- **Gỡ:** lưu trữ điểm (`archive` có sẵn), bản ghi sang `removed`, thu hồi phần thưởng nếu còn `available`. Phần thưởng `used` thì giữ; đang `reserved` thì đơn đó vẫn được giảm, nhưng không trả lại nếu đơn không thành (§8.4).
-- **Người dùng báo sai:** thêm `spot` vào `REPORT_TARGETS` (S20). Đủ **3 người khác nhau** báo một điểm `origin = 'walk'` thì điểm tự ẩn (`hidden`) tới khi `admin` xem **[ĐX]**. `hidden` hiện đã bỏ điểm khỏi danh sách hot, ô bản đồ, tìm địa điểm và bản đồ mật độ, nhưng **chưa** bỏ khỏi danh bạ (`spotDirectory`) và chỉ mục vị trí (`geo_index.ts`). Hai chỗ này phải bỏ thêm điểm `origin = 'walk'` đang ẩn; điểm do staff tạo và ẩn giữ cách hiện nay.
+- **Gỡ:** điểm mới thì lưu trữ (`archive` có sẵn); bản bổ sung thì chỉ xoá phần trong `filled`, điểm ở lại và lại thành còn thiếu dữ liệu. Bản ghi sang `removed`, thu hồi phần thưởng nếu còn `available`. Phần thưởng `used` thì giữ; đang `reserved` thì đơn đó vẫn được giảm, nhưng không trả lại nếu đơn không thành (§8.4).
+- **Người dùng báo sai:** thêm `spot` vào `REPORT_TARGETS` (S20). Đủ **3 người khác nhau** báo một điểm `origin = 'walk'` thì điểm tự ẩn (`hidden`) tới khi `admin` xem **[ĐX]**. Điểm do staff tạo có phần bổ sung bị báo sai thì vào hàng chờ, không tự ẩn. `hidden` hiện đã bỏ điểm khỏi danh sách hot, ô bản đồ, tìm địa điểm và bản đồ mật độ, nhưng **chưa** bỏ khỏi danh bạ (`spotDirectory`) và chỉ mục vị trí (`geo_index.ts`). Hai chỗ này phải bỏ thêm điểm `origin = 'walk'` đang ẩn; điểm do staff tạo và ẩn giữ cách hiện nay.
 - Mọi hành động có dòng `audit_log`.
 
 ## 8. Phần thưởng và tiền
@@ -231,8 +244,8 @@ Ví dụ: gói 1.000.000₫, phí 10%, thợ cá nhân (thuế 7%).
 | `GET /v1/me/fee-rewards` | số còn dùng được và lịch sử |
 | `GET /v1/staff/spot-walks?status=`, `GET /v1/staff/spot-walks/{id}` | quyền `spot.manage` |
 | `POST /v1/staff/spot-walks/{id}/review` | `{ decision: publish \| reject, reason?, edits? }` |
-| `POST /v1/staff/spot-walks/{id}/remove` | lưu trữ điểm và thu hồi thưởng |
-| Có sẵn, thêm trường | điểm chụp: `outline`, `origin`; đơn và khoản thanh toán: `discountVnd`; `GET /v1/config`: `spotWalks.enabled` |
+| `POST /v1/staff/spot-walks/{id}/remove` | gỡ điểm mới hoặc phần bổ sung (§7.5) và thu hồi thưởng |
+| Có sẵn, thêm trường | điểm chụp: `outline`, `origin`, `walkNeeded`; đơn và khoản thanh toán: `discountVnd`; `GET /v1/config`: `spotWalks.enabled` |
 
 Realtime `user:<uid>:spot-walks` khi trạng thái đổi. Ảnh: purpose `spot_photo`, JPEG ≤ 12 MB, xoá metadata, qua bộ quét ảnh như các ảnh khác, chỉ công khai khi điểm được đăng.
 
@@ -246,7 +259,7 @@ Realtime `user:<uid>:spot-walks` khi trạng thái đổi. Ảnh: purpose `spot_
 ## 11. Test
 
 - **Domain:** làm sạch (nhảy, đứng yên, kém chính xác); chuyển trạng thái; tính giảm và làm tròn; điều kiện dùng (thu phí tắt, phí 0, còn đơn miễn phí, studio, Chụp ngay, đối tác, trả thêm); chi trả thợ bằng đơn thường với cá nhân và studio, đủ hai mốc.
-- **API (Vitest + PostgreSQL):** vòng kín, đường mở, tự cắt, một đường thẳng; gửi lại cùng `clientId`; job chạy hai lần chỉ tạo một điểm và một thưởng; hai bản ghi cùng nơi song song; hai đơn song song với một thưởng; hết hạn, huỷ hoàn đủ, hoàn một phần, tranh chấp; đơn có vé vào cửa; đường đi thô không có trong mọi phản hồi công khai; hết hạn giữ; xoá tài khoản.
+- **API (Vitest + PostgreSQL):** vòng kín, đường mở, tự cắt, một đường thẳng; gửi lại cùng `clientId`; job chạy hai lần chỉ tạo một điểm và một thưởng; hai bản ghi cùng nơi song song; hai đơn song song với một thưởng; hết hạn, huỷ hoàn đủ, hoàn một phần, tranh chấp; đơn có vé vào cửa; điểm thiếu chỉ ranh giới, chỉ đường đi, thiếu cả hai, đã đủ; hai bản bổ sung song song; gỡ bản bổ sung không đụng dữ liệu của staff; đường đi thô không có trong mọi phản hồi công khai; hết hạn giữ; xoá tài khoản.
 - **Flutter:** ghi, tạm dừng, khôi phục sau khi app bị tắt, cắt đầu cuối, hàng đợi, các trạng thái S29.16, hàng giảm giá và tổng đổi lúc thanh toán; 320 dp, chữ 1,3×, tối và sáng.
 - **Máy thật:** đi bộ 20 phút khoá màn hình trên một máy Android và một iPhone; đo pin và số điểm bị mất.
 
