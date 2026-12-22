@@ -270,6 +270,9 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S29.11 | Duyệt chỗ đứng, từ chối kèm lý do (nội bộ) | `/internal/viewpoints/:id/review` | admin | spec 12-01 chỗ đứng chụp | [#362](https://github.com/dart-photo/booking/issues/362) | — |
 | S29.12 | Dòng thời gian check-in của tôi: danh sách và bản đồ, công tắc cho người khác xem (xem người khác: `/users/:uid/checkins`) | `/me/checkins` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/dart-photo/booking-be/issues/64) | — |
 | S29.13 | Bản đồ mật độ check-in trên S29.01 (dải Danh sách / Bản đồ, lớp nhiệt, ghim điểm từ zoom 15) | `/spots?view=map` | khách · thợ ảnh · studio | spec 12-12 check-in | [be#64](https://github.com/dart-photo/booking-be/issues/64) | — |
+| S29.14 | Ghi điểm mới: đi bộ ghi đường; bổ sung điểm còn thiếu dữ liệu (S29.14-fill), điểm đã đủ (S29.14-full), đang ghi, tạm dừng, app bị tắt (S29.14-resume) | `/spots/walk` | khách · thợ ảnh · studio | spec 12-22 ghi đường đi | [#425](https://github.com/dart-photo/booking/issues/425) | — |
+| S29.15 | Xem lại và gửi bản ghi: cắt đầu cuối, thông tin điểm, xoá (S29.15-delete) | `/spots/walk/review` | khách · thợ ảnh · studio | spec 12-22 ghi đường đi | [#425](https://github.com/dart-photo/booking/issues/425) | — |
+| S29.16 | Đóng góp của tôi: trạng thái bản ghi và lần giảm giá | `/me/spot-walks` | khách · thợ ảnh · studio | spec 12-22 ghi đường đi | [#425](https://github.com/dart-photo/booking/issues/425) | — |
 | **S30** | **Chủ sự kiện & vé vào cửa** | | | | | |
 | S30.01 | Trở thành chủ sự kiện | `/organizer/apply` | mọi người dùng | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
 | S30.02 | Nhận quản lý điểm chụp (minh chứng, staff duyệt) | `/organizer/spots/claim` | chủ sự kiện | spec 10-12 chủ sự kiện | ✅ [#223](https://github.com/dart-photo/booking/issues/223) (PR #314) | — |
@@ -283,7 +286,7 @@ Use case S15, S16 (**Đăng việc**), S24 (**Portfolio album**) và S25 (**Gi�
 
 Use case S26 (**Studio và thành viên**) đặc tả ở [`2026-10-06-studio-members-design.md`](2026-10-06-studio-members-design.md); S05.06, S05.07, S06.07 (bàn giao hai lớp) ở [`2026-10-06-delivery-preview-unlock-design.md`](2026-10-06-delivery-preview-unlock-design.md); đánh giá cà chua/gạch (S05.05) ở [`2026-10-06-tomato-brick-reviews-design.md`](2026-10-06-tomato-brick-reviews-design.md).
 
-Use case S29 (**Điểm chụp đang hot**) đặc tả ở [`2026-10-08-trending-spots-design.md`](2026-10-08-trending-spots-design.md); bản đồ mật độ và dòng thời gian check-in (S29.12–S29.13) ở [`2026-12-12-checkin-heatmap-design.md`](2026-12-12-checkin-heatmap-design.md); biến thể ở màn đã có: S02.01, S02.03, S04.02, S10.01, S12.01 (mock `-spots` / `-spot`). Mã S28 để dành cho studio trên web (#161), chưa có màn trong app.
+Use case S29 (**Điểm chụp đang hot**) đặc tả ở [`2026-10-08-trending-spots-design.md`](2026-10-08-trending-spots-design.md); bản đồ mật độ và dòng thời gian check-in (S29.12–S29.13) ở [`2026-12-12-checkin-heatmap-design.md`](2026-12-12-checkin-heatmap-design.md); người dùng ghi đường đi (S29.14–S29.16, biến thể S29.01-add, S29.02-walk, S04.03-reward) ở [`2026-12-22-user-spot-walks-design.md`](2026-12-22-user-spot-walks-design.md); biến thể ở màn đã có: S02.01, S02.03, S04.02, S10.01, S12.01 (mock `-spots` / `-spot`). Mã S28 để dành cho studio trên web (#161), chưa có màn trong app.
 
 S08.08–S08.10 (**gói và bảng giá theo ngày**) đặc tả ở [`2026-11-06-day-pricing-redesign.md`](2026-11-06-day-pricing-redesign.md) (#316, thay `2026-11-04-day-pricing-design.md`); biến thể ở màn đã có (mock đặt trong khu S08): S08.01-packages, S03.01-prices, S04.01-dayprice, S04.02-dayprice, S04.03-dayprice.
 

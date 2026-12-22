@@ -63,7 +63,7 @@ Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Ngư�
 
 ## 5. Luồng người dùng (app)
 
-Mã màn đề xuất, chốt cùng mock: **S29.14** Ghi điểm mới, **S29.15** Xem lại và gửi, **S29.16** Đóng góp của tôi. Lối vào: nút "Thêm điểm chụp" ở S29.01 (cả hai chế độ danh sách và bản đồ), Hồ sơ → "Đóng góp của tôi", và nút "Bổ sung bản đồ nơi này" ở S29.02, S29.07, chỉ hiện khi điểm còn thiếu dữ liệu (`walkNeeded`, server trả về).
+Mock: `docs/design/ui-mock.html`, khung S29.14–S29.16, S29.01-add, S29.02-walk, S04.03-reward. Mã màn: **S29.14** Ghi điểm mới, **S29.15** Xem lại và gửi, **S29.16** Đóng góp của tôi. Lối vào: nút "Thêm điểm chụp" ở S29.01 (cả hai chế độ danh sách và bản đồ), Hồ sơ → "Đóng góp của tôi", và nút "Bổ sung bản đồ nơi này" ở S29.02, S29.07, chỉ hiện khi điểm còn thiếu dữ liệu (`walkNeeded`, server trả về).
 
 ### 5.1 S29.14 · Ghi điểm mới
 1. **Trước khi ghi:** ghi gì, dùng để làm gì, phần thưởng, và câu "Chỉ ghi nơi công cộng, ai cũng vào được". Xin vị trí chính xác. Nếu đang đứng trong một điểm đã có:
@@ -82,7 +82,7 @@ Mã màn đề xuất, chốt cùng mock: **S29.14** Ghi điểm mới, **S29.15
 - Nút chính "Gửi". "Xoá bản ghi" là nút đỏ trong sheet xác nhận.
 
 ### 5.3 S29.16 · Đóng góp của tôi
-- Mỗi bản ghi một dòng, trạng thái: Chờ mạng · Đang xử lý · Đã lên bản đồ · Đang kiểm tra · Không đạt (kèm lý do) · Đã gỡ.
+- Mỗi bản ghi một dòng, trạng thái: Chưa gửi (còn trên máy) · Chờ mạng · Đang xử lý · Đã lên bản đồ · Đang kiểm tra · Không đạt (kèm lý do) · Đã gỡ.
 - Đầu màn: "Bạn có {n} lần giảm giá". Khi thu phí đang tắt, thêm: "Dùng được khi ứng dụng bắt đầu thu phí."
 - Vuốt hoặc menu để xoá bản ghi chưa lên bản đồ.
 - Thông báo (S17) khi: đã lên bản đồ, không đạt, đã gỡ.

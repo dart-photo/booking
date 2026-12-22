@@ -139,4 +139,15 @@ Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-
 - **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
 - **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa.
 
+## Người dùng ghi đường đi (S29.14–S29.16, #425)
+
+Spec: [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-design.md) §5, §8.5. Bố cục, chữ và trạng thái nằm ở chú thích mock (`docs/design/ui-mock.html`, đoạn "Người dùng ghi đường đi" trong khu S29); chuỗi `s2914_*`–`s2916_*`, phân tích và tiêu chí chấp nhận chi tiết do plan của #425 viết.
+
+- **S29.01-add** · nút nổi "Thêm điểm chụp" (nền trung tính) ở cả Danh sách và Bản đồ; ẩn khi `spotWalks.enabled` tắt; chưa có số điện thoại hợp lệ thì mở S04.05 trước.
+- **S29.02-walk** · thẻ "Nơi này chưa có …" + "Bổ sung bản đồ nơi này", chỉ khi `walkNeeded`; S29.07 có cùng nút trong sheet.
+- **S29.14** · Ghi điểm mới (`/spots/walk`): trước khi ghi; **-fill** điểm đã có còn thiếu dữ liệu; **-full** điểm đã đủ, không ghi được; **-on** đang ghi (thu nhỏ vẫn ghi, có thanh "Đang ghi" trên các tab); **-paused**; **-resume** sheet khi app bị tắt giữa chừng.
+- **S29.15** · Xem lại (`/spots/walk/review`), 2 bước: cắt đầu cuối → **-info** (ảnh bìa, tên, mô tả, khu vực, ô nơi công cộng); **-fill** thay bước 2 khi bổ sung điểm đã có; **-delete** sheet xoá.
+- **S29.16** · Đóng góp của tôi (`/me/spot-walks`): số lần giảm giá, danh sách trạng thái; **-feeoff** khi app chưa thu phí; **-empty**.
+- **S04.03-reward** · dòng "Giảm giá đóng góp điểm chụp" và tổng phải trả, số do server trả về.
+
 - **S29 viewpoints (#362)**: the strings and analytics events of S29.07–S29.11 live in the plan of #362 (in the GitHub issue); the Decision D17 copy (new strings not in the mock) is listed there for the owner.
