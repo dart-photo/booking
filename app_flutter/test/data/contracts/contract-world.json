@@ -1300,5 +1300,90 @@
       "payload": { "bankCode": "TCB", "accountNumber": "19034567890123", "holderName": "CONG TY ANH SANG" }
     },
     "amount": 800000
+  },
+  "spotWalks": {
+    "comment": "be#161 user spot walks: the switch (recording on, auto publish off for the trial), one spot that still needs a walk, two walks waiting for review, a rejected one and a published one (its spot made by the walk). The recorder is ctr_customer; tracks are simulated squares.",
+    "config": {
+      "enabled": true,
+      "autoPublish": false,
+      "monthlyRewardCap": 3
+    },
+    "recorder": "ctr_customer",
+    "incompleteSpot": {
+      "id": "ctr_spot_walk_needed",
+      "name": "Chợ nổi Cái Răng",
+      "city": "Cần Thơ",
+      "areaCode": "can-tho",
+      "lat": 10.0016,
+      "lng": 105.747,
+      "radiusM": 400
+    },
+    "walks": [
+      {
+        "id": "ctr_walk_review_a",
+        "clientId": "ctr_walk_client_a",
+        "status": "needs_review",
+        "name": "Bãi đá ven sông",
+        "description": "Bãi đá dài ven sông, đẹp lúc hoàng hôn.",
+        "areaCode": "can-tho",
+        "at": {
+          "lat": 10.0302,
+          "lng": 105.786
+        },
+        "sideM": 120,
+        "flags": [
+          "auto_publish_off"
+        ]
+      },
+      {
+        "id": "ctr_walk_review_b",
+        "clientId": "ctr_walk_client_b",
+        "status": "needs_review",
+        "name": "Đồi cỏ hồng",
+        "description": null,
+        "areaCode": "lam-dong",
+        "at": {
+          "lat": 11.946,
+          "lng": 108.438
+        },
+        "sideM": 150,
+        "flags": [
+          "auto_publish_off",
+          "same_name"
+        ]
+      },
+      {
+        "id": "ctr_walk_rejected",
+        "clientId": "ctr_walk_client_c",
+        "status": "rejected",
+        "reason": "too_short",
+        "name": "Sân sau nhà",
+        "description": null,
+        "areaCode": "hn",
+        "at": {
+          "lat": 21.03,
+          "lng": 105.85
+        },
+        "sideM": 20,
+        "flags": []
+      },
+      {
+        "id": "ctr_walk_published",
+        "clientId": "ctr_walk_client_d",
+        "status": "published",
+        "name": "Cánh đồng lúa Tả Van",
+        "description": "Ruộng bậc thang dọc suối Mường Hoa.",
+        "areaCode": "lao-cai",
+        "city": "Lào Cai",
+        "at": {
+          "lat": 22.308,
+          "lng": 103.889
+        },
+        "sideM": 200,
+        "flags": [],
+        "spotId": "ctr_spot_walk_ta_van",
+        "pathId": "walk_path_ta_van"
+      }
+    ]
   }
 }
