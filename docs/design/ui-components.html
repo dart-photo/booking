@@ -618,6 +618,25 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
 .ckh{font-family:var(--display);font-size:20px;font-weight:600;margin-top:4px}
 .ckm{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:4px}
 .ckl{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* S29.14–S29.16 · ghi đường đi (#425): nền bản đồ vẽ bằng token bản đồ, đường đã đi là accent */
+.wmap{position:absolute;inset:0;background:var(--map-bg);overflow:hidden}
+.wmap svg{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
+.vmini.wm{background:var(--map-bg)}.vmini.wm svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wtrk{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.wcase{fill:none;stroke:var(--surface);stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.wcut{fill:none;stroke:var(--ink-3);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 7}
+.wrec{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}
+.wrec.p{background:none;border:2px solid var(--ink-3)}
+.wgps{position:absolute;left:10px;top:76px;z-index:2;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#12805a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.wgps.w{background:#e8a33d;color:#1d1b22}
+.wtrim{position:relative;height:48px;flex:none}
+.wtrim::before{content:"";position:absolute;left:0;right:0;top:21px;height:6px;border-radius:3px;background:var(--line-2)}
+.wtrim u{position:absolute;top:21px;height:6px;background:var(--accent)}
+.wtrim i{position:absolute;top:10px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);box-shadow:0 2px 6px var(--shadow)}
+.wstep{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--ink)}
+.wstep .ms{font-size:19px;color:var(--ink-2);flex:none}
+.wrw{display:flex;gap:12px;align-items:center;border-radius:var(--r3);background:var(--free-bg);color:var(--free-ink);padding:12px 14px;flex:none}
+.wrw .ms{font-size:26px;flex:none}.wrw b{display:block;font-size:14.5px}.wrw small{display:block;font-size:11.5px;line-height:1.35;margin-top:1px}
 /* S29.07–S29.11 · chỗ đứng chụp (#362): nền bản đồ là ảnh chụp từ bản đồ thật (OpenFreeMap + DEM Terrarium), ghim vẽ bằng HTML */
 .vmap{position:absolute;inset:0;background:#e6ecdf center top/100% auto no-repeat}
 .vpin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:600;color:#1d1b22;z-index:1}
