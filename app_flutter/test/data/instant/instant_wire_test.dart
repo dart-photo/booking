@@ -27,6 +27,7 @@ Map<String, Object?> _wireRequest() => {
   'meetPoint': {'lat': 10.7746, 'lng': 106.6924, 'name': 'Tao Đàn'},
   'areaLabel': 'Quận 1, TP.HCM',
   'amountVnd': 690000,
+  'discountVnd': 0,
   'earningVnd': 690000,
   'platformFeeBp': 0,
   'arrivedCancelPhotographerPercent': 50,

@@ -1385,5 +1385,20 @@
         "pathId": "walk_path_ta_van"
       }
     ]
+  },
+  "feeRewards": {
+    "comment": "be#162 spot contribution rewards of ctr_customer: one available (earned by the published walk ctr_walk_published) and one used on a paid booking payment to ctr_photographer of 900,000 (a 1,000,000 price less the 10 % platform fee the reward took off). The used one's source names a walk of its own (no walk row). Held with no release time: never released or paid out. Test values only.",
+    "user": "ctr_customer",
+    "available": { "id": "ctr_reward_available", "sourceId": "ctr_walk_published" },
+    "used": {
+      "id": "ctr_reward_used",
+      "sourceId": "ctr_walk_rewarded_order",
+      "paymentId": "seed_fr_pay_used",
+      "bookingId": "seed_fr_b_used",
+      "payee": "ctr_photographer",
+      "price": 1000000,
+      "discount": 100000,
+      "discountBp": 1000
+    }
   }
 }

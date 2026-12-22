@@ -432,6 +432,15 @@ Job (be#64): `content.backfillHandoverCheckins` (`10 4 * * *`) tạo check-in ch
 > - `fk_availability_days_booking` là `on delete cascade` (DDL dưới không có): ngày giữ chỗ không còn nghĩa khi booking đã bị xoá (draft bị dọn), nên hàng ngày đi theo. `MemoryBookingStore.deleteBooking` cố ý **không** xoá ngày, vì use case tự gọi `deleteAvailabilityDay` trong cùng đơn vị công việc; cascade chỉ là lưới an toàn của PostgreSQL, không phải hành vi mà domain dựa vào.
 > - `posts.booking_id` có khoá ngoại `fk_posts_booking` (`on delete set null`) từ `booking_core`, vì be#52 để cột này chưa có khoá cho tới khi booking có đơn vị sở hữu. Các khoá `fk_bookings_spot_schedule`, `fk_bookings_slot_offer`, `fk_bookings_entry_event`, `fk_bookings_entry_registration`, `fk_bookings_group` thêm ở `booking_entry` khi bảng cha đã có.
 
+
+> **Chỉnh theo be#162 (API tự host, migration `1797984000001_money_fee_rewards`: phần thưởng góp điểm giảm phí, spec [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-design.md) §6.3, §6.4, §8).** DDL bên dưới giữ bản gốc; khi lệch, migration là nguồn đúng:
+> - Bảng mới `fee_rewards` (DDL ngay sau `ledger_entries`): mỗi lượt đi bộ người dùng được đăng (be#161) cho đúng một phần thưởng (`ux_fee_rewards_source (source, source_id)`); một khoản thanh toán dùng tối đa một phần thưởng (`ux_fee_rewards_payment` một phần trên `payment_id`). Chỉ module `money` ghi bảng này; `content` gọi `grantFeeReward` / `revokeFeeRewardsOfSource` trong đơn vị công việc của đăng / gỡ lượt đi.
+> - `payments` thêm `discount_amount bigint not null default 0` và `discount_bp int` (1–10 000): giảm giá đóng băng trên khoản lúc tạo (`ck_payments_discount_pair`: `discount_amount = 0` ⇔ `discount_bp` null). `amount` luôn là số khách trả (đã trừ giảm giá); giá vẫn ở `bookings.deposit` / `dispatch.instant_requests.amount_vnd`.
+> - `payout_items` thêm `discount bigint not null default 0`: phần giảm giá dòng chi mang theo, `round(discount × gross / payments.amount)` (gross = mốc hoặc phần chưa hoàn); `fee` = 0, thuế tính trên `amount + discount` (giá gốc, chờ kế toán trả lời §13), `net = amount − tax`, nên thợ nhận như đơn thường (lệch ≤ 1 ₫ mỗi dòng). Báo cáo thuế S23.13 và CSV có cả `gross` (đã trả) và `grossBeforeDiscount`.
+> - `bookings.discount_vnd` và `dispatch.instant_requests.discount_vnd` (`bigint not null default 0`): bản sao giảm giá của khoản để trả về wire (`discountVnd`) và tính báo giá huỷ trên số tiền đã trả.
+> - Sổ cái: lần tính chi trả đầu tiên ghi `free_order_marks { free: false, fee_bp: 0, waived_bp: discount_bp }` và một bút toán `platform_subsidy` `round(discount × (amount − refunded) / amount)`, ghi chú `spot_reward:<rewardId>` (như be#67, giữ mãi).
+> - Xoá tài khoản: bước purge `delete_fee_rewards` (thứ tự 85) xoá phần thưởng `available` / `revoked`; phần thưởng `reserved` / `used` ở lại cùng khoản (hồ sơ thuế). Xuất dữ liệu có mục `feeRewards`.
+
 ```sql
 create table bookings (
   id               text primary key,
@@ -703,6 +712,7 @@ create table payout_items (
   fee        bigint not null default 0,            -- phí và thuế tính trên từng khoản: round(amount × bp / 10000)
   tax        bigint not null default 0,
   net        bigint not null,                      -- amount − fee − tax
+  discount   bigint not null default 0,            -- be#162: phần giảm giá nền tảng chịu của dòng (báo cáo thuế)
   primary key (payout_id, payment_id)
 );
 
@@ -720,6 +730,27 @@ create table ledger_entries (                     -- bất biến, chỉ thêm
 );
 create index ix_ledger_payment on ledger_entries (payment_id, at);
 create index ix_ledger_owner on ledger_entries (account_owner_id, at);
+
+create table fee_rewards (                         -- be#162: phần thưởng góp điểm, giảm phí nền tảng cho đơn kế tiếp của chủ
+  id                text primary key,
+  user_id           text not null references users(id) deferrable initially deferred,
+  source            text not null check (source in ('spot_walk')),
+  source_id         text not null,                -- id lượt đi bộ (spot_walks); money không đọc bảng của content
+  status            text not null default 'available' check (status in ('available','reserved','used','revoked')),
+  payment_id        text references payments(id) deferrable initially deferred,
+  granted_at        timestamptz not null,
+  used_at           timestamptz,
+  revoked_at        timestamptz,
+  source_removed_at timestamptz,                  -- lượt đi bị gỡ: reserved/used quay về thì thành revoked, không thành available
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  constraint ux_fee_rewards_source unique (source, source_id),
+  constraint ck_fee_rewards_payment check ((status in ('reserved','used')) = (payment_id is not null)),
+  constraint ck_fee_rewards_revoked check ((status = 'revoked') = (revoked_at is not null))
+);
+create unique index ux_fee_rewards_payment on fee_rewards (payment_id) where payment_id is not null;
+create index ix_fee_rewards_user_available on fee_rewards (user_id, granted_at, id) where status = 'available';  -- cũ nhất trước
+create index ix_fee_rewards_user_granted on fee_rewards (user_id, granted_at);  -- trần theo tháng giờ Việt Nam
 
 create table otp_challenges (                      -- 🔒 chỉ máy chủ; mã xác nhận khi đổi tài khoản nhận tiền
   user_id      text not null references users(id) on delete cascade,
@@ -1362,6 +1393,8 @@ create index ix_config_history_key_at on config_history (key, at desc, id desc);
 
 Quy ước: chỉ các bảng `instant_*` ở schema `dispatch` (khoá Kysely có tiền tố `dispatch.`); `geography` lấy từ `public` (PostGIS tạo ở `content_postgis`); `geog` là cột sinh từ `lng`/`lat`, không ghi. Khoá ngoại `deferrable initially deferred`.
 
+
+be#162 (`1797984000001_money_fee_rewards`): `dispatch.instant_requests.discount_vnd bigint not null default 0` là giảm giá của khoản đang mở hoặc đã trả (phần thưởng góp điểm, tỉ lệ là `platform_fee_bp` chụp trên yêu cầu); khách trả `amount_vnd − discount_vnd`, `earning_vnd` của thợ vẫn tính trên giá. Báo giá huỷ, vắng mặt, số giữ khi không có thợ và hoàn tiền giữ lâu đều đọc số đã trả.
 ```sql
 create schema if not exists dispatch;
 
@@ -2885,6 +2918,8 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `events.registered_count`, `held_count` | `event_registrations` | `register_event` trong giao dịch; đối soát khi `release_expired_holds` |
 | `chats.last_message_*`, `chat_members.unread_count` | `messages` | Trigger tin mới |
 | Số dư treo/chờ chi trả | `ledger_entries` | Truy vấn tổng; không lưu cột số dư riêng |
+| `fee_rewards.status` (be#162) | `payments` của phần thưởng | Một điểm đồng bộ: mỗi lần ghi khoản (`writePayment`) áp `rewardStateAfter` của domain (`reserved` → `used` khi trả, về `available`/`revoked` khi hết hạn hoặc hoàn toàn bộ); chỉ đặt chỗ, trao và thu hồi ghi trạng thái riêng |
+| `bookings.discount_vnd`, `dispatch.instant_requests.discount_vnd` (be#162) | `payments.discount_amount` | Ghi cùng giao dịch tạo khoản (đặt chỗ phần thưởng có khoá hàng); bản nháp chỉ xem trước, không giữ |
 | Lịch sử thanh toán của khách và tổng "Đang giữ / Đang hoàn" (S22.01, #141) | `payments`, `refunds` | Truy vấn với `payerRowOf`/`payerTotals` của domain (be#53); Firestore giữ hình chiếu do trigger ghi |
 | `recruit_posts.application_count`, `recruit_counters.*_count` | `recruit_applications`, `recruit_posts`, `studio_collaborations` | Use case S27 cập nhật trong cùng giao dịch với đổi trạng thái (kể cả job); đếm lại được bằng truy vấn |
 | `organizers.managedSpotIds` (Firestore) | `spots.managed_by` | Ghi cùng giao dịch duyệt `spot_claims` (S30); bảng không lưu cột riêng |
