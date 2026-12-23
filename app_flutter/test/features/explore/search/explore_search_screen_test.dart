@@ -1,5 +1,6 @@
 // test/features/explore/search/explore_search_screen_test.dart
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
@@ -9,8 +10,12 @@ import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/discovery/explore_catalog.dart';
 import 'package:photobooking/data/discovery/explore_catalog_providers.dart';
 import 'package:photobooking/data/discovery/fake_explore_catalog_repository.dart';
+import 'package:photobooking/data/ads/ads_policy.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/explore/search/explore_search_screen.dart';
 
+import '../../../support/ads_world.dart';
+import '../../../support/idle.dart';
 import '../../../support/screen_host.dart';
 
 void main() {
@@ -45,10 +50,15 @@ void main() {
       );
     });
 
-    Widget createScreen({GoRouter? router, double textScale = 1.0}) {
+    Widget createScreen({
+      GoRouter? router,
+      double textScale = 1.0,
+      List<Override> extra = const [],
+    }) {
       final overrides = [
         photographerRepositoryProvider.overrideWithValue(photographers),
         exploreCatalogRepositoryProvider.overrideWithValue(catalog),
+        ...extra,
       ];
 
       if (router != null) {
@@ -105,7 +115,9 @@ void main() {
       );
     });
 
-    testWidgets('a service row opens /action?specialty=portrait', (tester) async {
+    testWidgets('a service row opens /action?specialty=portrait', (
+      tester,
+    ) async {
       String? routedTo;
       final router = GoRouter(
         initialLocation: '/explore/search',
@@ -245,7 +257,10 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.close));
       await tester.pumpAndSettle();
 
-      expect(find.text('Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.'), findsOneWidget);
+      expect(
+        find.text('Gõ tên dịch vụ, khu vực hoặc tên thợ ảnh.'),
+        findsOneWidget,
+      );
       expect(find.text('Chân dung'), findsNothing);
     });
 
@@ -276,6 +291,91 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  // #431: S02.07 caps at 10 photographers; with the unlock gate on it shows
+  // five and one ad unlocks the other five.
+  group('S02.07 unlock the second five (#431)', () {
+    late FakePhotographerRepository photographers;
+
+    setUp(() {
+      photographers = FakePhotographerRepository([
+        for (var i = 0; i < 12; i++)
+          PhotographerSummary(
+            id: 'l$i',
+            displayName: 'Thợ Lan $i',
+            areaLabel: 'Quận 1',
+            acceptingOrders: true,
+          ),
+      ]);
+    });
+
+    Future<void> open(WidgetTester tester, AdsPolicy policy) async {
+      tester.view.physicalSize = const Size(390, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        screenApp(
+          home: const ExploreSearchScreen(),
+          overrides: [
+            photographerRepositoryProvider.overrideWithValue(photographers),
+            exploreCatalogRepositoryProvider.overrideWithValue(
+              FakeExploreCatalogRepository(const ExploreCatalog({})),
+            ),
+            ...AdsWorld(policy: policy).overrides,
+          ],
+        ),
+      );
+    }
+
+    Future<void> search(WidgetTester tester, String q) async {
+      await tester.enterText(find.byType(TextField), q);
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    int rows(WidgetTester tester) =>
+        find.byType(ProviderName).evaluate().length;
+
+    Future<void> unlock(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(UnlockMoreTile),
+          matching: find.byType(AppButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('10 matches with unlock on → 5 rows + tile; unlock → 10 '
+        'rows, no tile', (tester) async {
+      await open(tester, adsOn());
+      await search(tester, 'thợ lan');
+      expect(rows(tester), 5);
+      expect(find.byType(UnlockMoreTile), findsOneWidget);
+      expect(find.text('Xem thêm 5 thợ'), findsOneWidget);
+      await expectIdle(tester);
+      await unlock(tester);
+      expect(rows(tester), 10);
+      expect(find.byType(UnlockMoreTile), findsNothing);
+    });
+
+    testWidgets('a new query resets to 5', (tester) async {
+      await open(tester, adsOn());
+      await search(tester, 'thợ lan');
+      await unlock(tester);
+      expect(rows(tester), 10);
+      await search(tester, 'thợ la');
+      expect(rows(tester), 5);
+      expect(find.byType(UnlockMoreTile), findsOneWidget);
+    });
+
+    testWidgets('ads off → 10 rows', (tester) async {
+      await open(tester, AdsPolicy.off);
+      await search(tester, 'thợ lan');
+      expect(rows(tester), 10);
+      expect(find.byType(UnlockMoreTile), findsNothing);
     });
   });
 }

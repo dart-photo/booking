@@ -130,6 +130,7 @@ Màn: S02.01, S02.02, S03.01, S02.06, S02.03, S02.04, S02.05. Quy ước chung �
   - Có kết quả: danh sách phân nhóm (giới hạn 5 dịch vụ, 5 phong cách, 5 địa điểm, 10 thợ ảnh; thợ ảnh chỉ tìm khi truy vấn ≥ 2 ký tự sau khi gấp âm).
   - Không kết quả: màn hình rỗng ở giữa: tiêu đề "Không tìm thấy “{query}”", phụ đề "Thử từ ngắn hơn, hoặc gõ không dấu.", nút viền "Xem tất cả thợ ảnh".
   - Đang tải pool: `DotRingLoader` inline.
+  - Mở khóa (#431): khi `ads.unlock` bật, nhóm Thợ ảnh (tối đa 10) chỉ hiện `freeCount` (5) hàng đầu, dưới đó một `UnlockMoreTile` "Xem thêm {n} thợ" (nút viền "Mở khóa"); một quảng cáo (`showUnlockAd`: nhà tài trợ nội bộ, rồi AdMob có thưởng, không có gì thì mở miễn phí) mở thêm `batchSize` (5) hàng; hết hàng ẩn thì ô biến mất. Số lần mở là trạng thái cục bộ của màn, về 0 khi truy vấn đổi. Tắt (mặc định) thì hiện đủ 10 như cũ.
 - **Chuỗi**:
   - `exploreSearchHint`: "Tìm dịch vụ, địa điểm, tên thợ ảnh"
   - `exploreSearchClear`: "Xoá"
