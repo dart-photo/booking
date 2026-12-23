@@ -1421,6 +1421,40 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
     </div></div>
     <div class="cap"><span class="n">S05.02 · Chi tiết booking</span><b>Timeline bảy bước, trạng thái hiện tại nổi</b><span>Một màn cho mọi trạng thái. Chỉ hai nút chính: Nhắn tin và Liên hệ (bung Gọi, Zalo, WhatsApp). Đổi lịch nằm trong menu … ở góc trên. Nút huỷ luôn kèm số tiền được hoàn theo thời điểm.</span></div></div>
 
+    <div class="step" id="S05.02-waiting"><div class="phone" data-code="S05.02"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Buổi chụp #A1F3</div><div class="ic" role="button" tabindex="0" aria-label="Thêm tuỳ chọn"><span class="ms">more_horiz</span></div></div>
+        <div class="card"><div class="th ph p3"></div><div class="t"><b>Hồng Nhung · Chân dung 2 giờ</b><span class="meta">T7 12/10 · 15:30–17:30</span><br><span class="meta">Bến Bạch Đằng</span></div><span class="badge b-pen">Đã gửi</span></div>
+        <div class="card" style="align-items:flex-start;gap:8px"><span class="ms" style="font-size:18px">schedule</span><div class="t"><span style="display:block;font-size:13px">Thợ phản hồi trong 1 giờ</span><span class="meta" style="display:block">Nếu không nhận, đơn tự chuyển cho 1 thợ dự phòng.</span><span class="meta" style="display:block">Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.</span></div></div>
+        <div style="display:flex;flex-direction:column">
+          <div class="tl done"><i></i><div><b>Đã gửi & thanh toán</b><span>Hôm nay 9:41 · 1.500.000₫</span></div></div>
+          <div class="tl now"><i></i><div><b>Chờ Hồng Nhung nhận</b><span>Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng</span></div></div>
+          <div class="tl"><i></i><div><b>Đã xác nhận</b><span>Nhắn tin để chốt chi tiết</span></div></div>
+        </div>
+        <div class="btn txt sm">Huỷ yêu cầu · hoàn 100%</div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S05.02 · Chờ thợ nhận</span><b>Đếm ngược thời hạn phản hồi, đơn tự chuyển cho thợ dự phòng</b><span>Chỉ khách, khi <code>requested</code>: thẻ đếm ngược tới <code>acceptDeadline</code> (CountdownText, không lặp khung hình); có thợ dự phòng thì thêm dòng số thợ còn lại; <code>forwardCount &gt; 0</code> thì báo đơn đã chuyển, không phải thanh toán lại (#430).</span></div></div>
+
+    <div class="step" id="S05.02-no-taker"><div class="phone" data-code="S05.02"><div class="scr">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="body">
+        <div class="bar"><div class="ic" role="button" tabindex="0" aria-label="Quay lại"><span class="ms">arrow_back</span></div><div class="t" style="font-size:17px">Buổi chụp #A1F3</div><div class="ic" role="button" tabindex="0" aria-label="Thêm tuỳ chọn"><span class="ms">more_horiz</span></div></div>
+        <div class="card"><div class="th ph p3"></div><div class="t"><b>Minh Trí · Chân dung 2 giờ</b><span class="meta">T7 12/10 · 15:30–17:30</span></div><span class="badge b-bad">Hết hạn</span></div>
+        <div class="card" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div><b style="display:block;font-size:14px">Chưa có thợ nhận đơn</b><span class="meta">Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.</span></div>
+          <div class="btn pri" role="button" tabindex="0">Đăng việc mở</div>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <div class="tl done"><i></i><div><b>Đã gửi & thanh toán</b><span>Hôm nay 9:41 · 1.500.000₫</span></div></div>
+          <div class="tl now"><i></i><div><b>Hết hạn</b><span>Hoàn 100% số đã trả</span></div></div>
+        </div>
+        <div class="btn out">Đặt lại</div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S05.02 · Không có thợ nhận</span><b>Một chạm chuyển thành việc mở</b><span>Chỉ khách, khi <code>declined</code>/<code>expired</code> (thợ chính và mọi thợ dự phòng đều không nhận): "Đăng việc mở" là nút chính duy nhất, mở S15.01 điền sẵn từ booking (<code>/jobs/new?fromBooking={id}</code>); "Đặt lại" chuyển thành nút viền (#430).</span></div></div>
+
     <div class="step" id="S05.02-addons"><div class="phone" data-code="S05.02"><div class="scr">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
       <div class="body" style="gap:9px">

@@ -2282,6 +2282,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timelineWaitingHint => 'Thường trong 1 giờ';
 
   @override
+  String get timelineWaitingForwarded =>
+      'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng';
+
+  @override
+  String detailWaitingSla(String time) {
+    return 'Thợ phản hồi trong $time';
+  }
+
+  @override
+  String detailWaitingBackups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nếu không nhận, đơn tự chuyển cho $count thợ dự phòng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailForwarded =>
+      'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+
+  @override
+  String get detailNoTakerTitle => 'Chưa có thợ nhận đơn';
+
+  @override
+  String get detailNoTakerBody =>
+      'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.';
+
+  @override
+  String get detailPostJob => 'Đăng việc mở';
+
+  @override
   String get timelineConfirmed => 'Đã xác nhận';
 
   @override

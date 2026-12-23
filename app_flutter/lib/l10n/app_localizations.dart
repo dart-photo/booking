@@ -4066,6 +4066,48 @@ abstract class AppLocalizations {
   /// **'Thường trong 1 giờ'**
   String get timelineWaitingHint;
 
+  /// #430 S05.02: timeline step 2 subtitle once the booking was forwarded to a backup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng'**
+  String get timelineWaitingForwarded;
+
+  /// #430 S05.02 customer waiting card: time left until the accept deadline (countdownHours/Minutes/Seconds).
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ phản hồi trong {time}'**
+  String detailWaitingSla(String time);
+
+  /// #430 S05.02 customer waiting card: backups still in the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Nếu không nhận, đơn tự chuyển cho {count} thợ dự phòng.}}'**
+  String detailWaitingBackups(int count);
+
+  /// #430 S05.02 customer waiting card: forwardCount > 0.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.'**
+  String get detailForwarded;
+
+  /// #430 S05.02 customer, declined or expired: title of the job-post fallback card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thợ nhận đơn'**
+  String get detailNoTakerTitle;
+
+  /// #430 S05.02 customer, declined or expired: body of the job-post fallback card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.'**
+  String get detailNoTakerBody;
+
+  /// #430 S05.02 customer, declined or expired: primary button opening S15.01 prefilled from the booking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng việc mở'**
+  String get detailPostJob;
+
   /// No description provided for @timelineConfirmed.
   ///
   /// In vi, this message translates to:
