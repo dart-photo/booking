@@ -25,4 +25,13 @@ void main() {
     expect(ignore, contains('key.properties'));
     expect(ignore, contains('**/*.jks'));
   });
+
+  test('release build enables R8 minification and resource shrinking', () {
+    final release = RegExp(r'release\s*\{[\s\S]*?\n\s{8}\}')
+        .firstMatch(gradle.substring(gradle.indexOf('buildTypes')))!
+        .group(0)!;
+    expect(release, contains('isMinifyEnabled = true'));
+    expect(release, contains('isShrinkResources = true'));
+    expect(File('android/app/proguard-rules.pro').existsSync(), isTrue);
+  });
 }

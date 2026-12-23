@@ -21,8 +21,10 @@ Sau đó build bản release:
 
 ```bash
 cd app_flutter
-../scripts/bin/flutter build appbundle --release
+../scripts/bin/flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols
 ```
+
+*(R8/shrinkResources được bật sẵn trong `android/app/build.gradle.kts`; giữ lại thư mục `build/app/outputs/symbols` để symbolicate crash report nếu cần.)*
 
 Nếu thiếu `android/key.properties` (và không đặt đủ 4 biến môi trường CI bên dưới), Gradle sẽ dừng tại task `packageRelease` / `signReleaseBundle` với thông báo `"Release signing key missing"`.
 
