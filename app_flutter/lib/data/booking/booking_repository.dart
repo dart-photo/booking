@@ -52,6 +52,10 @@ enum BookingErrorCode {
   /// `createPayment` of a booking with tickets).
   dayClosed,
   soldOutDay,
+
+  /// #430: a chosen backup photographer can no longer take the booking
+  /// (`backup_unavailable`, 409); S04.03 asks to choose again.
+  backupUnavailable,
   network,
   unknown,
 }
@@ -141,6 +145,8 @@ BookingErrorCode _codeToBookingError(String code, {String? field}) {
       return BookingErrorCode.dayClosed;
     case 'sold_out_day':
       return BookingErrorCode.soldOutDay;
+    case 'backup_unavailable':
+      return BookingErrorCode.backupUnavailable;
     case 'unavailable':
     case 'deadline-exceeded':
     case 'network':
@@ -250,7 +256,9 @@ abstract class BookingRepository {
   /// [pickup] is required with a transport pick, [expectedTotal] is the total
   /// the customer saw (a staleness check, never a price). [entry] buys entry
   /// tickets for the booking day with it (S04.03-entry; the payment is then
-  /// a group, `Booking.groupId`).
+  /// a group, `Booking.groupId`). [backups] (#430, at most two, plain package
+  /// bookings only) are tried in order when the photographer declines or lets
+  /// the request expire.
   Future<Booking> createBooking({
     required String photographerId,
     required String serviceId,
@@ -265,6 +273,7 @@ abstract class BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   });
 
   /// #430: up to 10 photographers free on [day] who could take a booking of

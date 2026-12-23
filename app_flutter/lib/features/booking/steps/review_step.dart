@@ -5,12 +5,15 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
+import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/features/addons/addon_format.dart';
+import 'package:photobooking/features/booking/backup_candidates_provider.dart';
 import 'package:photobooking/features/booking/booking_day_price.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
+import 'package:photobooking/features/booking/steps/backup_section.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
 import 'package:photobooking/features/money/free_orders_badge.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
@@ -210,6 +213,10 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                           _OnSiteCosts(unit: unit),
                           const SizedBox(height: AppSpace.s3),
                         ],
+                        if (_backupQuery(state, profile) case final q?) ...[
+                          BackupSection(args: widget.args, query: q),
+                          const SizedBox(height: AppSpace.s3),
+                        ],
                         IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,6 +322,37 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
       ),
     );
   }
+}
+
+/// #430: the backup query of a plain individual package booking, centred on
+/// the main photographer's location (the place step has a name only); null
+/// (no "Thợ dự phòng" card) for a spot, slot, entry, add-on or pickup
+/// booking, a studio, or a photographer without a location.
+BackupQuery? _backupQuery(BookingFlowState s, PhotographerProfile? profile) {
+  final p = profile?.summary;
+  final serviceId = s.serviceId;
+  final day = s.day;
+  final start = s.start;
+  final lat = p?.lat;
+  final lng = p?.lng;
+  if (!s.backupsAllowed ||
+      p == null ||
+      p.providerType == ProviderType.studio ||
+      serviceId == null ||
+      day == null ||
+      start == null ||
+      lat == null ||
+      lng == null) {
+    return null;
+  }
+  return (
+    photographerId: p.id,
+    serviceId: serviceId,
+    day: day,
+    start: start,
+    lat: lat,
+    lng: lng,
+  );
 }
 
 /// The S04.03 row of a pick, shaped like the line the server will store.

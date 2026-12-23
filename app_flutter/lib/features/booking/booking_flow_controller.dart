@@ -24,6 +24,7 @@ import 'package:photobooking/data/pricing/pricing_providers.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
+import 'package:photobooking/features/booking/backup_candidates_provider.dart';
 import 'package:photobooking/features/booking/booking_flow_state.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
@@ -523,6 +524,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       droppedAddonNames: fit.dropped,
       pickupName: _hasTransport(fit.picks, state.addons) ? null : '',
       clearBookingId: true, // Decision 12
+      clearBackups: s.id != state.serviceId,
     );
   }
 
@@ -662,6 +664,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
     state = state.copyWith(
       day: day,
       clearStart: clearStart,
+      clearBackups: day != state.day,
     );
     final ctx = state.spot;
     if (ctx != null && !ctx.takenByDay.containsKey(day)) {
@@ -671,7 +674,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
 
   void selectStart(String start) {
     _userActed = true;
-    state = state.copyWith(start: start);
+    state = state.copyWith(start: start, clearBackups: start != state.start);
   }
 
   void clearDay(String day, {required bool taken}) {
@@ -681,13 +684,28 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       clearDay: true,
       clearStart: true,
       takenDays: takenDays,
+      clearBackups: true,
     );
   }
 
   void setPlace(String name) {
     if (state.spot != null) return; // Decision 9: the place is the spot
     _userActed = true;
-    state = state.copyWith(placeName: name);
+    state = state.copyWith(placeName: name, clearBackups: name != state.placeName);
+  }
+
+  /// #430 S04.03: picks [c] as a backup, or unpicks it. A pick past
+  /// `bookingQueue.maxBackups` is refused.
+  void toggleBackup(BackupCandidate c) {
+    final chosen = state.backups;
+    final i = chosen.indexWhere((b) => b.photographer.id == c.photographer.id);
+    if (i >= 0) {
+      state = state.copyWith(backups: [...chosen]..removeAt(i));
+      return;
+    }
+    if (!state.backupsAllowed) return;
+    if (chosen.length >= ref.read(bookingQueueConfigProvider).maxBackups) return;
+    state = state.copyWith(backups: [...chosen, c]);
   }
 
   void setNote(String note) {
@@ -858,6 +876,15 @@ class BookingFlowController extends Notifier<BookingFlowState> {
             spotScheduleId: spot?.schedule.id,
             slotOfferId: spot?.offer?.id,
             entry: _entryRequest(s),
+            backups: s.backupsAllowed
+                ? [
+                    for (final b in s.backups)
+                      (
+                        photographerId: b.photographer.id,
+                        serviceId: b.serviceId,
+                      ),
+                  ]
+                : const [],
           ))
               .id;
 
@@ -887,6 +914,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
           clearStart: true,
           takenDays: takenDays,
           clearBookingId: true,
+          clearBackups: true,
           phase: SubmitPhase.idle,
           error: BookingErrorCode.dayTaken,
         );
@@ -983,6 +1011,16 @@ class BookingFlowController extends Notifier<BookingFlowState> {
           phase: SubmitPhase.idle,
           error: err,
         );
+      case BookingErrorCode.backupUnavailable:
+        // #430: a backup filled up meanwhile: choose again on S04.03 from a
+        // fresh list.
+        state = state.copyWith(
+          clearBookingId: true,
+          clearBackups: true,
+          phase: SubmitPhase.idle,
+          error: err,
+        );
+        ref.invalidate(backupCandidatesProvider);
       case BookingErrorCode.network:
       case BookingErrorCode.conflict:
       case BookingErrorCode.alreadyDelivered:

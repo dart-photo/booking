@@ -179,6 +179,7 @@ class HttpBookingRepository implements BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) => _guard(
     () async => bookingFromJson(
       await _api.post(
@@ -197,6 +198,7 @@ class HttpBookingRepository implements BookingRepository {
           spotScheduleId: spotScheduleId,
           slotOfferId: slotOfferId,
           entry: entry,
+          backups: backups,
         ),
         idempotencyKey: newUlid(),
       ),

@@ -2026,6 +2026,40 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
 
   @override
+  String get bookBackupTitle => 'Thợ dự phòng (tuỳ chọn)';
+
+  @override
+  String bookBackupHint(int minutes) {
+    return 'Nếu thợ chính không nhận trong $minutes phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+  }
+
+  @override
+  String get bookBackupEmpty => 'Chưa có thợ dự phòng phù hợp cho ngày này.';
+
+  @override
+  String get bookBackupMore => 'Xem thêm';
+
+  @override
+  String get bookBackupUnavailable =>
+      'Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.';
+
+  @override
+  String bookBackupResponse(int minutes) {
+    return 'Phản hồi ~$minutes phút';
+  }
+
+  @override
+  String get bookBackupPick => 'Chọn';
+
+  @override
+  String get bookBackupPicked => 'Đã chọn';
+
+  @override
+  String bookBackupPickLabel(String name) {
+    return 'Chọn $name làm thợ dự phòng';
+  }
+
+  @override
   String bookPay(String amount) {
     return 'Thanh toán $amount';
   }

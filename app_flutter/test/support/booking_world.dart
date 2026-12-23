@@ -111,6 +111,9 @@ const bookingProfileSummary = PhotographerSummary(
   tomatoPct: 96,
   score: 0.92,
   areaLabel: 'Quận 3',
+  // #430: S04.03 asks for backups around the photographer's location.
+  lat: 10.7769,
+  lng: 106.7009,
   startingPriceVnd: 1500000,
   acceptingOrders: true,
 );

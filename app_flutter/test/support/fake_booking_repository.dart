@@ -49,6 +49,7 @@ class FakeBookingRepository implements BookingRepository {
           int? expectedTotal,
           String? spotScheduleId,
           String? slotOfferId,
+          List<({String photographerId, String serviceId})> backups,
         })
       >[];
   final paymentCalls = <({String bookingId, PayMethod method})>[];
@@ -132,6 +133,7 @@ class FakeBookingRepository implements BookingRepository {
       BookingErrorCode.spotArchived => 'spot_archived',
       BookingErrorCode.dayClosed => 'day_closed',
       BookingErrorCode.soldOutDay => 'sold_out_day',
+      BookingErrorCode.backupUnavailable => 'backup_unavailable',
       BookingErrorCode.network => 'unavailable',
       BookingErrorCode.unknown => 'unknown',
     };
@@ -282,6 +284,7 @@ class FakeBookingRepository implements BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     _checkNextError();
     createEntries.add(entry);
@@ -298,6 +301,7 @@ class FakeBookingRepository implements BookingRepository {
       expectedTotal: expectedTotal,
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
+      backups: backups,
     ));
     final id = 'booking_${bookings.length + 1}';
     final now = DateTime.now().toUtc();

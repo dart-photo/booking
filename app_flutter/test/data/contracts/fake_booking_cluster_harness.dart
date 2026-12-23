@@ -223,6 +223,7 @@ class _FakeBookingViewer implements BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     final b = await _f.createBooking(
       photographerId: photographerId,
@@ -238,6 +239,7 @@ class _FakeBookingViewer implements BookingRepository {
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
       entry: entry,
+      backups: backups,
     );
     // The server prices the package and the picks.
     final priced = b.copyWith(

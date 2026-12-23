@@ -3634,6 +3634,60 @@ abstract class AppLocalizations {
   /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
   String get bookPolicy;
 
+  /// #430 S04.03: title of the backup photographers card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ dự phòng (tuỳ chọn)'**
+  String get bookBackupTitle;
+
+  /// #430 S04.03: how backups work; minutes = bookingQueue.backupAcceptMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu thợ chính không nhận trong {minutes} phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.'**
+  String bookBackupHint(int minutes);
+
+  /// #430 S04.03: no backup candidate for the day.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thợ dự phòng phù hợp cho ngày này.'**
+  String get bookBackupEmpty;
+
+  /// #430 S04.03: shows the candidates past the first three.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get bookBackupMore;
+
+  /// #430 S04.03: backup_unavailable on createBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.'**
+  String get bookBackupUnavailable;
+
+  /// #430 S04.03: a candidate's median response time.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi ~{minutes} phút'**
+  String bookBackupResponse(int minutes);
+
+  /// #430 S04.03: toggle chip of a candidate, not chosen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get bookBackupPick;
+
+  /// #430 S04.03: toggle chip of a chosen candidate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn'**
+  String get bookBackupPicked;
+
+  /// #430 S04.03: screen reader label of a candidate's toggle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn {name} làm thợ dự phòng'**
+  String bookBackupPickLabel(String name);
+
   /// No description provided for @bookPay.
   ///
   /// In vi, this message translates to:

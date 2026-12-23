@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/money/money_providers.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
+import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
@@ -19,6 +21,7 @@ import 'package:photobooking/features/booking/steps/review_step.dart';
 
 import '../../support/booking_world.dart';
 import '../../support/calendar_finders.dart';
+import '../../support/fake_booking_repository.dart';
 import '../../support/fake_normalisation_repository.dart';
 import '../../support/spot_booking_fixtures.dart';
 
@@ -47,6 +50,7 @@ void main() {
     List<ServiceSummary>? packages,
     UserContact? contact = const UserContact(phone: '+84903123456'),
     List<Override> extraOverrides = const [],
+    FakeBookingRepository? bookings,
     Brightness brightness = Brightness.dark,
     double textScale = 1.0,
     Size viewSize = const Size(390, 844),
@@ -54,6 +58,7 @@ void main() {
     await pumpBookingRoute(
       tester,
       path: path,
+      bookings: bookings,
       packages: packages,
       days: testDays,
       now: now,
@@ -431,6 +436,154 @@ void main() {
     },
   );
 
+  group('#430 Thợ dự phòng', () {
+    BackupCandidate cand(String id, String name, {int price = 1200000, int? minutes}) =>
+        BackupCandidate(
+          photographer: PhotographerSummary(
+            id: id,
+            displayName: name,
+            responseMinutes: minutes,
+          ),
+          serviceId: 'svc_$id',
+          serviceName: 'Gói $name',
+          price: price,
+        );
+
+    Future<void> scrollTo(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('review shows Thợ dự phòng with candidates for a package booking', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình', minutes: 10),
+          cand('b2', 'Cúc', price: 1500000),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsOneWidget);
+      expect(
+        find.text(
+          'Nếu thợ chính không nhận trong 120 phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Bình'), findsOneWidget);
+      expect(find.textContaining('Gói Bình'), findsOneWidget);
+      expect(find.textContaining('1.200.000₫'), findsOneWidget);
+      expect(find.textContaining('Phản hồi ~10 phút'), findsOneWidget);
+      expect(find.textContaining('Phản hồi'), findsOneWidget); // Cúc: none
+      expect(repo.backupCandidatesCalls, greaterThan(0));
+      // Chips and toggles only: the pay button stays the one primary action.
+      expect(find.byType(CtaSurface), findsOneWidget);
+    });
+
+    testWidgets('a toggle picks a backup and submit sends it', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [cand('b1', 'Bình'), cand('b2', 'Cúc')];
+      await navigateToReviewStep(tester, bookings: repo);
+
+      final chip = find.byKey(const Key('book-backup-b2'));
+      await scrollTo(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppChip>(chip).selected, isTrue);
+
+      final pay = find.widgetWithText(AppButton, 'Thanh toán 1.500.000₫');
+      await scrollTo(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+
+      expect(repo.createCalls.single.backups, const [
+        (photographerId: 'b2', serviceId: 'svc_b2'),
+      ]);
+    });
+
+    testWidgets('a third toggle is refused when maxBackups is 2', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình'),
+          cand('b2', 'Cúc'),
+          cand('b3', 'Dũng'),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+      for (final id in ['b1', 'b2', 'b3']) {
+        final chip = find.byKey(Key('book-backup-$id'));
+        await scrollTo(tester, chip);
+        await tester.tap(chip, warnIfMissed: false);
+        await tester.pumpAndSettle();
+      }
+      final third = tester.widget<AppChip>(find.byKey(const Key('book-backup-b3')));
+      expect(third.selected, isFalse);
+      expect(third.enabled, isFalse);
+    });
+
+    testWidgets('more than three candidates: the rest behind Xem thêm', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình'),
+          cand('b2', 'Cúc'),
+          cand('b3', 'Dũng'),
+          cand('b4', 'Hà'),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+      expect(find.text('Hà'), findsNothing);
+      final more = find.widgetWithText(AppButton, 'Xem thêm');
+      await scrollTo(tester, more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('Hà'), findsOneWidget);
+      expect(find.widgetWithText(AppButton, 'Xem thêm'), findsNothing);
+    });
+
+    testWidgets('empty candidates show bookBackupEmpty', (tester) async {
+      await navigateToReviewStep(tester, bookings: FakeBookingRepository());
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsOneWidget);
+      expect(find.text('Chưa có thợ dự phòng phù hợp cho ngày này.'), findsOneWidget);
+    });
+
+    testWidgets('backup_unavailable clears backups and shows bookBackupUnavailable', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [cand('b1', 'Bình')];
+      await navigateToReviewStep(tester, bookings: repo);
+      final chip = find.byKey(const Key('book-backup-b1'));
+      await scrollTo(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      repo.nextError = BookingErrorCode.backupUnavailable;
+      final pay = find.widgetWithText(AppButton, 'Thanh toán 1.500.000₫');
+      await scrollTo(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.'), findsOneWidget);
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(tester.widget<AppChip>(chip).selected, isFalse);
+    });
+
+    testWidgets('hidden when the photographer has no location', (tester) async {
+      await navigateToReviewStep(
+        tester,
+        extraOverrides: [
+          photographerProfileProvider('p1').overrideWithValue(
+            const AsyncData(
+              PhotographerProfile(
+                summary: PhotographerSummary(
+                  id: 'p1',
+                  displayName: 'Minh Trí',
+                  acceptingOrders: true,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
+    });
+  });
+
   group('S04.03 with add-ons', () {
     Future<void> toReview(
       WidgetTester tester, {
@@ -537,6 +690,11 @@ void main() {
       expect(find.byType(CtaSurface), findsOneWidget);
     });
 
+    testWidgets('#430: no Thợ dự phòng with add-ons', (tester) async {
+      await toReview(tester);
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
+    });
+
     testWidgets('without add-ons the lines are as before', (tester) async {
       await toReview(tester, makeup: 0, car: false);
       expect(moneyTexts(tester), [
@@ -556,5 +714,7 @@ void main() {
     expect(find.text('Tại Hồ Tây'), findsOneWidget);
     expect(find.text('Điểm đón: Ga Hà Nội, Đống Đa'), findsOneWidget);
     expect(find.text('Thanh toán 1.800.000₫'), findsOneWidget);
+    // #430: a booking at a spot takes no backups.
+    expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
   });
 }
