@@ -503,7 +503,7 @@ class _ResultsList extends StatelessWidget {
       distanceKm: item.distanceKm,
       availabilityLabel: day != null
           ? l.reasonFreeOnDate(formatDayMonth(day))
-          : freeThisWeekLabel(p, DateTime.now(), l),
+          : freeThisWeekLabel(p, vnToday(DateTime.now().toUtc()), l),
       bookLabel: day == null ? null : l.findBookDay(weekdayLabel(day.weekday)),
       onProfile: () => onProfile(item),
       onBook: () => onBook(item),

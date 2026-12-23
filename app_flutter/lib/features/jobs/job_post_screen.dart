@@ -333,7 +333,7 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
 
   Widget _buildStep2(AppLocalizations l, JobDraftState state, JobDraftController ctl) {
     final schedule = state.draft.schedule;
-    final now = DateTime.now();
+    final now = vnToday(DateTime.now().toUtc());
     final minFixedDay = now.add(Duration(days: state.draft.deadlineDays + 1));
     final maxFixedDay = now.add(const Duration(days: 365));
 
