@@ -1,15 +1,19 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/sponsored_ad.dart';
 import 'package:photobooking/data/recommendation/availability_lookup.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 import 'package:photobooking/data/recommendation/resilient_recommendation_repository.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/find/find_screen.dart';
 
+import '../../support/ads_world.dart';
 import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
 import '../../support/screen_host.dart';
@@ -72,6 +76,7 @@ Future<GoRouter> _open(
   String start = '/action',
   double textScale = 1,
   Size size = const Size(390, 2400),
+  List<Override> extra = const [],
 }) async {
   _phone(tester, size);
   await w.init();
@@ -79,7 +84,7 @@ Future<GoRouter> _open(
   await tester.pumpWidget(
     screenRouterApp(
       router: router,
-      overrides: w.overrides,
+      overrides: [...w.overrides, ...extra],
       textScale: textScale,
     ),
   );
@@ -388,13 +393,19 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Đang xếp theo điểm cà chua và khoảng cách'), findsOneWidget);
+    expect(
+      find.text('Đang xếp theo điểm cà chua và khoảng cách'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('find-card-p1')), findsOneWidget);
   });
 
   testWidgets('the local ranking alone shows no note', (tester) async {
     await _open(tester, DiscoveryWorld());
-    expect(find.text('Đang xếp theo điểm cà chua và khoảng cách'), findsNothing);
+    expect(
+      find.text('Đang xếp theo điểm cà chua và khoảng cách'),
+      findsNothing,
+    );
   });
 
   testWidgets(
@@ -673,4 +684,144 @@ void main() {
     expect(a.dy, b.dy);
     expect(b.dx, greaterThan(a.dx));
   });
+
+  // #431: five photographers free, then one ad per five more.
+  group('unlock batches (#431)', () {
+    /// Counts every photographer page asked of the recommender.
+    late _Counting counting;
+
+    DiscoveryWorld world(int n) => DiscoveryWorld(
+      photographers: [
+        for (var i = 0; i < n; i++)
+          fixturePhotographer(
+            'p${i.toString().padLeft(2, '0')}',
+            name: 'Thợ $i',
+            tomatoCount: 100 - i,
+          ),
+      ],
+      recommenderFactory: (x) => counting = _Counting(x.localRecommender()),
+    );
+
+    /// Tall enough to build every card of a 10-card window.
+    const tall = Size(390, 8000);
+
+    int cards(WidgetTester tester) =>
+        find.byType(PhotographerCard).evaluate().length;
+
+    Finder tile() => find.byType(UnlockMoreTile);
+
+    Future<void> unlock(WidgetTester tester) async {
+      await tester.ensureVisible(tile());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: tile(), matching: find.byType(AppButton)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('ads off → all items visible, no tile', (tester) async {
+      await _open(tester, world(12), size: tall);
+      expect(cards(tester), 12);
+      expect(tile(), findsNothing);
+    });
+
+    testWidgets('unlock on, 20 items → 5 cards + tile', (tester) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(tester, world(20), size: tall, extra: ads.adOverrides);
+      expect(cards(tester), 5);
+      expect(tile(), findsOneWidget);
+      expect(find.text('Xem thêm 5 thợ'), findsOneWidget);
+      // The tile follows the fifth card.
+      expect(tester.getTopLeft(tile()).dy, greaterThan(_top(tester, 'p04')));
+    });
+
+    testWidgets('tap → sheet → Tiếp tục → 10 cards', (tester) async {
+      final ads = AdsWorld(
+        policy: adsOn(),
+        next: sponsoredAd(slot: SponsoredSlot.unlock),
+      );
+      await _open(tester, world(20), size: tall, extra: ads.adOverrides);
+      await unlock(tester);
+      expect(find.text('Được tài trợ'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('unlock-continue')));
+      await tester.pumpAndSettle();
+      expect(cards(tester), 10);
+      expect(tile(), findsOneWidget);
+      expect(ads.repo.recorded.last, ('sad_1', SponsoredEvent.completion));
+    });
+
+    testWidgets('no-fill → unlocks anyway', (tester) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(tester, world(20), size: tall, extra: ads.adOverrides);
+      await unlock(tester);
+      expect(find.byKey(const Key('unlock-continue')), findsNothing);
+      expect(cards(tester), 10);
+    });
+
+    testWidgets('the last batch hides the tile', (tester) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(tester, world(8), size: tall, extra: ads.adOverrides);
+      expect(cards(tester), 5);
+      await unlock(tester);
+      expect(cards(tester), 8);
+      expect(tile(), findsNothing);
+    });
+
+    testWidgets('changing sort resets to 5', (tester) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(tester, world(20), size: tall, extra: ads.adOverrides);
+      await unlock(tester);
+      expect(cards(tester), 10);
+      await tester.ensureVisible(find.byKey(const Key('find-sort-price')));
+      await tester.tap(find.byKey(const Key('find-sort-price')));
+      await tester.pumpAndSettle();
+      expect(cards(tester), 5);
+      expect(tile(), findsOneWidget);
+    });
+
+    testWidgets('scrolling to the end while gated does not call loadMore', (
+      tester,
+    ) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(tester, world(30), extra: ads.adOverrides);
+      expect(counting.pages, 1);
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -100000),
+        100000,
+      );
+      await tester.pumpAndSettle();
+      expect(counting.pages, 1);
+    });
+
+    testWidgets('after unlocking past 20 the next page loads', (tester) async {
+      final ads = AdsWorld(policy: adsOn());
+      await _open(
+        tester,
+        world(30),
+        size: const Size(390, 16000),
+        extra: ads.adOverrides,
+      );
+      for (var i = 0; i < 3; i++) {
+        await unlock(tester);
+      }
+      expect(cards(tester), 20);
+      // Not gated at exactly 20 shown: the next page may already load.
+      await unlock(tester);
+      expect(counting.pages, 2);
+      expect(cards(tester), 25);
+      expect(tile(), findsOneWidget);
+    });
+  });
+}
+
+/// Counts the photographer pages asked for.
+class _Counting extends DelegatingRecommender {
+  _Counting(super.inner);
+  int pages = 0;
+  @override
+  Future<RecommendationPage> recommendPhotographers(RecommendationQuery q) {
+    pages++;
+    return super.recommendPhotographers(q);
+  }
 }

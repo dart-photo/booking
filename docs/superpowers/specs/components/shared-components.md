@@ -432,6 +432,16 @@ Tag chỉ báo thời điểm vào mùa của điểm chụp. `SeasonTag({String
 #### SlotGrid · Mới
 Lưới suất chụp theo giờ bắt đầu (mock `.pkg`, S29.06). `SlotGrid({required List<({String start, String end, bool free})> slots, String? selected, required ValueChanged<String> onPick, String? semanticsLabel})`. Bốn cột (ba cột khi rộng dưới 300dp), ô bo 14dp nền kính viền mảnh: giờ bắt đầu đậm 13,5 và "–{giờ kết thúc}" 11 bên dưới; ô đang chọn viền màu nhấn, nền nhấn nhạt; suất kín mờ 50% kèm chữ "Đã kín", không chạm được. Mỗi ô là một radio (`inMutuallyExclusiveGroup`, `checked`), đọc "06:00–06:30" hoặc "06:40, Đã kín". Danh sách suất do `freeSlots(window, offer, taken)` của `spot_rules.dart` dựng; skeleton là các ô `AppSkeleton.box` cùng cỡ do màn tự vẽ.
 
+### Component của quảng cáo hướng C (#431) · Đã có (feature)
+
+Nằm trong `lib/features/ads/`; chỉ bốn màn được dùng (S05.02 khách chờ `requested`, S13.03, S02.06, S02.07; không bao giờ ở thanh toán, chat, khiếu nại/hỗ trợ, màn làm việc của thợ). Mọi công tắc lấy từ mục `ads` của `GET /v1/config` (`AdsPolicy`, tắt hết khi thiếu). Không vòng khung hình khi đứng yên (#79): thẻ nhà tài trợ tĩnh, không đếm ngược, không vòng xoay.
+
+#### WaitingAdSlot · Đã có (feature)
+`WaitingAdSlot({required String contextId, String? geohash5})` (`lib/features/ads/waiting_ad_slot.dart`). Một ô gọn khi khách chờ sau khi đặt. Trạng thái: **ẩn** (chính sách tắt; không gọi API, cao 0); **nhà tài trợ** (`GlassCard` nhãn "Được tài trợ", ảnh 56×56, tên nhà tài trợ, tiêu đề, mô tả, CTA dạng chữ; chạm mở hồ sơ `/u/<id>` hoặc trang https, đếm click); **AdMob** (không có nhà tài trợ, chính sách cho phép AdMob và có mã đơn vị cho nền tảng: nhãn "Quảng cáo" + banner 320×50); **không có quảng cáo** (không gì cả, cao 0; banner lỗi cũng thu về 0). Trong lúc chọn không hiện loader. Lượt hiển thị đếm một lần cho mỗi `contextId` (`booking:<id>`, `instant:<id>`) trong phiên.
+
+#### UnlockMoreTile, showUnlockAd · Đã có (feature)
+`UnlockMoreTile({required int batchSize, required VoidCallback onUnlocked, String? geohash5})` (`lib/features/ads/unlock_more.dart`): `GlassCard` "Xem thêm {n} thợ", "Xem một quảng cáo ngắn để mở khóa" và nút viền "Mở khóa" (không phải nút chính; tắt, không xoay, trong lúc quảng cáo hiện). `showUnlockAd(context, ref, {geohash5})`: cổng tắt thì mở luôn; có nhà tài trợ thì sheet tĩnh với thẻ nhà tài trợ và nút chữ "Tiếp tục" (chạm "Tiếp tục" đếm completion và mở; chạm CTA đếm click, mở đích và mở khoá; vuốt đóng thì không mở); không có thì quảng cáo có thưởng AdMob nếu chính sách cho phép; **không có quảng cáo hoặc lỗi thì vẫn mở miễn phí**.
+
 ## Web (dashboard) · Đã có (#162)
 
 Component của dashboard web (staff và chủ studio) **không** nằm trong app Flutter: chúng ở booking-be `apps/dashboard/src/components` (Next.js 16, React), dùng token CSS sinh từ `design-system/tokens.json` (xem `design-system/README.md`). Màn dựng từ spec `2026-10-08-dashboard-web-design.md`; mock là `docs/design/dashboard-mock.html`. Tên dưới đây khớp mã trong booking-be.

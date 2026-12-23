@@ -9770,5 +9770,17 @@
   "violationsEmptyBody": "Khi có, lý do và cách khiếu nại hiện ở đây.",
   "chatContactLocked": "Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.",
   "eventChatErrContactLeak": "Không gửi số điện thoại, email hay link trong nhóm sự kiện.",
-  "fieldErrContactLeak": "Không ghi số điện thoại, email hay link ở đây."
+  "fieldErrContactLeak": "Không ghi số điện thoại, email hay link ở đây.",
+  "adSponsored": "Được tài trợ",
+  "@adSponsored": {"description": "#431 label on an internal sponsor card (studio, photographer or vendor)"},
+  "adLabel": "Quảng cáo",
+  "@adLabel": {"description": "#431 label on an AdMob banner"},
+  "adUnlockTitle": "Xem thêm {count} thợ",
+  "@adUnlockTitle": {"description": "#431 tile after the free photographers on S02.06/S02.07", "placeholders": {"count": {"type": "int"}}},
+  "adUnlockHint": "Xem một quảng cáo ngắn để mở khóa",
+  "@adUnlockHint": {"description": "#431 hint under adUnlockTitle"},
+  "adUnlockAction": "Mở khóa",
+  "@adUnlockAction": {"description": "#431 outline button on the unlock tile"},
+  "adContinue": "Tiếp tục",
+  "@adContinue": {"description": "#431 static button of the sponsor sheet; unlocks the next photographers"}
 }

@@ -38,6 +38,10 @@ Firebase setup (project, SHA‑1, sign-in providers; Auth, FCM and App Check): `
 Meta developer console → Settings → Advanced → Client token). Gradle injects it as
 `@string/facebook_client_token`. Until it is set, the Facebook button shows the generic sign-in error.
 
+**AdMob** (#431, only used when the `ads` policy of `GET /v1/config` allows an AdMob fallback) reads its Android
+app id from `ADMOB_APP_ID` in the same `.env` (AdMob console → Apps → App settings → App ID; not secret). Gradle
+injects it as `@string/admob_app_id`; unset, it falls back to Google's public test app id, which serves only test ads.
+
 ## Tests
 
 ```bash
@@ -91,7 +95,8 @@ Once per machine (the values are secret or personal and stay gitignored):
    `ios/Runner/`; `flutterfire configure --platforms=android,ios` adds the iOS case to `lib/firebase_options.dart`.
 2. `cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig` and fill in each value (the example says
    where it comes from: Google client ids, Firebase encoded app id for phone-auth reCAPTCHA, Facebook app id and
-   client token, Apple team id). `Info.plist` reads them as `$(VARIABLE)`; `test/platform/ios_config_test.dart`
+   client token, AdMob app id `GOOGLE_ADMOB_APP_ID`, Apple team id; Debug/Release default the AdMob id to Google's
+   test app until you set it). `Info.plist` reads them as `$(VARIABLE)`; `test/platform/ios_config_test.dart`
    keeps plist, example and `.gitignore` consistent.
 3. `../scripts/ios-doctor.sh` must print only ✅ (⚠️ for an empty `DEVELOPMENT_TEAM` is fine on the Simulator).
 

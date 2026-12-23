@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/sponsored_ad.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
@@ -120,6 +121,8 @@ void main() {
     expect(
       {
         ApiPaths.config,
+        ApiPaths.sponsoredAd,
+        ApiPaths.sponsoredAdEvents('id1'),
         ApiPaths.areas,
         ApiPaths.areaSuggest,
         ApiPaths.areaResolve,
@@ -1511,6 +1514,57 @@ void main() {
       checkinSettingsBody(true).keys.toSet(),
       (settings['properties'] as YamlMap).keys.toSet(),
     );
+  });
+
+  test('snapshot has the sponsored-ad operations and the ads policy (#431)', () {
+    const cluster = <(String, String), String>{
+      ('GET', '/v1/ads/sponsored'): 'getSponsoredAd',
+      ('POST', '/v1/ads/sponsored/{adId}/events'): 'recordSponsoredAdEvent',
+    };
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    expect({
+      for (final (m, p) in apiOperations)
+        if (p.startsWith('/v1/ads/')) (m, p),
+    }, cluster.keys.toSet());
+    expect(ApiPaths.sponsoredAd, '/v1/ads/sponsored');
+    expect(ApiPaths.sponsoredAdEvents('a b'), '/v1/ads/sponsored/a%20b/events');
+
+    // The enums the app sends and reads are the contract's.
+    expect(
+      (resolve(schemas['SponsoredSlot'])['enum'] as YamlList).toSet(),
+      {for (final s in SponsoredSlot.values) s.name},
+    );
+    final event = resolve(schemas['SponsoredAdEventRequest']);
+    expect(
+      ((event['properties'] as YamlMap)['kind'] as YamlMap)['enum'],
+      [for (final e in SponsoredEvent.values) e.name],
+    );
+    // Every field AdsPolicy.parse reads is declared by the schema.
+    final ads = resolve(schemas['AdsPolicy']);
+    final props = ads['properties'] as YamlMap;
+    expect(props.keys.toSet(), {'enabled', 'waiting', 'unlock', 'admob'});
+    expect(
+      ((props['unlock'] as YamlMap)['properties'] as YamlMap).keys.toSet(),
+      {'enabled', 'freeCount', 'batchSize', 'admobFallback'},
+    );
+    expect(
+      ((props['admob'] as YamlMap)['properties'] as YamlMap).keys.toSet(),
+      {
+        'androidBannerUnitId',
+        'iosBannerUnitId',
+        'androidRewardedUnitId',
+        'iosRewardedUnitId',
+      },
+    );
+    // The app config schema carries `ads` (optional: off when missing).
+    final config = resolve(schemas['AppConfig']);
+    expect((config['properties'] as YamlMap).keys, contains('ads'));
+    expect(config['required'] as YamlList, isNot(contains('ads')));
   });
 
   group('viewpoints (be#77, be#81, be#82, be#83)', () {

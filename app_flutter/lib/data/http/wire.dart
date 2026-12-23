@@ -450,12 +450,19 @@ abstract final class ApiPaths {
   static const placeSuggest = '/v1/places/suggest';
   static String recentPlace(String kind, String id) =>
       '/v1/me/recent-places/${Uri.encodeComponent(kind)}/${Uri.encodeComponent(id)}';
+
+  // #431 internal sponsored placements.
+  static const sponsoredAd = '/v1/ads/sponsored';
+  static String sponsoredAdEvents(String id) =>
+      '$sponsoredAd/${Uri.encodeComponent(id)}/events';
 }
 
 /// Every (method, contract path) the app calls; test/data/http/openapi_drift_test.dart
 /// checks each against openapi.yaml.
 const apiOperations = <(String, String)>[
   ('GET', '/v1/config'),
+  ('GET', '/v1/ads/sponsored'),
+  ('POST', '/v1/ads/sponsored/{adId}/events'),
   ('GET', '/v1/areas'),
   ('GET', '/v1/areas/suggest'),
   ('GET', '/v1/areas/resolve'),

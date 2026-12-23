@@ -1412,5 +1412,13 @@
       "discount": 100000,
       "discountBp": 1000
     }
+  },
+  "sponsoredAds": {
+    "comment": "#431 ads direction C: the ads switch (on, both places on, no AdMob fallback; kept when already set) and one active internal placement per slot, live from a day before the seed for a year. Images are placeholder URLs. Test values only.",
+    "config": { "enabled": true, "waiting": { "enabled": true, "admobFallback": false }, "unlock": { "enabled": true, "freeCount": 5, "batchSize": 5, "admobFallback": false } },
+    "ads": [
+      { "id": "ctr_sad_waiting", "slot": "waiting", "sponsorKind": "vendor", "sponsorName": "Áo dài Hoa Sen", "title": "Thuê áo dài chụp Tết", "body": "Giảm 10% khi đặt kèm thợ trên DartBooking", "imageUrl": "https://media.nag.test/sponsored/ctr_sad_waiting.jpg", "ctaLabel": "Xem ngay", "target": { "kind": "url", "url": "https://aodai.nag.test" }, "weight": 1 },
+      { "id": "ctr_sad_unlock", "slot": "unlock", "sponsorKind": "studio", "sponsorName": "Studio Ánh Dương", "title": "Studio chụp ảnh gia đình", "body": null, "imageUrl": "https://media.nag.test/sponsored/ctr_sad_unlock.jpg", "ctaLabel": "Xem studio", "target": { "kind": "profile", "userId": "ctr_studio" }, "weight": 1 }
+    ]
   }
 }

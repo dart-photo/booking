@@ -67,6 +67,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         resValue("string", "facebook_client_token", secret("FACEBOOK_CLIENT_TOKEN"))
+        // #431: AdMob app id (not a secret); Google's public test app id when ADMOB_APP_ID is unset.
+        resValue("string", "admob_app_id", secret("ADMOB_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" })
     }
 
     // One debug key for the whole team (app/debug.keystore, committed; debug builds only; this key is public),

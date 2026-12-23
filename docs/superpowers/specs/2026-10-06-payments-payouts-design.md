@@ -136,7 +136,7 @@ Ba ô: Đang giữ · Chờ chi trả · Đã nhận. Danh sách theo booking/s�
 | `platform_fee` (hoa hồng sàn) | có sẵn, **0%** | tỉ lệ cấu hình theo loại nhà cung cấp (`individual`, `artist`, `studio`), trừ khi chi; đổi tỉ lệ phải báo trước cho thợ (đề xuất 30 ngày) và chỉ áp cho booking tạo sau ngày hiệu lực |
 | `verification_fee` | chạy ngay | 99.000đ thợ / 299.000đ studio (cấu hình), thu thẳng VietQR/ví (spec xác minh §4) |
 | `subscription` | giữ chỗ | gói Pro/Studio theo tháng; chưa thiết kế |
-| `promotion` | giữ chỗ | đẩy tin/nổi bật, nhãn "Được tài trợ"; chưa thiết kế |
+| `promotion` | đã thiết kế ([#431](https://github.com/dart-photo/booking/issues/431)) | vị trí tài trợ nội bộ (studio, thợ ảnh, nhà cung cấp trang phục, trang điểm…) nhãn "Được tài trợ", AdMob nhãn "Quảng cáo" làm dự phòng; chỉ hai chỗ: ô chờ đơn (S05.02 khi `requested`, S13.03) và mở khóa thêm thợ (S02.06, S02.07); không bao giờ trên thanh toán, chat, khiếu nại/trợ giúp hay màn làm việc của thợ; bật/tắt và ngưỡng ở mục `ads` của `GET /v1/config`, nhà tài trợ quản lý ở bảng `sponsored_ads` (booking-be); giá bán vị trí tài trợ chưa thiết kế |
 | `event_ticket` | có (spec chính) | vé sự kiện do nền tảng tổ chức |
 
 Mỗi khoản doanh thu xuất **hoá đơn điện tử** (nhà cung cấp hoá đơn chọn trong plan). `LedgerEntryType` sau thay đổi: `payment_received`, `ticket_received`, `refund_issued`, `escrow_released`, `payout_paid`, `platform_fee`, `tax_withheld`, `gateway_fee`, `payout_fee`, `revenue_received`, `adjustment` (thay `deposit_received`, `fee_charged`).

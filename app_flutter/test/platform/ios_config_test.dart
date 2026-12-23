@@ -38,6 +38,33 @@ void main() {
     expect(stringAfter('FacebookDisplayName'), isNotEmpty);
   });
 
+  test('AdMob reads its app id from the secrets xcconfig (#431)', () {
+    expect(stringAfter('GADApplicationIdentifier'), r'$(GOOGLE_ADMOB_APP_ID)');
+    final networks = RegExp(
+      r'<key>SKAdNetworkIdentifier</key>\s*<string>(.*?)</string>',
+    ).allMatches(plist).map((m) => m.group(1)!).toList();
+    expect(networks, contains('cstr6suwn9.skadnetwork'));
+    expect(networks.toSet(), hasLength(networks.length));
+    for (final n in networks) {
+      expect(n, matches(RegExp(r'^[a-z0-9]+\.skadnetwork$')), reason: n);
+    }
+  });
+
+  test('AdMob app id defaults to the test app before the secrets include', () {
+    for (final name in ['Debug', 'Release']) {
+      final xc = File('ios/Flutter/$name.xcconfig').readAsStringSync();
+      final def = xc.indexOf(
+        'GOOGLE_ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511',
+      );
+      expect(def, isNonNegative, reason: name);
+      expect(def, lessThan(xc.indexOf('#include? "Secrets.xcconfig"')));
+    }
+  });
+
+  test('no tracking prompt: ads are non-personalised only (#431)', () {
+    expect(plist, isNot(contains('NSUserTrackingUsageDescription')));
+  });
+
   test('URL types cover Google, Facebook and phone-auth reCAPTCHA', () {
     final types = RegExp(
       r'<key>CFBundleURLTypes</key>\s*<array>(.*?)</array>\s*<key>',

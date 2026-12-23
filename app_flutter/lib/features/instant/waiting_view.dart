@@ -3,12 +3,14 @@
 // went out), the time left on the latest invite, and the waiting loader while
 // someone is still looking. Who accepts first moves the request to S13.04;
 // nobody → the server ends the round (S13.02). "Huỷ yêu cầu" opens S13.08.
+// Under the note, one sponsored slot when the ads policy allows it (#431).
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/features/ads/waiting_ad_slot.dart';
 import 'package:photobooking/features/instant/customer_cancel_sheet.dart';
 import 'package:photobooking/features/instant/instant_bold_part.dart';
 import 'package:photobooking/features/instant/instant_meta.dart';
@@ -137,6 +139,9 @@ class WaitingView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: bodyStyle,
               ),
+              // #431: the one sponsored slot, last, under the note; the
+              // cancel button stays in the footer and the rows stay live.
+              WaitingAdSlot(contextId: 'instant:${request.id}'),
             ],
           ),
           bottomNavigationBar: AppFooterBar(

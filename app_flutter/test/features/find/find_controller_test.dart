@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/ads/ads_policy.dart';
 import 'package:photobooking/data/location/area.dart';
 import 'package:photobooking/data/recommendation/availability_lookup.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
@@ -8,6 +10,7 @@ import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/find/find_controller.dart';
 
+import '../../support/ads_world.dart';
 import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
 
@@ -30,6 +33,7 @@ class _Spy extends DelegatingRecommender {
 
 Future<(ProviderContainer, DiscoveryWorld, _Spy)> _make({
   DiscoveryWorld? world,
+  List<Override> extra = const [],
 }) async {
   _Spy? spy;
   final use =
@@ -38,7 +42,10 @@ Future<(ProviderContainer, DiscoveryWorld, _Spy)> _make({
         recommenderFactory: (x) => spy = _Spy(x.localRecommender()),
       );
   await use.init();
-  final c = ProviderContainer(overrides: use.overrides, retry: (_, _) => null);
+  final c = ProviderContainer(
+    overrides: [...use.overrides, ...extra],
+    retry: (_, _) => null,
+  );
   addTearDown(c.dispose);
   return (c, use, spy ?? _Spy(use.recommender));
 }
@@ -119,10 +126,7 @@ void main() {
           .chooseArea(configAreas.first);
       await c.read(findResultsProvider.future);
       expect(spy.queries.last.geohash6, hasLength(6));
-      expect(
-        spy.queries.last.geohash6,
-        startsWith(configAreas.first.geohash5),
-      );
+      expect(spy.queries.last.geohash6, startsWith(configAreas.first.geohash5));
     });
 
     test('no location and no area: no geohash is sent', () async {
@@ -181,20 +185,17 @@ void main() {
       expect(_ids(await c.read(findResultsProvider.future)), ['keep']);
     });
 
-    test(
-      'minTomatoPct drops a provider with 4 reviews even at 100%',
-      () async {
-        final world = DiscoveryWorld(
-          photographers: [
-            fixturePhotographer('few', tomatoCount: 4),
-            fixturePhotographer('five', tomatoCount: 5),
-          ],
-        );
-        final (c, _, _) = await _make(world: world);
-        c.read(findFiltersProvider.notifier).setMinTomatoPct(80);
-        expect(_ids(await c.read(findResultsProvider.future)), ['five']);
-      },
-    );
+    test('minTomatoPct drops a provider with 4 reviews even at 100%', () async {
+      final world = DiscoveryWorld(
+        photographers: [
+          fixturePhotographer('few', tomatoCount: 4),
+          fixturePhotographer('five', tomatoCount: 5),
+        ],
+      );
+      final (c, _, _) = await _make(world: world);
+      c.read(findFiltersProvider.notifier).setMinTomatoPct(80);
+      expect(_ids(await c.read(findResultsProvider.future)), ['five']);
+    });
 
     test('no filter keeps providers without reviews', () async {
       final world = DiscoveryWorld(
@@ -363,22 +364,122 @@ void main() {
     expect(r.items.any((item) => item.photographer.id == 'p2'), isTrue);
   });
 
-  test('hiddenFromDiscovery and deletionPending profiles are left out of Find', () async {
-    final p1 = fixturePhotographer('p1', hiddenFromDiscovery: true);
-    final p2 = fixturePhotographer('p2', deletionPending: true);
-    final p3 = fixturePhotographer('p3');
+  test(
+    'hiddenFromDiscovery and deletionPending profiles are left out of Find',
+    () async {
+      final p1 = fixturePhotographer('p1', hiddenFromDiscovery: true);
+      final p2 = fixturePhotographer('p2', deletionPending: true);
+      final p3 = fixturePhotographer('p3');
 
-    final world = DiscoveryWorld(photographers: [p1, p2, p3]);
-    await world.init();
-    final c = ProviderContainer(
-      overrides: world.overrides,
-      retry: (_, _) => null,
+      final world = DiscoveryWorld(photographers: [p1, p2, p3]);
+      await world.init();
+      final c = ProviderContainer(
+        overrides: world.overrides,
+        retry: (_, _) => null,
+      );
+      addTearDown(c.dispose);
+
+      final r = await c.read(findResultsProvider.future);
+      expect(r.items.any((item) => item.photographer.id == 'p1'), isFalse);
+      expect(r.items.any((item) => item.photographer.id == 'p2'), isFalse);
+      expect(r.items.any((item) => item.photographer.id == 'p3'), isTrue);
+    },
+  );
+
+  // #431: the first five are free, each ad unlocks five more. The gate only
+  // limits what is shown; paging behind it stays 20 at a time.
+  group('unlock batches (#431)', () {
+    DiscoveryWorld thirty() => DiscoveryWorld(
+      photographers: [
+        for (var i = 0; i < 30; i++)
+          fixturePhotographer(
+            'p${i.toString().padLeft(2, '0')}',
+            tomatoCount: 10 + i,
+          ),
+      ],
     );
-    addTearDown(c.dispose);
 
-    final r = await c.read(findResultsProvider.future);
-    expect(r.items.any((item) => item.photographer.id == 'p1'), isFalse);
-    expect(r.items.any((item) => item.photographer.id == 'p2'), isFalse);
-    expect(r.items.any((item) => item.photographer.id == 'p3'), isTrue);
+    test('ads off → every item is visible', () async {
+      final (c, _, _) = await _make(world: thirty());
+      final r = await c.read(findResultsProvider.future);
+      expect(r.unlocks, 0);
+      expect(visibleCount(r, AdsPolicy.off), 20);
+    });
+
+    test('unlock on: 5 visible, each unlock adds a batch', () async {
+      final policy = adsOn();
+      final (c, _, _) = await _make(
+        world: thirty(),
+        extra: AdsWorld(policy: policy).adOverrides,
+      );
+      var r = await c.read(findResultsProvider.future);
+      expect(visibleCount(r, policy), 5);
+      c.read(findResultsProvider.notifier).unlockNext();
+      r = c.read(findResultsProvider).requireValue;
+      expect(r.unlocks, 1);
+      expect(visibleCount(r, policy), 10);
+      expect(r.items, hasLength(20), reason: 'no extra page for the gate');
+    });
+
+    test('changing the sort resets the unlocks', () async {
+      final policy = adsOn();
+      final (c, _, _) = await _make(
+        world: thirty(),
+        extra: AdsWorld(policy: policy).adOverrides,
+      );
+      await c.read(findResultsProvider.future);
+      c.read(findResultsProvider.notifier)
+        ..unlockNext()
+        ..unlockNext();
+      expect(c.read(findResultsProvider).requireValue.unlocks, 2);
+      c.read(findFiltersProvider.notifier).setSort(RecommendationSort.price);
+      final r = await c.read(findResultsProvider.future);
+      expect(r.unlocks, 0);
+      expect(visibleCount(r, policy), 5);
+    });
+
+    test('a refresh resets the unlocks', () async {
+      final policy = adsOn();
+      final (c, _, _) = await _make(
+        world: thirty(),
+        extra: AdsWorld(policy: policy).adOverrides,
+      );
+      await c.read(findResultsProvider.future);
+      c.read(findResultsProvider.notifier).unlockNext();
+      c.invalidate(findResultsProvider);
+      final r = await c.read(findResultsProvider.future);
+      expect(r.unlocks, 0);
+    });
+
+    test('after unlocking past 20 the next page loads and keeps the '
+        'unlocks', () async {
+      final policy = adsOn();
+      final (c, _, _) = await _make(
+        world: thirty(),
+        extra: AdsWorld(policy: policy).adOverrides,
+      );
+      await c.read(findResultsProvider.future);
+      final n = c.read(findResultsProvider.notifier);
+      for (var i = 0; i < 3; i++) {
+        n.unlockNext();
+      }
+      var r = c.read(findResultsProvider).requireValue;
+      expect(visibleCount(r, policy), 20);
+      expect(r.items, hasLength(20), reason: 'the window still fits');
+      n.unlockNext();
+      await Future<void>.delayed(Duration.zero);
+      await c.pump();
+      for (
+        var i = 0;
+        i < 5 && c.read(findResultsProvider).requireValue.loadingMore;
+        i++
+      ) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      r = c.read(findResultsProvider).requireValue;
+      expect(r.items, hasLength(30));
+      expect(r.unlocks, 4);
+      expect(visibleCount(r, policy), 25);
+    });
   });
 }

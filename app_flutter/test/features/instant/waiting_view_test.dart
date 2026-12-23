@@ -3,9 +3,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/sponsored_ad.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/features/ads/waiting_ad_slot.dart';
 import 'package:photobooking/features/instant/waiting_view.dart';
 
+import '../../support/ads_world.dart';
 import '../../support/instant_customer_world.dart';
 
 /// Mock rows: Minh Trí and Hồng Nhung looking, Quốc Bảo busy.
@@ -53,6 +56,11 @@ InstantRequest _waiting([List<InstantOfferRow>? offers, bool paid = true]) =>
       roundsWithInvites: 1,
       searchDeadlineAt: instantNow.add(const Duration(minutes: 10)),
     );
+
+/// The paid note (`waitingNote`), the last text before the ad slot.
+const _note =
+    'Chưa ai nhận thì bạn chọn tiếp trong 5 người khác, không trả thêm. '
+    'Tiền vẫn được giữ cho tới khi có người nhận hoặc bạn huỷ.';
 
 /// The chip text in the row of photographer [id].
 Finder _chipOf(String id, String chip) => find.descendant(
@@ -329,5 +337,66 @@ void main() {
       expect(tester.takeException(), isNull);
       await _end(tester, w);
     }
+  });
+
+  // #431: the sponsored slot is the last list child, after the note; the
+  // cancel button stays in the footer and the rows keep their live region.
+  testWidgets('S13.03 → slot after the note; Key(waiting-cancel) still in the '
+      'footer; invitee rows still announced', (tester) async {
+    final ads = AdsWorld(next: sponsoredAd());
+    final w = InstantCustomerWorld(extra: ads.adOverrides);
+    await pumpInstantFlow(tester, w, request: _waiting());
+    final slot = find.byKey(const Key('waiting-ad-slot'));
+    await tester.scrollUntilVisible(slot, 200);
+    expect(slot, findsOneWidget);
+    expect(find.text('Được tài trợ'), findsOneWidget);
+    expect(ads.repo.picks, [SponsoredSlot.waiting]);
+    expect(ads.repo.recorded, [('sad_1', SponsoredEvent.impression)]);
+
+    final list = find.descendant(
+      of: find.byType(WaitingView),
+      matching: find.byType(ListView),
+    );
+    final children =
+        (tester.widget<ListView>(list).childrenDelegate
+                as SliverChildListDelegate)
+            .children;
+    expect(children.last, isA<WaitingAdSlot>());
+    expect((children.last as WaitingAdSlot).contextId, 'instant:req1');
+    expect(
+      tester.getTopLeft(slot).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(_note)).dy),
+    );
+
+    final cancel = find.byKey(const Key('waiting-cancel'));
+    expect(cancel, findsOneWidget);
+    expect(
+      find.ancestor(of: cancel, matching: find.byType(AppFooterBar)),
+      findsOneWidget,
+    );
+
+    w.repo.emitRequest(
+      'req1',
+      _waiting([
+        _row('p1', 'Minh Trí', OfferOutcome.declined),
+        ..._mockRows.skip(1),
+      ]),
+    );
+    await settleInstant(tester);
+    expect(
+      tester
+          .widget<Semantics>(find.byKey(const ValueKey('waiting-row-p1')))
+          .properties
+          .liveRegion,
+      isTrue,
+    );
+    await _end(tester, w);
+  });
+
+  testWidgets('ads off → no slot on S13.03', (tester) async {
+    final w = InstantCustomerWorld();
+    await pumpInstantFlow(tester, w, request: _waiting());
+    expect(find.byKey(const Key('waiting-ad-slot')), findsNothing);
+    await _end(tester, w);
   });
 }

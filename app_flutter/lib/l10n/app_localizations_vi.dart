@@ -15338,4 +15338,24 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get fieldErrContactLeak =>
       'Không ghi số điện thoại, email hay link ở đây.';
+
+  @override
+  String get adSponsored => 'Được tài trợ';
+
+  @override
+  String get adLabel => 'Quảng cáo';
+
+  @override
+  String adUnlockTitle(int count) {
+    return 'Xem thêm $count thợ';
+  }
+
+  @override
+  String get adUnlockHint => 'Xem một quảng cáo ngắn để mở khóa';
+
+  @override
+  String get adUnlockAction => 'Mở khóa';
+
+  @override
+  String get adContinue => 'Tiếp tục';
 }

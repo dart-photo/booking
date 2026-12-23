@@ -84,6 +84,67 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/ads/sponsored:
+    get:
+      operationId: getSponsoredAd
+      summary: One internal sponsored placement for a slot, or null
+      description: |
+        One live ad of `slot` (status `active`, inside its window, covering `geohash5` when it targets an area) picked
+        by weight, or `{ item: null }`. Always null while the `ads` policy of `GET /v1/config` is off or the slot is
+        off; the app then falls back to AdMob (if allowed) or shows nothing. Never blocks the user.
+      parameters:
+        - name: slot
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/SponsoredSlot"
+        - name: geohash5
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[0-9b-hjkmnp-z]{5}$
+      responses:
+        "200":
+          description: The pick, or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SponsoredAdPick"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /v1/ads/sponsored/{adId}/events:
+    parameters:
+      - name: adId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,128}$
+    post:
+      operationId: recordSponsoredAdEvent
+      summary: Count an impression, a click or a completion of a sponsored placement
+      description: |
+        Adds one to today's (Vietnam day) counter of the ad. Fire-and-forget for the app: it ignores errors, including
+        a 429 from the rate limiter. An impression is sent once per slot render, a click on tap, a completion when an
+        unlock finishes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SponsoredAdEventRequest"
+      responses:
+        "204":
+          description: Counted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/albums:
     post:
       operationId: createAlbum
@@ -9619,7 +9680,7 @@ paths:
   /v1/staff/config:
     get:
       operationId: getStaffConfig
-      summary: The Chụp ngay config and the money controls, each with its pending change (S23.22, `config.view`)
+      summary: The Chụp ngay config, the money controls and the ads policy, each with its pending change (S23.22, `config.view`)
       description: |
         `instant.value` is null when the stored config does not parse (Chụp ngay is then unavailable). `money.value` is the
         default (`twoPersonThreshold` 10.000.000) when no row exists. `pending` is the change waiting for a second admin.
@@ -9647,6 +9708,7 @@ paths:
             enum:
               - instant
               - money
+              - ads
         - $ref: "#/components/parameters/PageAfter"
         - $ref: "#/components/parameters/PageLimit"
       responses:
@@ -9672,13 +9734,15 @@ paths:
           enum:
             - instant
             - money
+            - ads
     post:
       operationId: proposeConfigChange
       summary: Change the configuration (S23.22, `config.change`)
       description: |
         `patch` holds the fields to change. `instant`: `enabled`, `platformFeeBp` (0–10000), `instantArrivedCancelPhotographerPercent`
         (0–100), and whole lists `packages`, `cities`, `areas`; `priceListVersion` goes up by one when a package price
-        changes (running requests keep their price). `money`: `twoPersonThreshold` (> 0). A change touching a money field
+        changes (running requests keep their price). `money`: `twoPersonThreshold` (> 0). `ads` (#431, no money field):
+        `enabled`, and `waiting`, `unlock`, `admob` merged field by field (counts 1–50, AdMob unit ids or null). A change touching a money field
         (platform fee, arrived share, a package price, a city surge, the threshold) opens a `config_change` approval and
         changes nothing until another admin approves it; anything else is applied at once. A patch changing nothing is
         `unchanged`. While a change of the key is pending, another is `approval_pending`.
@@ -12030,6 +12094,108 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/staff/sponsored-ads:
+    get:
+      operationId: listStaffSponsoredAds
+      summary: Internal sponsored placements with their last 30 days of counters (#431, `promo.view`)
+      description: Newest first, at most 200. `last30d` sums `sponsored_ad_daily` over the 30 Vietnam days ending today.
+      parameters:
+        - name: slot
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SponsoredSlot"
+      responses:
+        "200":
+          description: The placements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSponsoredAdList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createStaffSponsoredAd
+      summary: Create an internal sponsored placement (#431, `promo.send`)
+      description: |
+        Texts are trimmed (sponsor name and title 1–60, body at most 140, call to action 1–20); the image and a `url`
+        target must be https; a `profile` target names an existing user; weight 1–100; the window must end after it starts
+        and after now. `status` defaults to `paused`. One `sponsored_ad.create` audit row.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffSponsoredAdInput"
+      responses:
+        "200":
+          description: The placement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSponsoredAd"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/staff/sponsored-ads/{adId}:
+    parameters:
+      - name: adId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,128}$
+    patch:
+      operationId: updateStaffSponsoredAd
+      summary: Edit an internal sponsored placement, or pause and activate it (#431, `promo.send`)
+      description: |
+        The fields sent replace the stored ones; the result is checked as on create, except that an ad whose window
+        already ended may still be paused or edited. One `sponsored_ad.update` audit row naming the changed fields.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffSponsoredAdPatch"
+      responses:
+        "200":
+          description: The placement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffSponsoredAd"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteStaffSponsoredAd
+      summary: Delete an internal sponsored placement and its counters (#431, `promo.send`)
+      description: One `sponsored_ad.delete` audit row.
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/staff/spot-walks:
     get:
       operationId: staffListSpotWalks
@@ -14805,6 +14971,80 @@ components:
       properties:
         addonId:
           $ref: "#/components/schemas/Id"
+    AdsPolicy:
+      type: object
+      additionalProperties: false
+      description: |
+        #431 (content module): ads direction C. Everything off when staff has not set it (`app_config` key `ads`, S23.22).
+        `waiting` is the slot while the customer waits (S05.02 `requested`, S13.03); `unlock` gates S02.06/S02.07 after
+        `freeCount` photographers, one ad per `batchSize` more. Internal sponsors first, AdMob only when `admobFallback`.
+      required:
+        - enabled
+        - waiting
+        - unlock
+        - admob
+      properties:
+        enabled:
+          type: boolean
+          description: Master switch; false means no slot
+          no gate and no AdMob: null
+        waiting:
+          type: object
+          additionalProperties: false
+          required:
+            - enabled
+            - admobFallback
+          properties:
+            enabled:
+              type: boolean
+            admobFallback:
+              type: boolean
+        unlock:
+          type: object
+          additionalProperties: false
+          required:
+            - enabled
+            - freeCount
+            - batchSize
+            - admobFallback
+          properties:
+            enabled:
+              type: boolean
+            freeCount:
+              type: integer
+              minimum: 1
+              maximum: 50
+            batchSize:
+              type: integer
+              minimum: 1
+              maximum: 50
+            admobFallback:
+              type: boolean
+        admob:
+          type: object
+          additionalProperties: false
+          required:
+            - androidBannerUnitId
+            - iosBannerUnitId
+            - androidRewardedUnitId
+            - iosRewardedUnitId
+          properties:
+            androidBannerUnitId:
+              type: string
+              nullable: true
+              pattern: ^ca-app-pub-[0-9]{16}/[0-9]{10}$
+            iosBannerUnitId:
+              type: string
+              nullable: true
+              pattern: ^ca-app-pub-[0-9]{16}/[0-9]{10}$
+            androidRewardedUnitId:
+              type: string
+              nullable: true
+              pattern: ^ca-app-pub-[0-9]{16}/[0-9]{10}$
+            iosRewardedUnitId:
+              type: string
+              nullable: true
+              pattern: ^ca-app-pub-[0-9]{16}/[0-9]{10}$
     Album:
       type: object
       additionalProperties: false
@@ -14966,6 +15206,8 @@ components:
           $ref: "#/components/schemas/ConfigSpotWalks"
         bookingQueue:
           $ref: "#/components/schemas/BookingQueueConfig"
+        ads:
+          $ref: "#/components/schemas/AdsPolicy"
     AppealViolationRequest:
       type: object
       additionalProperties: false
@@ -17941,6 +18183,7 @@ components:
           enum:
             - instant
             - money
+            - ads
         before:
           type: object
           additionalProperties: true
@@ -28164,6 +28407,108 @@ components:
           $ref: "#/components/schemas/DayKey"
         price:
           type: integer
+    SponsorKind:
+      type: string
+      enum:
+        - studio
+        - photographer
+        - vendor
+    SponsoredAdCounters:
+      type: object
+      additionalProperties: false
+      required:
+        - impressions
+        - clicks
+        - completions
+      properties:
+        impressions:
+          type: integer
+        clicks:
+          type: integer
+        completions:
+          type: integer
+    SponsoredAdEventRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - impression
+            - click
+            - completion
+    SponsoredAdPick:
+      type: object
+      additionalProperties: false
+      required:
+        - item
+      properties:
+        item:
+          allOf:
+            - $ref: "#/components/schemas/SponsoredAdView"
+          nullable: true
+    SponsoredAdTarget:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - userId
+        - url
+      properties:
+        kind:
+          type: string
+          enum:
+            - profile
+            - url
+        userId:
+          type: string
+          nullable: true
+          description: The profile the card opens (`profile`)
+        url:
+          type: string
+          nullable: true
+          description: The https page the card opens (`url`)
+    SponsoredAdView:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - slot
+        - sponsorKind
+        - sponsorName
+        - title
+        - body
+        - imageUrl
+        - ctaLabel
+        - target
+      properties:
+        id:
+          type: string
+        slot:
+          $ref: "#/components/schemas/SponsoredSlot"
+        sponsorKind:
+          $ref: "#/components/schemas/SponsorKind"
+        sponsorName:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+        ctaLabel:
+          type: string
+        target:
+          $ref: "#/components/schemas/SponsoredAdTarget"
+    SponsoredSlot:
+      type: string
+      enum:
+        - waiting
+        - unlock
+      description: "`waiting`: the slot while the customer waits after ordering (S05.02, S13.03); `unlock`: one ad unlocks more photographers (S02.06, S02.07)."
     Spot:
       type: object
       additionalProperties: false
@@ -29560,6 +29905,7 @@ components:
       required:
         - instant
         - money
+        - ads
       properties:
         instant:
           type: object
@@ -29589,6 +29935,22 @@ components:
           properties:
             value:
               $ref: "#/components/schemas/MoneyControls"
+            version:
+              type: integer
+            pending:
+              allOf:
+                - $ref: "#/components/schemas/StaffConfigPending"
+              nullable: true
+        ads:
+          type: object
+          additionalProperties: false
+          required:
+            - value
+            - version
+            - pending
+          properties:
+            value:
+              $ref: "#/components/schemas/AdsPolicy"
             version:
               type: integer
             pending:
@@ -31410,6 +31772,205 @@ components:
           format: date-time
         studioOwner:
           type: boolean
+    StaffSponsoredAd:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - slot
+        - sponsorKind
+        - sponsorName
+        - title
+        - body
+        - imageUrl
+        - ctaLabel
+        - target
+        - geohash5Prefixes
+        - weight
+        - startsAt
+        - endsAt
+        - status
+        - createdBy
+        - createdAt
+        - updatedAt
+        - last30d
+      properties:
+        id:
+          type: string
+        slot:
+          $ref: "#/components/schemas/SponsoredSlot"
+        sponsorKind:
+          $ref: "#/components/schemas/SponsorKind"
+        sponsorName:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+        ctaLabel:
+          type: string
+        target:
+          $ref: "#/components/schemas/SponsoredAdTarget"
+        geohash5Prefixes:
+          type: array
+          items:
+            type: string
+        weight:
+          type: integer
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        last30d:
+          $ref: "#/components/schemas/SponsoredAdCounters"
+    StaffSponsoredAdInput:
+      type: object
+      additionalProperties: false
+      required:
+        - slot
+        - sponsorKind
+        - sponsorName
+        - title
+        - imageUrl
+        - ctaLabel
+        - target
+        - startsAt
+        - endsAt
+      properties:
+        slot:
+          $ref: "#/components/schemas/SponsoredSlot"
+        sponsorKind:
+          $ref: "#/components/schemas/SponsorKind"
+        sponsorName:
+          type: string
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 500
+        imageUrl:
+          type: string
+          maxLength: 2048
+        ctaLabel:
+          type: string
+          maxLength: 100
+        target:
+          $ref: "#/components/schemas/StaffSponsoredAdTargetInput"
+        geohash5Prefixes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 5
+        weight:
+          type: integer
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+    StaffSponsoredAdList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffSponsoredAd"
+    StaffSponsoredAdPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        slot:
+          $ref: "#/components/schemas/SponsoredSlot"
+        sponsorKind:
+          $ref: "#/components/schemas/SponsorKind"
+        sponsorName:
+          type: string
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          nullable: true
+          maxLength: 500
+        imageUrl:
+          type: string
+          maxLength: 2048
+        ctaLabel:
+          type: string
+          maxLength: 100
+        target:
+          $ref: "#/components/schemas/StaffSponsoredAdTargetInput"
+        geohash5Prefixes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 5
+        weight:
+          type: integer
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - active
+            - paused
+    StaffSponsoredAdTargetInput:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - profile
+            - url
+        userId:
+          type: string
+          nullable: true
+          maxLength: 128
+        url:
+          type: string
+          nullable: true
+          maxLength: 2048
     StaffSpotHit:
       type: object
       additionalProperties: false

@@ -17,7 +17,10 @@ import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/booking/booking_detail_screen.dart';
 import 'package:photobooking/features/booking/booking_features.dart';
 import 'package:photobooking/features/booking/widgets/late_delivery_card.dart';
+import 'package:photobooking/features/ads/waiting_ad_slot.dart';
+import 'package:photobooking/data/ads/sponsored_ad.dart';
 
+import '../../support/ads_world.dart';
 import '../../support/booking_fixtures.dart';
 import '../../support/booking_world.dart';
 import '../../support/dispute_world.dart';
@@ -1340,6 +1343,103 @@ void main() {
 
       expect(find.byKey(const Key('detail-no-taker')), findsNothing);
       expect(find.text('Đăng việc mở'), findsNothing);
+    });
+  });
+
+  // #431: one sponsored slot while the customer waits for the photographer;
+  // never for the photographer, never after the request is answered, never
+  // on a disputed booking, and never between the card and the status.
+  group('S05.02 waiting ad slot (#431)', () {
+    Finder slot() => find.byKey(const Key('waiting-ad-slot'));
+
+    testWidgets('customer requested with ads on → slot after the timeline, '
+        'cancel action still found', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking()),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(slot(), findsOneWidget);
+      expect(find.text('Được tài trợ'), findsOneWidget);
+      expect(ads.repo.picks, [SponsoredSlot.waiting]);
+      expect(ads.repo.recorded, [('sad_1', SponsoredEvent.impression)]);
+      final slotTop = tester.getTopLeft(slot()).dy;
+      expect(
+        slotTop,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(StatusTimeline)).dy,
+        ),
+      );
+      expect(
+        slotTop,
+        greaterThan(tester.getBottomLeft(find.byType(BookingCard)).dy),
+      );
+      final cancel = find.text('Huỷ yêu cầu · hoàn 100%');
+      expect(cancel, findsOneWidget);
+      expect(tester.getTopLeft(cancel).dy, greaterThan(slotTop));
+      expect(_badge(BookingStatus.requested), findsOneWidget);
+    });
+
+    testWidgets('photographer viewing the same booking → no slot', (
+      tester,
+    ) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(_booking(), copy: testContactSnapshot),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('accepted booking → no slot', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking(status: BookingStatus.accepted)),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('disputed → no slot', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(
+          _booking(escrow: EscrowStatus.disputed).copyWith(disputeId: 'dK7Q2'),
+        ),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('ads off (today\'s config) → nothing rendered', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking()),
+      );
+      await _settle(tester);
+
+      expect(slot(), findsNothing);
+      expect(find.text('Huỷ yêu cầu · hoàn 100%'), findsOneWidget);
     });
   });
 }
