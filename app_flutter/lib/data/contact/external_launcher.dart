@@ -1,4 +1,23 @@
+import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+const Set<String> _allowedExternalSchemes = {
+  'https',
+  'tel',
+  'mailto',
+  'geo',
+  'momo',
+  'zalopay',
+  'vnpay',
+};
+
+/// Returns true only when [uri] uses a permitted external scheme.
+bool isAllowedExternalUri(Uri uri, {bool allowHttp = kDebugMode}) {
+  final scheme = uri.scheme.toLowerCase();
+  if (_allowedExternalSchemes.contains(scheme)) return true;
+  if (allowHttp && scheme == 'http') return true;
+  return false;
+}
 
 /// Port over "open this URL in another app", so tests never touch the OS.
 abstract class ExternalLauncher {
@@ -10,11 +29,16 @@ class UrlLauncherExternalLauncher implements ExternalLauncher {
   const UrlLauncherExternalLauncher();
 
   @override
-  Future<bool> canOpen(Uri uri) => canLaunchUrl(uri);
+  Future<bool> canOpen(Uri uri) async {
+    if (!isAllowedExternalUri(uri)) return false;
+    return canLaunchUrl(uri);
+  }
 
   @override
-  Future<bool> open(Uri uri) =>
-      launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<bool> open(Uri uri) async {
+    if (!isAllowedExternalUri(uri)) return false;
+    return launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
 }
 
 class FakeExternalLauncher implements ExternalLauncher {
