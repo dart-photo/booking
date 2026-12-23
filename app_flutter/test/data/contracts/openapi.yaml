@@ -3955,7 +3955,7 @@ paths:
         "409":
           $ref: "#/components/responses/Conflict"
         "422":
-          description: normalisation_required (be#67) when the free orders are used up and the data is not standardised
+          description: normalisation_required (be#67) when the free orders are used up and the data is not standardised, or contact_leak (H4, `details.field` is `note` or `meetPoint`; the matched text is never returned)
           content:
             application/json:
               schema:
@@ -4996,6 +4996,12 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "422":
+          description: contact_leak (`details.field` is `displayName`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/account:
     get:
       operationId: getMyAccount
@@ -5845,6 +5851,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `bio` or `equipment`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/photographer/services:
     post:
       operationId: createService
@@ -5872,6 +5884,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `name`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/photographer/services/order:
     put:
       operationId: reorderServices
@@ -5924,6 +5942,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `name`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/photographer/skills:
     put:
       operationId: savePhotographerSkills
@@ -6265,6 +6289,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `ward`, `district` or `city`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/me/tickets:
     get:
       operationId: listMyTickets
@@ -6716,6 +6746,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `name` or `bio`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/organizers/me/gate-staff:
     get:
       operationId: listGateStaff
@@ -7275,6 +7311,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `area.city`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/photographers/{photographerId}/follow:
     parameters:
       - $ref: "#/components/parameters/PhotographerId"
@@ -8833,6 +8875,12 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          description: contact_leak (`details.field` is `description`, `tips`, `fees` or `note`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/spots/{spotId}/posts:
     parameters:
       - name: spotId
@@ -14096,6 +14144,12 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          description: contact_leak (`details.field` is `displayName`; the matched text is never returned, H4)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/users/{userId}/badges:
     parameters:
       - $ref: "#/components/parameters/UserId"
