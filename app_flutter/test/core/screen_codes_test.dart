@@ -64,5 +64,12 @@ void main() {
     expect(ScreenCodes.profile, 'S09.01');
     expect(ScreenCodes.settings, 'S09.02');
     expect(ScreenCodes.editProfile, 'S09.03');
+    expect(ScreenCodes.webLogin, 'S09.04');
+  });
+
+  test('the UI mock has a frame for S09.04 (web login sheet, #436)', () {
+    final mock = File('../docs/design/ui-mock.html').readAsStringSync();
+    expect(mock, contains('id="S09.04"'));
+    expect(mock, contains('data-code="S09.04"'));
   });
 }

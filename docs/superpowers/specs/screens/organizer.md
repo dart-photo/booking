@@ -141,6 +141,7 @@ Màn của [`../2026-10-12-spot-organizer-entry-tickets-design.md`](../2026-10-1
 - **Trạng thái**:
   - Chưa cấp quyền camera: dùng primer chung (như S17.03), sau đó "Mở cài đặt".
   - Không có mạng: "Chưa quét được, kiểm tra kết nối" và giữ mã để thử lại; không check-in khi không có mạng.
+- **Mã đăng nhập Web (#436)**: ở mọi chế độ, mã `dartbooking://qr-login?v=1&s=…&t=…` không gửi `scanPass` mà mở sheet S09.04. `/scan?mode=web-login` (từ S09.02) là lối vào riêng: tiêu đề "Quét QR đăng nhập Web", không có "Nhập mã 8 ký tự" và số khách hôm nay; mã khác hiện "Đây không phải mã đăng nhập Web.".
 - **Tương tác**: callable `scanPass({code})`. Khi thành công, sheet tự đóng sau 3 giây. Thành công rung ngắn, lỗi rung dài (tắt được). Mã lỗi theo §6.2 spec 10-12.
 - **Chuỗi**: `s3007_hint` "Đưa mã QR vào khung", `s3007_manual` "Nhập mã 8 ký tự", `s3007_today` "Hôm nay: {in} / {sold} khách đã vào", `s3007_entered` "Đã vào · {n} người", `s3007_shooting` "Đang chụp · {name}", `s3007_wrongDay` "Vé ngày {day}", `s3007_already` "Đã vào lúc {time}", `s3007_tooEarly` "Mở quét từ {time}", `s3007_refunded` "Vé đã hoàn", `s3007_notYours` "Mã này không thuộc sự kiện hoặc buổi chụp của bạn", `s3007_next` "Quét tiếp".
 - **Chấp nhận**:
