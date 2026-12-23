@@ -192,6 +192,23 @@ class _FakeBookingViewer implements BookingRepository {
       _f.watchMilestones(bookingId);
 
   @override
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
+  }) => _f.backupCandidates(
+    photographerId: photographerId,
+    serviceId: serviceId,
+    day: day,
+    start: start,
+    lat: lat,
+    lng: lng,
+  );
+
+  @override
   Future<Booking> createBooking({
     required String photographerId,
     required String serviceId,

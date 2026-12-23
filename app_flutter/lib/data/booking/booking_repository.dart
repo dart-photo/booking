@@ -6,6 +6,7 @@ import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_milestones.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
 
 export 'package:photobooking/data/booking/booking_milestones.dart';
@@ -190,6 +191,33 @@ enum BookingAction {
   };
 }
 
+/// #430: a photographer the customer may add as a backup at S04.03, with the
+/// package the backup would shoot priced for the booking day (integer VND).
+class BackupCandidate {
+  const BackupCandidate({
+    required this.photographer,
+    required this.serviceId,
+    required this.serviceName,
+    required this.price,
+  });
+
+  final PhotographerSummary photographer;
+  final String serviceId;
+  final String serviceName;
+  final int price;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackupCandidate &&
+      other.photographer.id == photographer.id &&
+      other.serviceId == serviceId &&
+      other.serviceName == serviceName &&
+      other.price == price;
+
+  @override
+  int get hashCode => Object.hash(photographer.id, serviceId, serviceName, price);
+}
+
 abstract class BookingRepository {
   /// Watches a single booking by id.
   Stream<Booking?> watchBooking(String id);
@@ -237,6 +265,19 @@ abstract class BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+  });
+
+  /// #430: up to 10 photographers free on [day] who could take a booking of
+  /// [serviceId] of [photographerId] at [start] near ([lat], [lng]) for the
+  /// same or a lower price (`GET /v1/bookings/backup-candidates`), most
+  /// responsive first.
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
   });
 
   /// Starts (or restarts, "Tạo QR mới") the payment of a draft booking. The
