@@ -84,6 +84,10 @@ void main() {
     final gate = _screenAt(router, context, scanPath);
     expect((gate as ScanScreen).bookingId, isNull);
     expect(_screenAt(router, context, '/scan?event=e1'), isA<ScanScreen>());
+    expect(gate.webLogin, isFalse);
+    // #436: S09.02 "Đăng nhập Web / Desktop" opens the web-login entry.
+    final web = _screenAt(router, context, '/scan?mode=web-login');
+    expect((web as ScanScreen).webLogin, isTrue);
   });
 
   test('the route constants', () {
@@ -99,5 +103,6 @@ void main() {
     expect(entryBuyPath('bd'), spotTicketsPath('bd'));
     expect(scanLocation(bookingId: 'b1'), '/scan?booking=b1');
     expect(scanLocation(), '/scan');
+    expect(scanLocation(webLogin: true), '/scan?mode=web-login');
   });
 }

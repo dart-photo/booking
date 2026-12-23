@@ -9,8 +9,11 @@ import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/passes/pass_repository.dart';
+import 'package:photobooking/data/qr_login/qr_login.dart';
 import 'package:photobooking/features/scan/scan_controller.dart';
 import 'package:photobooking/features/scan/scan_result_sheet.dart';
+import 'package:photobooking/features/scan/scan_screen.dart'
+    show scanLocation;
 
 import '../../support/booking_fixtures.dart';
 import '../../support/organizer_world.dart';
@@ -445,4 +448,107 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('web dashboard login QR (#436)', () {
+    const loginId = '01JABCDEFGHJKMNPQRSTVWXYZ0';
+    final loginQr = 'dartbooking://qr-login?v=1&s=$loginId&t=${'a' * 43}';
+
+    test('scanLocation builds the web-login entry', () {
+      expect(scanLocation(webLogin: true), '/scan?mode=web-login');
+    });
+
+    testWidgets('a login QR opens S09.04, not scanPass; approving closes '
+        '/scan', (tester) async {
+      final w = ScanWorld();
+      await w.pump(tester);
+      await _scan(tester, w, loginQr);
+      expect(find.text('Đăng nhập Web / Desktop'), findsOneWidget);
+      expect(find.byKey(const Key('web-login-choice-42')), findsOneWidget);
+      expect(w.passes.scans, isEmpty);
+      expect(w.qrLogins.calls, ['scan $loginId']);
+
+      await tester.tap(find.byKey(const Key('web-login-choice-42')));
+      await settleScan(tester, 2);
+      await tester.tap(find.byKey(const Key('web-login-confirm')));
+      await settleScan(tester, 10);
+      expect(w.qrLogins.calls.last, 'approve $loginId 42');
+      expect(w.location, '/');
+      expect(w.scanner.disposed, isTrue);
+      expect(
+        find.text('Đã xác nhận. Máy tính sẽ tự vào dashboard.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('closing the sheet keeps /scan open', (tester) async {
+      final w = ScanWorld();
+      w.qrLogins.scanError = QrLoginErrorCode.expired;
+      await w.pump(tester);
+      await _scan(tester, w, loginQr);
+      await tester.tap(find.byKey(const Key('web-login-close')));
+      await settleScan(tester);
+      expect(w.location, '/scan');
+      expect(find.byKey(const Key('scan-title')), findsOneWidget);
+    });
+
+    testWidgets('pass mode: a pass code still goes to scanPass', (
+      tester,
+    ) async {
+      final w = ScanWorld();
+      w.passes.answerScan(_code, _entryResult());
+      await w.pump(tester);
+      await _scan(tester, w, _code);
+      expect(w.passes.scans, [_norm]);
+      expect(w.qrLogins.calls, isEmpty);
+      expect(find.text('Đăng nhập Web / Desktop'), findsNothing);
+    });
+
+    testWidgets('?mode=web-login: own title and hint, no manual code or '
+        'day count', (tester) async {
+      final w = _gateWorld();
+      await w.pump(tester, location: '/scan?mode=web-login');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('scan-title'))).data,
+        'Quét QR đăng nhập Web',
+      );
+      expect(
+        find.text('Mở dashboard trên máy tính và quét mã QR ở trang đăng nhập.'),
+        findsOneWidget,
+      );
+      expect(find.text('Đưa mã QR vào khung'), findsNothing);
+      expect(find.byKey(const Key('scan-manual')), findsNothing);
+      expect(find.text('Nhập mã 8 ký tự'), findsNothing);
+      expect(find.byKey(const Key('scan-today')), findsNothing);
+    });
+
+    testWidgets('?mode=web-login: a pass code is "not a login code", no '
+        'scanPass', (tester) async {
+      final w = ScanWorld();
+      w.passes.answerScan(_code, _entryResult());
+      await w.pump(tester, location: '/scan?mode=web-login');
+      await _scan(tester, w, _code);
+      expect(find.text('Đây không phải mã đăng nhập Web.'), findsOneWidget);
+      expect(w.passes.scans, isEmpty);
+      expect(find.byKey(const Key('scan-result-error')), findsNothing);
+    });
+
+    testWidgets('?mode=web-login: a login QR held in view opens the sheet '
+        'once', (tester) async {
+      final w = ScanWorld();
+      await w.pump(tester, location: '/scan?mode=web-login');
+      await _scan(tester, w, loginQr);
+      expect(find.byKey(const Key('web-login-choice-42')), findsOneWidget);
+      // The camera keeps reading the same code while the sheet is up…
+      w.scanner.emit(loginQr);
+      await settleScan(tester);
+      // …and after it closes, while the code stays in view.
+      await tester.tap(find.byKey(const Key('web-login-not-me')));
+      await settleScan(tester);
+      w.scanner.emit(loginQr);
+      await settleScan(tester);
+      expect(w.qrLogins.calls, ['scan $loginId', 'reject $loginId']);
+      expect(find.byKey(const Key('web-login-choice-42')), findsNothing);
+      expect(w.location, '/scan?mode=web-login');
+    });
+  });
 }

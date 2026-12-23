@@ -156,6 +156,16 @@ class SettingsScreen extends ConsumerWidget {
         subtitle: l.settingsBlockedBody,
         path: '/settings/blocked',
       ),
+      // S09.04 (#436): staff and studio owners sign in to the web dashboard
+      // by scanning its QR.
+      if (isStaff || type == ProviderType.studio)
+        _LinkTile(
+          key: const Key('settings-web-login'),
+          icon: AppIcons.qrScanner,
+          title: l.settingsWebLogin,
+          subtitle: l.settingsWebLoginBody,
+          path: '/scan?mode=web-login',
+        ),
       if (violations != null && violations.items.isNotEmpty)
         _ViolationsTile(violations),
       if (isStaff)
