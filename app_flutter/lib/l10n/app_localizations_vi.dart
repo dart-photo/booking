@@ -985,6 +985,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String photographerResponds(int minutes) {
+    return 'Phản hồi ~$minutes phút';
+  }
+
+  @override
   String photographerSessions(int n) {
     return '$n buổi';
   }

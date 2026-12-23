@@ -499,6 +499,8 @@
       }
     }
   },
+  "photographerResponds": "Phản hồi ~{minutes} phút",
+  "@photographerResponds": {"description": "#430 PhotographerCard meta (S02.06): median minutes to answer a booking request.", "placeholders": {"minutes": {"type": "int"}}},
   "photographerSessions": "{n} buổi",
   "@photographerSessions": {
     "placeholders": {

@@ -1852,6 +1852,12 @@ abstract class AppLocalizations {
   /// **'Gợi ý vì: {reasons}'**
   String reasonsSemantics(String reasons);
 
+  /// #430 PhotographerCard meta (S02.06): median minutes to answer a booking request.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi ~{minutes} phút'**
+  String photographerResponds(int minutes);
+
   /// No description provided for @photographerSessions.
   ///
   /// In vi, this message translates to:
