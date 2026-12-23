@@ -136,9 +136,22 @@ Không dùng listener. Màn hàng đợi gọi `router.refresh()` mỗi 30 giây
 
 ### 3.1 Cách đăng nhập
 
-Giống app (S01.03): Google, Facebook, email và mật khẩu, bằng `firebase/auth` trên web. Không tạo tài khoản trên dashboard: tài khoản phải có sẵn từ app (staff được cấp vai trò sau, studio đã thiết lập hồ sơ ở S08).
+**Từ #436 (2026-12), ở production dashboard chỉ đăng nhập bằng mã QR quét từ app.** Không tạo tài khoản trên dashboard: tài khoản phải có sẵn từ app (staff được cấp vai trò sau, studio đã thiết lập hồ sơ ở S08).
+
+- **Luồng:**
+  1. `/login` gọi `/api/qr-login` (route handler của dashboard, proxy `createQrLoginSession`). Trang nhận mã QR (`dartbooking://qr-login?v=1&s=<sessionId>&t=<scanToken>`), **số xác nhận** 2 chữ số và hạn. Mã bí mật để nhận phiên (claim secret) chỉ nằm trong cookie HttpOnly `SameSite=Strict` của đường dẫn `/api/qr-login`; JavaScript của trang không giữ nó, điện thoại không bao giờ nhận nó.
+  2. Người dùng mở app DartBooking (đã đăng nhập bằng tài khoản staff hoặc chủ studio) → Cài đặt → "Đăng nhập Web / Desktop" (hoặc bất kỳ màn `/scan`) và quét mã. App hiện S09.04: trình duyệt, IP đã che (`113.161.*.*`), giờ tạo, cảnh báo lừa đảo và **ba số**.
+  3. Người dùng chọn số đang hiện trên máy tính rồi bấm "Xác nhận đăng nhập". **Chọn sai số là yêu cầu bị huỷ ngay** (trạng thái bị từ chối), máy tính phải tải mã mới; không có lần đoán thứ hai. "Không phải tôi" cũng huỷ yêu cầu.
+  4. Trang hỏi trạng thái mỗi 2 giây (chỉ khi tab đang hiện). Khi đã duyệt, trang gọi claim một lần, nhận Firebase custom token dùng một lần (claim `{ qr_login: true, qr_sid }`) và `signInWithCustomToken`, rồi đi tiếp như §3.4.
+- **Hạn:** mã sống **180 giây** (`QR_LOGIN_TTL_SECONDS`, 60–300). Hết hạn thì trang tự tải mã mới **một lần** nếu tab đang hiện; sau đó người dùng bấm "Tải lại mã QR" (để tab bỏ quên không tạo phiên mãi).
+- **Trạng thái trên trang:** chờ quét · đã quét ("Chọn số **42** trên điện thoại") · đang đăng nhập · hết hạn · bị từ chối. Mã QR bị làm mờ ở mọi trạng thái trừ chờ quét.
+- **Ai quét được:** chỉ tài khoản có dòng `staff_members` hoặc chủ studio, tài khoản không bị xoá hay đang chờ xoá. Server kiểm lại khi claim: mất vai trò giữa lúc duyệt và lúc claim thì không có token. Staff bị thu hồi phiên (`sessions_valid_after`) phải đăng nhập lại app trước khi duyệt.
+- **Bước hai của staff:** phiên QR **được tính là bước xác thực thứ hai** của staff: việc duyệt trên điện thoại cùng App Check thay cho TOTP trên máy tính (chủ dự án, #436). Giới hạn 12 giờ, `sessions_valid_after` và luật thu hồi ở §3.3 giữ nguyên.
+- **Emulator:** Google, Facebook và email + mật khẩu chỉ còn khi `NEXT_PUBLIC_USE_EMULATORS=1` (khung "Đăng nhập thử (emulator)"), để E2E vẫn đăng nhập bằng `signIn()`.
 
 ### 3.2 TOTP cho staff
+
+> **Từ #436:** đăng ký và nhập TOTP **chỉ còn trên emulator** (cùng khung đăng nhập thử). Ở production bước hai của staff là việc duyệt mã QR trên điện thoại (§3.1). Phiên mật khẩu cũ của staff không có bước hai thì bị đăng xuất và được nhắc quét mã. TOTP đã đăng ký từ trước vẫn vô hại; phần dưới giữ lại làm tham chiếu.
 
 - Project nâng Firebase Auth lên **Identity Platform** và bật nhà cung cấp MFA TOTP (miễn phí dưới 50.000 MAU; không tốn SMS). Việc nâng làm cùng lúc với bật Blaze (D3); tới lúc đó chỉ chạy trên emulator với `MFA_DEV_BYPASS` nếu emulator không hỗ trợ TOTP.
 - **Lần đầu** một tài khoản có `staffRole` đăng nhập mà chưa có TOTP: S23.08 bước "Thiết lập ứng dụng xác thực": hiện mã QR và mã bí mật (`TotpMultiFactorGenerator.generateSecret`), người dùng nhập mã 6 số để đăng ký. Chưa đăng ký xong thì không vào được màn staff nào.
@@ -316,12 +329,12 @@ staff_approvals/{ulid}
 ### S23.08 · Đăng nhập & xác thực hai lớp
 
 - **Thông tin:** `/login` · staff, chủ studio · chưa có.
-- **Mục đích:** vào dashboard đúng quyền, staff qua được bước TOTP.
+- **Mục đích:** vào dashboard đúng quyền bằng mã QR quét từ app (#436, §3.1).
 - **Điểm vào → ra:** mở dashboard khi chưa có phiên, hết phiên, bị thu hồi → §3.4.
-- **Bố cục:** khung giữa màn hình trên nền aurora, rộng 400. Logo, tiêu đề "Dashboard", nút "Tiếp tục với Google", "Tiếp tục với Facebook", dải phân cách, ô email + mật khẩu, nút chính "Đăng nhập". Bước TOTP thay nội dung khung: tiêu đề "Nhập mã xác thực", ô 6 số (tự nhảy ô, dán được), nút chính "Xác nhận". Bước thiết lập: 1. tải ứng dụng xác thực, 2. mã QR + mã bí mật (nút sao chép), 3. ô 6 số, nút chính "Bật xác thực hai lớp".
-- **Trạng thái:** đang đăng nhập (nút `loading`); sai mật khẩu; sai mã 6 số ("Mã không đúng hoặc đã hết hạn"); quá nhiều lần thử (thông điệp từ Firebase `auth/too-many-requests`); tài khoản không dùng được dashboard; phiên hết hạn ("Phiên đã hết, đăng nhập lại").
-- **Tương tác:** Enter gửi; mã 6 số đủ thì tự gửi.
-- **Chấp nhận:** staff không có TOTP không vào được `/staff/*`; token không có bước hai bị BFF và callable từ chối; chủ studio vào `/studio` không cần TOTP.
+- **Bố cục:** khung giữa màn hình trên nền aurora, rộng 400. Logo, tiêu đề "Quét mã để đăng nhập", mã QR 224 px (nền trắng có lề cho máy quét), **số xác nhận** lớn ("Số xác nhận: 42"), đếm ngược "Mã hết hạn sau 2:41", dòng trạng thái, nút phụ "Tải lại mã QR" (khi hết hạn, bị từ chối hoặc lỗi) và dòng trợ giúp "Chưa có app? Tải DartBooking trên điện thoại và đăng nhập bằng tài khoản staff hoặc chủ studio." Ở emulator có thêm khung gập "Đăng nhập thử (emulator)" chứa Google, Facebook, email + mật khẩu và các bước TOTP cũ.
+- **Trạng thái:** chờ quét ("Mở app DartBooking → Cài đặt → Đăng nhập Web / Desktop, rồi quét mã này."); đã quét ("Đã quét. Chọn số **42** trên điện thoại để xác nhận."); đang đăng nhập (`DotRingLoader`); hết hạn ("Mã QR đã hết hạn."); bị từ chối ("Yêu cầu đăng nhập đã bị từ chối trên điện thoại."); lỗi / quá nhiều yêu cầu; sau khi vào: bước `choose` (cả staff lẫn chủ studio) và `not-allowed` ("Tài khoản này không dùng được dashboard", nút "Đăng xuất") giữ nguyên; phiên hết hạn ("Phiên đã hết, đăng nhập lại").
+- **Tương tác:** hỏi trạng thái mỗi 2 giây khi tab hiện; tự tải lại mã một lần khi hết hạn; claim đúng một lần.
+- **Chấp nhận:** ở production không còn nút Google / Facebook / mật khẩu; mã bí mật claim không bao giờ tới JavaScript của trang hay điện thoại; chọn sai số trên app thì trang hiện "bị từ chối"; staff vào `/staff` qua QR mà không cần TOTP; chủ studio vào `/studio`.
 
 ### S23.09 · Tổng quan staff
 

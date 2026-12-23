@@ -643,6 +643,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ScanScreen(
           bookingId: state.uri.queryParameters['booking'],
           eventId: state.uri.queryParameters['event'],
+          webLogin: state.uri.queryParameters['mode'] == scanModeWebLogin,
         ),
       ),
       // S06.06 for an organizer (Task 1b): no photographer-only redirect.

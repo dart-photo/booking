@@ -15358,4 +15358,84 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adContinue => 'Tiếp tục';
+
+  @override
+  String get webLoginTitle => 'Đăng nhập Web / Desktop';
+
+  @override
+  String get webLoginScanTitle => 'Quét QR đăng nhập Web';
+
+  @override
+  String get webLoginScanHint =>
+      'Mở dashboard trên máy tính và quét mã QR ở trang đăng nhập.';
+
+  @override
+  String get webLoginDeviceUnknown => 'Trình duyệt không rõ';
+
+  @override
+  String webLoginIp(String ip) {
+    return 'IP $ip';
+  }
+
+  @override
+  String webLoginAt(String time) {
+    return 'Lúc $time';
+  }
+
+  @override
+  String get webLoginWarning =>
+      'Chỉ xác nhận nếu chính bạn đang mở trang dashboard trên máy tính. Không quét mã do người khác gửi.';
+
+  @override
+  String get webLoginPickNumber => 'Chọn số đang hiện trên máy tính';
+
+  @override
+  String get webLoginConfirm => 'Xác nhận đăng nhập';
+
+  @override
+  String get webLoginNotMe => 'Không phải tôi';
+
+  @override
+  String get webLoginDone => 'Đã xác nhận. Máy tính sẽ tự vào dashboard.';
+
+  @override
+  String get webLoginRejected => 'Đã huỷ yêu cầu đăng nhập.';
+
+  @override
+  String get webLoginErrNotAllowed =>
+      'Tài khoản này không đăng nhập được dashboard. Chỉ staff và chủ studio dùng được.';
+
+  @override
+  String get webLoginErrExpired =>
+      'Mã QR đã hết hạn. Tải lại mã trên máy tính rồi quét lại.';
+
+  @override
+  String get webLoginErrUsed => 'Mã này đã được dùng.';
+
+  @override
+  String get webLoginErrMismatch =>
+      'Số không khớp nên yêu cầu đã bị huỷ. Tải lại mã trên máy tính.';
+
+  @override
+  String get webLoginErrSignInAgain => 'Đăng nhập lại app rồi quét lại mã.';
+
+  @override
+  String get webLoginErrOffline =>
+      'Không có kết nối. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get webLoginErrFailed => 'Chưa xác nhận được. Thử lại sau.';
+
+  @override
+  String get webLoginClose => 'Đóng';
+
+  @override
+  String get webLoginNotLoginCode => 'Đây không phải mã đăng nhập Web.';
+
+  @override
+  String get settingsWebLogin => 'Đăng nhập Web / Desktop';
+
+  @override
+  String get settingsWebLoginBody =>
+      'Quét mã QR trên máy tính để vào dashboard';
 }

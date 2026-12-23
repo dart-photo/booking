@@ -16,6 +16,7 @@ import 'package:photobooking/data/booking/booking_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
 import 'package:photobooking/data/passes/pass_providers.dart';
+import 'package:photobooking/data/qr_login/qr_login_providers.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
@@ -25,6 +26,7 @@ import 'fake_booking_repository.dart';
 import 'fake_organizer_repository.dart';
 import 'fake_pass_repository.dart';
 import 'fake_pass_scanner.dart';
+import 'fake_qr_login_repository.dart';
 import 'fake_spot_repository.dart';
 import 'organizer_world.dart' show organizerNow;
 import 'screen_host.dart';
@@ -49,6 +51,9 @@ class ScanWorld {
   final passes = FakePassRepository();
   final scanner = FakePassScanner();
 
+  /// The phone side of the dashboard QR sign-in (S09.04, #436).
+  final qrLogins = FakeQrLoginRepository();
+
   /// `HapticFeedback` calls: `light` (short) or `vibrate` (long).
   final List<String> haptics = [];
 
@@ -63,6 +68,7 @@ class ScanWorld {
     spotRepositoryProvider.overrideWithValue(spots),
     bookingRepositoryProvider.overrideWithValue(bookings),
     passRepositoryProvider.overrideWithValue(passes),
+    qrLoginRepositoryProvider.overrideWithValue(qrLogins),
     passScannerFactoryProvider.overrideWithValue(() => scanner),
     currentContactProvider.overrideWithValue(
       const AsyncData(UserContact(phone: '+84912345678', phoneVerified: true)),
@@ -112,6 +118,7 @@ class ScanWorld {
           builder: (_, s) => ScanScreen(
             bookingId: s.uri.queryParameters['booking'],
             eventId: s.uri.queryParameters['event'],
+            webLogin: s.uri.queryParameters['mode'] == 'web-login',
           ),
         ),
         GoRoute(path: '/b/:id', builder: stub),

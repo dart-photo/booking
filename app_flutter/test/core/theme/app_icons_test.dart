@@ -87,6 +87,7 @@ const _entries = <String, IconData>{
   'info': AppIcons.info,
   'error': AppIcons.error,
   'warning': AppIcons.warning,
+  'computer': AppIcons.computer,
   'cloudOff': AppIcons.cloudOff,
   'pushPin': AppIcons.pushPin,
   'volumeOff': AppIcons.volumeOff,

@@ -62,7 +62,7 @@ Màn: S05.05, S01.03, S01.05, S09.01, S09.02, S03.02, S01.04, S09.03. Quy ước
 - **Thông tin**: `/settings` · cả hai · sub‑project 1 · **Đã có** (`SettingsScreen`).
 - **Mục đích**: đổi thông tin tài khoản, **đổi chế độ khách ⇄ nhiếp ảnh gia**, giao diện, kiểu nút chính và **đăng xuất**.
 - **Bố cục** (theo mock, từ trên xuống):
-  - **Tài khoản**: Chỉnh sửa hồ sơ (→ S09.03), Số điện thoại (→ S04.05, hiện 4 số cuối hoặc "Chưa thêm"); nhiếp ảnh gia thêm, theo thứ tự (khung `#S09.02-photographer`): "Kỹ năng" (→ S08.02, kèm `CompletenessMeter` nhỏ), "Hình thức nhận việc", "Địa chỉ studio" (chỉ Studio, → S08.05 với `from=settings`, phụ đề là quận công khai hoặc "Chưa có địa chỉ"), "Giải thưởng" (→ S25.01), "Xác minh & nhận đơn" (→ S21.02), "Xác minh doanh nghiệp" (Studio, → S21.04), "Studio của tôi" (Cá nhân, → S26.03) hoặc "Thành viên studio" (Studio, → S26.01), "Cộng tác" (thợ) và "Tin tuyển" (studio) (S27), "Xem hồ sơ công khai" (→ S03.01 của chính mình), "Người đã chặn" (mọi người, → S20). Staff thêm "Quản lý sự kiện" (→ S12.03, chỉ staff; nhiếp ảnh gia quản lý sự kiện của mình ở Công việc → "Sự kiện của tôi"). Dòng nào có màn chưa làm (S21, S26 và các màn sau) thì ẩn cho tới khi màn đó có, không để link chết.
+  - **Tài khoản**: Chỉnh sửa hồ sơ (→ S09.03), Số điện thoại (→ S04.05, hiện 4 số cuối hoặc "Chưa thêm"); nhiếp ảnh gia thêm, theo thứ tự (khung `#S09.02-photographer`): "Kỹ năng" (→ S08.02, kèm `CompletenessMeter` nhỏ), "Hình thức nhận việc", "Địa chỉ studio" (chỉ Studio, → S08.05 với `from=settings`, phụ đề là quận công khai hoặc "Chưa có địa chỉ"), "Giải thưởng" (→ S25.01), "Xác minh & nhận đơn" (→ S21.02), "Xác minh doanh nghiệp" (Studio, → S21.04), "Studio của tôi" (Cá nhân, → S26.03) hoặc "Thành viên studio" (Studio, → S26.01), "Cộng tác" (thợ) và "Tin tuyển" (studio) (S27), "Xem hồ sơ công khai" (→ S03.01 của chính mình), "Người đã chặn" (mọi người, → S20). Staff và chủ studio thêm "Đăng nhập Web / Desktop" (#436, `AppIcons.qrScanner`, phụ đề "Quét mã QR trên máy tính để vào dashboard", khoá `settings-web-login`, → `/scan?mode=web-login`, rồi S09.04), ngay sau "Người đã chặn". Staff thêm "Quản lý sự kiện" (→ S12.03, chỉ staff; nhiếp ảnh gia quản lý sự kiện của mình ở Công việc → "Sự kiện của tôi"). Dòng nào có màn chưa làm (S21, S26 và các màn sau) thì ẩn cho tới khi màn đó có, không để link chết.
   - **Chế độ**: thẻ đổi vai trò chuyển từ S09.01 sang, giữ nguyên chữ và hành vi: khách thấy **"Tôi là nhiếp ảnh gia"**, nút **"Chuyển qua chế độ nhiếp ảnh"**; nhiếp ảnh gia thấy **"Tôi cần đặt lịch"**, nút **"Chuyển qua chế độ đặt lịch"**. Nút là `AppButton.outline` (nút chính của màn là "Xem trước nút"), có loading và SnackBar `profileSwitchedTo*`. Chuyển sang nhiếp ảnh gia: đặt vai trò trước (luật Firestore cần quyền nhiếp ảnh gia để ghi hồ sơ thợ), rồi về S09.01 ở chế độ mới, và nếu thiết lập chưa xong thì S08.01 mở chồng lên trên (Back về Hồ sơ), không chặn việc đổi. Mọi lần đổi khác xong thì về S09.01 ở chế độ mới. Khi đang đổi, cả màn bị vô hiệu.
   - **Giao diện**: `SegmentedTabs` Tối / Sáng / Theo hệ thống (trước là ba hàng), lưu `themeMode`.
   - **Kiểu nút chính**: `SegmentedTabs` Gradient / Ảnh đại diện làm mờ (trước là hai hàng; nhãn ngắn "Gradient", khoá `settingsButtonGradientShort`), phân đoạn "Ảnh đại diện làm mờ" bị vô hiệu (xám, không chạm được, đọc là "vô hiệu") kèm dòng nhắc `buttonStyleAvatarNeedsPhoto` dưới thanh khi chưa có avatar (`SegmentOption.enabled`), lưu `buttonStyle`; nút xem trước.
@@ -109,6 +109,36 @@ Màn: S05.05, S01.03, S01.05, S09.01, S09.02, S03.02, S01.04, S09.03. Quy ước
 - **Hành vi hiện tại**: sửa tên hiển thị, lưu có SnackBar thành công/lỗi.
 - **Thay đổi cần làm**: thêm ô số điện thoại (`PhoneField`, ghi `users/{uid}/private/contact`) với hai công tắc cho phép Zalo/WhatsApp; đổi avatar; với NAG liên kết "Kỹ năng" (S08.02) và "Kênh liên hệ" (S08.05 phần công tắc). Ô số điện thoại để trống = giữ nguyên số đã lưu (không xoá số từ màn này). Đổi ảnh đại diện làm ở kế hoạch 2d.
 - **Chấp nhận**: số hợp lệ mới lưu; số không bao giờ ghi vào `users/{uid}` (public); đổi avatar cập nhật nút kiểu avatar ngay.
+
+---
+
+## S09.04 · Đăng nhập Web / Desktop (sheet)
+
+- **Thông tin**: sheet trên `/scan?mode=web-login` (và trên mọi `/scan`) · staff, chủ studio · #436 · `WebLoginSheet` (`lib/features/web_login/`).
+- **Mục đích**: xác nhận từ điện thoại một lần đăng nhập dashboard trên máy tính (S23.08, dashboard spec §3.1). Việc duyệt cùng App Check thay cho TOTP trên máy tính.
+- **Điểm vào → ra**:
+  - Dòng "Đăng nhập Web / Desktop" ở S09.02 (chỉ staff hoặc chủ studio; `AppIcons.qrScanner`) → `/scan?mode=web-login`: tiêu đề "Quét QR đăng nhập Web", gợi ý "Mở dashboard trên máy tính và quét mã QR ở trang đăng nhập.", không có "Nhập mã 8 ký tự" và số khách hôm nay. Quét mã khác (vé, booking) → SnackBar "Đây không phải mã đăng nhập Web.".
+  - Mọi `/scan` (S30.07) đọc được mã `dartbooking://qr-login?v=1&s=…&t=…` → mở sheet này thay vì gọi `scanPass`.
+  - Xác nhận xong → SnackBar, sheet và `/scan` đóng. "Không phải tôi" → huỷ yêu cầu, sheet đóng.
+- **Bố cục** (khung `#S09.04`):
+  - Tiêu đề "Đăng nhập Web / Desktop".
+  - Thẻ thiết bị (`GlassCard`, biểu tượng máy tính): `deviceLabel` hoặc "Trình duyệt không rõ"; "IP {ipHint}"; "Lúc {time}" (giờ VN).
+  - Dòng cảnh báo tông warning của `AppColors`: "Chỉ xác nhận nếu chính bạn đang mở trang dashboard trên máy tính. Không quét mã do người khác gửi."
+  - Nhãn "Chọn số đang hiện trên máy tính" và ba `AppChip` 2 chữ số (semantics = số).
+  - `AppButton.primary` "Xác nhận đăng nhập", vô hiệu tới khi chọn một số, `loading` khi gửi.
+  - `AppButton.text` "Không phải tôi" (không đỏ, không gradient).
+- **Dữ liệu**: `QrLoginRepository` (`lib/data/qr_login/`): `POST /v1/auth/qr-sessions/{id}/scan` `{scanToken}` → xem trước; `/approve` `{scanToken, matchCode}` → 204; `/reject` `{scanToken}` → 204. Cần ID token và App Check.
+- **Trạng thái**:
+  - Đang tải: skeleton của thẻ thiết bị.
+  - Lỗi theo mã, chỉ còn nút "Đóng":
+    - `qr_login_not_allowed`: "Tài khoản này không đăng nhập được dashboard. Chỉ staff và chủ studio dùng được."
+    - `qr_login_expired`: "Mã QR đã hết hạn. Tải lại mã trên máy tính rồi quét lại."
+    - `qr_login_used`: "Mã này đã được dùng."
+    - `qr_login_mismatch`: "Số không khớp nên yêu cầu đã bị huỷ. Tải lại mã trên máy tính." (chọn sai số là huỷ ngay, không đoán lại).
+    - Không có mạng: thông điệp thử lại chung.
+  - Thành công: SnackBar "Đã xác nhận. Máy tính sẽ tự vào dashboard." rồi đóng.
+- **Chuỗi**: `webLoginTitle`, `webLoginScanTitle`, `webLoginScanHint`, `webLoginDeviceUnknown`, `webLoginIp`, `webLoginAt`, `webLoginWarning`, `webLoginPickNumber`, `webLoginConfirm`, `webLoginNotMe`, `webLoginDone`, `webLoginRejected`, `webLoginErrNotAllowed`, `webLoginErrExpired`, `webLoginErrUsed`, `webLoginErrMismatch`, `webLoginNotLoginCode`, `settingsWebLogin`, `settingsWebLoginBody`.
+- **Chấp nhận**: điện thoại không bao giờ nhận claim secret; chọn sai số thì nút xác nhận biến mất và hiện lỗi huỷ; chỉ một nút chính; cùng một mã giữ trước camera chỉ mở sheet một lần.
 
 ---
 

@@ -19,6 +19,7 @@ import 'package:photobooking/data/events/event_timeline.dart';
 import 'package:photobooking/data/events/event_wire.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
+import 'package:photobooking/data/qr_login/qr_login.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/partner/partner.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
@@ -406,6 +407,9 @@ void main() {
         ApiPaths.userCheckins('id1'),
         ApiPaths.checkinSettings,
         ApiPaths.myStaffRole,
+        ApiPaths.qrLoginScan('id1'),
+        ApiPaths.qrLoginApprove('id1'),
+        ApiPaths.qrLoginReject('id1'),
         ...viewpointPaths,
       },
       {for (final (_, p) in apiOperations) fill(p)},
@@ -1565,6 +1569,51 @@ void main() {
     final config = resolve(schemas['AppConfig']);
     expect((config['properties'] as YamlMap).keys, contains('ads'));
     expect(config['required'] as YamlList, isNot(contains('ads')));
+  });
+
+  test('snapshot has the phone-side QR login operations (#436)', () {
+    const cluster = <(String, String), String>{
+      ('POST', '/v1/auth/qr-sessions/{sessionId}/scan'): 'previewQrLoginSession',
+      ('POST', '/v1/auth/qr-sessions/{sessionId}/approve'): 'approveQrLoginSession',
+      ('POST', '/v1/auth/qr-sessions/{sessionId}/reject'): 'rejectQrLoginSession',
+    };
+    cluster.forEach((call, operationId) {
+      final (method, path) = call;
+      expect(apiOperations, contains(call), reason: '$method $path');
+      final op = (paths[path] as YamlMap)[method.toLowerCase()] as YamlMap;
+      expect(op['operationId'], operationId, reason: '$method $path');
+    });
+    // The app never calls the desktop-side operations (create, status, claim).
+    expect({
+      for (final (m, p) in apiOperations)
+        if (p.startsWith('/v1/auth/qr-sessions')) (m, p),
+    }, cluster.keys.toSet());
+    expect(ApiPaths.qrLoginScan('a b'), '/v1/auth/qr-sessions/a%20b/scan');
+    expect(ApiPaths.qrLoginApprove('s1'), '/v1/auth/qr-sessions/s1/approve');
+    expect(ApiPaths.qrLoginReject('s1'), '/v1/auth/qr-sessions/s1/reject');
+
+    Set<String> props(String schema) =>
+        ((resolve(schemas[schema])['properties']) as YamlMap).keys
+            .cast<String>()
+            .toSet();
+    expect(props('QrLoginScanRequest'), {'scanToken'});
+    expect(props('ApproveQrLoginSessionRequest'), {'scanToken', 'matchCode'});
+    final preview = resolve(schemas['QrLoginPreview']);
+    expect((preview['required'] as YamlList).toSet(), {
+      'sessionId',
+      'deviceLabel',
+      'ipHint',
+      'createdAt',
+      'expiresAt',
+      'matchChoices',
+      'accountKind',
+    });
+    expect(
+      ((preview['properties'] as YamlMap)['accountKind'] as YamlMap)['enum'],
+      [for (final k in QrLoginAccountKind.values) k.wire],
+    );
+    // The secret pattern the parser checks is the contract's.
+    expect(resolve(schemas['QrSecret'])['pattern'], r'^[A-Za-z0-9_-]{43}$');
   });
 
   group('viewpoints (be#77, be#81, be#82, be#83)', () {

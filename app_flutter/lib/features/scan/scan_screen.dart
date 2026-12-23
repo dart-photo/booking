@@ -2,6 +2,8 @@
 // event managers and the photographer meeting a customer (S30.07-booking,
 // `?booking=`). Full-screen camera on dark, close and torch, "Nhập mã 8 ký
 // tự", the day's count for the gate; results in a sheet. No gradient button.
+// A web dashboard login QR (#436) opens S09.04 instead of `scanPass`, in any
+// mode; `?mode=web-login` (from S09.02) is the dedicated entry.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,10 +16,12 @@ import 'package:photobooking/data/booking/booking_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
+import 'package:photobooking/data/qr_login/qr_login.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/features/scan/manual_code_sheet.dart';
 import 'package:photobooking/features/scan/scan_controller.dart';
 import 'package:photobooking/features/scan/scan_result_sheet.dart';
+import 'package:photobooking/features/web_login/web_login_sheet.dart';
 
 /// A booking's pass scans from this long before its start (Decision 10;
 /// S06.01-scan "Mở lúc {time}" until then).
@@ -27,20 +31,42 @@ const scanOpensBefore = Duration(hours: 2);
 /// this long (it left the frame and is shown anew; final fix A-I1).
 const scanRepeatQuiet = Duration(seconds: 2);
 
-/// `/scan`, with `?booking=<id>` from S06.01 ("Quét mã khách") or
-/// `?event=<id>` from S12.03 ("Quét mã check-in").
-String scanLocation({String? bookingId, String? eventId}) => Uri(
+/// `/scan`, with `?booking=<id>` from S06.01 ("Quét mã khách"),
+/// `?event=<id>` from S12.03 ("Quét mã check-in") or `?mode=web-login` from
+/// S09.02 ("Đăng nhập Web / Desktop", #436).
+String scanLocation({
+  String? bookingId,
+  String? eventId,
+  bool webLogin = false,
+}) => Uri(
   path: '/scan',
-  queryParameters: {'booking': ?bookingId, 'event': ?eventId},
+  queryParameters: {
+    'booking': ?bookingId,
+    'event': ?eventId,
+    if (webLogin) 'mode': scanModeWebLogin,
+  },
 ).toString().replaceFirst(RegExp(r'\?$'), '');
 
+/// The `mode` query value of the dedicated web login entry (#436).
+const scanModeWebLogin = 'web-login';
+
 class ScanScreen extends ConsumerStatefulWidget {
-  const ScanScreen({super.key, this.bookingId, this.eventId});
+  const ScanScreen({
+    super.key,
+    this.bookingId,
+    this.eventId,
+    this.webLogin = false,
+  });
 
   /// The photographer's booking (S30.07-booking): title "Quét mã khách" and
   /// "Về buổi chụp" after the scan.
   final String? bookingId;
   final String? eventId;
+
+  /// `?mode=web-login` (S09.02 "Đăng nhập Web / Desktop", #436): title "Quét
+  /// QR đăng nhập Web", no manual code or day count, and any code that is no
+  /// login QR is refused with a SnackBar.
+  final bool webLogin;
 
   @override
   ConsumerState<ScanScreen> createState() => _ScanScreenState();
@@ -82,7 +108,32 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     if (held || _sheetOpen || ref.read(scanControllerProvider).busy) return;
     _handled = raw;
     _quiet = _restartQuiet();
+    final login = QrLoginPayload.tryParse(raw.trim());
+    if (login != null) {
+      unawaited(_openWebLogin(login));
+      return;
+    }
+    if (widget.webLogin) {
+      _toast(context.l10n.webLoginNotLoginCode);
+      return;
+    }
     unawaited(ref.read(scanControllerProvider.notifier).submit(raw));
+  }
+
+  /// S09.04 over the camera; an approved sign-in closes `/scan`.
+  Future<void> _openWebLogin(QrLoginPayload payload) async {
+    if (_sheetOpen || !mounted) return;
+    _sheetOpen = true;
+    final approved = await showWebLoginSheet(context, payload);
+    _sheetOpen = false;
+    if (approved && mounted) _close();
+  }
+
+  void _toast(String text) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
   Timer _restartQuiet() {
@@ -181,11 +232,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       final b = ref.watch(bookingProvider(widget.bookingId!)).value;
       if (b?.spotId case final id?) ref.watch(spotTicketedProvider(id));
     }
-    final spotId = _shooter || widget.eventId != null ? null : _gateSpotId();
+    final spotId = _shooter || widget.eventId != null || widget.webLogin
+        ? null
+        : _gateSpotId();
     final spotName = spotId == null
         ? null
         : ref.watch(spotProvider(spotId)).value?.name;
-    final title = _shooter
+    final title = widget.webLogin
+        ? l.webLoginScanTitle
+        : _shooter
         ? l.s0601_scan
         : spotName != null
         ? l.s3007_gateTitle(spotName)
@@ -285,28 +340,39 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   if (_failure != PassScannerFailure.permissionDenied) ...[
                     const Center(child: _Frame()),
                     const SizedBox(height: AppSpace.s4),
-                    Text(
-                      l.s3007_hint,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: ink, fontSize: AppText.sm),
-                    ),
-                    const SizedBox(height: AppSpace.s3),
-                    Center(
-                      child: TextButton(
-                        key: const Key('scan-manual'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: ink,
-                          backgroundColor: AppColors.overlay,
-                          minimumSize: const Size(48, 44),
-                          shape: const StadiumBorder(),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.s4,
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s6,
+                      ),
+                      child: Text(
+                        widget.webLogin ? l.webLoginScanHint : l.s3007_hint,
+                        key: const Key('scan-hint'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: ink,
+                          fontSize: AppText.sm,
                         ),
-                        onPressed: _manual,
-                        child: Text(l.s3007_manual),
                       ),
                     ),
+                    if (!widget.webLogin) ...[
+                      const SizedBox(height: AppSpace.s3),
+                      Center(
+                        child: TextButton(
+                          key: const Key('scan-manual'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: ink,
+                            backgroundColor: AppColors.overlay,
+                            minimumSize: const Size(48, 44),
+                            shape: const StadiumBorder(),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.s4,
+                            ),
+                          ),
+                          onPressed: _manual,
+                          child: Text(l.s3007_manual),
+                        ),
+                      ),
+                    ],
                   ],
                   if (scan.phase == ScanPhase.checking) ...[
                     const SizedBox(height: AppSpace.s3),

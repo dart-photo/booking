@@ -99,6 +99,7 @@ Future<Widget> _app({
       GoRoute(path: '/me/studio', builder: stub),
       GoRoute(path: '/studio/members', builder: stub),
       GoRoute(path: '/me/payments', builder: stub),
+      GoRoute(path: '/scan', builder: stub),
     ],
   );
   return ProviderScope(
@@ -904,6 +905,42 @@ void main() {
       expect(find.byKey(const Key('settings-manage-events')), findsNothing);
     });
 
+    testWidgets('staff see "Đăng nhập Web / Desktop" after "Người đã chặn"; '
+        'it opens /scan?mode=web-login (#436)', (tester) async {
+      final (auth, users) = await _signedIn(UserRole.customer);
+      auth.staff = StaffRole.admin;
+      await open(tester, auth, users);
+      final row = find.byKey(const Key('settings-web-login'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('Đăng nhập Web / Desktop')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('Quét mã QR trên máy tính để vào dashboard'),
+        ),
+        findsOneWidget,
+      );
+      final blocked = find.byKey(const Key('settings-blocked'));
+      final events = find.byKey(const Key('settings-manage-events'));
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(blocked).dy));
+      expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(events).dy));
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('stub /scan?mode=web-login'), findsOneWidget);
+    });
+
+    testWidgets('a plain customer has no "Đăng nhập Web / Desktop" row', (
+      tester,
+    ) async {
+      final (auth, users) = await _signedIn(UserRole.customer);
+      await open(tester, auth, users);
+      expect(find.byKey(const Key('settings-web-login')), findsNothing);
+    });
+
     testWidgets('sign-out button opens confirmation sheet; keep cancels', (
       tester,
     ) async {
@@ -1135,7 +1172,14 @@ void main() {
     testWidgets('groups appear in settingsGroupOrder and Đăng xuất is last', (
       tester,
     ) async {
-      await open(tester, type: ProviderType.studio, district: 'Quận 1');
+      // Tall enough for every group of a studio owner, whose account group
+      // also has "Đăng nhập Web / Desktop" (#436).
+      await open(
+        tester,
+        type: ProviderType.studio,
+        district: 'Quận 1',
+        size: const Size(390, 3600),
+      );
       final present = [
         for (final name in settingsGroupOrder)
           if (find.byKey(Key('settings-group-$name')).evaluate().isNotEmpty)
@@ -1215,6 +1259,22 @@ void main() {
       await open(tester, type: ProviderType.individual);
       expect(find.byKey(const Key('profile-provider-type')), findsOneWidget);
       expect(find.byKey(const Key('settings-studio-address')), findsNothing);
+    });
+
+    testWidgets('a studio owner sees "Đăng nhập Web / Desktop" (#436); an '
+        'individual photographer does not', (tester) async {
+      await open(tester, type: ProviderType.studio, district: 'Quận 1');
+      expect(find.byKey(const Key('settings-web-login')), findsOneWidget);
+      await tapRow(tester, 'settings-web-login');
+      expect(find.text('stub /scan?mode=web-login'), findsOneWidget);
+    });
+
+    testWidgets('an individual photographer has no web login row', (
+      tester,
+    ) async {
+      await open(tester, type: ProviderType.individual);
+      expect(find.byKey(const Key('profile-provider-type')), findsOneWidget);
+      expect(find.byKey(const Key('settings-web-login')), findsNothing);
     });
 
     testWidgets('a studio without district reads "Chưa có địa chỉ"', (
@@ -1329,8 +1389,9 @@ void main() {
         type: ProviderType.studio,
         district: 'Thành phố Thủ Đức',
         flags: true,
-        // Tall enough for every group, S30's organizer rows included.
-        size: const Size(320, 5400),
+        // Tall enough for every group, S30's organizer rows and #436's
+        // "Đăng nhập Web / Desktop" included.
+        size: const Size(320, 5800),
         textScale: 1.3,
       );
       expect(tester.takeException(), isNull);

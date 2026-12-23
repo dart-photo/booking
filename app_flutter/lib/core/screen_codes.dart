@@ -71,6 +71,9 @@ abstract final class ScreenCodes {
   static const profile = 'S09.01';
   static const settings = 'S09.02';
   static const editProfile = 'S09.03';
+
+  /// #436: confirm a web dashboard sign-in from a scanned QR (sheet).
+  static const webLogin = 'S09.04';
   // S10 Đăng bài.
   static const createPost = 'S10.01';
   // S11 Tham gia sự kiện.
@@ -246,6 +249,7 @@ abstract final class ScreenCodes {
     profile,
     settings,
     editProfile,
+    webLogin,
     createPost,
     events,
     eventDetail,

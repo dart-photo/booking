@@ -1032,17 +1032,28 @@ tr.sel td{background:var(--accent-soft)}
     <div class="frame"><div class="desk" data-code="S23.08">
       <div class="login"><div class="card">
         <div class="brand" style="padding:0"><span class="logo"><span class="ms">photo_camera</span></span>Nhiếp Ảnh Gia</div>
-        <h4>Đăng nhập dashboard</h4>
-        <p>Dùng tài khoản bạn đang đăng nhập trong app.</p>
-        <span class="btn oauth"><span class="ms">account_circle</span>Tiếp tục với Google</span>
-        <span class="btn oauth"><span class="ms">public</span>Tiếp tục với Facebook</span>
-        <div class="or">hoặc</div>
-        <div class="fld"><label for="lg-email">Email</label><div class="inp" id="lg-email">thao.nguyen@nhiepanhgia.vn</div></div>
-        <div class="fld"><label for="lg-pass">Mật khẩu</label><div class="inp" id="lg-pass">••••••••••</div></div>
-        <span class="btn pri">Đăng nhập</span>
+        <h4>Quét mã để đăng nhập</h4>
+        <p>Mở app DartBooking → Cài đặt → Đăng nhập Web / Desktop, rồi quét mã này.</p>
+        <div style="display:flex;justify-content:center"><div class="qr" role="img" aria-label="Mã QR đăng nhập dashboard" style="width:224px;height:224px;padding:14px"><div></div></div></div>
+        <div style="text-align:center">Số xác nhận: <b style="font:600 30px var(--mono);vertical-align:middle">42</b></div>
+        <p class="hint" style="text-align:center">Mã hết hạn sau 2:41</p>
+        <p class="hint">Chưa có app? Tải DartBooking trên điện thoại và đăng nhập bằng tài khoản staff hoặc chủ studio.</p>
       </div></div>
     </div></div>
-    <div class="cap"><span class="n">S23.08 · Đăng nhập · bước 1</span><b>Cùng tài khoản với app</b><span>Google, Facebook, email + mật khẩu như S01.03. Không tạo tài khoản trên dashboard. Tài khoản không phải staff hay chủ studio thấy "Tài khoản này không dùng được dashboard" và nút Đăng xuất.</span></div>
+    <div class="cap"><span class="n">S23.08 · Đăng nhập bằng mã QR (#436)</span><b>Chỉ quét mã từ app, không còn mật khẩu ở production</b><span>Mã sống 180 giây, tự tải lại một lần khi tab đang hiện. Điện thoại (S09.04) chọn đúng số "42" rồi "Xác nhận đăng nhập"; trang hỏi trạng thái mỗi 2 giây, claim một lần rồi đăng nhập bằng custom token. Đã quét: mã bị làm mờ, dòng "Đã quét. Chọn số <b>42</b> trên điện thoại để xác nhận."; đang đăng nhập: <code>DotRingLoader</code>. Phiên QR tính là bước hai của staff (không hỏi TOTP). Tài khoản không phải staff hay chủ studio không duyệt được trên app; sau khi vào, bước chọn trang và "Tài khoản này không dùng được dashboard" giữ nguyên. Google, Facebook, email + mật khẩu và các bước TOTP bên dưới chỉ còn trong khung "Đăng nhập thử (emulator)".</span></div>
+  </div>
+
+  <div class="shot" id="S23.08-expired">
+    <div class="frame"><div class="desk" data-code="S23.08 · hết hạn">
+      <div class="login"><div class="card">
+        <div class="brand" style="padding:0"><span class="logo"><span class="ms">photo_camera</span></span>Nhiếp Ảnh Gia</div>
+        <h4>Quét mã để đăng nhập</h4>
+        <div style="display:flex;justify-content:center"><div class="qr" role="img" aria-label="Mã QR đăng nhập dashboard (đã hết hạn)" style="width:224px;height:224px;padding:14px;filter:blur(6px)"><div></div></div></div>
+        <p class="c-bad" style="background:none;font-size:13px;font-weight:600;text-align:center">Mã QR đã hết hạn.</p>
+        <span class="btn sec"><span class="ms">refresh</span>Tải lại mã QR</span>
+      </div></div>
+    </div></div>
+    <div class="cap"><span class="n">S23.08 · hết hạn / bị từ chối</span><b>Một lần tự tải lại, sau đó người dùng bấm</b><span>Bị từ chối (chọn sai số hoặc "Không phải tôi" trên app): "Yêu cầu đăng nhập đã bị từ chối trên điện thoại." cùng nút "Tải lại mã QR". Lỗi hoặc quá nhiều yêu cầu: thông điệp lỗi chung, nút bật lại sau <code>retry-after</code>.</span></div>
   </div>
 
   <div class="shot">
@@ -1059,7 +1070,7 @@ tr.sel td{background:var(--accent-soft)}
         <span class="btn pri">Bật xác thực hai lớp</span>
       </div></div>
     </div></div>
-    <div class="cap"><span class="n">S23.08 · thiết lập TOTP (lần đầu của staff)</span><b>Chưa bật xong thì không vào được màn staff nào</b><span>Mã đủ 6 số thì tự gửi. Chủ studio không gặp bước này (bật tuỳ chọn trong menu tài khoản).</span></div>
+    <div class="cap"><span class="n">S23.08 · thiết lập TOTP (chỉ emulator từ #436)</span><b>Chưa bật xong thì không vào được màn staff nào</b><span>Mã đủ 6 số thì tự gửi. Chủ studio không gặp bước này (bật tuỳ chọn trong menu tài khoản).</span></div>
   </div>
 
   <div class="shot">
@@ -1073,7 +1084,7 @@ tr.sel td{background:var(--accent-soft)}
         <p class="hint">Mất điện thoại? Nhờ một admin đặt lại xác thực hai lớp ở mục Staff.</p>
       </div></div>
     </div></div>
-    <div class="cap"><span class="n">S23.08 · nhập mã (các lần sau)</span><b>Bước hai bắt buộc với staff</b><span>BFF và callable cùng kiểm token có bước TOTP. Thử sai nhiều lần: thông điệp chờ của Firebase.</span></div>
+    <div class="cap"><span class="n">S23.08 · nhập mã TOTP (chỉ emulator từ #436)</span><b>Bước hai bắt buộc với staff</b><span>BFF và callable cùng kiểm token có bước TOTP. Thử sai nhiều lần: thông điệp chờ của Firebase.</span></div>
   </div>
 
   <div class="shot" id="S23.09">
