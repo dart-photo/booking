@@ -24063,6 +24063,18 @@ abstract class AppLocalizations {
   /// **'Chỗ đứng chụp đẹp'**
   String get s2902_vpTitle;
 
+  /// S29.02 (be#175) title of the map block when the spot has a border or a path but no viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ địa điểm'**
+  String get s2902_shapeTitle;
+
+  /// S29.02 (be#175) screen reader label of that map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ địa điểm'**
+  String get s2902_shapeMapLabel;
+
   /// S29.02 (#362) link in the block title, opens the map S29.07.
   ///
   /// In vi, this message translates to:
@@ -24254,6 +24266,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem 3D'**
   String get s2907_tilt;
+
+  /// S29.07 (be#175) chip that shows or hides the walking paths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi bộ'**
+  String get s2907_paths;
+
+  /// S29.07 (be#175) map button framing the whole spot again.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về toàn cảnh địa điểm'**
+  String get s2907_recenter;
 
   /// S29.07 row line of an outdoor viewpoint on a floored spot.
   ///

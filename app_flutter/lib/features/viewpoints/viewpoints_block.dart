@@ -3,21 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/spots/spot_format.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 
 /// S29.02 block "Chỗ đứng chụp đẹp": a real mini map with a pin per approved
-/// viewpoint and a row of cards. Shows [fallback] (today's name and
-/// "Chỉ đường" row) while the slice is off, while nothing has loaded, on an
-/// error and when the spot has no approved viewpoint.
+/// viewpoint, the spot's borders and walking paths (be#175), and a row of
+/// cards. A spot with a border or a path but no approved viewpoint shows the
+/// map as "Bản đồ địa điểm" above [fallback]. Shows only [fallback] (today's
+/// name and "Chỉ đường" row) while the slice is off, while nothing has loaded,
+/// on an error and when the spot has neither.
 class ViewpointsBlock extends ConsumerWidget {
   const ViewpointsBlock({
     super.key,
@@ -43,7 +45,7 @@ class ViewpointsBlock extends ConsumerWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final add = addAction ?? InternalAddButton(spotId: spot.id);
-    if (data == null || data.viewpoints.isEmpty) {
+    if (data == null || (data.viewpoints.isEmpty && !data.hasShape)) {
       // A collector can add the first viewpoint from here: the title row
       // with "+ Thêm" stays above today's static row.
       final collector =
@@ -70,6 +72,7 @@ class ViewpointsBlock extends ConsumerWidget {
         ],
       );
     }
+    final hasViewpoints = data.viewpoints.isNotEmpty;
     final ordered = orderViewpoints(data.viewpoints, data.layout.floors);
     void openMap([String? vp]) =>
         context.push(viewpointMapLink(spot.id, vp: vp));
@@ -81,49 +84,54 @@ class ViewpointsBlock extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                l.s2902_vpTitle,
+                hasViewpoints ? l.s2902_vpTitle : l.s2902_shapeTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
             add,
-            GestureDetector(
-              key: const Key('vp-count'),
-              behavior: HitTestBehavior.opaque,
-              onTap: openMap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.s2,
-                  vertical: AppSpace.s1,
-                ),
-                child: Text(
-                  l.s2902_vpCount(data.viewpoints.length),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w500,
+            if (hasViewpoints)
+              GestureDetector(
+                key: const Key('vp-count'),
+                behavior: HitTestBehavior.opaque,
+                onTap: openMap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.s2,
+                    vertical: AppSpace.s1,
+                  ),
+                  child: Text(
+                    l.s2902_vpCount(data.viewpoints.length),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: AppSpace.s2),
         _MiniMap(data: data, onOpen: openMap),
         const SizedBox(height: AppSpace.s2),
-        SizedBox(
-          height: cardWidth * 5 / 4,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: ordered.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpace.s2),
-            itemBuilder: (_, i) => _VpCard(
-              vp: ordered[i],
-              data: data,
-              onTap: () => openMap(ordered[i].id),
+        // Without cards the "Chỉ đường" row stays under the map.
+        if (!hasViewpoints)
+          fallback
+        else
+          SizedBox(
+            height: cardWidth * 5 / 4,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: ordered.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpace.s2),
+              itemBuilder: (_, i) => _VpCard(
+                vp: ordered[i],
+                data: data,
+                onTap: () => openMap(ordered[i].id),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -138,12 +146,10 @@ class _MiniMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final points = [for (final v in data.viewpoints) v.point];
-    var bounds = GeoBounds.of(points);
-    if (bounds.south == bounds.north && bounds.west == bounds.east) {
-      bounds = GeoBounds.around(points.first, 150);
-    }
+    final color = Theme.of(context).colorScheme.primary;
     final scene = MapScene(
+      areas: borderAreas(data.layout.spotId, data.borders, color),
+      lines: pathLines(data.layout.paths, color),
       pins: [
         for (final v in data.viewpoints)
           ScenePin(
@@ -164,7 +170,8 @@ class _MiniMap extends StatelessWidget {
             Positioned.fill(
               child: AppMap(
                 scene: scene,
-                initial: bounds,
+                // Not null: the block shows only with something to draw.
+                initial: shapeBounds(data)!,
                 credit: MapCredit.short,
                 interactive: false,
               ),
@@ -178,7 +185,9 @@ class _MiniMap extends StatelessWidget {
               bottom: AppSpace.s6,
               child: Semantics(
                 button: true,
-                label: l.s2902_vpMapLabel,
+                label: data.viewpoints.isEmpty
+                    ? l.s2902_shapeMapLabel
+                    : l.s2902_vpMapLabel,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onOpen,
@@ -217,10 +226,12 @@ class _VpCard extends StatelessWidget {
     String? lead;
     final code = vp.floorCode;
     if (code != null) {
-      lead = data.layout.floors
-          .where((f) => f.code == code)
-          .map((f) => f.name)
-          .firstOrNull ?? code;
+      lead =
+          data.layout.floors
+              .where((f) => f.code == code)
+              .map((f) => f.name)
+              .firstOrNull ??
+          code;
     } else if (vp.elevationM != null) {
       lead = formatMeters(vp.elevationM!);
     }

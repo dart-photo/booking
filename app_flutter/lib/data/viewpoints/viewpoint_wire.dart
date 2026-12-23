@@ -197,12 +197,17 @@ PublicViewpoint _publicViewpoint(Object? json) {
   );
 }
 
+List<MapPoint> _ring(Object? json) =>
+    json is List ? [for (final p in json) _point(p)] : _malformed();
+
 SpotViewpoints spotViewpointsFromJson(Object? json, DateTime now) {
   final j = _J(json);
   return SpotViewpoints(
     layout: _layout(j),
     viewpoints: [for (final v in j.list('viewpoints')) _publicViewpoint(v)],
     fetchedAt: now.toUtc(),
+    // Absent in a disk copy written before be#175.
+    borders: [for (final r in j.optList('borders')) _ring(r)],
   );
 }
 

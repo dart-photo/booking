@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -5,13 +7,20 @@ import 'package:photobooking/features/viewpoints/viewpoint_map_scene.dart';
 
 import '../../support/viewpoints_world.dart';
 
+const _shape = Color(0xFF3355FF);
+
 void main() {
   final baNa = ViewpointsWorld.baNa();
   final aeon = ViewpointsWorld.aeon();
 
   group('buildCustomerScene outdoors (Bà Nà)', () {
     test('five zone areas, eight pins, clustered and shaded', () {
-      final s = buildCustomerScene(baNa, const MapFilter(), tilted: false);
+      final s = buildCustomerScene(
+        baNa,
+        const MapFilter(),
+        tilted: false,
+        shapeColor: _shape,
+      );
       expect(s.areas, hasLength(5));
       expect(s.pins, hasLength(8));
       expect(s.clusterPins, isTrue);
@@ -29,6 +38,7 @@ void main() {
         baNa,
         const MapFilter(zoneId: 'z_tl'),
         tilted: false,
+        shapeColor: _shape,
       );
       expect(
         s.pins.map((p) => p.id),
@@ -37,13 +47,56 @@ void main() {
     });
 
     test('no extrusion outdoors even when tilted', () {
-      final s = buildCustomerScene(baNa, const MapFilter(), tilted: true);
+      final s = buildCustomerScene(
+        baNa,
+        const MapFilter(),
+        tilted: true,
+        shapeColor: _shape,
+      );
       expect(s.tilted, isTrue);
       expect(s.pins.every((p) => p.extrudeM == null), isTrue);
     });
   });
 
+  test('buildCustomerScene draws borders under the zones and every path', () {
+    final data = ViewpointsWorld.withBorders(baNa);
+    final s = buildCustomerScene(
+      data,
+      const MapFilter(),
+      tilted: false,
+      shapeColor: _shape,
+    );
+    expect(s.areas, hasLength(7));
+    expect(s.areas.take(2).map((a) => a.id), ['border:s1:0', 'border:s1:1']);
+    expect(s.areas.take(2).every((a) => a.color == _shape), isTrue);
+    expect(s.areas[2].id, 'z_cv');
+    expect(s.lines.map((l) => l.id), [
+      for (final p in data.layout.paths) 'path:${p.id}',
+    ]);
+    expect(s.lines, isNotEmpty);
+    expect(
+      buildCustomerScene(
+        data,
+        const MapFilter(),
+        tilted: false,
+        shapeColor: _shape,
+        showPaths: false,
+      ).lines,
+      isEmpty,
+    );
+  });
+
   group('buildCustomerScene indoors (Aeon)', () {
+    test('a floored spot keeps its borders and hides the zones', () {
+      final s = buildCustomerScene(
+        ViewpointsWorld.withBorders(aeon),
+        const MapFilter(),
+        tilted: false,
+        shapeColor: _shape,
+      );
+      expect(s.areas.map((a) => a.id), ['border:s2:0', 'border:s2:1']);
+    });
+
     test('defaultFloor is T3 (tie with T1 goes to the higher floor)', () {
       expect(defaultFloor(aeon), 'T3');
       expect(defaultFloor(baNa), isNull);
@@ -54,6 +107,7 @@ void main() {
         aeon,
         const MapFilter(floorCode: 'T3'),
         tilted: false,
+        shapeColor: _shape,
       );
       expect(s.areas, isEmpty);
       final t3 = s.pins.firstWhere((p) => p.id == 'vp_kinh3');
@@ -69,6 +123,7 @@ void main() {
           aeon,
           MapFilter(floorCode: code),
           tilted: false,
+          shapeColor: _shape,
         ).pins.firstWhere((p) => p.id == 'vp_nofloor');
         expect(p.style, PinStyle.normal, reason: code);
       }
@@ -79,6 +134,7 @@ void main() {
         aeon,
         const MapFilter(allFloors: true),
         tilted: false,
+        shapeColor: _shape,
       );
       expect(s.pins.every((p) => p.style == PinStyle.normal), isTrue);
     });
@@ -88,6 +144,7 @@ void main() {
         aeon,
         const MapFilter(floorCode: 'T3'),
         tilted: true,
+        shapeColor: _shape,
       );
       expect(s.pins.firstWhere((p) => p.id == 'vp_kinh3').extrudeM, 13.5);
       expect(s.pins.firstWhere((p) => p.id == 'vp_t1').extrudeM, 4.5);

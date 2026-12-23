@@ -15,6 +15,7 @@ import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 
 import '../../support/fake_spot_repository.dart';
@@ -59,12 +60,15 @@ Future<ViewpointsWorld> _pump(
   ViewpointsWorld? world,
   ViewpointsRepository? repo,
   bool settle = true,
+  Size size = const Size(390, 844),
+  double textScale = 1.0,
+  Brightness brightness = Brightness.dark,
 }) async {
   final w = world ?? ViewpointsWorld();
   final spots = FakeSpotRepository()
     ..seedSpot(_spot('s1', 'Bà Nà Hills'))
     ..seedSpot(_spot('s2', 'Aeon Mall Long Biên'));
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final router = GoRouter(
@@ -79,6 +83,8 @@ Future<ViewpointsWorld> _pump(
   await tester.pumpWidget(
     screenRouterApp(
       router: router,
+      textScale: textScale,
+      brightness: brightness,
       overrides: [
         // ViewpointsWorld already overrides the repository; a second override
         // of the same provider makes ProviderScope throw.
@@ -412,6 +418,82 @@ void main() {
     await _pump(tester);
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('Đang ngoại tuyến'), findsNothing);
+  });
+
+  testWidgets('opens on the border bounds with no viewpoints and says there '
+      'are none yet', (tester) async {
+    final w = ViewpointsWorld();
+    final data = ViewpointsWorld.withBorders(ViewpointsWorld.bare());
+    w.repo.spots['s1'] = data;
+    await _pump(tester, world: w);
+    expect(w.map.sceneInitial, shapeBounds(data));
+    expect(w.map.lastScene.areas.take(2).map((a) => a.id), [
+      'border:s1:0',
+      'border:s1:1',
+    ]);
+    expect(find.text('Điểm này chưa có chỗ đứng nào'), findsOneWidget);
+    expect(find.text('· 0 chỗ đứng'), findsNothing);
+    expect(find.widgetWithText(AppChip, 'Cao nhất'), findsNothing);
+    expect(find.byKey(const Key('vp-paths')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('neither shape nor viewpoints: the empty text, no map', (
+    tester,
+  ) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s1'] = ViewpointsWorld.bare();
+    await _pump(tester, world: w);
+    expect(find.text('Điểm này chưa có chỗ đứng nào'), findsOneWidget);
+    expect(find.byKey(const Key('fake-map')), findsNothing);
+  });
+
+  testWidgets('"Đường đi bộ" hides and shows the paths', (tester) async {
+    final w = await _pump(tester);
+    expect(_selected(tester, 'Đường đi bộ'), isTrue);
+    expect(w.map.lastScene.lines, isNotEmpty);
+    await tester.tap(find.byKey(const Key('vp-paths')));
+    await tester.pumpAndSettle();
+    expect(w.map.lastScene.lines, isEmpty);
+    expect(w.map.lastScene.pins, hasLength(8));
+    await tester.tap(find.byKey(const Key('vp-paths')));
+    await tester.pumpAndSettle();
+    expect(w.map.lastScene.lines, isNotEmpty);
+  });
+
+  testWidgets('the overview button frames the whole spot again', (
+    tester,
+  ) async {
+    final w = await _pump(tester);
+    w.map.controllerCalls.clear();
+    await tester.tap(find.byTooltip('Về toàn cảnh địa điểm'));
+    await tester.pumpAndSettle();
+    expect(w.map.controllerCalls, ['fit']);
+  });
+
+  testWidgets('a collector still sees borders and paths', (tester) async {
+    final w = ViewpointsWorld()..asCreator();
+    w.repo.spots['s1'] = ViewpointsWorld.withBorders(ViewpointsWorld.baNa());
+    await _pump(tester, world: w);
+    expect(w.map.lastScene.areas.first.id, 'border:s1:0');
+    expect(w.map.lastScene.lines, isNotEmpty);
+  });
+
+  testWidgets('borders and paths fit 320 dp at text scale 1.3, light', (
+    tester,
+  ) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s2'] = ViewpointsWorld.withBorders(ViewpointsWorld.aeon());
+    await _pump(
+      tester,
+      world: w,
+      spotId: 's2',
+      size: const Size(320, 640),
+      textScale: 1.3,
+      brightness: Brightness.light,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('vp-recenter')), findsOneWidget);
   });
 
   testWidgets('customer sees no internal element', (tester) async {

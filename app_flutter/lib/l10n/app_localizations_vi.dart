@@ -14179,6 +14179,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2902_vpTitle => 'Chỗ đứng chụp đẹp';
 
   @override
+  String get s2902_shapeTitle => 'Bản đồ địa điểm';
+
+  @override
+  String get s2902_shapeMapLabel => 'Mở bản đồ địa điểm';
+
+  @override
   String s2902_vpCount(int n) {
     return '$n chỗ';
   }
@@ -14293,6 +14299,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2907_tilt => 'Xem 3D';
+
+  @override
+  String get s2907_paths => 'Đường đi bộ';
+
+  @override
+  String get s2907_recenter => 'Về toàn cảnh địa điểm';
 
   @override
   String get s2907_noFloor => 'Không thuộc tầng nào';
