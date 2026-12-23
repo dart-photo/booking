@@ -13,6 +13,9 @@ import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
+import 'package:photobooking/data/spots/spot_shape_tiles.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 
 /// `SpotRepository` over the booking-be API: hot, directory, spot and posts at
 /// a spot (#52); schedules, slot offers, residents and the entry event (#54).
@@ -75,6 +78,15 @@ class HttpSpotRepository implements SpotRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<List<SpotShape>> shapesInTile(int x, int y) => _guard(
+    () => _items(
+      ApiPaths.spotShapeTile('$spotShapeZoom', '$x', '$y'),
+      spotShapeFromJson,
+      'spot shapes',
+    ),
+  );
 
   @override
   Future<List<PostSummary>> postsAt(

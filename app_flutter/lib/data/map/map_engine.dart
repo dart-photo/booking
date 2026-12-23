@@ -128,6 +128,8 @@ class MapEngineController {
 /// as platform views do not render there.
 abstract class MapEngine {
   /// A full-size map with a heat layer of [points] and [markers] on top;
+  /// [areas] and [lines] (spot borders and walking paths) are drawn over the
+  /// heat and under the markers, and take no taps;
   /// [onCameraIdle] fires once the camera stops (and once after loading).
   /// [onMapError] fires when the style or its tiles cannot be loaded (the
   /// tile host is down or unreachable): then no camera idle will come.
@@ -136,6 +138,8 @@ abstract class MapEngine {
     required List<WeightedPoint> points,
     required HeatStyle style,
     required ValueChanged<MapViewport> onCameraIdle,
+    List<SceneArea> areas = const [],
+    List<SceneLine> lines = const [],
     List<MapMarker> markers = const [],
     MapEngineController? controller,
     VoidCallback? onMapError,

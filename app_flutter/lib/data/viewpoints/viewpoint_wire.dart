@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 
 /// Paths of the viewpoint API (booking-be #77, #81, #82, #83).
@@ -199,6 +200,18 @@ PublicViewpoint _publicViewpoint(Object? json) {
 
 List<MapPoint> _ring(Object? json) =>
     json is List ? [for (final p in json) _point(p)] : _malformed();
+
+/// One item of a shape tile (be#175).
+SpotShape spotShapeFromJson(Object? json) {
+  final j = _J(json);
+  return SpotShape(
+    spotId: j.str('spotId'),
+    name: j.str('name'),
+    point: j.point('point'),
+    borders: [for (final r in j.list('borders')) _ring(r)],
+    paths: [for (final p in j.list('walkingPaths')) _path(p)],
+  );
+}
 
 SpotViewpoints spotViewpointsFromJson(Object? json, DateTime now) {
   final j = _J(json);

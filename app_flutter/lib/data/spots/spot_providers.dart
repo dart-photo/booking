@@ -1,4 +1,6 @@
 // lib/data/spots/spot_providers.dart
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/http/api_providers.dart';
@@ -9,6 +11,8 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
+import 'package:photobooking/data/spots/spot_shape_tiles.dart';
 import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
@@ -85,6 +89,28 @@ final spotProvider = FutureProvider.autoDispose.family<Spot?, String>((
   final repo = ref.watch(spotRepositoryProvider);
   return repo.spot(spotId);
 });
+
+/// The spot shapes of one map tile (be#175), kept for 5 minutes so moving the
+/// map back and forth asks once. A failed tile is not kept: the next camera
+/// stop asks again.
+final spotShapeTileProvider = FutureProvider.autoDispose
+    .family<List<SpotShape>, ShapeTile>((ref, tile) async {
+      final link = ref.keepAlive();
+      Timer? expiry;
+      ref.onDispose(() => expiry?.cancel());
+      try {
+        final shapes = await ref
+            .watch(spotRepositoryProvider)
+            .shapesInTile(tile.x, tile.y);
+        if (ref.mounted) expiry = Timer(spotShapeTileTtl, link.close);
+        return shapes;
+      } catch (_) {
+        link.close();
+        rethrow;
+      }
+    }, retry: (_, _) => null);
+
+const spotShapeTileTtl = Duration(minutes: 5);
 
 final spotSchedulesAtProvider = FutureProvider.autoDispose
     .family<List<SpotSchedule>, String>((ref, spotId) async {

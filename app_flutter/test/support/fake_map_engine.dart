@@ -17,6 +17,10 @@ class FakeMapEngine implements MapEngine {
   final moves = <MapCamera>[];
   var builds = 0;
 
+  /// What the last [heatmap] draws over the heat.
+  List<SceneArea> areas = const [];
+  List<SceneLine> lines = const [];
+
   /// The last [route]: its line, oldest point first, and colour.
   List<MapPoint> path = const [];
   Color? lineColor;
@@ -98,6 +102,8 @@ class FakeMapEngine implements MapEngine {
     required List<WeightedPoint> points,
     required HeatStyle style,
     required ValueChanged<MapViewport> onCameraIdle,
+    List<SceneArea> areas = const [],
+    List<SceneLine> lines = const [],
     List<MapMarker> markers = const [],
     MapEngineController? controller,
     VoidCallback? onMapError,
@@ -106,6 +112,8 @@ class FakeMapEngine implements MapEngine {
     this.initialCamera ??= initialCamera;
     this.points = points;
     this.style = style;
+    this.areas = areas;
+    this.lines = lines;
     this.markers = markers;
     _onIdle = onCameraIdle;
     _onError = onMapError;

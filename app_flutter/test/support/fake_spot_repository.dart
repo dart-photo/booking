@@ -6,6 +6,8 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
+import 'package:photobooking/data/spots/spot_shape_tiles.dart';
 
 class FakeSpotRepository implements SpotRepository {
   final Map<String, Spot> spots = {};
@@ -85,6 +87,16 @@ class FakeSpotRepository implements SpotRepository {
   @override
   Future<Spot?> spot(String spotId) async {
     return spots[spotId];
+  }
+
+  /// Answers a shape tile (be#175); every call is recorded.
+  List<SpotShape> Function(ShapeTile tile) shapesOf = (_) => const [];
+  final List<ShapeTile> shapeTileCalls = [];
+
+  @override
+  Future<List<SpotShape>> shapesInTile(int x, int y) async {
+    shapeTileCalls.add((x: x, y: y));
+    return shapesOf((x: x, y: y));
   }
 
   /// Thrown by the S29.02 section reads while set (a failed read).

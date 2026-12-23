@@ -207,6 +207,7 @@ void main() {
         ApiPaths.spotDirectory,
         ApiPaths.spot('id1'),
         ApiPaths.spotPosts('id1'),
+        ApiPaths.spotShapeTile('id1', 'id1', 'id1'),
         ApiPaths.spotSave('id1'),
         ApiPaths.savedSpots,
         ApiPaths.savedSpotsCheck,

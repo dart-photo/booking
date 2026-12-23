@@ -137,7 +137,7 @@ Spec: [`2026-12-01-viewpoints-field-collector-design.md`](../2026-12-01-viewpoin
 Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-design.md) §5 (bố cục, trạng thái, chuỗi `s2912_*` / `s2913_*`, phân tích và tiêu chí chấp nhận). Mock: `docs/design/ui-mock.html`, khung `S29.12`, `S29.12-on`, `S29.12-map`, `S29.12-empty`, `S29.13`, `S29.13-pins`.
 
 - **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
-- **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa.
+- **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa. Từ zoom 14 vẽ ranh giới và đường đi bộ của các điểm trong khung nhìn (`GET /v1/public/spots/shapes/14/{x}/{y}`, tối đa 9 ô quanh tâm, giữ 5 phút, tải sau cùng nhịp nghỉ 400 ms); trên lớp nhiệt, dưới ghim, không bắt chạm. Ô lỗi thì bỏ qua, không báo (be#175).
 
 ## Người dùng ghi đường đi (S29.14–S29.16, #425)
 

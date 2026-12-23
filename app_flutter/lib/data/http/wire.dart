@@ -135,6 +135,9 @@ abstract final class ApiPaths {
   static const spotSignals = '/v1/spots/signals';
   static const spotDirectory = '/v1/spots/directory';
   static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
+  /// Borders and walking paths in one map tile (be#175); public.
+  static String spotShapeTile(String z, String x, String y) =>
+      '/v1/public/spots/shapes/$z/$x/$y';
   static String spotPosts(String id) => '${spot(id)}/posts';
   // be#63: saved photo spots.
   static String spotSave(String id) => '${spot(id)}/save';
@@ -574,6 +577,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/spots/directory'),
   ('GET', '/v1/spots/{spotId}'),
   ('GET', '/v1/spots/{spotId}/posts'),
+  ('GET', '/v1/public/spots/shapes/{z}/{x}/{y}'),
   // be#64 check-ins.
   ('GET', '/v1/checkins/density'),
   ('GET', '/v1/me/checkins'),
