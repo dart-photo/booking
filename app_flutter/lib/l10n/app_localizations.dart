@@ -15352,6 +15352,24 @@ abstract class AppLocalizations {
   /// **'Mọi gói đang bật'**
   String get spotScheduleAllPackages;
 
+  /// S29.04 (be#175) switch: the first booking of a session keeps the session at this spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhận tại điểm này trong buổi'**
+  String get spotScheduleFixedSpot;
+
+  /// No description provided for @spotScheduleFixedSpotOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi (sáng, chiều, tối).'**
+  String get spotScheduleFixedSpotOn;
+
+  /// No description provided for @spotScheduleFixedSpotOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng ngày.'**
+  String get spotScheduleFixedSpotOff;
+
   /// No description provided for @spotScheduleConflictBooked.
   ///
   /// In vi, this message translates to:
@@ -15373,7 +15391,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotScheduleConflictSpot.
   ///
   /// In vi, this message translates to:
-  /// **'{day} đã có lịch tại điểm khác.'**
+  /// **'{day} đã có lịch tại điểm.'**
   String spotScheduleConflictSpot(String day);
 
   /// No description provided for @spotScheduleConflictFull.
@@ -16562,6 +16580,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Được ưu tiên mời cả việc gấp, xa hơn một chút.'**
   String get helpReadyBody;
+
+  /// S14.01 (be#175) switch: only instant requests that meet inside the photo spot the photographer stands in.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhận trong điểm đang đứng'**
+  String get borderOnlyTitle;
+
+  /// No description provided for @borderOnlyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhận khách hẹn gặp trong cùng điểm chụp.'**
+  String get borderOnlyBody;
+
+  /// No description provided for @borderOnlyAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang ở {spot}'**
+  String borderOnlyAt(String spot);
+
+  /// No description provided for @borderOnlyNoSpot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang không ở trong điểm chụp nào nên sẽ không nhận được lời mời.'**
+  String get borderOnlyNoSpot;
 
   /// No description provided for @priceListTitle.
   ///
@@ -24063,6 +24105,18 @@ abstract class AppLocalizations {
   /// **'Chỗ đứng chụp đẹp'**
   String get s2902_vpTitle;
 
+  /// S29.02 (be#175) title of the map block when the spot has a border or a path but no viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ địa điểm'**
+  String get s2902_shapeTitle;
+
+  /// S29.02 (be#175) screen reader label of that map.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ địa điểm'**
+  String get s2902_shapeMapLabel;
+
   /// S29.02 (#362) link in the block title, opens the map S29.07.
   ///
   /// In vi, this message translates to:
@@ -24254,6 +24308,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem 3D'**
   String get s2907_tilt;
+
+  /// S29.07 (be#175) chip that shows or hides the walking paths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi bộ'**
+  String get s2907_paths;
+
+  /// S29.07 (be#175) map button framing the whole spot again.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về toàn cảnh địa điểm'**
+  String get s2907_recenter;
 
   /// S29.07 row line of an outdoor viewpoint on a floored spot.
   ///

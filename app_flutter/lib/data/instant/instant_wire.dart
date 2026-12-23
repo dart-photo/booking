@@ -186,9 +186,15 @@ LiveShutterState? liveShutterStateFromJson(Object? json) {
   if (inner == null) return null;
   if (inner is! Map) _malformed();
   final d = _map(inner);
+  final spot = _map(d['currentSpot']);
   return LiveShutterState(
     online: _bool(d['online']),
     helpReady: _bool(d['helpReady']),
+    borderOnly: _bool(d['borderOnly']),
+    currentSpot: switch ((_strOrNull(spot['id']), _strOrNull(spot['name']))) {
+      (final id?, final name?) => (id: id, name: name),
+      _ => null,
+    },
     priceListVersion: _intOrNull(d['priceListVersion']),
     heartbeatAt: _date(d['heartbeatAt']),
     activeRequestId: _strOrNull(d['activeRequestId']),

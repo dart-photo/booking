@@ -1452,7 +1452,7 @@ create index ix_instant_offers_pending on dispatch.instant_offers (photographer_
 create index ix_instant_offers_request on dispatch.instant_offers (request_id);
 create table dispatch.instant_presence (                  -- instant_presence/{uid}
   user_id text primary key references photographers(user_id) on delete cascade,
-  online boolean not null default false, help_ready boolean not null default false, price_list_version int, city_id text,
+  online boolean not null default false, help_ready boolean not null default false, border_only boolean not null default false, price_list_version int, city_id text,
   lat double precision, lng double precision, accuracy_m double precision, geog geography(Point,4326) generated always as (...) stored,
   geohash5 text, geohash4 text, heartbeat_at timestamptz, active_request_id text,
   pending_offers jsonb not null default '[]', profile jsonb not null,
@@ -1857,7 +1857,9 @@ create table spots (
   lat            double precision not null,
   lng            double precision not null,
   geohash        text not null,
-  radius_m       int not null check (radius_m between 100 and 3000),
+  radius_m       int not null check (radius_m between 100 and 3000), -- luôn chạm tới đỉnh xa nhất của ranh giới (be#175)
+  outline        geography(Polygon,4326),       -- ranh giới chính
+  extra_borders  geography(MultiPolygon,4326) check (extra_borders is null or ST_IsValid(extra_borders::geometry)), -- be#175: các khu khác
   cover_url      text,
   cover_card_url text,
   cover_path     text,
@@ -1867,6 +1869,7 @@ create table spots (
   pinned         boolean not null default false,
   hidden         boolean not null default false,
   status         text not null default 'active' check (status in ('active','archived')),
+  -- be#175: ix_spots_outline, ix_spots_extra_borders (GiST, where … is not null). API trả `borders`: outline trước, rồi extra_borders.
   -- #52: geog geography(Point,4326) generated always as (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) stored,
   --      ix_spots_geog (GiST), ix_spots_area (area_code) where status = 'active'. Vùng (region) không lưu: dẫn xuất từ area_code.
   hot_score      int not null default 0,
@@ -1886,6 +1889,7 @@ create table spot_schedules (
   window_end     time not null check (window_end > window_start),
   service_ids    jsonb not null default '[]'::jsonb,
   price_from     bigint,
+  fixed_spot     boolean not null default true,  -- be#175: booking đầu của buổi khoá buổi đó vào điểm này
   status         text not null default 'open' check (status in ('open','cancelled')),
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
@@ -2892,7 +2896,7 @@ Quy tắc chung: tên trường `camelCase` ↔ cột `snake_case`; `Timestamp` 
 | `instant_requests/{id}/private/contact` | `dispatch.instant_request_contacts` | 🔒 Bản sao liên hệ khách cho thợ đã nhận (như `booking_contacts`); `phone` → `phone_e164`, `redactedAt` → `redacted_at` |
 | `instant_customers/{uid}` | (không có bảng) | 🔒 Khoá "một yêu cầu đang chạy mỗi khách" của Firestore; bảng dùng chỉ mục duy nhất một phần `ux_instant_requests_customer_active (customer_id) where active` |
 | `instant_offers/{uid}/offers/{offerId}` | `dispatch.instant_offers` | `photographerId` lấy từ đường dẫn, khoá `(photographer_id, id)`; ảnh chụp gói, khu, khoảng cách, ETA, thu nhập, `note`, `invitedCount` là cột (offer không đọc lại yêu cầu) |
-| `instant_presence/{uid}` | `dispatch.instant_presence` | 🔒 Một dòng mỗi thợ: `priceListVersion`, `helpReady`, `cityId`, `lat/lng` (+ `geog` sinh), `geohash5/4`, `heartbeatAt`, `activeRequestId`, `online` là cột; `pendingOffers`, `profile` jsonb; `reliability.*` → `rel_*` |
+| `instant_presence/{uid}` | `dispatch.instant_presence` | 🔒 Một dòng mỗi thợ: `priceListVersion`, `helpReady`, `borderOnly` (be#175), `cityId`, `lat/lng` (+ `geog` sinh), `geohash5/4`, `heartbeatAt`, `activeRequestId`, `online` là cột; `pendingOffers`, `profile` jsonb; `reliability.*` → `rel_*` |
 | `instant_tracks/{requestId}` | `dispatch.instant_tracks` | Chỉ tồn tại khi đang đến, chỉ điểm cuối; xoá khi hết đường đi, không lưu lịch sử |
 | `config/{key}` | `app_config` | |
 | (mới, be#66) danh mục khu vực | `areas`, `area_aliases`, `hot_places`, `user_recent_places` | Không có đường dẫn Firestore: nội dung danh mục do migration và seed `content` tạo; `serviceArea.areaCode` (và `studio.areaCode`) ↔ `photographers.service_area_code` (`studio_area_code`, `studio_addresses.area_code`); `needsAreaConfirmation` ↔ `needs_area_confirmation` |

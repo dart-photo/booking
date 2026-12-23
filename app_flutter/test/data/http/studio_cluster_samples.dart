@@ -281,6 +281,7 @@ Map<String, Object?> scheduleJson({
   'window': {'start': '06:00', 'end': '09:00'},
   'serviceIds': ['svc1'],
   'priceFrom': 500000,
+  'fixedSpot': true,
   'status': status,
   'createdAt': '2026-12-01T03:00:00.000Z',
   'updatedAt': '2026-12-01T03:00:00.000Z',

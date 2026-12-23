@@ -359,6 +359,14 @@ abstract class LiveShutterState with _$LiveShutterState {
     @Default(false) bool online,
     @Default(false) bool helpReady,
 
+    /// Only requests that meet inside [currentSpot] (be#175); with none, no
+    /// request comes.
+    @Default(false) bool borderOnly,
+
+    /// The spot whose border the photographer stands in; null outside every
+    /// border or with a poor position.
+    ({String id, String name})? currentSpot,
+
     /// The price list version accepted; null = never accepted.
     int? priceListVersion,
     DateTime? heartbeatAt,

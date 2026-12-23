@@ -1314,7 +1314,7 @@
     "amount": 800000
   },
   "spotWalks": {
-    "comment": "be#161 user spot walks: the switch (recording on, auto publish off for the trial), one spot that still needs a walk, two walks waiting for review, a rejected one and a published one (its spot made by the walk). The recorder is ctr_customer; tracks are simulated squares.",
+    "comment": "be#161 user spot walks: the switch (recording on, auto publish off for the trial), one spot that still needs a walk, two walks waiting for review, a rejected one and a published one (its spot made by the walk; be#175: staff added one more area and one more path to it, `staffShape`). The recorder is ctr_customer; tracks are simulated squares.",
     "config": {
       "enabled": true,
       "autoPublish": false,
@@ -1394,7 +1394,28 @@
         "sideM": 200,
         "flags": [],
         "spotId": "ctr_spot_walk_ta_van",
-        "pathId": "walk_path_ta_van"
+        "pathId": "walk_path_ta_van",
+        "staffShape": {
+          "extraBorders": [
+            [
+              { "lat": 22.3105, "lng": 103.8895 },
+              { "lat": 22.3105, "lng": 103.8905 },
+              { "lat": 22.3115, "lng": 103.8905 }
+            ]
+          ],
+          "paths": [
+            {
+              "id": "walk_path_ta_van_2",
+              "name": "Lối lên ruộng trên",
+              "line": [
+                { "lat": 22.3097, "lng": 103.89 },
+                { "lat": 22.3103, "lng": 103.8901 },
+                { "lat": 22.3107, "lng": 103.8903 }
+              ]
+            }
+          ],
+          "radiusM": 320
+        }
       }
     ]
   },

@@ -285,6 +285,7 @@ class SpotSchedule {
     required this.serviceIds,
     required this.priceFrom,
     required this.open,
+    this.fixedSpot = true,
   });
 
   final String id;
@@ -296,6 +297,10 @@ class SpotSchedule {
   final List<String> serviceIds;
   final int? priceFrom;
   final bool open;
+
+  /// The first booking of a session (sáng, chiều, tối) keeps the session at
+  /// this spot (be#175); off: other spots are allowed with travel time.
+  final bool fixedSpot;
 
   String get holderId => assigneeId ?? providerId;
 
@@ -312,7 +317,8 @@ class SpotSchedule {
           window == other.window &&
           listEquals(serviceIds, other.serviceIds) &&
           priceFrom == other.priceFrom &&
-          open == other.open;
+          open == other.open &&
+          fixedSpot == other.fixedSpot;
 
   @override
   int get hashCode => Object.hash(
@@ -325,6 +331,7 @@ class SpotSchedule {
     Object.hashAll(serviceIds),
     priceFrom,
     open,
+    fixedSpot,
   );
 }
 
@@ -584,6 +591,7 @@ SpotSchedule? spotScheduleFromMap(String id, Map<String, dynamic>? d) {
     serviceIds: serviceIds,
     priceFrom: (d['priceFrom'] as num?)?.toInt(),
     open: status == 'open',
+    fixedSpot: d['fixedSpot'] != false,
   );
 }
 

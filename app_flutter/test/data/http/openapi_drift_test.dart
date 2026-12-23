@@ -207,6 +207,7 @@ void main() {
         ApiPaths.spotDirectory,
         ApiPaths.spot('id1'),
         ApiPaths.spotPosts('id1'),
+        ApiPaths.spotShapeTile('id1', 'id1', 'id1'),
         ApiPaths.spotSave('id1'),
         ApiPaths.savedSpots,
         ApiPaths.savedSpotsCheck,
@@ -745,6 +746,7 @@ void main() {
           window: SpotWindow(start: '06:00', end: '09:00'),
           serviceIds: ['svc1'],
           assigneeId: 'u2',
+          fixedSpot: false,
         ).toCallable().cast<String, Object?>(),
       );
       check(

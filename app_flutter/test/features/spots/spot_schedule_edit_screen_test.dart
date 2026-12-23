@@ -177,6 +177,14 @@ Future<({GoRouter router, FakeSpotRepository spots})> _pump(
   return (router: router, spots: repo);
 }
 
+/// Scrolls the form to its end: the preview and the notes under it are built
+/// only once near the screen.
+Future<void> _toEnd(WidgetTester tester) async {
+  await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+  await tester.pumpAndSettle();
+  expect(find.textContaining(' ngày · '), findsOneWidget);
+}
+
 /// Picks [day] (a `yyyy-MM-dd` key) in the app date picker the field opens,
 /// paging to its month first, then "Chọn".
 Future<void> _pickDate(WidgetTester tester, Key field, String day) async {
@@ -278,9 +286,11 @@ void main() {
       path: '/me/spot-schedules/new?spotId=spot_cd',
       now: DateTime.utc(2026, 3, 5, 2),
     );
+    await _toEnd(tester);
     expect(find.text('Điểm này đẹp nhất tháng 10–11'), findsOneWidget);
 
     await _pump(tester, path: '/me/spot-schedules/new?spotId=spot_cd');
+    await _toEnd(tester);
     expect(find.text('Điểm này đẹp nhất tháng 10–11'), findsNothing);
   });
 
@@ -355,12 +365,70 @@ void main() {
     await _pump(tester, path: '/me/spot-schedules/sch1', spots: spots);
     expect(find.text('Sửa lịch tại điểm'), findsOneWidget);
     expect(find.byKey(const Key('spot-schedule-calendar')), findsOneWidget);
+    await _toEnd(tester);
     expect(find.text('2 ngày · 15:00–19:00'), findsOneWidget);
     expect(find.text('Lưu thay đổi'), findsOneWidget);
     await tester.tap(find.byKey(const Key('spot-schedule-submit')));
     await _settle(tester);
     expect(spots.saveScheduleCalls.single.scheduleId, 'sch1');
     expect(find.text('Đã lưu lịch tại điểm'), findsOneWidget);
+  });
+
+  testWidgets('the fixed-spot switch is on by default, and off is sent', (
+    tester,
+  ) async {
+    const on =
+        'Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi '
+        '(sáng, chiều, tối).';
+    const off =
+        'Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá '
+        'xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng '
+        'ngày.';
+    const key = Key('spot-schedule-fixed-spot');
+    final (router: _, :spots) = await _pump(
+      tester,
+      path: '/me/spot-schedules/new?spotId=spot_cd',
+    );
+    await tester.ensureVisible(find.byKey(key));
+    expect(find.text('Chỉ nhận tại điểm này trong buổi'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byKey(key)).value, isTrue);
+    expect(find.text(on), findsOneWidget);
+
+    await tester.tap(find.byKey(key));
+    await tester.pump();
+    expect(find.text(off), findsOneWidget);
+    await tester.tap(find.byKey(const Key('spot-schedule-submit')));
+    await _settle(tester);
+    expect(spots.saveScheduleCalls.single.fixedSpot, isFalse);
+  });
+
+  testWidgets('an untouched fixed-spot switch is sent as on', (tester) async {
+    final (router: _, :spots) = await _pump(
+      tester,
+      path: '/me/spot-schedules/new?spotId=spot_cd',
+    );
+    await tester.tap(find.byKey(const Key('spot-schedule-submit')));
+    await _settle(tester);
+    expect(spots.saveScheduleCalls.single.fixedSpot, isTrue);
+  });
+
+  testWidgets('the fixed-spot switch is hidden for a studio and not sent', (
+    tester,
+  ) async {
+    final (router: _, :spots) = await _pump(
+      tester,
+      studio: true,
+      path: '/me/spot-schedules/new?spotId=spot_cd',
+    );
+    expect(find.byKey(const Key('spot-schedule-fixed-spot')), findsNothing);
+    await tester.ensureVisible(find.text('Minh Trí'));
+    await tester.tap(find.text('Minh Trí'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('spot-schedule-submit')));
+    await _settle(tester);
+    final input = spots.saveScheduleCalls.single;
+    expect(input.fixedSpot, isNull);
+    expect(input.toCallable().containsKey('fixedSpot'), isFalse);
   });
 
   testWidgets('the date picker shows the lunar day and returns the day', (

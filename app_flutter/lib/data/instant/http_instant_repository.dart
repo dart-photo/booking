@@ -291,11 +291,13 @@ class HttpInstantRepository implements InstantRepository {
   Future<void> saveSettings({
     int? acceptPriceListVersion,
     bool? helpReady,
+    bool? borderOnly,
   }) async {
     await _guard(
       () => api.put(ApiPaths.instantSettings, {
         'acceptPriceListVersion': ?acceptPriceListVersion,
         'helpReady': ?helpReady,
+        'borderOnly': ?borderOnly,
       }),
     );
   }

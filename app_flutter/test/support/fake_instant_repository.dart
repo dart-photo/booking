@@ -304,16 +304,19 @@ class FakeInstantRepository implements InstantRepository {
   Future<void> saveSettings({
     int? acceptPriceListVersion,
     bool? helpReady,
+    bool? borderOnly,
   }) async {
     await _record('saveSettings', {
       'acceptPriceListVersion': acceptPriceListVersion,
       'helpReady': helpReady,
+      'borderOnly': borderOnly,
     });
     final p = _presence.value ?? const LiveShutterState();
     _presence.emit(
       p.copyWith(
         priceListVersion: acceptPriceListVersion ?? p.priceListVersion,
         helpReady: helpReady ?? p.helpReady,
+        borderOnly: borderOnly ?? p.borderOnly,
       ),
     );
   }

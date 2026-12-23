@@ -251,12 +251,25 @@ List<String> expandWeekly(Set<int> weekdays, String from, String to) {
 enum SpotDayConflictReason { booked, pending, off, spot, full }
 
 /// Reports conflicts for a list of days against own availability.
+///
+/// [scheduleId] is the schedule being edited: its own days are free. A day may
+/// hold several schedules (be#175): one of [mySchedules] at another spot than
+/// [spotId] leaves the day free. The same spot, a studio's schedule (one spot
+/// per member per day) and a schedule not in [mySchedules] take it.
 Map<String, SpotDayConflictReason> scheduleConflicts(
   List<String> days,
   Map<DateTime, AvailabilityDay> mine, {
   String? scheduleId,
+  String? spotId,
+  List<SpotSchedule> mySchedules = const [],
 }) {
   final conflicts = <String, SpotDayConflictReason>{};
+  final known = {for (final s in mySchedules) s.id: s};
+  bool takes(String id) {
+    if (id == scheduleId) return false;
+    final s = known[id];
+    return s == null || s.assigneeId != null || s.spotId == spotId;
+  }
 
   for (final dayStr in days) {
     final parts = dayStr.split('-').map(int.parse).toList();
@@ -265,16 +278,11 @@ Map<String, SpotDayConflictReason> scheduleConflicts(
     final entry = mine[dt];
     if (entry == null) continue;
 
-    if (entry.scheduleId != null) {
-      if (scheduleId != null && entry.scheduleId == scheduleId) {
-        continue;
+    final held = entry.heldBy;
+    if (held.isNotEmpty || entry.rawState == 'spot') {
+      if (held.isEmpty || held.any(takes)) {
+        conflicts[dayStr] = SpotDayConflictReason.spot;
       }
-      conflicts[dayStr] = SpotDayConflictReason.spot;
-    } else if (entry.rawState == 'spot') {
-      if (scheduleId != null && entry.scheduleId == scheduleId) {
-        continue;
-      }
-      conflicts[dayStr] = SpotDayConflictReason.spot;
     } else {
       switch (entry.state) {
         case DayState.off:

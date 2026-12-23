@@ -31,6 +31,27 @@ ViewpointFields _minimal() => ViewpointFields(
 );
 
 void main() {
+  test('borders parse; a body without them (old disk copy) gives an empty '
+      'list; a broken one is malformed', () {
+    final now = DateTime.utc(2026, 12, 1);
+    final ring = [latLng(16, 108), latLng(16, 108.001), latLng(16.001, 108)];
+    final v = spotViewpointsFromJson({
+      ...spotViewpointsJson(),
+      'borders': [ring, ring],
+    }, now);
+    expect(v.borders, hasLength(2));
+    expect(v.borders.first.first, const MapPoint(lat: 16, lng: 108));
+    expect(v.copyWith(fromDisk: true).borders, v.borders);
+    expect(spotViewpointsFromJson(spotViewpointsJson(), now).borders, isEmpty);
+    expect(
+      () => spotViewpointsFromJson({
+        ...spotViewpointsJson(),
+        'borders': ['x'],
+      }, now),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
   group('spotViewpointsFromJson', () {
     test('reads zones, floors, a profiled path and viewpoints with photos', () {
       final v = spotViewpointsFromJson(spotViewpointsJson(), _now);

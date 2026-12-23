@@ -71,10 +71,19 @@ class ViewpointListSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpace.s2),
-            _Header(data: data, filter: filter, shown: rows),
-            const SizedBox(height: AppSpace.s2),
-            _SortChips(sort: sort, onSort: onSort),
-            const SizedBox(height: AppSpace.s2),
+            // A spot known only by its border or paths (be#175).
+            if (data.viewpoints.isEmpty)
+              Text(
+                context.l10n.s2907_empty,
+                key: const Key('vp-list-empty'),
+                style: theme.textTheme.bodyMedium,
+              )
+            else ...[
+              _Header(data: data, filter: filter, shown: rows),
+              const SizedBox(height: AppSpace.s2),
+              _SortChips(sort: sort, onSort: onSort),
+              const SizedBox(height: AppSpace.s2),
+            ],
             for (final v in rows)
               _Row(data: data, vp: v, onTap: () => onOpen(v)),
           ],

@@ -106,6 +106,7 @@ void main() {
       expect(repo.callsOf('saveSettings').single.args, {
         'acceptPriceListVersion': 1,
         'helpReady': null,
+        'borderOnly': null,
       });
       expect(find.text('Bản 1 · đã đồng ý'), findsOneWidget);
       expect(find.text('Đồng ý bảng giá'), findsNothing);
@@ -273,8 +274,46 @@ void main() {
     expect(repo.callsOf('saveSettings').single.args, {
       'acceptPriceListVersion': null,
       'helpReady': true,
+      'borderOnly': null,
     });
     expect(_switch(tester, 'help-ready-switch').value, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await repo.dispose();
+  });
+
+  testWidgets('border-only switch saves and shows the current spot, or the '
+      'warning when there is none', (tester) async {
+    const warning =
+        'Bạn đang không ở trong điểm chụp nào nên sẽ không nhận được lời mời.';
+    final repo = FakeInstantRepository(
+      presence: presenceOf(currentSpot: (id: 's1', name: 'Hồ Tây')),
+    );
+    await pumpLiveShutter(tester, InstantWorld(repo: repo));
+    expect(find.text('Chỉ nhận trong điểm đang đứng'), findsOneWidget);
+    expect(
+      find.text('Chỉ nhận khách hẹn gặp trong cùng điểm chụp.'),
+      findsOneWidget,
+    );
+    // Off: where the photographer stands does not matter.
+    expect(find.text('Bạn đang ở Hồ Tây'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('border-only-switch')));
+    await settleInstant(tester);
+    expect(repo.callsOf('saveSettings').single.args, {
+      'acceptPriceListVersion': null,
+      'helpReady': null,
+      'borderOnly': true,
+    });
+    expect(_switch(tester, 'border-only-switch').value, isTrue);
+    expect(_switch(tester, 'help-ready-switch').value, isFalse);
+    expect(find.text('Bạn đang ở Hồ Tây'), findsOneWidget);
+    expect(find.text(warning), findsNothing);
+
+    // The photographer walks out of the border.
+    repo.emitPresence(presenceOf(borderOnly: true));
+    await settleInstant(tester);
+    expect(find.text(warning), findsOneWidget);
+    expect(find.text('Bạn đang ở Hồ Tây'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await repo.dispose();
   });
@@ -427,6 +466,7 @@ void main() {
     expect(repo.callsOf('saveSettings').single.args, {
       'acceptPriceListVersion': 1,
       'helpReady': null,
+      'borderOnly': null,
     });
     expect(find.text('Bản 1 · đã đồng ý'), findsOneWidget);
     expect(

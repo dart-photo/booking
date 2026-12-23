@@ -258,6 +258,55 @@ void main() {
       // 2026-10-15 has no record => free!
       expect(conflicts.containsKey('2026-10-15'), isFalse);
     });
+
+    test('a day held by my schedule at another spot is free; same spot, a '
+        'studio schedule or an unknown one conflicts', () {
+      SpotSchedule schedule(String id, String spotId, {String? assigneeId}) =>
+          SpotSchedule(
+            id: id,
+            providerId: 'me',
+            spotId: spotId,
+            assigneeId: assigneeId,
+            days: const [],
+            window: const SpotWindow(start: '06:00', end: '11:00'),
+            serviceIds: const [],
+            priceFrom: null,
+            open: true,
+          );
+      final mine = {
+        for (final (d, ids) in [
+          (1, ['other']),
+          (2, ['same']),
+          (3, ['studio']),
+          (4, ['unknown']),
+          (5, ['other', 'same']),
+          (6, ['edited', 'other']),
+          (7, <String>[]),
+        ])
+          DateTime.utc(2026, 10, d): AvailabilityDay(
+            day: DateTime.utc(2026, 10, d),
+            state: DayState.booked,
+            scheduleIds: ids,
+            rawState: 'spot',
+          ),
+      };
+      final conflicts = scheduleConflicts(
+        [for (var d = 1; d <= 7; d++) '2026-10-0$d'],
+        mine,
+        scheduleId: 'edited',
+        spotId: 's1',
+        mySchedules: [
+          schedule('other', 's2'),
+          schedule('same', 's1'),
+          schedule('studio', 's2', assigneeId: 'm1'),
+          schedule('edited', 's1'),
+        ],
+      );
+      expect(conflicts, {
+        for (final d in [2, 3, 4, 5, 7])
+          '2026-10-0$d': SpotDayConflictReason.spot,
+      });
+    });
   });
 
   group('suggestSpotForPost (S10.01)', () {

@@ -14,7 +14,7 @@ Có những nơi đang "hot" để chụp ảnh (đồi chè mùa sương, phố
 | T2 | Thợ/studio nhận chụp tại điểm bằng **lịch tại điểm** (đặt gói thường, ngày và giờ bị giới hạn), và tuỳ chọn **gói chia suất tại điểm**. | chủ dự án (C) |
 | T3 | **Gắn với điểm**: lịch tại điểm và sự kiện bắt buộc chọn (sự kiện được chọn "Không thuộc điểm chụp nào"); bài đăng được gợi ý điểm gần nhất, bỏ được; độ hot chỉ đếm những gì đã gắn. | chủ dự án (C) |
 | T4 | **Mùa đẹp tuỳ chọn**: trong mùa ×1,5 điểm và nhãn "Đang vào mùa"; ngoài mùa không lên danh sách hot (trừ khi ghim), trang vẫn mở được. | chủ dự án (B) |
-| T5 | **Ngày tại điểm**: ngày nằm trong lịch tại điểm cho phép **nhiều booking không chồng giờ** (cách nhau ≥ 15 phút), **chỉ tại điểm đó**; không nhận booking thường ở nơi khác ngày đó. | chủ dự án (phần 3) |
+| T5 | **Ngày tại điểm**: ngày nằm trong lịch tại điểm cho phép **nhiều booking không chồng giờ** (cách nhau ≥ 15 phút), **chỉ tại điểm đó**; không nhận booking thường ở nơi khác ngày đó. **be#175 (D4) nới một phần**: thợ cá nhân mở được lịch ở nhiều điểm trong cùng một ngày theo luật ở §5.5; lịch của studio vẫn một điểm mỗi thợ mỗi ngày. | chủ dự án (phần 3); be#175 |
 | T6 | Gói chia suất **không có dịch vụ đi kèm** ở Phase 1. Gói thường đặt tại điểm vẫn có (spec B). | chủ dự án |
 | T7 | Staff quản lý điểm bằng **CLI** ở Phase 1 (`npm run spots`); màn staff trên web để #161/S23. | chủ dự án |
 | T8 | Mã use case **S29** (S28 đang được #161 đề xuất cho studio trên web). | chủ dự án |
@@ -82,7 +82,7 @@ Không có nút gradient lớn; nút nhỏ trên thẻ được phép như `Phot
 
 ### 5.1 `spot_schedules/{id}` (chỉ server ghi; công khai khi `open`)
 
-`providerId`, `spotId`, `days: LocalDate[]` (≤ 60 ngày tới, tối đa 40 ngày), `window: {start, end}` (giờ địa phương, 05:00–21:00, dài 1–12 giờ), `serviceIds` (rỗng = mọi gói đang bật), `status: open | cancelled`, `createdAt`, `updatedAt`. Tối đa **8 lịch `open`** mỗi nhà cung cấp. Chỉ nhà cung cấp `acceptsOrders` mới tạo được (lỗi `not_accepting_orders`).
+`providerId`, `spotId`, `days: LocalDate[]` (≤ 60 ngày tới, tối đa 40 ngày), `window: {start, end}` (giờ địa phương, 05:00–21:00, dài 1–12 giờ), `serviceIds` (rỗng = mọi gói đang bật), `fixedSpot` (mặc định `true`, be#175), `status: open | cancelled`, `createdAt`, `updatedAt`. Tối đa **8 lịch `open`** mỗi nhà cung cấp. Chỉ nhà cung cấp `acceptsOrders` mới tạo được (lỗi `not_accepting_orders`).
 
 ### 5.2 `spot_slot_offers/{id}`
 
@@ -102,6 +102,19 @@ Không có nút gradient lớn; nút nhỏ trên thẻ được phép như `Phot
 - **S29.03 · Lịch tại điểm của tôi** (`/me/spot-schedules`): danh sách lịch (điểm, ngày, khung giờ, số booking theo ngày, gói chia suất), "Huỷ lịch" chữ đỏ → sheet xác nhận nút đỏ. Nút chính "Thêm lịch tại điểm". Trống: "Chưa có lịch tại điểm" / "Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt."
 - **S29.04 · Thêm/sửa lịch tại điểm**: chọn điểm (tìm theo tên, gợi ý điểm trong khu vực phục vụ, điểm đang hot trước), ngày (segmented "Lặp lại" — chọn thứ + từ ngày tới ngày — / "Chọn ngày"), khung giờ, gói đặt được, xem trước "12 ngày · 06:00–11:00", ngày trùng hiện đỏ kèm lý do. Nút chính "Mở lịch". Ngoài mùa của điểm: dòng nhắc "Điểm này đẹp nhất tháng 10–11".
 - **S29.05 · Gói chia suất** (sheet): tên, giá, thời lượng suất, nghỉ giữa suất, số ảnh, số ngày giao, xem trước "8 suất/ngày: 06:00, 06:40 …". Nút "Lưu".
+
+### 5.5 Nhiều điểm trong một ngày (be#175)
+
+| # | Luật |
+|---|---|
+| D4 | Thợ cá nhân có thể có lịch `open` ở nhiều điểm trong cùng một ngày. Lịch studio (`assigneeId` có giá trị): một điểm mỗi thợ mỗi ngày như cũ. Hai lịch ở **cùng một điểm** trong một ngày vẫn là `day_conflict`. |
+| D5 | `fixedSpot` cho từng lịch, mặc định **bật**: booking đầu tiên của một buổi khoá buổi đó vào điểm của nó. Tắt: vẫn nhận ở điểm khác nhưng có thời gian di chuyển. |
+| D6 | Thời gian di chuyển = `max(45, eta + 15, làm tròn lên bội số 15)` phút, `eta` theo công thức ETA của Chụp ngay. Khoảng 45 phút tới 7 km, 60 phút ở 10 km. |
+| D7 | Buổi: sáng trước 12:00, chiều 12:00–18:00, tối từ 18:00. `A → B → A` bị từ chối khi cả ba lượt cùng chạm một buổi. |
+| D8 | Từ chối vì luật giữa hai điểm là `slot_taken` kèm `details.reason`; không có mã lỗi mới. Giờ bị chặn hiện là giờ kín trong `SpotDay.taken`. |
+| D13 | Giới hạn khoảng cách hai điểm trong một ngày: **4 km** khi một trong hai ở thành phố lớn (TP.HCM, Hà Nội, Đà Nẵng và khu con), **15 km** ở nơi khác. Quá giới hạn thì điểm thứ hai bị từ chối cả ngày (`too_far`). Cấu hình: `app_config` khoá `crossSpot`. |
+
+Ranh giới thật của điểm (`Spot.borders`, tối đa 10 vòng, vòng chính trước) thắng vòng tròn `radiusM`: một điểm toạ độ nằm trong ranh giới nào thì chỉ các điểm có ranh giới đó trả lời; vòng tròn chỉ dùng cho điểm chưa có ranh giới, và chỉ khi không ranh giới nào khớp.
 
 ## 6. Gắn sự kiện và bài đăng (T3)
 

@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
@@ -45,6 +46,8 @@ class MapLibreMapEngine implements MapEngine {
     required List<WeightedPoint> points,
     required HeatStyle style,
     required ValueChanged<MapViewport> onCameraIdle,
+    List<SceneArea> areas = const [],
+    List<SceneLine> lines = const [],
     List<MapMarker> markers = const [],
     MapEngineController? controller,
     VoidCallback? onMapError,
@@ -56,6 +59,8 @@ class MapLibreMapEngine implements MapEngine {
     points: points,
     style: style,
     onCameraIdle: onCameraIdle,
+    areas: areas,
+    lines: lines,
     markers: markers,
     controller: controller,
   );
@@ -107,6 +112,8 @@ class _MapLibreHeatmap extends StatefulWidget {
     required this.points,
     required this.style,
     required this.onCameraIdle,
+    required this.areas,
+    required this.lines,
     required this.markers,
     required this.controller,
   });
@@ -118,6 +125,8 @@ class _MapLibreHeatmap extends StatefulWidget {
   final List<WeightedPoint> points;
   final HeatStyle style;
   final ValueChanged<MapViewport> onCameraIdle;
+  final List<SceneArea> areas;
+  final List<SceneLine> lines;
   final List<MapMarker> markers;
   final MapEngineController? controller;
 
@@ -128,6 +137,8 @@ class _MapLibreHeatmap extends StatefulWidget {
 class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
   static const _source = 'checkin-heat';
   static const _layer = 'checkin-heat-layer';
+  static const _areas = 'spot-areas';
+  static const _lines = 'spot-lines';
 
   MapLibreMapController? _map;
   var _ready = false;
@@ -166,8 +177,20 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
     if (!identical(old.style, widget.style)) {
       unawaited(_map!.setLayerProperties(_layer, _heat(widget.style)));
     }
+    if (!listEquals(old.areas, widget.areas) ||
+        !listEquals(old.lines, widget.lines)) {
+      unawaited(_shapes.run((areas: widget.areas, lines: widget.lines)));
+    }
     if (!identical(old.markers, widget.markers)) unawaited(_placeMarkers());
   }
+
+  late final _shapes =
+      LatestRunner<({List<SceneArea> areas, List<SceneLine> lines})>((s) async {
+        final map = _map;
+        if (map == null || !mounted) return;
+        await map.setGeoJsonSource(_areas, _areasJson(s.areas));
+        await map.setGeoJsonSource(_lines, _linesJson(s.lines));
+      });
 
   static Map<String, dynamic> _geojson(List<WeightedPoint> points) => {
     'type': 'FeatureCollection',
@@ -230,6 +253,8 @@ class _MapLibreHeatmapState extends State<_MapLibreHeatmap> {
     try {
       await map.addGeoJsonSource(_source, _geojson(widget.points));
       await map.addHeatmapLayer(_source, _layer, _heat(widget.style));
+      await _addAreas(map, _areas, widget.areas);
+      await _addLines(map, _lines, widget.lines);
     } catch (_) {
       _fail();
       return;
@@ -410,9 +435,6 @@ class _MapLibreRouteState extends State<_MapLibreRoute> {
     ],
   };
 
-  static String _hex(Color c) =>
-      '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
-
   Future<void> _onStyleLoaded() async {
     final map = _map;
     if (map == null || _failed) return;
@@ -527,6 +549,101 @@ class _MapLibreRouteState extends State<_MapLibreRoute> {
   }
 }
 
+String _hex(Color c) =>
+    '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
+
+List<double> _pt(MapPoint p) => [p.lng, p.lat];
+
+Map<String, dynamic> _collection(List<Map<String, dynamic>> f) => {
+  'type': 'FeatureCollection',
+  'features': f,
+};
+
+Map<String, dynamic> _feature(
+  Map<String, dynamic> geometry,
+  Map<String, dynamic> properties,
+) => {'type': 'Feature', 'geometry': geometry, 'properties': properties};
+
+Map<String, dynamic> _polygon(List<MapPoint> ring) => {
+  'type': 'Polygon',
+  'coordinates': [
+    [for (final p in ring) _pt(p), if (ring.isNotEmpty) _pt(ring.first)],
+  ],
+};
+
+Map<String, dynamic> _areasJson(List<SceneArea> areas) => _collection([
+  for (final a in areas)
+    _feature(_polygon(a.ring), {'id': a.id, 'color': _hex(a.color)}),
+]);
+
+Map<String, dynamic> _linesJson(List<SceneLine> lines) => _collection([
+  for (final l in lines)
+    _feature(
+      {
+        'type': 'LineString',
+        'coordinates': [for (final p in l.points) _pt(p)],
+      },
+      {'id': l.id, 'color': _hex(l.color), 'dashed': l.dashed},
+    ),
+]);
+
+/// Adds [source] with [areas] and its layers `<source>-fill` and
+/// `<source>-line`; taps go through them.
+Future<void> _addAreas(
+  MapLibreMapController map,
+  String source,
+  List<SceneArea> areas,
+) async {
+  await map.addGeoJsonSource(source, _areasJson(areas));
+  await map.addFillLayer(
+    source,
+    '$source-fill',
+    const FillLayerProperties(fillColor: ['get', 'color'], fillOpacity: 0.18),
+    enableInteraction: false,
+  );
+  await map.addLineLayer(
+    source,
+    '$source-line',
+    const LineLayerProperties(lineColor: ['get', 'color'], lineWidth: 2),
+    enableInteraction: false,
+  );
+}
+
+/// Adds [source] with [lines] and its layers `<source>-solid` and
+/// `<source>-dashed`; taps go through them.
+Future<void> _addLines(
+  MapLibreMapController map,
+  String source,
+  List<SceneLine> lines,
+) async {
+  await map.addGeoJsonSource(source, _linesJson(lines));
+  await map.addLineLayer(
+    source,
+    '$source-solid',
+    const LineLayerProperties(
+      lineColor: ['get', 'color'],
+      lineWidth: 3,
+      lineCap: 'round',
+    ),
+    filter: [
+      '!',
+      ['get', 'dashed'],
+    ],
+    enableInteraction: false,
+  );
+  await map.addLineLayer(
+    source,
+    '$source-dashed',
+    const LineLayerProperties(
+      lineColor: ['get', 'color'],
+      lineWidth: 3,
+      lineDasharray: [2, 2],
+    ),
+    filter: ['get', 'dashed'],
+    enableInteraction: false,
+  );
+}
+
 /// The viewpoints scene map (S29.07+): hillshade, areas, lines, circles and
 /// pins (optionally clustered, optionally extruded when tilted) drawn from a
 /// [MapScene] through GeoJSON sources that are refreshed on every change.
@@ -600,44 +717,6 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     _failed = true;
     widget.onMapError?.call();
   }
-
-  static String _hex(Color c) =>
-      '#${[c.r, c.g, c.b].map((v) => (v * 255).round().toRadixString(16).padLeft(2, '0')).join()}';
-
-  static List<double> _pt(MapPoint p) => [p.lng, p.lat];
-
-  static Map<String, dynamic> _collection(List<Map<String, dynamic>> f) => {
-    'type': 'FeatureCollection',
-    'features': f,
-  };
-
-  static Map<String, dynamic> _feature(
-    Map<String, dynamic> geometry,
-    Map<String, dynamic> properties,
-  ) => {'type': 'Feature', 'geometry': geometry, 'properties': properties};
-
-  static Map<String, dynamic> _polygon(List<MapPoint> ring) => {
-    'type': 'Polygon',
-    'coordinates': [
-      [for (final p in ring) _pt(p), if (ring.isNotEmpty) _pt(ring.first)],
-    ],
-  };
-
-  static Map<String, dynamic> _areasJson(MapScene s) => _collection([
-    for (final a in s.areas)
-      _feature(_polygon(a.ring), {'id': a.id, 'color': _hex(a.color)}),
-  ]);
-
-  static Map<String, dynamic> _linesJson(MapScene s) => _collection([
-    for (final l in s.lines)
-      _feature(
-        {
-          'type': 'LineString',
-          'coordinates': [for (final p in l.points) _pt(p)],
-        },
-        {'id': l.id, 'color': _hex(l.color), 'dashed': l.dashed},
-      ),
-  ]);
 
   /// A circle of [radiusM] metres as a 64-gon.
   static List<MapPoint> _circleRing(MapPoint c, double radiusM) {
@@ -715,22 +794,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
           visibility: scene.hillshade ? 'visible' : 'none',
         ),
       );
-      await map.addGeoJsonSource(_areas, _areasJson(scene));
-      await map.addFillLayer(
-        _areas,
-        'vp-areas-fill',
-        const FillLayerProperties(
-          fillColor: ['get', 'color'],
-          fillOpacity: 0.18,
-        ),
-        enableInteraction: false,
-      );
-      await map.addLineLayer(
-        _areas,
-        'vp-areas-line',
-        const LineLayerProperties(lineColor: ['get', 'color'], lineWidth: 2),
-        enableInteraction: false,
-      );
+      await _addAreas(map, _areas, scene.areas);
       await map.addGeoJsonSource(_circles, _circlesJson(scene));
       await map.addFillLayer(
         _circles,
@@ -741,32 +805,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
         ),
         enableInteraction: false,
       );
-      await map.addGeoJsonSource(_lines, _linesJson(scene));
-      await map.addLineLayer(
-        _lines,
-        'vp-lines-solid',
-        const LineLayerProperties(
-          lineColor: ['get', 'color'],
-          lineWidth: 3,
-          lineCap: 'round',
-        ),
-        filter: [
-          '!',
-          ['get', 'dashed'],
-        ],
-        enableInteraction: false,
-      );
-      await map.addLineLayer(
-        _lines,
-        'vp-lines-dashed',
-        const LineLayerProperties(
-          lineColor: ['get', 'color'],
-          lineWidth: 3,
-          lineDasharray: [2, 2],
-        ),
-        filter: ['get', 'dashed'],
-        enableInteraction: false,
-      );
+      await _addLines(map, _lines, scene.lines);
       await map.addGeoJsonSource(_extrude, _extrudeJson(scene));
       await map.addFillExtrusionLayer(
         _extrude,
@@ -910,8 +949,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     } else {
       await map.setGeoJsonSource(_pins, _pinsJson(scene));
     }
-    await map.setGeoJsonSource(_areas, _areasJson(scene));
-    await map.setGeoJsonSource(_lines, _linesJson(scene));
+    await map.setGeoJsonSource(_areas, _areasJson(scene.areas));
+    await map.setGeoJsonSource(_lines, _linesJson(scene.lines));
     await map.setGeoJsonSource(_circles, _circlesJson(scene));
     await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
     await map.setLayerVisibility(_hillshade, scene.hillshade);

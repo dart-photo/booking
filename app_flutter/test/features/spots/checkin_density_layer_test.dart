@@ -10,10 +10,16 @@ import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_repository.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
+import 'package:photobooking/data/spots/spot_shape_tiles.dart';
+import 'package:photobooking/data/viewpoints/viewpoint.dart' show SpotPath;
 import 'package:photobooking/features/spots/checkin_density_analytics.dart';
 import 'package:photobooking/features/spots/checkin_density_layer.dart';
 
 import '../../support/fake_map_engine.dart';
+import '../../support/fake_spot_repository.dart';
 import '../../support/screen_host.dart';
 
 typedef _Call = ({GeoBounds bounds, double zoom, int days, bool inSeason});
@@ -49,14 +55,39 @@ DensityPage _cells(List<int> counts) => DensityPage(
   spots: const [],
 );
 
+SpotShape _shape(String id) => SpotShape(
+  spotId: id,
+  name: 'Nhà thờ Đức Bà',
+  point: const MapPoint(lat: 10.7798, lng: 106.699),
+  borders: const [
+    [
+      MapPoint(lat: 10.7795, lng: 106.6985),
+      MapPoint(lat: 10.7795, lng: 106.6995),
+      MapPoint(lat: 10.78, lng: 106.699),
+    ],
+  ],
+  paths: [
+    SpotPath(
+      id: 'path-$id',
+      name: 'Lối vào',
+      line: const [
+        MapPoint(lat: 10.779, lng: 106.698),
+        MapPoint(lat: 10.7795, lng: 106.6985),
+      ],
+    ),
+  ],
+);
+
 const _hn = GeoBounds(west: 105.7, south: 20.9, east: 106, north: 21.2);
 const _hcm = GeoBounds(west: 106.6, south: 10.7, east: 106.8, north: 10.9);
 
 void main() {
   late FakeMapEngine engine;
+  late FakeSpotRepository spots;
   late List<(String, Map<String, Object>)> events;
   setUp(() {
     engine = FakeMapEngine();
+    spots = FakeSpotRepository();
     events = [];
   });
 
@@ -79,6 +110,7 @@ void main() {
         overrides: [
           checkinRepositoryProvider.overrideWithValue(repo),
           mapEngineProvider.overrideWithValue(engine),
+          spotRepositoryProvider.overrideWithValue(spots),
           checkinDensityAnalyticsProvider.overrideWithValue(
             (name, params) => events.add((name, params)),
           ),
@@ -321,5 +353,80 @@ void main() {
     await tester.tap(find.text('Hồ Gươm'));
     await tester.pumpAndSettle();
     expect(find.text('spot b'), findsOneWidget);
+  });
+
+  group('spot shapes (be#175)', () {
+    testWidgets('below zoom 14 no shape is asked for; from 14 the engine gets '
+        'borders and paths, a spot in two tiles once', (tester) async {
+      spots.shapesOf = (_) => [_shape('s1')];
+      await pump(tester, _SpyCheckins((_) => _cells([3])));
+      engine.idle(const MapViewport(bounds: _hcm, zoom: 13.9));
+      await settleDebounce(tester);
+      expect(spots.shapeTileCalls, isEmpty);
+      expect(engine.areas, isEmpty);
+
+      engine.idle(const MapViewport(bounds: _hcm, zoom: 14));
+      await settleDebounce(tester);
+      expect(spots.shapeTileCalls, shapeTiles(_hcm));
+      expect(spots.shapeTileCalls.length, greaterThan(1));
+      expect(engine.areas.map((a) => a.id), ['border:s1:0']);
+      expect(engine.lines.map((l) => (l.id, l.dashed)), [
+        ('path:path-s1', true),
+      ]);
+
+      engine.idle(const MapViewport(bounds: _hcm, zoom: 12));
+      await settleDebounce(tester);
+      expect(engine.areas, isEmpty);
+      expect(engine.lines, isEmpty);
+    });
+
+    testWidgets('a failed tile leaves the heat, the pins and the other tiles', (
+      tester,
+    ) async {
+      final bad = shapeTiles(_hcm).first;
+      spots.shapesOf = (t) => t == bad
+          ? throw const SpotError(SpotErrorCode.network)
+          : [_shape('s1')];
+      await pump(
+        tester,
+        _SpyCheckins(
+          (_) => const DensityPage(
+            precision: null,
+            cells: [],
+            spots: [
+              DensitySpot(
+                spotId: 'a',
+                name: 'A',
+                lat: 10.78,
+                lng: 106.7,
+                count: 2,
+                coverUrl: null,
+              ),
+            ],
+          ),
+        ),
+      );
+      engine.idle(const MapViewport(bounds: _hcm, zoom: 15));
+      await settleDebounce(tester);
+      expect(engine.areas, hasLength(1));
+      expect(engine.points, hasLength(1));
+      expect(engine.markers.map((m) => m.id), ['a']);
+      expect(find.byKey(const Key('density-error')), findsNothing);
+    });
+
+    testWidgets('changing a chip does not ask for the shapes again', (
+      tester,
+    ) async {
+      spots.shapesOf = (_) => [_shape('s1')];
+      await pump(tester, _SpyCheckins((_) => _cells([3])));
+      engine.idle(const MapViewport(bounds: _hcm, zoom: 14));
+      await settleDebounce(tester);
+      final asked = spots.shapeTileCalls.length;
+      await tester.tap(find.text('30 ngày'));
+      await tester.pump();
+      await tester.pump();
+      expect(spots.shapeTileCalls, hasLength(asked));
+      expect(engine.areas, hasLength(1));
+    });
   });
 }

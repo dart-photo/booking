@@ -137,6 +137,8 @@ class _LiveShutterScreenState extends ConsumerState<LiveShutterScreen>
         ? AppColorsDark.foregroundMuted
         : AppColors.foregroundMuted;
     final rows = v.reasonRows;
+    final borderOnly = v.presence?.borderOnly ?? false;
+    final spot = v.presence?.currentSpot;
     // Mock `#S14.01-locked`: no note and no footer button; the price list
     // is then a reason row with its own small "Đồng ý bảng giá".
     final note = v.locked
@@ -203,6 +205,22 @@ class _LiveShutterScreenState extends ConsumerState<LiveShutterScreen>
                       : (on) => _run(() => _controller.setHelpReady(on)),
                 ),
                 const SizedBox(height: AppSpace.s3),
+                _SwitchCard(
+                  switchKey: const Key('border-only-switch'),
+                  title: l.borderOnlyTitle,
+                  body: l.borderOnlyBody,
+                  value: borderOnly,
+                  status: !borderOnly
+                      ? null
+                      : spot == null
+                      ? l.borderOnlyNoSpot
+                      : l.borderOnlyAt(spot.name),
+                  statusIsWarning: spot == null,
+                  onChanged: v.busy
+                      ? null
+                      : (on) => _run(() => _controller.setBorderOnly(on)),
+                ),
+                const SizedBox(height: AppSpace.s3),
               ],
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
@@ -266,6 +284,8 @@ class _SwitchCard extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.highlight = false,
+    this.status,
+    this.statusIsWarning = false,
   });
 
   final Key switchKey;
@@ -274,6 +294,10 @@ class _SwitchCard extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   final bool highlight;
+
+  /// What the switch means right now, under [body].
+  final String? status;
+  final bool statusIsWarning;
 
   @override
   Widget build(BuildContext context) {
@@ -304,6 +328,21 @@ class _SwitchCard extends StatelessWidget {
                   body,
                   style: theme.textTheme.bodySmall?.copyWith(color: secondary),
                 ),
+                if (status case final text?) ...[
+                  const SizedBox(height: AppSpace.s1),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      text,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: statusIsWarning
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

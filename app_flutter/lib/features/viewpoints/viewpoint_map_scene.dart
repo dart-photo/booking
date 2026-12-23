@@ -1,8 +1,10 @@
 // lib/features/viewpoints/viewpoint_map_scene.dart
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 
 /// Order of the S29.07 list (D13: pins are ignored by all three).
@@ -76,12 +78,16 @@ List<PublicViewpoint> listedViewpoints(SpotViewpoints s, MapFilter f) {
   ];
 }
 
-/// The scene of the customer map (S29.07): zone areas outdoors, a pin per
-/// viewpoint, the selected floor's pins in full and the others dimmed.
+/// The scene of the customer map (S29.07): the spot's borders and walking
+/// paths in [shapeColor], zone areas outdoors, a pin per viewpoint, the
+/// selected floor's pins in full and the others dimmed. [showPaths] false
+/// leaves the paths out.
 MapScene buildCustomerScene(
   SpotViewpoints s,
   MapFilter f, {
   required bool tilted,
+  required Color shapeColor,
+  bool showPaths = true,
 }) {
   final floors = s.layout.floors;
   final floor = selectedFloor(s, f);
@@ -102,12 +108,15 @@ MapScene buildCustomerScene(
     );
   }
   return MapScene(
-    areas: floors.isNotEmpty
-        ? const []
-        : [
-            for (final z in s.layout.zones)
-              SceneArea(id: z.id, name: z.name, color: z.color, ring: z.area),
-          ],
+    // Drawn in order: the borders lie under the zones. A floored spot keeps
+    // its borders and hides the zones.
+    areas: [
+      ...borderAreas(s.layout.spotId, s.borders, shapeColor),
+      if (floors.isEmpty)
+        for (final z in s.layout.zones)
+          SceneArea(id: z.id, name: z.name, color: z.color, ring: z.area),
+    ],
+    lines: showPaths ? pathLines(s.layout.paths, shapeColor) : const [],
     pins: pins,
     clusterPins: true,
     hillshade: true,

@@ -92,8 +92,10 @@ class SpotScheduleEditState {
     this.picked = const {},
     this.window = const SpotWindow(start: '06:00', end: '11:00'),
     this.serviceIds = const {},
+    this.fixedSpot = true,
     this.assigneeId,
     this.availability = const AsyncLoading(),
+    this.mySchedules = const [],
     this.serverConflicts = const {},
     this.bookingCounts = const {},
     this.phase = SpotSchedulePhase.idle,
@@ -124,10 +126,18 @@ class SpotScheduleEditState {
 
   /// Empty = "Mọi gói đang bật".
   final Set<String> serviceIds;
+
+  /// "Chỉ nhận tại điểm này trong buổi"; not offered to a studio, whose
+  /// members keep one spot per day anyway.
+  final bool fixedSpot;
   final String? assigneeId;
 
   /// The holder's non-free days (the member's for a studio).
   final AsyncValue<Map<DateTime, AvailabilityDay>> availability;
+
+  /// The provider's own open schedules: a day one of them holds at another
+  /// spot is still free (be#175).
+  final List<SpotSchedule> mySchedules;
 
   /// `day_conflict` days from the last refused submit.
   final Map<String, SpotDayConflictReason> serverConflicts;
@@ -153,11 +163,7 @@ class SpotScheduleEditState {
   Map<String, SpotDayConflictReason> get conflicts {
     final list = days;
     final local = switch (availability) {
-      AsyncValue(:final value?) => scheduleConflicts(
-        list,
-        value,
-        scheduleId: scheduleId,
-      ),
+      AsyncValue(:final value?) => conflictsOf(list, value),
       _ => const <String, SpotDayConflictReason>{},
     };
     return {
@@ -166,6 +172,19 @@ class SpotScheduleEditState {
         if (list.contains(e.key)) e.key: e.value,
     };
   }
+
+  /// The [days] the holder's calendar [mine] does not leave free.
+  Map<String, SpotDayConflictReason> conflictsOf(
+    List<String> days,
+    Map<DateTime, AvailabilityDay> mine,
+  ) => scheduleConflicts(
+    days,
+    mine,
+    scheduleId: scheduleId,
+    spotId: spotId,
+    // A studio's member keeps one spot per day.
+    mySchedules: studio ? const [] : mySchedules,
+  );
 
   /// The first local rule the form breaks; null when it can be sent.
   SpotScheduleFailure? get problem {
@@ -192,8 +211,10 @@ class SpotScheduleEditState {
     Set<String>? picked,
     SpotWindow? window,
     Set<String>? serviceIds,
+    bool? fixedSpot,
     String? assigneeId,
     AsyncValue<Map<DateTime, AvailabilityDay>>? availability,
+    List<SpotSchedule>? mySchedules,
     Map<String, SpotDayConflictReason>? serverConflicts,
     Map<String, int>? bookingCounts,
     SpotSchedulePhase? phase,
@@ -212,8 +233,10 @@ class SpotScheduleEditState {
     picked: picked ?? this.picked,
     window: window ?? this.window,
     serviceIds: serviceIds ?? this.serviceIds,
+    fixedSpot: fixedSpot ?? this.fixedSpot,
     assigneeId: assigneeId ?? this.assigneeId,
     availability: availability ?? this.availability,
+    mySchedules: mySchedules ?? this.mySchedules,
     serverConflicts: serverConflicts ?? this.serverConflicts,
     bookingCounts: bookingCounts ?? this.bookingCounts,
     phase: phase ?? this.phase,
@@ -271,11 +294,18 @@ class SpotScheduleEditController extends Notifier<SpotScheduleEditState> {
             },
             window: s.window,
             serviceIds: {...s.serviceIds},
+            fixedSpot: s.fixedSpot,
             assigneeId: s.assigneeId,
           );
     // Keeps the provider's packages loaded for [_fitting].
     ref.listen(myPackagesProvider, (_, _) {});
-    return initial.copyWith(availability: _listenHolder(initial.assigneeId));
+    final mine = ref.listen(mySpotSchedulesProvider(_uid), (_, next) {
+      if (next.value case final list?) state = state.copyWith(mySchedules: list);
+    });
+    return initial.copyWith(
+      availability: _listenHolder(initial.assigneeId),
+      mySchedules: mine.read().value,
+    );
   }
 
   /// Follows the availability of whoever holds the spot days.
@@ -299,7 +329,8 @@ class SpotScheduleEditController extends Notifier<SpotScheduleEditState> {
 
   void pickSpot(String spotId) {
     if (state.spotLocked) return;
-    _edit(state.copyWith(spotId: spotId));
+    // The server's red days were for the previous spot (be#175).
+    _edit(state.copyWith(spotId: spotId, serverConflicts: const {}));
   }
 
   void setMode(SpotScheduleMode mode) => _edit(state.copyWith(mode: mode));
@@ -365,6 +396,9 @@ class SpotScheduleEditController extends Notifier<SpotScheduleEditState> {
   /// "Mọi gói đang bật".
   void allPackages() => _edit(state.copyWith(serviceIds: const {}));
 
+  /// "Chỉ nhận tại điểm này trong buổi".
+  void setFixedSpot(bool on) => _edit(state.copyWith(fixedSpot: on));
+
   /// A studio's member; fixed once the schedule exists.
   void setAssignee(String memberId) {
     if (state.editing || state.saving || state.assigneeId == memberId) return;
@@ -401,6 +435,7 @@ class SpotScheduleEditController extends Notifier<SpotScheduleEditState> {
               window: s.window,
               serviceIds: serviceIds,
               assigneeId: s.studio ? s.assigneeId : null,
+              fixedSpot: s.studio ? null : s.fixedSpot,
             ),
           );
       saved = SpotSchedule(
@@ -413,6 +448,7 @@ class SpotScheduleEditController extends Notifier<SpotScheduleEditState> {
         serviceIds: serviceIds,
         priceFrom: null,
         open: true,
+        fixedSpot: s.fixedSpot,
       );
       if (!ref.mounted) return true;
       state = state.copyWith(phase: SpotSchedulePhase.done);

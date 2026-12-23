@@ -425,6 +425,11 @@ void main() {
       expect(s.priceFrom, 500000);
       expect(s.window.start, '06:00');
       expect(s.holderId, 'an');
+      expect(s.fixedSpot, isTrue);
+      expect(
+        spotScheduleFromJson(scheduleJson(extra: {'fixedSpot': false})).fixedSpot,
+        isFalse,
+      );
       final c = spotScheduleFromJson(
         scheduleJson(
           status: 'cancelled',
@@ -436,7 +441,7 @@ void main() {
       expect(c.priceFrom, isNull);
       _requireAll(
         scheduleJson(),
-        ['id', 'providerId', 'spotId', 'days', 'window', 'serviceIds', 'status'],
+        ['id', 'providerId', 'spotId', 'days', 'window', 'serviceIds', 'status', 'fixedSpot'],
         spotScheduleFromJson,
       );
     });

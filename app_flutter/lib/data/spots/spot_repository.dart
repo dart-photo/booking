@@ -7,6 +7,7 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
 
 abstract class SpotRepository {
   /// Reads ranking entries: `spot_rankings/{key}`; falls back to `spot_rankings/all` if missing.
@@ -20,6 +21,10 @@ abstract class SpotRepository {
 
   /// Gets a single spot by id.
   Future<Spot?> spot(String spotId);
+
+  /// Borders and walking paths of the active spots in one map tile at zoom
+  /// 14 (be#175). Every tile a spot crosses lists it.
+  Future<List<SpotShape>> shapesInTile(int x, int y);
 
   /// Open schedules at a spot (`spotId == id, status == open`).
   Future<List<SpotSchedule>> openSchedulesAt(String spotId);
@@ -87,6 +92,7 @@ class SpotScheduleInput {
     required this.window,
     required this.serviceIds,
     this.assigneeId,
+    this.fixedSpot,
   });
 
   final String? scheduleId;
@@ -96,6 +102,10 @@ class SpotScheduleInput {
   final List<String> serviceIds;
   final String? assigneeId;
 
+  /// [SpotSchedule.fixedSpot]; null leaves the stored value (a new schedule
+  /// is fixed).
+  final bool? fixedSpot;
+
   Map<String, dynamic> toCallable() => {
     if (scheduleId != null) 'scheduleId': scheduleId,
     'spotId': spotId,
@@ -103,6 +113,7 @@ class SpotScheduleInput {
     'window': {'start': window.start, 'end': window.end},
     'serviceIds': serviceIds,
     if (assigneeId != null) 'assigneeId': assigneeId,
+    'fixedSpot': ?fixedSpot,
   };
 }
 

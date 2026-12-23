@@ -92,7 +92,11 @@ abstract class InstantRepository {
   });
 
   /// `saveInstantSettings`.
-  Future<void> saveSettings({int? acceptPriceListVersion, bool? helpReady});
+  Future<void> saveSettings({
+    int? acceptPriceListVersion,
+    bool? helpReady,
+    bool? borderOnly,
+  });
 
   /// Direct write of the own presence position (rules: ≥ 60 s apart).
   Future<void> heartbeat({

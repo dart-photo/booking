@@ -79,8 +79,9 @@ class _Host {
 }
 
 void main() {
-  testWidgets('with approved viewpoints the block replaces the static map',
-      (tester) async {
+  testWidgets('with approved viewpoints the block replaces the static map', (
+    tester,
+  ) async {
     final h = _Host(ViewpointsWorld());
     await h.pump(tester);
     expect(find.text('Chỗ đứng chụp đẹp'), findsOneWidget);
@@ -89,8 +90,10 @@ void main() {
     expect(find.text('© OpenStreetMap'), findsOneWidget);
     expect(find.text('Xem bản đồ'), findsOneWidget);
     expect(find.text('STATIC-ROW'), findsNothing);
-    expect(find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')),
+      findsOneWidget,
+    );
     expect(find.text('1.411 m · Bình minh'), findsOneWidget);
     expect(find.text('Cầu Vàng · đầu cầu phía tây'), findsOneWidget);
     expect(h.world.map.sceneInteractive, isFalse);
@@ -139,8 +142,10 @@ void main() {
           tester.getTopLeft(find.byKey(Key('vp-card-$id'))).dx;
       expect(left('vp_linhphong'), lessThan(left('vp_saintdenis')));
       expect(left('vp_saintdenis'), lessThan(left('vp_phap')));
-      expect(find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')),
-          findsNothing);
+      expect(
+        find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')),
+        findsNothing,
+      );
     },
   );
 
@@ -150,23 +155,55 @@ void main() {
     expect(find.text('Tầng 3 · Chiều'), findsOneWidget);
   });
 
-  testWidgets('zero viewpoints keeps the static row and Chỉ đường',
-      (tester) async {
+  testWidgets('zero viewpoints keeps the static row and Chỉ đường', (
+    tester,
+  ) async {
     final w = ViewpointsWorld();
-    final base = ViewpointsWorld.baNa();
-    w.repo.spots['s1'] = SpotViewpoints(
-      layout: base.layout,
-      viewpoints: const [],
-      fetchedAt: base.fetchedAt,
-    );
+    w.repo.spots['s1'] = ViewpointsWorld.bare();
     final h = _Host(w);
     await h.pump(tester);
     expect(find.text('STATIC-ROW'), findsOneWidget);
     expect(find.text('Chỗ đứng chụp đẹp'), findsNothing);
+    expect(find.text('Bản đồ địa điểm'), findsNothing);
+    expect(find.byKey(const Key('fake-map')), findsNothing);
   });
 
-  testWidgets('a spot the server does not know keeps the static row',
-      (tester) async {
+  testWidgets('a spot with a border and no viewpoints shows the map, without '
+      'a count or cards, and keeps the Chỉ đường row', (tester) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s1'] = ViewpointsWorld.withBorders(ViewpointsWorld.bare());
+    final h = _Host(w);
+    await h.pump(tester);
+    expect(find.text('Bản đồ địa điểm'), findsOneWidget);
+    expect(find.text('Chỗ đứng chụp đẹp'), findsNothing);
+    expect(find.byKey(const Key('vp-count')), findsNothing);
+    expect(find.text('STATIC-ROW'), findsOneWidget);
+    expect(w.map.lastScene.pins, isEmpty);
+    expect(w.map.lastScene.areas.map((a) => a.id), [
+      'border:s1:0',
+      'border:s1:1',
+    ]);
+    await tester.tap(find.bySemanticsLabel('Mở bản đồ địa điểm'));
+    await tester.pumpAndSettle();
+    expect(h.visited, ['/spots/s1/map']);
+  });
+
+  testWidgets('the mini map draws borders and paths with the viewpoints', (
+    tester,
+  ) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s1'] = ViewpointsWorld.withBorders(ViewpointsWorld.baNa());
+    await _Host(w).pump(tester);
+    expect(find.text('8 chỗ'), findsOneWidget);
+    expect(find.text('STATIC-ROW'), findsNothing);
+    expect(w.map.lastScene.areas, hasLength(2));
+    expect(w.map.lastScene.lines, isNotEmpty);
+    expect(w.map.lastScene.pins, hasLength(8));
+  });
+
+  testWidgets('a spot the server does not know keeps the static row', (
+    tester,
+  ) async {
     final w = ViewpointsWorld();
     w.repo.spots['s1'] = null;
     final h = _Host(w);
@@ -174,19 +211,23 @@ void main() {
     expect(find.text('STATIC-ROW'), findsOneWidget);
   });
 
-  testWidgets('disabled slice keeps the static row and makes no repository call',
-      (tester) async {
-    final w = ViewpointsWorld(enabled: false);
-    final h = _Host(w);
-    await h.pump(tester);
-    expect(find.text('STATIC-ROW'), findsOneWidget);
-    expect(w.repo.watchCalls, 0);
-  });
+  testWidgets(
+    'disabled slice keeps the static row and makes no repository call',
+    (tester) async {
+      final w = ViewpointsWorld(enabled: false);
+      final h = _Host(w);
+      await h.pump(tester);
+      expect(find.text('STATIC-ROW'), findsOneWidget);
+      expect(w.repo.watchCalls, 0);
+    },
+  );
 
   testWidgets('tapping a card pushes /spots/s1/map?vp=<id>', (tester) async {
     final h = _Host(ViewpointsWorld());
     await h.pump(tester);
-    await tester.tap(find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')));
+    await tester.tap(
+      find.byKey(const Key('vp-card-${ViewpointsWorld.caoVangId}')),
+    );
     await tester.pumpAndSettle();
     expect(h.visited, ['/spots/s1/map?vp=${ViewpointsWorld.caoVangId}']);
   });
@@ -263,8 +304,7 @@ void main() {
         routes: [
           GoRoute(
             path: '/spots/:spotId',
-            builder: (_, s) =>
-                SpotScreen(spotId: s.pathParameters['spotId']!),
+            builder: (_, s) => SpotScreen(spotId: s.pathParameters['spotId']!),
           ),
         ],
       );
@@ -287,8 +327,10 @@ void main() {
       final providers = tester.getTopLeft(find.text('Thợ nhận chụp ở đây')).dy;
       expect(tips, lessThan(block));
       expect(block, lessThan(providers));
-      expect(tester.getSize(find.byKey(const Key('fake-map'))).height,
-          closeTo(132, 1));
+      expect(
+        tester.getSize(find.byKey(const Key('fake-map'))).height,
+        closeTo(132, 1),
+      );
       expect(find.text('Chỉ đường'), findsNothing);
     },
   );

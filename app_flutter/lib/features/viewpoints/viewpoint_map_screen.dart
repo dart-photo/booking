@@ -14,6 +14,7 @@ import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/floor_rail.dart';
 import 'package:photobooking/features/viewpoints/internal/internal_map_layer.dart';
@@ -22,8 +23,8 @@ import 'package:photobooking/features/viewpoints/viewpoint_list_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_scene.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_sheet.dart';
 
-/// S29.07: the viewpoints of one spot on a real map (zones, clustered pins,
-/// 3D, floors) with a draggable list. A collector (staff `creator` or
+/// S29.07: the viewpoints of one spot on a real map (borders and walking
+/// paths, zones, clustered pins, 3D, floors) with a draggable list. A collector (staff `creator` or
 /// `admin`) gets the internal layer around it: draft pins, the offline queue
 /// strip, the list and the "Thêm chỗ đứng" button (S29.07-internal); nobody
 /// else reads a staff route here.
@@ -55,6 +56,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   var _filter = const MapFilter();
   var _sort = VpSort.highest;
   var _tilted = false;
+  var _showPaths = true;
   MapPoint? _me;
   var _prompt = false;
   var _requesting = false;
@@ -87,24 +89,25 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
 
   DateTime get _nowUtc => ref.read(clockProvider)().toUtc();
 
-  GeoBounds _initial(SpotViewpoints data) {
-    final points = [for (final v in data.viewpoints) v.point];
-    final b = GeoBounds.of(points);
-    return b.south == b.north && b.west == b.east
-        ? GeoBounds.around(points.first, 150)
-        : b;
-  }
+  Color get _shapeColor => Theme.of(context).colorScheme.primary;
 
   void _fitFilter(SpotViewpoints data) {
-    final shown = [
-      for (final p in buildCustomerScene(data, _filter, tilted: false).pins)
-        p.at,
-    ];
-    if (shown.isEmpty) return;
+    final scene = buildCustomerScene(
+      data,
+      _filter,
+      tilted: false,
+      shapeColor: _shapeColor,
+    );
+    _fit(boundsOfPoints([for (final p in scene.pins) p.at]));
+  }
+
+  /// Frames [bounds] clear of the title and the collapsed sheet.
+  void _fit(GeoBounds? bounds) {
+    if (bounds == null) return;
     final size = MediaQuery.sizeOf(context);
     unawaited(
       _handle.fit(
-        GeoBounds.of(shown),
+        bounds,
         padding: EdgeInsets.fromLTRB(
           48,
           140,
@@ -285,7 +288,8 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                 value: async,
                 onRetry: () =>
                     ref.invalidate(spotViewpointsProvider(widget.spotId)),
-                isEmpty: (d) => d == null || d.viewpoints.isEmpty,
+                isEmpty: (d) =>
+                    d == null || (d.viewpoints.isEmpty && !d.hasShape),
                 empty: (_) => Center(child: Text(l.s2907_empty)),
                 skeleton: (_) => const Align(
                   alignment: Alignment.bottomCenter,
@@ -349,7 +353,13 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     final size = MediaQuery.sizeOf(context);
     final floors = data.layout.floors;
     final floor = selectedFloor(data, _filter);
-    var scene = buildCustomerScene(data, _filter, tilted: _tilted);
+    var scene = buildCustomerScene(
+      data,
+      _filter,
+      tilted: _tilted,
+      shapeColor: _shapeColor,
+      showPaths: _showPaths,
+    );
     // Internal mode: the caller's drafts and waiting rows join the pins (the
     // server decides what a creator or admin may see; a failed read just
     // shows none).
@@ -365,6 +375,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       drafts = pending.length;
       scene = MapScene(
         areas: scene.areas,
+        lines: scene.lines,
         pins: [
           ...scene.pins,
           ...internalPins(
@@ -395,7 +406,8 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
         Positioned.fill(
           child: AppMap(
             scene: scene,
-            initial: _initial(data),
+            // Not null: the empty state covers a spot with nothing to draw.
+            initial: shapeBounds(data)!,
             credit: MapCredit.terrain,
             fullCredit: data.layout.attribution,
             attributionBottom: internal ? AppSpace.s5 : sheetTop + AppSpace.s1,
@@ -424,6 +436,8 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                         ? l.s2907_internalCount(data.viewpoints.length, drafts)
                         : floor != null
                         ? l.s2907_floorTitle(floor.name)
+                        : data.viewpoints.isEmpty
+                        ? null
                         : l.s2907_count(data.viewpoints.length),
                   ),
                   if (floors.isEmpty && data.layout.zones.isNotEmpty) ...[
@@ -432,6 +446,17 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                       data: data,
                       zoneId: _filter.zoneId,
                       onZone: (id) => _setFilter(data, MapFilter(zoneId: id)),
+                    ),
+                  ],
+                  if (data.layout.paths.any((p) => p.line.length >= 2)) ...[
+                    const SizedBox(height: AppSpace.s2),
+                    AppChip(
+                      key: const Key('vp-paths'),
+                      label: l.s2907_paths,
+                      selected: _showPaths,
+                      leading: const AppIcon(AppIcons.directionsWalk, size: 14),
+                      onChanged: (_) =>
+                          setState(() => _showPaths = !_showPaths),
                     ),
                   ],
                   // Under the title, so the attribution line above the sheet
@@ -462,6 +487,18 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
               ),
             ),
           ),
+        // Opposite the other map buttons: on a floored spot the rail already
+        // fills the right edge of a short screen.
+        Positioned(
+          left: AppSpace.s3,
+          bottom: sheetTop + AppSpace.s6,
+          child: _RoundButton(
+            key: const Key('vp-recenter'),
+            tooltip: l.s2907_recenter,
+            icon: AppIcons.map,
+            onPressed: () => _fit(shapeBounds(data)),
+          ),
+        ),
         Positioned(
           right: AppSpace.s3,
           bottom: sheetTop + AppSpace.s6,
@@ -594,7 +631,9 @@ class _TitlePill extends StatelessWidget {
   const _TitlePill({required this.name, required this.suffix});
 
   final String name;
-  final String suffix;
+
+  /// Null shows the name alone (no viewpoints to count).
+  final String? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -623,14 +662,16 @@ class _TitlePill extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpace.s1),
-            Text(
-              suffix,
-              maxLines: 1,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.mutedForeground,
+            if (suffix case final suffix?) ...[
+              const SizedBox(width: AppSpace.s1),
+              Text(
+                suffix,
+                maxLines: 1,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.mutedForeground,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

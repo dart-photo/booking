@@ -283,12 +283,22 @@ class SpotViewpoints with _Value {
     required this.layout,
     required this.viewpoints,
     required this.fetchedAt,
+    this.borders = const [],
     this.fromDisk = false,
   });
 
   final SpotLayout layout;
   final List<PublicViewpoint> viewpoints;
   final DateTime fetchedAt;
+
+  /// Every border of the spot as an open ring, the main one first (be#175);
+  /// empty when it has none.
+  final List<List<MapPoint>> borders;
+
+  /// Whether a map has a border or a walking path to draw.
+  bool get hasShape =>
+      borders.any((r) => r.length >= 3) ||
+      layout.paths.any((p) => p.line.length >= 2);
 
   /// True for the copy read from disk before the network answered.
   final bool fromDisk;
@@ -297,11 +307,18 @@ class SpotViewpoints with _Value {
     layout: layout,
     viewpoints: viewpoints,
     fetchedAt: fetchedAt,
+    borders: borders,
     fromDisk: fromDisk ?? this.fromDisk,
   );
 
   @override
-  List<Object?> get _props => [layout, viewpoints, fetchedAt, fromDisk];
+  List<Object?> get _props => [
+    layout,
+    viewpoints,
+    fetchedAt,
+    borders,
+    fromDisk,
+  ];
 }
 
 @immutable

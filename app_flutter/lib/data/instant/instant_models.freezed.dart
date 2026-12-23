@@ -2780,7 +2780,11 @@ as DateTime,
 /// @nodoc
 mixin _$LiveShutterState {
 
- bool get online; bool get helpReady;/// The price list version accepted; null = never accepted.
+ bool get online; bool get helpReady;/// Only requests that meet inside [currentSpot] (be#175); with none, no
+/// request comes.
+ bool get borderOnly;/// The spot whose border the photographer stands in; null outside every
+/// border or with a poor position.
+ ({String id, String name,})? get currentSpot;/// The price list version accepted; null = never accepted.
  int? get priceListVersion; DateTime? get heartbeatAt; String? get activeRequestId;
 /// Create a copy of LiveShutterState
 /// with the given fields replaced by the non-null parameter values.
@@ -2793,20 +2797,20 @@ $LiveShutterStateCopyWith<LiveShutterState> get copyWith => _$LiveShutterStateCo
 @override
 bool operator ==(Object other) {
   final _this = this as LiveShutterState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LiveShutterState&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.helpReady, _this.helpReady) || other.helpReady == _this.helpReady)&&(identical(other.priceListVersion, _this.priceListVersion) || other.priceListVersion == _this.priceListVersion)&&(identical(other.heartbeatAt, _this.heartbeatAt) || other.heartbeatAt == _this.heartbeatAt)&&(identical(other.activeRequestId, _this.activeRequestId) || other.activeRequestId == _this.activeRequestId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LiveShutterState&&(identical(other.online, _this.online) || other.online == _this.online)&&(identical(other.helpReady, _this.helpReady) || other.helpReady == _this.helpReady)&&(identical(other.borderOnly, _this.borderOnly) || other.borderOnly == _this.borderOnly)&&(identical(other.currentSpot, _this.currentSpot) || other.currentSpot == _this.currentSpot)&&(identical(other.priceListVersion, _this.priceListVersion) || other.priceListVersion == _this.priceListVersion)&&(identical(other.heartbeatAt, _this.heartbeatAt) || other.heartbeatAt == _this.heartbeatAt)&&(identical(other.activeRequestId, _this.activeRequestId) || other.activeRequestId == _this.activeRequestId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LiveShutterState;
-  return Object.hash(runtimeType,_this.online,_this.helpReady,_this.priceListVersion,_this.heartbeatAt,_this.activeRequestId);
+  return Object.hash(runtimeType,_this.online,_this.helpReady,_this.borderOnly,_this.currentSpot,_this.priceListVersion,_this.heartbeatAt,_this.activeRequestId);
 }
 
 @override
 String toString() {
   final _this = this as LiveShutterState;
-  return 'LiveShutterState(online: ${_this.online}, helpReady: ${_this.helpReady}, priceListVersion: ${_this.priceListVersion}, heartbeatAt: ${_this.heartbeatAt}, activeRequestId: ${_this.activeRequestId})';
+  return 'LiveShutterState(online: ${_this.online}, helpReady: ${_this.helpReady}, borderOnly: ${_this.borderOnly}, currentSpot: ${_this.currentSpot}, priceListVersion: ${_this.priceListVersion}, heartbeatAt: ${_this.heartbeatAt}, activeRequestId: ${_this.activeRequestId})';
 }
 
 
@@ -2817,7 +2821,7 @@ abstract mixin class $LiveShutterStateCopyWith<$Res>  {
   factory $LiveShutterStateCopyWith(LiveShutterState value, $Res Function(LiveShutterState) _then) = _$LiveShutterStateCopyWithImpl;
 @useResult
 $Res call({
- bool online, bool helpReady, int? priceListVersion, DateTime? heartbeatAt, String? activeRequestId
+ bool online, bool helpReady, bool borderOnly, ({String id, String name,})? currentSpot, int? priceListVersion, DateTime? heartbeatAt, String? activeRequestId
 });
 
 
@@ -2834,11 +2838,13 @@ class _$LiveShutterStateCopyWithImpl<$Res>
 
 /// Create a copy of LiveShutterState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? online = null,Object? helpReady = null,Object? priceListVersion = freezed,Object? heartbeatAt = freezed,Object? activeRequestId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? online = null,Object? helpReady = null,Object? borderOnly = null,Object? currentSpot = freezed,Object? priceListVersion = freezed,Object? heartbeatAt = freezed,Object? activeRequestId = freezed,}) {
   return _then(LiveShutterState(
 online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,helpReady: null == helpReady ? _self.helpReady : helpReady // ignore: cast_nullable_to_non_nullable
-as bool,priceListVersion: freezed == priceListVersion ? _self.priceListVersion : priceListVersion // ignore: cast_nullable_to_non_nullable
+as bool,borderOnly: null == borderOnly ? _self.borderOnly : borderOnly // ignore: cast_nullable_to_non_nullable
+as bool,currentSpot: freezed == currentSpot ? _self.currentSpot : currentSpot // ignore: cast_nullable_to_non_nullable
+as ({String id, String name,})?,priceListVersion: freezed == priceListVersion ? _self.priceListVersion : priceListVersion // ignore: cast_nullable_to_non_nullable
 as int?,heartbeatAt: freezed == heartbeatAt ? _self.heartbeatAt : heartbeatAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,activeRequestId: freezed == activeRequestId ? _self.activeRequestId : activeRequestId // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -2926,10 +2932,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool online,  bool helpReady,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool online,  bool helpReady,  bool borderOnly,  ({String id, String name,})? currentSpot,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LiveShutterState() when $default != null:
-return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
+return $default(_that.online,_that.helpReady,_that.borderOnly,_that.currentSpot,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
   return orElse();
 
 }
@@ -2947,10 +2953,10 @@ return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartb
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool online,  bool helpReady,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool online,  bool helpReady,  bool borderOnly,  ({String id, String name,})? currentSpot,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)  $default,) {final _that = this;
 switch (_that) {
 case _LiveShutterState():
-return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
+return $default(_that.online,_that.helpReady,_that.borderOnly,_that.currentSpot,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2967,10 +2973,10 @@ return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartb
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool online,  bool helpReady,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool online,  bool helpReady,  bool borderOnly,  ({String id, String name,})? currentSpot,  int? priceListVersion,  DateTime? heartbeatAt,  String? activeRequestId)?  $default,) {final _that = this;
 switch (_that) {
 case _LiveShutterState() when $default != null:
-return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
+return $default(_that.online,_that.helpReady,_that.borderOnly,_that.currentSpot,_that.priceListVersion,_that.heartbeatAt,_that.activeRequestId);case _:
   return null;
 
 }
@@ -2982,11 +2988,17 @@ return $default(_that.online,_that.helpReady,_that.priceListVersion,_that.heartb
 
 
 class _LiveShutterState extends LiveShutterState {
-  const _LiveShutterState({this.online = false, this.helpReady = false, this.priceListVersion, this.heartbeatAt, this.activeRequestId}): super._();
+  const _LiveShutterState({this.online = false, this.helpReady = false, this.borderOnly = false, this.currentSpot, this.priceListVersion, this.heartbeatAt, this.activeRequestId}): super._();
   
 
 @override@JsonKey() final  bool online;
 @override@JsonKey() final  bool helpReady;
+/// Only requests that meet inside [currentSpot] (be#175); with none, no
+/// request comes.
+@override@JsonKey() final  bool borderOnly;
+/// The spot whose border the photographer stands in; null outside every
+/// border or with a poor position.
+@override final  ({String id, String name,})? currentSpot;
 /// The price list version accepted; null = never accepted.
 @override final  int? priceListVersion;
 @override final  DateTime? heartbeatAt;
@@ -3002,18 +3014,18 @@ _$LiveShutterStateCopyWith<_LiveShutterState> get copyWith => __$LiveShutterStat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LiveShutterState&&(identical(other.online, online) || other.online == online)&&(identical(other.helpReady, helpReady) || other.helpReady == helpReady)&&(identical(other.priceListVersion, priceListVersion) || other.priceListVersion == priceListVersion)&&(identical(other.heartbeatAt, heartbeatAt) || other.heartbeatAt == heartbeatAt)&&(identical(other.activeRequestId, activeRequestId) || other.activeRequestId == activeRequestId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LiveShutterState&&(identical(other.online, online) || other.online == online)&&(identical(other.helpReady, helpReady) || other.helpReady == helpReady)&&(identical(other.borderOnly, borderOnly) || other.borderOnly == borderOnly)&&(identical(other.currentSpot, currentSpot) || other.currentSpot == currentSpot)&&(identical(other.priceListVersion, priceListVersion) || other.priceListVersion == priceListVersion)&&(identical(other.heartbeatAt, heartbeatAt) || other.heartbeatAt == heartbeatAt)&&(identical(other.activeRequestId, activeRequestId) || other.activeRequestId == activeRequestId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,online,helpReady,priceListVersion,heartbeatAt,activeRequestId);
+    return Object.hash(runtimeType,online,helpReady,borderOnly,currentSpot,priceListVersion,heartbeatAt,activeRequestId);
 }
 
 @override
 String toString() {
-    return 'LiveShutterState(online: $online, helpReady: $helpReady, priceListVersion: $priceListVersion, heartbeatAt: $heartbeatAt, activeRequestId: $activeRequestId)';
+    return 'LiveShutterState(online: $online, helpReady: $helpReady, borderOnly: $borderOnly, currentSpot: $currentSpot, priceListVersion: $priceListVersion, heartbeatAt: $heartbeatAt, activeRequestId: $activeRequestId)';
 }
 
 
@@ -3024,7 +3036,7 @@ abstract mixin class _$LiveShutterStateCopyWith<$Res> implements $LiveShutterSta
   factory _$LiveShutterStateCopyWith(_LiveShutterState value, $Res Function(_LiveShutterState) _then) = __$LiveShutterStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool online, bool helpReady, int? priceListVersion, DateTime? heartbeatAt, String? activeRequestId
+ bool online, bool helpReady, bool borderOnly, ({String id, String name,})? currentSpot, int? priceListVersion, DateTime? heartbeatAt, String? activeRequestId
 });
 
 
@@ -3041,11 +3053,13 @@ class __$LiveShutterStateCopyWithImpl<$Res>
 
 /// Create a copy of LiveShutterState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? online = null,Object? helpReady = null,Object? priceListVersion = freezed,Object? heartbeatAt = freezed,Object? activeRequestId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? online = null,Object? helpReady = null,Object? borderOnly = null,Object? currentSpot = freezed,Object? priceListVersion = freezed,Object? heartbeatAt = freezed,Object? activeRequestId = freezed,}) {
   return _then(_LiveShutterState(
 online: null == online ? _self.online : online // ignore: cast_nullable_to_non_nullable
 as bool,helpReady: null == helpReady ? _self.helpReady : helpReady // ignore: cast_nullable_to_non_nullable
-as bool,priceListVersion: freezed == priceListVersion ? _self.priceListVersion : priceListVersion // ignore: cast_nullable_to_non_nullable
+as bool,borderOnly: null == borderOnly ? _self.borderOnly : borderOnly // ignore: cast_nullable_to_non_nullable
+as bool,currentSpot: freezed == currentSpot ? _self.currentSpot : currentSpot // ignore: cast_nullable_to_non_nullable
+as ({String id, String name,})?,priceListVersion: freezed == priceListVersion ? _self.priceListVersion : priceListVersion // ignore: cast_nullable_to_non_nullable
 as int?,heartbeatAt: freezed == heartbeatAt ? _self.heartbeatAt : heartbeatAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,activeRequestId: freezed == activeRequestId ? _self.activeRequestId : activeRequestId // ignore: cast_nullable_to_non_nullable
 as String?,

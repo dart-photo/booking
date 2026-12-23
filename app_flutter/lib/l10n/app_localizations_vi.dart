@@ -8948,6 +8948,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get spotScheduleAllPackages => 'Mọi gói đang bật';
 
   @override
+  String get spotScheduleFixedSpot => 'Chỉ nhận tại điểm này trong buổi';
+
+  @override
+  String get spotScheduleFixedSpotOn =>
+      'Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi (sáng, chiều, tối).';
+
+  @override
+  String get spotScheduleFixedSpotOff =>
+      'Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng ngày.';
+
+  @override
   String spotScheduleConflictBooked(String day) {
     return '$day đã có booking ở nơi khác.';
   }
@@ -8964,7 +8975,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String spotScheduleConflictSpot(String day) {
-    return '$day đã có lịch tại điểm khác.';
+    return '$day đã có lịch tại điểm.';
   }
 
   @override
@@ -9696,6 +9707,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpReadyBody => 'Được ưu tiên mời cả việc gấp, xa hơn một chút.';
+
+  @override
+  String get borderOnlyTitle => 'Chỉ nhận trong điểm đang đứng';
+
+  @override
+  String get borderOnlyBody => 'Chỉ nhận khách hẹn gặp trong cùng điểm chụp.';
+
+  @override
+  String borderOnlyAt(String spot) {
+    return 'Bạn đang ở $spot';
+  }
+
+  @override
+  String get borderOnlyNoSpot =>
+      'Bạn đang không ở trong điểm chụp nào nên sẽ không nhận được lời mời.';
 
   @override
   String get priceListTitle => 'Bảng giá gói';
@@ -14179,6 +14205,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2902_vpTitle => 'Chỗ đứng chụp đẹp';
 
   @override
+  String get s2902_shapeTitle => 'Bản đồ địa điểm';
+
+  @override
+  String get s2902_shapeMapLabel => 'Mở bản đồ địa điểm';
+
+  @override
   String s2902_vpCount(int n) {
     return '$n chỗ';
   }
@@ -14293,6 +14325,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2907_tilt => 'Xem 3D';
+
+  @override
+  String get s2907_paths => 'Đường đi bộ';
+
+  @override
+  String get s2907_recenter => 'Về toàn cảnh địa điểm';
 
   @override
   String get s2907_noFloor => 'Không thuộc tầng nào';

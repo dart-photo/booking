@@ -10,7 +10,11 @@ import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_shape.dart';
+import 'package:photobooking/data/spots/spot_shape_tiles.dart';
 import 'package:photobooking/features/spots/checkin_density_analytics.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 
 /// The map asks again only once the camera has been still this long
 /// (spec 12-12 §4.3), so a drag or a zoom (14 → 15 included) is one request.
@@ -104,6 +108,10 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
   Object? _error;
   DensityPage? _page;
 
+  /// Borders and walking paths in view (be#175), from zoom [spotShapeZoom].
+  List<SpotShape> _shapes = const [];
+  var _shapeSeq = 0;
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -149,7 +157,37 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
     if (_mapFailed) return;
     _viewport = viewport;
     _debounce?.cancel();
-    _debounce = Timer(checkinDensityDebounce, _load);
+    _debounce = Timer(checkinDensityDebounce, () {
+      unawaited(_load());
+      unawaited(_loadShapes(viewport));
+    });
+  }
+
+  /// The shapes of the spots in [viewport]. They are only extra detail: a tile
+  /// that fails is left out and nothing is said.
+  Future<void> _loadShapes(MapViewport viewport) async {
+    final seq = ++_shapeSeq;
+    if (viewport.zoom < spotShapeZoom) {
+      if (_shapes.isNotEmpty) setState(() => _shapes = const []);
+      return;
+    }
+    Future<List<SpotShape>> tile(ShapeTile t) async {
+      try {
+        return await ref.read(spotShapeTileProvider(t).future);
+      } catch (_) {
+        return const [];
+      }
+    }
+
+    final tiles = await Future.wait(shapeTiles(viewport.bounds).map(tile));
+    if (!mounted || seq != _shapeSeq) return;
+    setState(() {
+      // A spot across a tile edge comes with both tiles.
+      _shapes = {
+        for (final shapes in tiles)
+          for (final s in shapes) s.spotId: s,
+      }.values.toList();
+    });
   }
 
   Future<void> _load() async {
@@ -272,6 +310,8 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
     ref.listen(checkinDensityFilterProvider, (_, _) => unawaited(_load()));
     final engine = ref.watch(mapEngineProvider);
 
+    final shapeColor = theme.colorScheme.primary;
+
     final page = _page;
     final heat = page == null
         ? (points: const <WeightedPoint>[], maxWeight: 0.0)
@@ -316,6 +356,13 @@ class _CheckinDensityLayerState extends ConsumerState<CheckinDensityLayer> {
               onCameraIdle: _onCameraIdle,
               onMapError: _onMapError,
               controller: _camera,
+              areas: [
+                for (final s in _shapes)
+                  ...borderAreas(s.spotId, s.borders, shapeColor),
+              ],
+              lines: [
+                for (final s in _shapes) ...pathLines(s.paths, shapeColor),
+              ],
               markers: [
                 for (final s in pins)
                   MapMarker(

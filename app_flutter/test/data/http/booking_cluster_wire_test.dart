@@ -211,6 +211,15 @@ void main() {
       expect(spot.rawState, 'spot');
       expect(spot.scheduleId, 'sch1');
       expect(spot.day, DateTime.utc(2026, 11, 12));
+      // Without `scheduleIds` the one schedule is all that is known.
+      expect(spot.heldBy, ['sch1']);
+      final two = availabilityDayFromJson({
+        'day': '2026-11-12',
+        'state': 'spot',
+        'scheduleId': 'sch1',
+        'scheduleIds': ['sch1', 'sch2'],
+      });
+      expect(two.heldBy, ['sch1', 'sch2']);
     });
 
     test('owner fields come through; a bad day or missing state is malformed', () {

@@ -292,6 +292,48 @@ class ViewpointsWorld {
 
   static const caoVangId = 'vp_cauvang';
 
+  /// Two borders around Bà Nà Hills (be#175), the main one first.
+  static const borders = [
+    [
+      MapPoint(lat: 15.990, lng: 107.980),
+      MapPoint(lat: 15.990, lng: 107.996),
+      MapPoint(lat: 16.004, lng: 107.996),
+      MapPoint(lat: 16.004, lng: 107.980),
+    ],
+    [
+      MapPoint(lat: 16.005, lng: 107.990),
+      MapPoint(lat: 16.005, lng: 107.992),
+      MapPoint(lat: 16.007, lng: 107.991),
+    ],
+  ];
+
+  /// [of] with these [borders] and [viewpoints] (its own when left out).
+  static SpotViewpoints withBorders(
+    SpotViewpoints of, {
+    List<PublicViewpoint>? viewpoints,
+  }) => SpotViewpoints(
+    layout: of.layout,
+    viewpoints: viewpoints ?? of.viewpoints,
+    fetchedAt: of.fetchedAt,
+    borders: borders,
+  );
+
+  /// Neither border, path nor viewpoint.
+  static SpotViewpoints bare() {
+    final of = baNa();
+    return SpotViewpoints(
+      layout: SpotLayout(
+        spotId: of.layout.spotId,
+        zones: of.layout.zones,
+        floors: const [],
+        paths: const [],
+        attribution: of.layout.attribution,
+      ),
+      viewpoints: const [],
+      fetchedAt: of.fetchedAt,
+    );
+  }
+
   static SpotViewpoints baNa() {
     final profile = PathProfile(
       samples: [
