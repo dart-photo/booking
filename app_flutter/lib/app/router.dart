@@ -750,10 +750,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // `new` before `:id`.
       GoRoute(
         path: '/jobs/new',
-        builder: (_, state) => JobPostScreen(
-          fromJobId: state.uri.queryParameters['from'],
-          editJobId: state.uri.queryParameters['edit'],
-        ),
+        builder: jobPostPage,
       ),
       GoRoute(
         path: '/jobs/:id',

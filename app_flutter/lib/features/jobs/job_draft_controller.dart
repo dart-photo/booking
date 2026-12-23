@@ -3,17 +3,46 @@
 // JobDraftController manages the multi-step job posting draft, local persistence,
 // reference image uploads, error mapping and submission.
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/features/safety/upload_rejected.dart';
-import 'package:photobooking/core/ulid.dart';
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/booking/booking_providers.dart';
+import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/jobs/job.dart';
 import 'package:photobooking/data/jobs/job_draft.dart';
 import 'package:photobooking/data/jobs/job_providers.dart';
 import 'package:photobooking/data/jobs/job_rules.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+
+/// Which route opened S15.01 (#430): a plain `/jobs/new`, "Đăng lại" a
+/// job (`?from=`), edit a job (`?edit=`) or a booking nobody accepted
+/// (`?fromBooking=`). [jobDraftStateProvider] keeps one draft per entry.
+@immutable
+class JobPostArgs {
+  const JobPostArgs({this.fromJobId, this.editJobId, this.fromBookingId});
+
+  final String? fromJobId;
+  final String? editJobId;
+  final String? fromBookingId;
+
+  /// A plain `/jobs/new`: the only entry that restores the saved draft.
+  bool get isPlain =>
+      fromJobId == null && editJobId == null && fromBookingId == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is JobPostArgs &&
+      other.fromJobId == fromJobId &&
+      other.editJobId == editJobId &&
+      other.fromBookingId == fromBookingId;
+
+  @override
+  int get hashCode => Object.hash(fromJobId, editJobId, fromBookingId);
+}
 
 @immutable
 class JobDraftState {
@@ -25,6 +54,7 @@ class JobDraftState {
     this.submitting = false,
     this.fromJobId,
     this.editJobId,
+    this.prefilled = false,
   });
 
   final int step; // 1 or 2
@@ -34,6 +64,9 @@ class JobDraftState {
   final bool submitting;
   final String? fromJobId;
   final String? editJobId;
+
+  /// True once the job or booking of the entry route filled the draft.
+  final bool prefilled;
 
   JobDraftState copyWith({
     int? step,
@@ -45,6 +78,7 @@ class JobDraftState {
     String? editJobId,
     bool clearEditJobId = false,
     bool clearFromJobId = false,
+    bool? prefilled,
   }) {
     return JobDraftState(
       step: step ?? this.step,
@@ -54,6 +88,7 @@ class JobDraftState {
       submitting: submitting ?? this.submitting,
       fromJobId: clearFromJobId ? null : (fromJobId ?? this.fromJobId),
       editJobId: clearEditJobId ? null : (editJobId ?? this.editJobId),
+      prefilled: prefilled ?? this.prefilled,
     );
   }
 }
@@ -75,10 +110,9 @@ JobDraft _createDefaultDraft({String? draftId}) {
 }
 
 class JobDraftController extends Notifier<JobDraftState> {
-  JobDraftController({this.fromJobId, this.editJobId});
+  JobDraftController(this.args);
 
-  final String? fromJobId;
-  final String? editJobId;
+  final JobPostArgs args;
 
   String? _resolveUid() {
     try {
@@ -109,24 +143,44 @@ class JobDraftController extends Notifier<JobDraftState> {
     final initial = JobDraftState(
       step: 1,
       draft: defaultDraft,
-      fromJobId: fromJobId,
-      editJobId: editJobId,
+      fromJobId: args.fromJobId,
+      editJobId: args.editJobId,
     );
 
-    // If edit or fromJobId is specified, fetch the job
-    if (editJobId != null || fromJobId != null) {
-      final targetId = editJobId ?? fromJobId!;
+    // "Đăng lại" or edit: fill the draft from the job.
+    final jobId = args.editJobId ?? args.fromJobId;
+    if (jobId != null) {
       Future.microtask(() async {
         try {
-          final repo = ref.read(jobRepositoryProvider);
-          final job = await repo.getJob(targetId);
-          if (job != null) {
+          final job = await ref.read(jobRepositoryProvider).getJob(jobId);
+          if (job != null && ref.mounted) {
             final draft = JobDraft.fromJob(
               job,
               draftId: newUlid(),
-              resetSchedule: fromJobId != null,
+              resetSchedule: args.editJobId == null,
             );
-            state = state.copyWith(draft: draft);
+            state = state.copyWith(draft: draft, prefilled: true);
+          }
+        } catch (_) {}
+      });
+      return initial;
+    }
+
+    // #430: S05.02 "Đăng việc mở" on a booking nobody accepted.
+    final bookingId = args.fromBookingId;
+    if (bookingId != null) {
+      Future.microtask(() async {
+        try {
+          final booking = await ref
+              .read(bookingRepositoryProvider)
+              .getBooking(bookingId);
+          if (booking != null && ref.mounted) {
+            final draft = JobDraft.fromBooking(
+              booking,
+              draftId: newUlid(),
+              today: vnToday(ref.read(clockProvider)().toUtc()),
+            );
+            state = state.copyWith(draft: draft, prefilled: true);
           }
         } catch (_) {}
       });
@@ -229,7 +283,9 @@ class JobDraftController extends Notifier<JobDraftState> {
 
   void setBudget(int min, int max) {
     state = state.copyWith(
-      draft: state.draft.copyWith(budget: JobBudget(min: min, max: max)),
+      draft: state.draft.copyWith(
+        budget: JobBudget(min: min, max: max),
+      ),
       errors: _withoutError('budget'),
     );
   }
@@ -270,14 +326,20 @@ class JobDraftController extends Notifier<JobDraftState> {
 
   bool canProceed() {
     if (state.step == 1) {
-      return state.draft.specialtyId.isNotEmpty && state.draft.title.trim().length >= 10;
+      return state.draft.specialtyId.isNotEmpty &&
+          state.draft.title.trim().length >= 10;
     } else {
       // Step 2 validation
       if (state.draft.schedule.kind == ScheduleKind.fixed) {
         final day = state.draft.schedule.day;
         final start = state.draft.schedule.start;
         final end = state.draft.schedule.end;
-        if (day == null || day.isEmpty || start == null || start.isEmpty || end == null || end.isEmpty) {
+        if (day == null ||
+            day.isEmpty ||
+            start == null ||
+            start.isEmpty ||
+            end == null ||
+            end.isEmpty) {
           return false;
         }
         if (_timeToMinutes(end) <= _timeToMinutes(start)) {
@@ -394,6 +456,9 @@ class JobDraftController extends Notifier<JobDraftState> {
   }
 }
 
-final jobDraftStateProvider = NotifierProvider.autoDispose<JobDraftController, JobDraftState>(
-  JobDraftController.new,
-);
+/// One draft per entry route (#430): `/jobs/new`, `?from=`, `?edit=` and
+/// `?fromBooking=` each fill their own.
+final jobDraftStateProvider = NotifierProvider.autoDispose
+    .family<JobDraftController, JobDraftState, JobPostArgs>(
+      JobDraftController.new,
+    );
