@@ -91,6 +91,9 @@ abstract final class AppIcons {
   static const IconData wallet = Symbols.account_balance_wallet_rounded;
   static const IconData qrCode = Symbols.qr_code_2_rounded;
   static const IconData qrScanner = Symbols.qr_code_scanner_rounded;
+
+  /// A desktop browser (S09.04 web dashboard sign-in, #436).
+  static const IconData computer = Symbols.computer_rounded;
   static const IconData flashlight = Symbols.flashlight_on_rounded;
   static const IconData receipt = Symbols.receipt_long_rounded;
   static const IconData pin = Symbols.pin_rounded;

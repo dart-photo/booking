@@ -26078,6 +26078,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tiếp tục'**
   String get adContinue;
+
+  /// #436 S09.04 sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Web / Desktop'**
+  String get webLoginTitle;
+
+  /// #436 S30.07 title in /scan?mode=web-login.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR đăng nhập Web'**
+  String get webLoginScanTitle;
+
+  /// #436 S30.07 hint in /scan?mode=web-login.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở dashboard trên máy tính và quét mã QR ở trang đăng nhập.'**
+  String get webLoginScanHint;
+
+  /// #436 S09.04 device card when the server has no browser label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trình duyệt không rõ'**
+  String get webLoginDeviceUnknown;
+
+  /// #436 S09.04 masked IP of the desktop.
+  ///
+  /// In vi, this message translates to:
+  /// **'IP {ip}'**
+  String webLoginIp(String ip);
+
+  /// #436 S09.04 time the desktop created the QR (VN time HH:mm).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lúc {time}'**
+  String webLoginAt(String time);
+
+  /// #436 S09.04 anti-phishing warning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xác nhận nếu chính bạn đang mở trang dashboard trên máy tính. Không quét mã do người khác gửi.'**
+  String get webLoginWarning;
+
+  /// #436 S09.04 label above the three numbers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn số đang hiện trên máy tính'**
+  String get webLoginPickNumber;
+
+  /// #436 S09.04 primary button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đăng nhập'**
+  String get webLoginConfirm;
+
+  /// #436 S09.04 text button that rejects the sign-in.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không phải tôi'**
+  String get webLoginNotMe;
+
+  /// #436 S09.04 SnackBar after approval.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận. Máy tính sẽ tự vào dashboard.'**
+  String get webLoginDone;
+
+  /// #436 S09.04 SnackBar after "Không phải tôi".
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ yêu cầu đăng nhập.'**
+  String get webLoginRejected;
+
+  /// #436 S09.04 error qr_login_not_allowed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản này không đăng nhập được dashboard. Chỉ staff và chủ studio dùng được.'**
+  String get webLoginErrNotAllowed;
+
+  /// #436 S09.04 error qr_login_expired (or not_found).
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR đã hết hạn. Tải lại mã trên máy tính rồi quét lại.'**
+  String get webLoginErrExpired;
+
+  /// #436 S09.04 error qr_login_used.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã này đã được dùng.'**
+  String get webLoginErrUsed;
+
+  /// #436 S09.04 error qr_login_mismatch; the session is rejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số không khớp nên yêu cầu đã bị huỷ. Tải lại mã trên máy tính.'**
+  String get webLoginErrMismatch;
+
+  /// #436 S09.04 error unauthenticated (e.g. staff sessions revoked).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lại app rồi quét lại mã.'**
+  String get webLoginErrSignInAgain;
+
+  /// #436 S09.04 offline error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kết nối. Kiểm tra mạng rồi thử lại.'**
+  String get webLoginErrOffline;
+
+  /// #436 S09.04 any other error.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác nhận được. Thử lại sau.'**
+  String get webLoginErrFailed;
+
+  /// #436 S09.04 close button in an error state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get webLoginClose;
+
+  /// #436 S30.07 web-login mode: a code that is not a login QR.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây không phải mã đăng nhập Web.'**
+  String get webLoginNotLoginCode;
+
+  /// #436 S09.02 row for staff and studio owners.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Web / Desktop'**
+  String get settingsWebLogin;
+
+  /// #436 S09.02 row subtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã QR trên máy tính để vào dashboard'**
+  String get settingsWebLoginBody;
 }
 
 class _AppLocalizationsDelegate
