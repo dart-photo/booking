@@ -30,7 +30,7 @@ jobs:
           # Also every file a test reads from outside app_flutter/ (test/tool/affected checks it):
           # the tests read only app files and the main spec (screen_codes_test). The Firebase
           # backend and the domain live in booking-be since #299 and are tested there.
-          APP_PATHS=('app_flutter/**' 'design-system/**' 'docs/superpowers/specs/**' '.github/workflows/flutter.yml')
+          APP_PATHS=('app_flutter/**' 'design-system/**' 'docs/superpowers/specs/**' 'docs/design/ui-mock.html' '.github/workflows/flutter.yml')
           if [ "$EVENT" != "pull_request" ]; then
             echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
