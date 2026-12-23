@@ -220,6 +220,7 @@ class FakeSpotRepository implements SpotRepository {
       serviceIds: input.serviceIds,
       priceFrom: 100000,
       open: true,
+      fixedSpot: input.fixedSpot ?? schedules[id]?.fixedSpot ?? true,
     );
     schedules[id] = s;
     _scheduleChanges.add(s.providerId);
@@ -242,6 +243,7 @@ class FakeSpotRepository implements SpotRepository {
         serviceIds: s.serviceIds,
         priceFrom: s.priceFrom,
         open: false,
+        fixedSpot: s.fixedSpot,
       );
       _scheduleChanges.add(s.providerId);
     }

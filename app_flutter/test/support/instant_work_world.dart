@@ -53,11 +53,15 @@ class InstantClock {
 LiveShutterState presenceOf({
   bool online = false,
   bool helpReady = false,
+  bool borderOnly = false,
+  ({String id, String name})? currentSpot,
   int? priceListVersion = 1,
   DateTime? heartbeatAt,
 }) => LiveShutterState(
   online: online,
   helpReady: helpReady,
+  borderOnly: borderOnly,
+  currentSpot: currentSpot,
   priceListVersion: priceListVersion,
   heartbeatAt: heartbeatAt,
 );

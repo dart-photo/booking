@@ -92,6 +92,7 @@ class SpotScheduleInput {
     required this.window,
     required this.serviceIds,
     this.assigneeId,
+    this.fixedSpot,
   });
 
   final String? scheduleId;
@@ -101,6 +102,10 @@ class SpotScheduleInput {
   final List<String> serviceIds;
   final String? assigneeId;
 
+  /// [SpotSchedule.fixedSpot]; null leaves the stored value (a new schedule
+  /// is fixed).
+  final bool? fixedSpot;
+
   Map<String, dynamic> toCallable() => {
     if (scheduleId != null) 'scheduleId': scheduleId,
     'spotId': spotId,
@@ -108,6 +113,7 @@ class SpotScheduleInput {
     'window': {'start': window.start, 'end': window.end},
     'serviceIds': serviceIds,
     if (assigneeId != null) 'assigneeId': assigneeId,
+    'fixedSpot': ?fixedSpot,
   };
 }
 

@@ -1090,8 +1090,11 @@ class _SimRepository implements InstantRepository {
   }) => _call(() => const <LiveShutterReason>[]);
 
   @override
-  Future<void> saveSettings({int? acceptPriceListVersion, bool? helpReady}) =>
-      _call(() {});
+  Future<void> saveSettings({
+    int? acceptPriceListVersion,
+    bool? helpReady,
+    bool? borderOnly,
+  }) => _call(() {});
 
   @override
   Future<void> heartbeat({

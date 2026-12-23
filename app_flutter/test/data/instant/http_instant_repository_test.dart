@@ -679,7 +679,7 @@ void main() {
       ),
       'PUT /v1/instant/settings': (_) => (
         200,
-        {'priceListVersion': 1, 'helpReady': true},
+        {'priceListVersion': 1, 'helpReady': true, 'borderOnly': true},
       ),
     });
     final repo = make(mock);
@@ -688,7 +688,12 @@ void main() {
     expect(await repo.checkPayment('req1'), isTrue);
     await repo.tick('req1');
     await repo.nextCandidates('req1', skipped: ['a']);
-    await repo.saveSettings(acceptPriceListVersion: 1, helpReady: true);
+    await repo.saveSettings(
+      acceptPriceListVersion: 1,
+      helpReady: true,
+      borderOnly: true,
+    );
+    expect(bodyOf(mock, 5)['borderOnly'], isTrue);
     expect(
       contract.validate('NextInstantCandidatesRequest', bodyOf(mock, 4)),
       isEmpty,

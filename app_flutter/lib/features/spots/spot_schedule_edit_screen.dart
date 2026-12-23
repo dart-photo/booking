@@ -406,6 +406,13 @@ class _FormState extends ConsumerState<_Form> {
                 onRetry: () => ref.invalidate(myPackagesProvider),
                 data: (context, packages) => _packages(s, packages),
               ),
+              if (!s.studio) ...[
+                const SizedBox(height: AppSpace.s3),
+                _FixedSpotSwitch(
+                  value: s.fixedSpot,
+                  onChanged: s.saving ? null : _ctl.setFixedSpot,
+                ),
+              ],
               const SizedBox(height: AppSpace.s3),
               AsyncView<Map<DateTime, AvailabilityDay>>(
                 value: s.availability,
@@ -490,10 +497,12 @@ class _FormState extends ConsumerState<_Form> {
     Map<DateTime, AvailabilityDay> mine,
   ) {
     final today = parseDayKey(s.today)!;
+    final taken = s.conflictsOf([
+      for (final d in mine.keys) dayKeyOf(d),
+    ], mine);
     final states = <DateTime, DayState>{
       for (final e in mine.entries)
-        if (s.scheduleId == null || e.value.scheduleId != s.scheduleId)
-          e.key: e.value.state,
+        if (taken.containsKey(dayKeyOf(e.key))) e.key: e.value.state,
     };
     final month = _month ?? monthOf(today);
     return AvailabilityCalendar(
@@ -562,6 +571,56 @@ class _FormState extends ConsumerState<_Form> {
               onChanged: (_) => _ctl.togglePackage(p.id),
             ),
       ],
+    );
+  }
+}
+
+/// "Chỉ nhận tại điểm này trong buổi" (be#175): the line under it says what
+/// the current choice means.
+class _FixedSpotSwitch extends StatelessWidget {
+  const _FixedSpotSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.brightness == Brightness.dark
+        ? AppColorsDark.foregroundSecondary
+        : AppColors.foregroundSecondary;
+    return MergeSemantics(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.spotScheduleFixedSpot,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s1),
+                Text(
+                  value
+                      ? l.spotScheduleFixedSpotOn
+                      : l.spotScheduleFixedSpotOff,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s2),
+          Switch(
+            key: const Key('spot-schedule-fixed-spot'),
+            value: value,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
     );
   }
 }

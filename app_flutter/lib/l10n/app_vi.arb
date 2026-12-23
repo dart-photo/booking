@@ -6311,6 +6311,10 @@
   "spotScheduleEnd": "Kết thúc",
   "spotSchedulePackages": "Gói đặt được",
   "spotScheduleAllPackages": "Mọi gói đang bật",
+  "spotScheduleFixedSpot": "Chỉ nhận tại điểm này trong buổi",
+  "@spotScheduleFixedSpot": {"description": "S29.04 (be#175) switch: the first booking of a session keeps the session at this spot."},
+  "spotScheduleFixedSpotOn": "Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi (sáng, chiều, tối).",
+  "spotScheduleFixedSpotOff": "Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng ngày.",
   "spotScheduleConflictBooked": "{day} đã có booking ở nơi khác.",
   "@spotScheduleConflictBooked": {
     "placeholders": {
@@ -6335,7 +6339,7 @@
       }
     }
   },
-  "spotScheduleConflictSpot": "{day} đã có lịch tại điểm khác.",
+  "spotScheduleConflictSpot": "{day} đã có lịch tại điểm.",
   "@spotScheduleConflictSpot": {
     "placeholders": {
       "day": {
@@ -6717,6 +6721,12 @@
   },
   "helpReadyTitle": "Sẵn sàng hỗ trợ",
   "helpReadyBody": "Được ưu tiên mời cả việc gấp, xa hơn một chút.",
+  "borderOnlyTitle": "Chỉ nhận trong điểm đang đứng",
+  "@borderOnlyTitle": {"description": "S14.01 (be#175) switch: only instant requests that meet inside the photo spot the photographer stands in."},
+  "borderOnlyBody": "Chỉ nhận khách hẹn gặp trong cùng điểm chụp.",
+  "borderOnlyAt": "Bạn đang ở {spot}",
+  "@borderOnlyAt": {"placeholders": {"spot": {"type": "String"}}},
+  "borderOnlyNoSpot": "Bạn đang không ở trong điểm chụp nào nên sẽ không nhận được lời mời.",
   "priceListTitle": "Bảng giá gói",
   "priceListAccepted": "Bản {version} · đã đồng ý",
   "@priceListAccepted": {

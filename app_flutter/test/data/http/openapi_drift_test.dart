@@ -746,6 +746,7 @@ void main() {
           window: SpotWindow(start: '06:00', end: '09:00'),
           serviceIds: ['svc1'],
           assigneeId: 'u2',
+          fixedSpot: false,
         ).toCallable().cast<String, Object?>(),
       );
       check(

@@ -1600,6 +1600,7 @@ AvailabilityDay availabilityDayFromJson(Object? json) {
         'state': j.str('state'),
         'bookingId': j.optStr('bookingId'),
         'scheduleId': j.optStr('scheduleId'),
+        if (j.m['scheduleIds'] != null) 'scheduleIds': j.strings('scheduleIds'),
       }) ??
       _malformed();
 }
@@ -2094,6 +2095,7 @@ SpotSchedule spotScheduleFromJson(Object? json) {
       'cancelled' => false,
       _ => _malformed(),
     },
+    fixedSpot: j.boolean('fixedSpot'),
   );
 }
 

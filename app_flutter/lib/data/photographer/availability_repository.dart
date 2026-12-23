@@ -15,6 +15,7 @@ class AvailabilityDay {
     this.bookingId,
     this.eventId,
     this.scheduleId,
+    this.scheduleIds = const [],
     this.rawState,
   });
 
@@ -22,7 +23,17 @@ class AvailabilityDay {
   final DayState state;
   final String? bookingId;
   final String? eventId;
+  /// The oldest open spot schedule on the day; only its owner sees it.
   final String? scheduleId;
+
+  /// Every open spot schedule on the day, oldest first (be#175); empty from a
+  /// server that sends only [scheduleId].
+  final List<String> scheduleIds;
+
+  /// The spot schedules holding the day, as far as known.
+  List<String> get heldBy =>
+      scheduleIds.isNotEmpty ? scheduleIds : [?scheduleId];
+
   final String? rawState;
 
   @override
@@ -33,11 +44,19 @@ class AvailabilityDay {
       other.bookingId == bookingId &&
       other.eventId == eventId &&
       other.scheduleId == scheduleId &&
+      listEquals(other.scheduleIds, scheduleIds) &&
       other.rawState == rawState;
 
   @override
-  int get hashCode =>
-      Object.hash(day, state, bookingId, eventId, scheduleId, rawState);
+  int get hashCode => Object.hash(
+    day,
+    state,
+    bookingId,
+    eventId,
+    scheduleId,
+    Object.hashAll(scheduleIds),
+    rawState,
+  );
 }
 
 /// `availability/{uid}/days/{yyyy-MM-dd}` → [AvailabilityDay]. A studio's
@@ -62,12 +81,16 @@ AvailabilityDay? availabilityDayFromFirestore(
   final booking = d['bookingId'];
   final event = d['eventId'];
   final scheduleId = d['scheduleId'] as String?;
+  final scheduleIds = d['scheduleIds'];
   return AvailabilityDay(
     day: day,
     state: state,
     bookingId: booking is String ? booking : null,
     eventId: event is String ? event : null,
     scheduleId: scheduleId,
+    scheduleIds: scheduleIds is List
+        ? scheduleIds.whereType<String>().toList()
+        : const [],
     // Only a state [DayState] does not describe is kept (`spot`; the spot
     // screens read it); `full` is [DayState.full] (#136).
     rawState: switch (rawState) {

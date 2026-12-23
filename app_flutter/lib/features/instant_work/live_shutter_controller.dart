@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
+import 'package:photobooking/data/instant/instant_repository.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
@@ -101,8 +102,8 @@ List<LiveShutterReason> _ordered(Iterable<LiveShutterReason> rs) {
 }
 
 /// Owns S14.01. Every state change is a callable; the presence stream
-/// brings the result back (online, price list, helpReady). A failed call
-/// leaves the previous state and rethrows its [InstantError] for the toast.
+/// brings the result back (online, price list, helpReady, borderOnly). A failed
+/// call leaves the previous state and rethrows its [InstantError] for the toast.
 class LiveShutterController extends AsyncNotifier<LiveShutterView> {
   bool _primerAsked = false;
 
@@ -225,10 +226,17 @@ class LiveShutterController extends AsyncNotifier<LiveShutterView> {
   }
 
   /// "Sẵn sàng hỗ trợ".
-  Future<void> setHelpReady(bool on) async {
+  Future<void> setHelpReady(bool on) =>
+      _save((repo) => repo.saveSettings(helpReady: on));
+
+  /// "Chỉ nhận trong điểm đang đứng" (be#175).
+  Future<void> setBorderOnly(bool on) =>
+      _save((repo) => repo.saveSettings(borderOnly: on));
+
+  Future<void> _save(Future<void> Function(InstantRepository repo) call) async {
     if (_begin() == null) return;
     try {
-      await ref.read(instantRepositoryProvider).saveSettings(helpReady: on);
+      await call(ref.read(instantRepositoryProvider));
       _settle();
     } on Object {
       _settle();

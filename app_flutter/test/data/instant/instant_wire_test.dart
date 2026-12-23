@@ -192,6 +192,8 @@ void main() {
     final row = {
       'online': true,
       'helpReady': true,
+      'borderOnly': true,
+      'currentSpot': {'id': 's1', 'name': 'Hồ Tây'},
       'priceListVersion': 1,
       'cityId': 'hcm',
       'lat': 10.7,
@@ -229,6 +231,17 @@ void main() {
     final state = liveShutterStateFromJson({'presence': row})!;
     expect(state.online, isTrue);
     expect(state.helpReady, isTrue);
+    expect(state.borderOnly, isTrue);
+    expect(state.currentSpot, (id: 's1', name: 'Hồ Tây'));
+    final outside = {...row, 'currentSpot': null};
+    expect(
+      contract.validate('InstantPresenceState', {'presence': outside}),
+      isEmpty,
+    );
+    expect(
+      liveShutterStateFromJson({'presence': outside})!.currentSpot,
+      isNull,
+    );
     expect(state.priceListVersion, 1);
     expect(state.activeRequestId, 'req1');
     expect(liveShutterStateFromJson({'presence': null}), isNull);

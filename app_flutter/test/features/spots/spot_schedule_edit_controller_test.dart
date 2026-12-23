@@ -288,6 +288,73 @@ void main() {
     },
   );
 
+  test('a day my own schedule holds is free at another spot, taken at the '
+      'same one', () async {
+    spots.seedSchedule(
+      const SpotSchedule(
+        id: 'sch1',
+        providerId: _uid,
+        spotId: 'spot_1',
+        assigneeId: null,
+        days: ['2026-10-10'],
+        window: SpotWindow(start: '06:00', end: '11:00'),
+        serviceIds: [],
+        priceFrom: null,
+        open: true,
+      ),
+    );
+    availability.seed(
+      _uid,
+      AvailabilityDay(
+        day: _d('2026-10-10'),
+        state: DayState.booked,
+        scheduleId: 'sch1',
+        scheduleIds: const ['sch1'],
+        rawState: 'spot',
+      ),
+    );
+    final other = await open(spotId: 'spot_2');
+    await Future<void>.delayed(Duration.zero);
+    expect(st(other).conflicts, isEmpty);
+    final same = await open(spotId: 'spot_1');
+    await Future<void>.delayed(Duration.zero);
+    expect(st(same).conflicts, {'2026-10-10': SpotDayConflictReason.spot});
+  });
+
+  test('picking another spot drops the red days of the previous one', () async {
+    spots.saveScheduleError = const SpotError(
+      SpotErrorCode.dayConflict,
+      conflicts: {'2026-10-10': SpotDayConflictReason.spot},
+    );
+    final h = await open();
+    ctl(h).pickSpot('spot_1');
+    expect(await ctl(h).submit(), isFalse);
+    expect(st(h).conflicts, {'2026-10-10': SpotDayConflictReason.spot});
+    ctl(h).pickSpot('spot_2');
+    expect(st(h).conflicts, isEmpty);
+  });
+
+  test('editing keeps the stored fixed-spot choice', () async {
+    final h = await open(
+      existing: const SpotSchedule(
+        id: 'sch1',
+        providerId: _uid,
+        spotId: 'spot_1',
+        assigneeId: null,
+        days: ['2026-10-10'],
+        window: SpotWindow(start: '06:00', end: '11:00'),
+        serviceIds: [],
+        priceFrom: null,
+        open: true,
+        fixedSpot: false,
+      ),
+    );
+    expect(st(h).fixedSpot, isFalse);
+    expect(await ctl(h).submit(), isTrue);
+    expect(spots.saveScheduleCalls.single.fixedSpot, isFalse);
+    expect(ctl(h).saved?.fixedSpot, isFalse);
+  });
+
   test('server day_conflict marks the returned days red', () async {
     spots.saveScheduleError = const SpotError(
       SpotErrorCode.dayConflict,
