@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/booking/booking_queue_config.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/config/app_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 
@@ -16,6 +18,12 @@ final bookingRepositoryProvider = Provider<BookingRepository>(
     ref.watch(apiClientProvider),
     channel: ref.watch(realtimeChannelProvider),
   ),
+);
+
+/// The backup queue thresholds of `GET /v1/config` (#430); the server's
+/// defaults when the section is absent.
+final bookingQueueConfigProvider = Provider<BookingQueueConfig>(
+  (_) => BookingQueueConfig.fromConfig(AppConfig.current),
 );
 
 /// Watches a single booking by [bookingId].

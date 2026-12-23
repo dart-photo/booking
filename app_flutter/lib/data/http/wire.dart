@@ -177,6 +177,7 @@ abstract final class ApiPaths {
 
   // ── booking cluster (#54) ──
   static const bookings = '/v1/bookings';
+  static const backupCandidates = '/v1/bookings/backup-candidates';
   static String booking(String id) =>
       '/v1/bookings/${Uri.encodeComponent(id)}';
   static String bookingContact(String id) => '${booking(id)}/contact';
@@ -593,6 +594,7 @@ const apiOperations = <(String, String)>[
   // availability and passes.
   ('GET', '/v1/bookings'),
   ('POST', '/v1/bookings'),
+  ('GET', ApiPaths.backupCandidates),
   ('GET', '/v1/bookings/{bookingId}'),
   ('GET', '/v1/bookings/{bookingId}/contact'),
   ('GET', '/v1/bookings/{bookingId}/events'),
@@ -1305,9 +1307,23 @@ Booking bookingFromJson(Object? json) {
     jobId: j.optStr('jobId'),
     quoteId: j.optStr('quoteId'),
     studio: studioBookingFromJson(json),
+    backups: [
+      for (final b in j.optList('backups') ?? const <Object?>[])
+        _backupFromJson(b),
+    ],
+    forwardCount: j.optInt('forwardCount') ?? 0,
     version: j.integer('version'),
     createdAt: j.time('createdAt'),
     updatedAt: j.time('updatedAt'),
+  );
+}
+
+BookingBackup _backupFromJson(Object? json) {
+  final j = _Json(json);
+  return BookingBackup(
+    photographerId: j.str('photographerId'),
+    serviceId: j.str('serviceId'),
+    price: j.integer('price'),
   );
 }
 
@@ -1405,6 +1421,16 @@ Map<String, Object?> bookingToJson(Booking b) {
       if (s.returnedAt case final at?)
         'assignmentReturned': {'at': _iso(at), 'reason': ?s.returnReason},
     },
+    if (b.backups.isNotEmpty)
+      'backups': [
+        for (final k in b.backups)
+          {
+            'photographerId': k.photographerId,
+            'serviceId': k.serviceId,
+            'price': k.price,
+          },
+      ],
+    if (b.forwardCount > 0) 'forwardCount': b.forwardCount,
     'version': b.version,
     'createdAt': _iso(b.createdAt),
     'updatedAt': _iso(b.updatedAt),
@@ -1619,6 +1645,7 @@ Map<String, Object?> createBookingBody({
   String? spotScheduleId,
   String? slotOfferId,
   BookingEntryRequest? entry,
+  List<({String photographerId, String serviceId})> backups = const [],
 }) => {
   'photographerId': photographerId,
   'serviceId': serviceId,
@@ -1633,6 +1660,11 @@ Map<String, Object?> createBookingBody({
   'spotScheduleId': ?spotScheduleId,
   'slotOfferId': ?slotOfferId,
   'entry': ?entry?.toCallable(),
+  if (backups.isNotEmpty)
+    'backups': [
+      for (final b in backups)
+        {'photographerId': b.photographerId, 'serviceId': b.serviceId},
+    ],
 };
 
 /// The `TransitionBookingRequest`; `keepTickets` only when set.
