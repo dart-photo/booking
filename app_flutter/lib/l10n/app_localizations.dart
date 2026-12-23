@@ -26042,6 +26042,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không ghi số điện thoại, email hay link ở đây.'**
   String get fieldErrContactLeak;
+
+  /// #431 label on an internal sponsor card (studio, photographer or vendor)
+  ///
+  /// In vi, this message translates to:
+  /// **'Được tài trợ'**
+  String get adSponsored;
+
+  /// #431 label on an AdMob banner
+  ///
+  /// In vi, this message translates to:
+  /// **'Quảng cáo'**
+  String get adLabel;
+
+  /// #431 tile after the free photographers on S02.06/S02.07
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm {count} thợ'**
+  String adUnlockTitle(int count);
+
+  /// #431 hint under adUnlockTitle
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem một quảng cáo ngắn để mở khóa'**
+  String get adUnlockHint;
+
+  /// #431 outline button on the unlock tile
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khóa'**
+  String get adUnlockAction;
+
+  /// #431 static button of the sponsor sheet; unlocks the next photographers
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get adContinue;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/ads/ads_policy.dart';
@@ -119,6 +120,14 @@ void main() {
       });
       expect(mistyped, AdsPolicy.off);
     });
+  });
+
+  test('unit ids per platform', () {
+    final p = AdsPolicy.parse(_full());
+    expect(p.admob.bannerFor(TargetPlatform.android), _unit);
+    expect(p.admob.rewardedFor(TargetPlatform.android), _rewarded);
+    expect(p.admob.rewardedFor(TargetPlatform.iOS), isNull);
+    expect(p.admob.bannerFor(TargetPlatform.macOS), isNull);
   });
 
   test('adsPolicyProvider reads AppConfig.current (off in tests)', () {

@@ -69,6 +69,20 @@ class AdsAdmobUnits {
   final String? androidRewardedUnitId;
   final String? iosRewardedUnitId;
 
+  /// The banner unit of [platform]; null off Android and iOS.
+  String? bannerFor(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.android => androidBannerUnitId,
+    TargetPlatform.iOS => iosBannerUnitId,
+    _ => null,
+  };
+
+  /// The rewarded unit of [platform]; null off Android and iOS.
+  String? rewardedFor(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.android => androidRewardedUnitId,
+    TargetPlatform.iOS => iosRewardedUnitId,
+    _ => null,
+  };
+
   @override
   bool operator ==(Object other) =>
       other is AdsAdmobUnits &&
