@@ -670,21 +670,41 @@ class _Photo extends StatelessWidget {
   }
 }
 
-class _FullScreenPhotos extends StatelessWidget {
+class _FullScreenPhotos extends StatefulWidget {
   const _FullScreenPhotos({required this.photos, required this.start});
 
   final List<StaffPhoto> photos;
   final int start;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final shown = [
-      for (final p in photos)
+  State<_FullScreenPhotos> createState() => _FullScreenPhotosState();
+}
+
+class _FullScreenPhotosState extends State<_FullScreenPhotos> {
+  late final List<StaffPhoto> _shown;
+  late final PageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = [
+      for (final p in widget.photos)
         if (p.url != null) p,
     ];
-    final first = photos[start].url;
-    final initial = shown.indexWhere((p) => p.url == first);
+    final first = widget.photos[widget.start].url;
+    final initial = _shown.indexWhere((p) => p.url == first);
+    _controller = PageController(initialPage: initial < 0 ? 0 : initial);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       key: const Key('review-fullscreen'),
       backgroundColor: AppColors.heroCanvas,
@@ -692,12 +712,10 @@ class _FullScreenPhotos extends StatelessWidget {
         child: Stack(
           children: [
             PageView.builder(
-              controller: PageController(
-                initialPage: initial < 0 ? 0 : initial,
-              ),
-              itemCount: shown.length,
+              controller: _controller,
+              itemCount: _shown.length,
               itemBuilder: (context, i) => InteractiveViewer(
-                child: NetworkPhoto(url: shown[i].url!, fit: BoxFit.contain),
+                child: NetworkPhoto(url: _shown[i].url!, fit: BoxFit.contain),
               ),
             ),
             Positioned(

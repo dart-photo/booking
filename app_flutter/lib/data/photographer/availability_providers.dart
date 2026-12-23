@@ -27,6 +27,6 @@ final availabilityMonthProvider = StreamProvider.autoDispose
     });
 
 /// Today on the Vietnamese calendar; tests override it.
-final calendarTodayProvider = Provider<DateTime>(
+final calendarTodayProvider = Provider.autoDispose<DateTime>(
   (ref) => vnToday(DateTime.now().toUtc()),
 );

@@ -56,6 +56,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
       );
       if (index >= 0) {
         _currentIndex = index;
+        _pageController.dispose();
         _pageController = PageController(initialPage: index);
       }
       _initializedPage = true;

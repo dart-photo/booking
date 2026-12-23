@@ -407,7 +407,7 @@ Future<int?> showDeadlineSheet(
     context,
     builder: (ctx) {
       final l = ctx.l10n;
-      final now = DateTime.now();
+      final now = vnToday(DateTime.now().toUtc());
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s2),
