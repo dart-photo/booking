@@ -369,6 +369,80 @@ void main() {
       expect(b.status, BookingStatus.draft);
     });
 
+    test('GET /v1/bookings/backup-candidates maps the items with their prices', () async {
+      final mock = MockApi({
+        'GET /v1/bookings/backup-candidates': (r) {
+          expect(r.url.queryParameters, {
+            'photographerId': 'p1',
+            'serviceId': 's1',
+            'day': '2026-12-01',
+            'start': '09:00',
+            'lat': '21.0285',
+            'lng': '105.8542',
+          });
+          return (
+            200,
+            {
+              'items': [
+                {
+                  'photographer': {
+                    'id': 'p2',
+                    'displayName': 'Bình',
+                    'responseMinutes': 10,
+                    'acceptanceRatePct': 95,
+                  },
+                  'serviceId': 's2',
+                  'serviceName': 'Gói chân dung',
+                  'price': 900000,
+                },
+                {
+                  'photographer': {'id': 'p3', 'displayName': 'Cúc'},
+                  'serviceId': 's3',
+                  'serviceName': 'Gói cơ bản',
+                  'price': 1000000,
+                },
+              ],
+            },
+          );
+        },
+      });
+      final items = await make(mock).backupCandidates(
+        photographerId: 'p1',
+        serviceId: 's1',
+        day: '2026-12-01',
+        start: '09:00',
+        lat: 21.0285,
+        lng: 105.8542,
+      );
+      expect(items, hasLength(2));
+      expect(items.first.photographer.id, 'p2');
+      expect(items.first.photographer.acceptanceRatePct, 95);
+      expect(items.first.serviceId, 's2');
+      expect(items.first.serviceName, 'Gói chân dung');
+      expect(items.first.price, 900000);
+      expect(items.last.price, 1000000);
+    });
+
+    test('backup-candidates errors are the repository exception', () async {
+      final mock = MockApi({
+        'GET /v1/bookings/backup-candidates': (_) =>
+            (404, apiError('not_found')),
+      });
+      await expectLater(
+        make(mock).backupCandidates(
+          photographerId: 'p1',
+          serviceId: 's1',
+          day: '2026-12-01',
+          start: '09:00',
+          lat: 21,
+          lng: 105,
+        ),
+        throwsA(
+          isA<BookingException>().having((e) => e.code, 'code', 'not_found'),
+        ),
+      );
+    });
+
     test('a booking without a chat yet is fine: the chat arrives through watchBooking', () async {
       final mock = MockApi({
         'POST /v1/bookings/b1/transitions': (_) =>

@@ -170,6 +170,22 @@ abstract class ExtraRound with _$ExtraRound {
       _$ExtraRoundFromJson(json);
 }
 
+/// #430: a backup photographer of a booking ahead, with the package the
+/// backup would shoot priced for the booking day (integer VND, never above the
+/// main package's price). The server tries them in order when the current
+/// photographer declines or lets the request expire.
+@freezed
+abstract class BookingBackup with _$BookingBackup {
+  const factory BookingBackup({
+    required String photographerId,
+    required String serviceId,
+    required int price,
+  }) = _BookingBackup;
+
+  factory BookingBackup.fromJson(Map<String, dynamic> json) =>
+      _$BookingBackupFromJson(json);
+}
+
 /// Entry tickets bought with the booking (S30 Decision 15, `bookings/{id}.entry`):
 /// the customer's lines plus the provider's ticket unless waived.
 @freezed
@@ -321,6 +337,12 @@ abstract class Booking with _$Booking {
 
     /// Until when the draft can still be paid (API only).
     DateTime? payableUntil,
+
+    /// #430: the backups still to try, in order (customer only; [] without).
+    @Default(<BookingBackup>[]) List<BookingBackup> backups,
+
+    /// #430: how many times the request moved to a backup photographer.
+    @Default(0) int forwardCount,
     @Default(1) int version,
     required DateTime createdAt,
     required DateTime updatedAt,

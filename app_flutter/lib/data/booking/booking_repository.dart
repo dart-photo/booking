@@ -6,6 +6,7 @@ import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_milestones.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
 
 export 'package:photobooking/data/booking/booking_milestones.dart';
@@ -51,6 +52,10 @@ enum BookingErrorCode {
   /// `createPayment` of a booking with tickets).
   dayClosed,
   soldOutDay,
+
+  /// #430: a chosen backup photographer can no longer take the booking
+  /// (`backup_unavailable`, 409); S04.03 asks to choose again.
+  backupUnavailable,
   network,
   unknown,
 }
@@ -140,6 +145,8 @@ BookingErrorCode _codeToBookingError(String code, {String? field}) {
       return BookingErrorCode.dayClosed;
     case 'sold_out_day':
       return BookingErrorCode.soldOutDay;
+    case 'backup_unavailable':
+      return BookingErrorCode.backupUnavailable;
     case 'unavailable':
     case 'deadline-exceeded':
     case 'network':
@@ -190,6 +197,33 @@ enum BookingAction {
   };
 }
 
+/// #430: a photographer the customer may add as a backup at S04.03, with the
+/// package the backup would shoot priced for the booking day (integer VND).
+class BackupCandidate {
+  const BackupCandidate({
+    required this.photographer,
+    required this.serviceId,
+    required this.serviceName,
+    required this.price,
+  });
+
+  final PhotographerSummary photographer;
+  final String serviceId;
+  final String serviceName;
+  final int price;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackupCandidate &&
+      other.photographer.id == photographer.id &&
+      other.serviceId == serviceId &&
+      other.serviceName == serviceName &&
+      other.price == price;
+
+  @override
+  int get hashCode => Object.hash(photographer.id, serviceId, serviceName, price);
+}
+
 abstract class BookingRepository {
   /// Watches a single booking by id.
   Stream<Booking?> watchBooking(String id);
@@ -222,7 +256,9 @@ abstract class BookingRepository {
   /// [pickup] is required with a transport pick, [expectedTotal] is the total
   /// the customer saw (a staleness check, never a price). [entry] buys entry
   /// tickets for the booking day with it (S04.03-entry; the payment is then
-  /// a group, `Booking.groupId`).
+  /// a group, `Booking.groupId`). [backups] (#430, at most two, plain package
+  /// bookings only) are tried in order when the photographer declines or lets
+  /// the request expire.
   Future<Booking> createBooking({
     required String photographerId,
     required String serviceId,
@@ -237,6 +273,20 @@ abstract class BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
+  });
+
+  /// #430: up to 10 photographers free on [day] who could take a booking of
+  /// [serviceId] of [photographerId] at [start] near ([lat], [lng]) for the
+  /// same or a lower price (`GET /v1/bookings/backup-candidates`), most
+  /// responsive first.
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
   });
 
   /// Starts (or restarts, "Tạo QR mới") the payment of a draft booking. The

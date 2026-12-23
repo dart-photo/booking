@@ -29,6 +29,7 @@ Widget _card({
   String? district,
   int tomato = 56,
   int brick = 2,
+  int? responseMinutes,
 }) => hostWidget(
   testPhotoScope(
     log: log,
@@ -44,6 +45,7 @@ Widget _card({
         studioDistrict: district,
         tomatoCount: tomato,
         brickCount: brick,
+        responseMinutes: responseMinutes,
       ),
       reasons: reasons,
       distanceKm: distanceKm,
@@ -142,6 +144,19 @@ void main() {
     expect(find.text('—'), findsOneWidget, reason: 'unknown price');
     expect(find.text('từ'), findsNothing);
     expect(find.byType(PhotoPill), findsNothing);
+  });
+
+  testWidgets('shows Phản hồi ~10 phút when responseMinutes is 10; nothing '
+      'when null (#430)', (tester) async {
+    await tester.pumpWidget(_card(distanceKm: null, responseMinutes: 10));
+    expect(
+      findMeta('Chân dung · 97% · 112 buổi · Phản hồi ~10 phút'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_card(distanceKm: null));
+    expect(findMeta('Chân dung · 97% · 112 buổi'), findsOneWidget);
+    expect(find.textContaining('Phản hồi'), findsNothing);
   });
 
   testWidgets('shows at most two reasons', (tester) async {
@@ -281,13 +296,12 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('no reviews leave the percentage out of the meta line', (tester) async {
+  testWidgets('no reviews leave the percentage out of the meta line', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       hostWidget(
-        PhotographerCard(
-          data: fixturePhotographer('p1'),
-          onProfile: () {},
-        ),
+        PhotographerCard(data: fixturePhotographer('p1'), onProfile: () {}),
       ),
     );
     expect(find.textContaining('%'), findsNothing);
@@ -563,4 +577,3 @@ void main() {
     expect(toggled, isTrue);
   });
 }
-

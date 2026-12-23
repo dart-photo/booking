@@ -44,6 +44,9 @@ PhotographerSummary? photographerSummaryFromJson(Object? json) {
     responseMinutes: m['responseMinutes'] is num
         ? (m['responseMinutes'] as num).toInt()
         : null,
+    acceptanceRatePct: m['acceptanceRatePct'] is num
+        ? (m['acceptanceRatePct'] as num).toInt()
+        : null,
     startingPriceVnd: m['startingPriceVnd'] is num
         ? (m['startingPriceVnd'] as num).toInt()
         : null,

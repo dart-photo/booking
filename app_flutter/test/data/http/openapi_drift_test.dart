@@ -226,6 +226,7 @@ void main() {
         ApiPaths.notificationPrefs,
         // #54 booking cluster
         ApiPaths.bookings,
+        ApiPaths.backupCandidates,
         ApiPaths.booking('id1'),
         ApiPaths.bookingContact('id1'),
         ApiPaths.bookingEvents('id1'),

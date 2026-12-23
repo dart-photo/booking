@@ -368,6 +368,58 @@ void main() {
       expect(studioBookingFromJson(_requiredOnly()), isNull);
     });
 
+    test('bookingFromJson reads backups and forwardCount (defaults [] / 0)', () {
+      final plain = bookingFromJson(_requiredOnly());
+      expect(plain.backups, isEmpty);
+      expect(plain.forwardCount, 0);
+      expect(bookingToJson(plain).containsKey('backups'), isFalse);
+      expect(bookingToJson(plain).containsKey('forwardCount'), isFalse);
+
+      final json = {
+        ..._requiredOnly(),
+        'backups': [
+          {'photographerId': 'ctr_photographer_zalo', 'serviceId': 'sz', 'price': 900000},
+          {'photographerId': 'ctr_photographer_cantho', 'serviceId': 'sc', 'price': 1000000},
+        ],
+        'forwardCount': 1,
+      };
+      _golden(json, 'Booking');
+      final b = bookingFromJson(json);
+      expect(b.backups, const [
+        BookingBackup(photographerId: 'ctr_photographer_zalo', serviceId: 'sz', price: 900000),
+        BookingBackup(photographerId: 'ctr_photographer_cantho', serviceId: 'sc', price: 1000000),
+      ]);
+      expect(b.forwardCount, 1);
+      final back = bookingToJson(b);
+      expect(back['backups'], json['backups']);
+      expect(back['forwardCount'], 1);
+    });
+
+    test('createBookingBody sends backups only when chosen', () {
+      Map<String, Object?> body({
+        List<({String photographerId, String serviceId})> backups = const [],
+      }) => createBookingBody(
+        photographerId: 'p1',
+        serviceId: 's1',
+        day: '2026-12-01',
+        start: '09:00',
+        place: const BookingPlace(name: 'A'),
+        backups: backups,
+      );
+      expect(body().containsKey('backups'), isFalse);
+      final chosen = body(
+        backups: const [
+          (photographerId: 'p2', serviceId: 's2'),
+          (photographerId: 'p3', serviceId: 's3'),
+        ],
+      );
+      expect(chosen['backups'], [
+        {'photographerId': 'p2', 'serviceId': 's2'},
+        {'photographerId': 'p3', 'serviceId': 's3'},
+      ]);
+      _golden(chosen, 'CreateBookingRequest');
+    });
+
     test('deposit, remaining and the refund fields may be absent', () {
       final json = _requiredOnly()
         ..remove('deposit')

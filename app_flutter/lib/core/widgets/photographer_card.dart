@@ -67,6 +67,9 @@ class PhotographerCard extends StatelessWidget {
       ?review,
       if (data.completedCount > 0)
         MetaPart.text(l.photographerSessions(data.completedCount)),
+      // #430: the median time to answer a booking request.
+      if (data.responseMinutes != null)
+        MetaPart.text(l.photographerResponds(data.responseMinutes!)),
     ];
   }
 

@@ -486,6 +486,14 @@
         "maxBytes": 12582912,
         "cacheControl": "public, max-age=31536000",
         "visibility": "public"
+      },
+      {
+        "code": "spot_photo",
+        "longSide": 2048,
+        "quality": 82,
+        "maxBytes": 12582912,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
       }
     ]
   }

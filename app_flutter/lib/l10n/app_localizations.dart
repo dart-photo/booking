@@ -1852,6 +1852,12 @@ abstract class AppLocalizations {
   /// **'Gợi ý vì: {reasons}'**
   String reasonsSemantics(String reasons);
 
+  /// #430 PhotographerCard meta (S02.06): median minutes to answer a booking request.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi ~{minutes} phút'**
+  String photographerResponds(int minutes);
+
   /// No description provided for @photographerSessions.
   ///
   /// In vi, this message translates to:
@@ -3634,6 +3640,60 @@ abstract class AppLocalizations {
   /// **'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.'**
   String get bookPolicy;
 
+  /// #430 S04.03: title of the backup photographers card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ dự phòng (tuỳ chọn)'**
+  String get bookBackupTitle;
+
+  /// #430 S04.03: how backups work; minutes = bookingQueue.backupAcceptMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu thợ chính không nhận trong {minutes} phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.'**
+  String bookBackupHint(int minutes);
+
+  /// #430 S04.03: no backup candidate for the day.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thợ dự phòng phù hợp cho ngày này.'**
+  String get bookBackupEmpty;
+
+  /// #430 S04.03: shows the candidates past the first three.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get bookBackupMore;
+
+  /// #430 S04.03: backup_unavailable on createBooking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.'**
+  String get bookBackupUnavailable;
+
+  /// #430 S04.03: a candidate's median response time.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phản hồi ~{minutes} phút'**
+  String bookBackupResponse(int minutes);
+
+  /// #430 S04.03: toggle chip of a candidate, not chosen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get bookBackupPick;
+
+  /// #430 S04.03: toggle chip of a chosen candidate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn'**
+  String get bookBackupPicked;
+
+  /// #430 S04.03: screen reader label of a candidate's toggle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn {name} làm thợ dự phòng'**
+  String bookBackupPickLabel(String name);
+
   /// No description provided for @bookPay.
   ///
   /// In vi, this message translates to:
@@ -4011,6 +4071,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thường trong 1 giờ'**
   String get timelineWaitingHint;
+
+  /// #430 S05.02: timeline step 2 subtitle once the booking was forwarded to a backup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng'**
+  String get timelineWaitingForwarded;
+
+  /// #430 S05.02 customer waiting card: time left until the accept deadline (countdownHours/Minutes/Seconds).
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ phản hồi trong {time}'**
+  String detailWaitingSla(String time);
+
+  /// #430 S05.02 customer waiting card: backups still in the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, other{Nếu không nhận, đơn tự chuyển cho {count} thợ dự phòng.}}'**
+  String detailWaitingBackups(int count);
+
+  /// #430 S05.02 customer waiting card: forwardCount > 0.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.'**
+  String get detailForwarded;
+
+  /// #430 S05.02 customer, declined or expired: title of the job-post fallback card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thợ nhận đơn'**
+  String get detailNoTakerTitle;
+
+  /// #430 S05.02 customer, declined or expired: body of the job-post fallback card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.'**
+  String get detailNoTakerBody;
+
+  /// #430 S05.02 customer, declined or expired: primary button opening S15.01 prefilled from the booking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng việc mở'**
+  String get detailPostJob;
 
   /// No description provided for @timelineConfirmed.
   ///

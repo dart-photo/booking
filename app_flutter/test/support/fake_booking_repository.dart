@@ -49,9 +49,18 @@ class FakeBookingRepository implements BookingRepository {
           int? expectedTotal,
           String? spotScheduleId,
           String? slotOfferId,
+          List<({String photographerId, String serviceId})> backups,
         })
       >[];
   final paymentCalls = <({String bookingId, PayMethod method})>[];
+
+  /// #430: what [backupCandidates] answers, and how often it was asked.
+  List<BackupCandidate> backupCandidatesResult = [];
+  int backupCandidatesCalls = 0;
+
+  /// When set, [backupCandidates] throws it (kept apart from [nextError],
+  /// which belongs to the commands).
+  Object? backupCandidatesError;
   final fakeConfirms = <String>[];
   final fakeConfirmKinds = <FakeTransferKind>[];
 
@@ -124,6 +133,7 @@ class FakeBookingRepository implements BookingRepository {
       BookingErrorCode.spotArchived => 'spot_archived',
       BookingErrorCode.dayClosed => 'day_closed',
       BookingErrorCode.soldOutDay => 'sold_out_day',
+      BookingErrorCode.backupUnavailable => 'backup_unavailable',
       BookingErrorCode.network => 'unavailable',
       BookingErrorCode.unknown => 'unknown',
     };
@@ -245,6 +255,21 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
+  }) async {
+    backupCandidatesCalls++;
+    final err = backupCandidatesError;
+    if (err != null) throw err;
+    return List.of(backupCandidatesResult);
+  }
+
+  @override
   Future<Booking> createBooking({
     required String photographerId,
     required String serviceId,
@@ -259,6 +284,7 @@ class FakeBookingRepository implements BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     _checkNextError();
     createEntries.add(entry);
@@ -275,6 +301,7 @@ class FakeBookingRepository implements BookingRepository {
       expectedTotal: expectedTotal,
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
+      backups: backups,
     ));
     final id = 'booking_${bookings.length + 1}';
     final now = DateTime.now().toUtc();

@@ -221,6 +221,20 @@ Map<String, dynamic> _$ExtraRoundToJson(_ExtraRound instance) =>
       'photoNotes': instance.photoNotes,
     };
 
+_BookingBackup _$BookingBackupFromJson(Map<String, dynamic> json) =>
+    _BookingBackup(
+      photographerId: json['photographerId'] as String,
+      serviceId: json['serviceId'] as String,
+      price: (json['price'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$BookingBackupToJson(_BookingBackup instance) =>
+    <String, dynamic>{
+      'photographerId': instance.photographerId,
+      'serviceId': instance.serviceId,
+      'price': instance.price,
+    };
+
 _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   id: json['id'] as String,
   customerId: json['customerId'] as String,
@@ -336,6 +350,12 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   payableUntil: json['payableUntil'] == null
       ? null
       : DateTime.parse(json['payableUntil'] as String),
+  backups:
+      (json['backups'] as List<dynamic>?)
+          ?.map((e) => BookingBackup.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <BookingBackup>[],
+  forwardCount: (json['forwardCount'] as num?)?.toInt() ?? 0,
   version: (json['version'] as num?)?.toInt() ?? 1,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: DateTime.parse(json['updatedAt'] as String),
@@ -399,6 +419,8 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'groupId': instance.groupId,
   'refundAccountNeeded': instance.refundAccountNeeded,
   'payableUntil': instance.payableUntil?.toIso8601String(),
+  'backups': instance.backups,
+  'forwardCount': instance.forwardCount,
   'version': instance.version,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt.toIso8601String(),

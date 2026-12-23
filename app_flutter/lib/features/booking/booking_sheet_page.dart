@@ -186,6 +186,10 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           SnackBar(content: Text(message)),
         );
         if (slot) _dismiss();
+      case BookingErrorCode.backupUnavailable:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.bookBackupUnavailable)),
+        );
       case BookingErrorCode.spotArchived:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.bookSpotArchived)),

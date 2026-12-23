@@ -106,6 +106,29 @@ void main() {
       },
     );
 
+    test('with equal quality and distance, the photographer with 95% '
+        'acceptance and 10 min response ranks above one with 40% and 180 min '
+        '(#430)', () async {
+      final r = make(
+        photographers: [
+          fixturePhotographer(
+            'slow',
+            acceptanceRatePct: 40,
+            responseMinutes: 180,
+          ),
+          fixturePhotographer(
+            'fast',
+            acceptanceRatePct: 95,
+            responseMinutes: 10,
+          ),
+        ],
+      );
+      expect(ids(await r.recommendPhotographers(const RecommendationQuery())), [
+        'fast',
+        'slow',
+      ]);
+    });
+
     test('free soon outranks free later at equal quality', () async {
       final r = make(
         photographers: [
@@ -506,8 +529,11 @@ void main() {
           )).map((e) => e.code);
       expect(await codes(3, 0), isNot(contains(ReasonCode.topRated)));
       expect(await codes(9, 0), isNot(contains(ReasonCode.topRated)));
-      expect(await codes(18, 2), isNot(contains(ReasonCode.topRated)),
-          reason: '90%');
+      expect(
+        await codes(18, 2),
+        isNot(contains(ReasonCode.topRated)),
+        reason: '90%',
+      );
       expect(await codes(19, 1), contains(ReasonCode.topRated));
     });
   });
@@ -564,8 +590,16 @@ void main() {
         photographers: [
           fixturePhotographer('me', specialties: const ['portrait']),
           fixturePhotographer('sim1', specialties: const ['portrait']),
-          fixturePhotographer('sim_hidden', specialties: const ['portrait'], hiddenFromDiscovery: true),
-          fixturePhotographer('sim_pending', specialties: const ['portrait'], deletionPending: true),
+          fixturePhotographer(
+            'sim_hidden',
+            specialties: const ['portrait'],
+            hiddenFromDiscovery: true,
+          ),
+          fixturePhotographer(
+            'sim_pending',
+            specialties: const ['portrait'],
+            deletionPending: true,
+          ),
         ],
       );
       final res = await r.similar('me');
@@ -672,26 +706,25 @@ void main() {
       expect(page.items.last.reasons, isEmpty);
     });
 
-    test(
-      'followed authors\' posts of the last 7 days come first with "Bạn đang theo dõi"',
-      () async {
-        // 'never' is followed; post 'd' was created 4 hours ago.
-        final page = await make(
-          photographers: photographers,
-          posts: posts,
-        ).recommendPosts(
-          const PostRecommendationQuery(followedIds: {'never'}),
-        );
-        // 'd' (followed) beats 'b' and 'e' (free soon) and 'a'
-        expect(page.items.map((e) => e.post.id), ['d', 'b', 'e', 'a']);
-        expect(page.items.first.reasons.first.code, ReasonCode.following);
-        expect(page.items.first.reasons.first.text, 'Bạn đang theo dõi');
-      },
-    );
+    test('followed authors\' posts of the last 7 days come first with "Bạn đang theo dõi"', () async {
+      // 'never' is followed; post 'd' was created 4 hours ago.
+      final page = await make(
+        photographers: photographers,
+        posts: posts,
+      ).recommendPosts(const PostRecommendationQuery(followedIds: {'never'}));
+      // 'd' (followed) beats 'b' and 'e' (free soon) and 'a'
+      expect(page.items.map((e) => e.post.id), ['d', 'b', 'e', 'a']);
+      expect(page.items.first.reasons.first.code, ReasonCode.following);
+      expect(page.items.first.reasons.first.text, 'Bạn đang theo dõi');
+    });
 
     test('an 8-day-old post of a followed author keeps its place', () async {
       final oldPosts = [
-        fixturePost('new_free', photographerId: 'soon', age: const Duration(hours: 1)),
+        fixturePost(
+          'new_free',
+          photographerId: 'soon',
+          age: const Duration(hours: 1),
+        ),
         fixturePost(
           'old_followed',
           photographerId: 'never',
@@ -701,9 +734,7 @@ void main() {
       final page = await make(
         photographers: photographers,
         posts: oldPosts,
-      ).recommendPosts(
-        const PostRecommendationQuery(followedIds: {'never'}),
-      );
+      ).recommendPosts(const PostRecommendationQuery(followedIds: {'never'}));
       // 'new_free' comes first because 'old_followed' is > 7 days old
       expect(page.items.map((e) => e.post.id), ['new_free', 'old_followed']);
       expect(
@@ -777,6 +808,73 @@ void main() {
         at: fixtureNow,
       ),
     ]);
+  });
+
+  group('responsiveness (#430)', () {
+    test('null stats are neutral (0.5)', () {
+      expect(
+        responsiveness(fixturePhotographer('p', responseMinutes: null)),
+        0.5,
+      );
+    });
+
+    test('averages the stats it has', () {
+      expect(
+        responsiveness(
+          fixturePhotographer(
+            'p',
+            acceptanceRatePct: 80,
+            responseMinutes: null,
+          ),
+        ),
+        closeTo(0.8, 1e-9),
+      );
+      expect(
+        responsiveness(fixturePhotographer('p', responseMinutes: 60)),
+        closeTo(0.75, 1e-9),
+      );
+      expect(
+        responsiveness(
+          fixturePhotographer('p', acceptanceRatePct: 100, responseMinutes: 0),
+        ),
+        1.0,
+      );
+      // Past 4 hours a reply counts as slow as it gets.
+      expect(
+        responsiveness(
+          fixturePhotographer('p', acceptanceRatePct: 0, responseMinutes: 600),
+        ),
+        0.0,
+      );
+    });
+
+    Future<List<ReasonCode>> codes(PhotographerSummary p) async =>
+        (await make(photographers: [p])
+                .recommendPhotographers(const RecommendationQuery()))
+            .items
+            .single
+            .reasons
+            .map((r) => r.code)
+            .toList();
+
+    test('fastReply needs acceptance >= 70 when known', () async {
+      expect(
+        await codes(
+          fixturePhotographer('a', responseMinutes: 20, acceptanceRatePct: 60),
+        ),
+        isNot(contains(ReasonCode.fastReply)),
+      );
+      expect(
+        await codes(
+          fixturePhotographer('b', responseMinutes: 20, acceptanceRatePct: 70),
+        ),
+        contains(ReasonCode.fastReply),
+      );
+      expect(
+        await codes(fixturePhotographer('c', responseMinutes: 20)),
+        contains(ReasonCode.fastReply),
+      );
+    });
   });
 
   group('smoothedScore', () {

@@ -2,6 +2,8 @@
 //
 // JobDraft for creating and updating jobs (S15.01).
 import 'package:flutter/foundation.dart';
+import 'package:photobooking/core/vn_time.dart';
+import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/jobs/job.dart';
 
 @immutable
@@ -123,7 +125,8 @@ class JobDraft {
       specialtyId: json['specialtyId'] as String? ?? '',
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      references: (json['references'] as List?)
+      references:
+          (json['references'] as List?)
               ?.whereType<Map<String, dynamic>>()
               .map(JobReference.fromJson)
               .toList() ??
@@ -140,12 +143,18 @@ class JobDraft {
       wants: json['wants'] is Map<String, dynamic>
           ? JobWants.fromJson(json['wants'] as Map<String, dynamic>)
           : const JobWants(),
-      allowedProviders: AllowedProviders.fromCode(json['allowedProviders'] as String?),
+      allowedProviders: AllowedProviders.fromCode(
+        json['allowedProviders'] as String?,
+      ),
       deadlineDays: (json['deadlineDays'] as num?)?.toInt() ?? 3,
     );
   }
 
-  factory JobDraft.fromJob(Job job, {String? draftId, bool resetSchedule = false}) {
+  factory JobDraft.fromJob(
+    Job job, {
+    String? draftId,
+    bool resetSchedule = false,
+  }) {
     return JobDraft(
       draftId: draftId,
       specialtyId: job.specialtyId,
@@ -165,6 +174,77 @@ class JobDraft {
       wants: job.wants,
       allowedProviders: job.allowedProviders,
       deadlineDays: 3,
+    );
+  }
+
+  /// S15.01 prefilled from a booking nobody accepted (#430, S05.02 "Đăng
+  /// việc mở"): the booking's day and hours, place, price as the budget
+  /// (both ends) and note. The title stays empty (the customer writes 10–60
+  /// characters) and so does the specialty unless [specialtyId] is given.
+  ///
+  /// [today] is the Vietnamese calendar day. The shoot day must come after
+  /// the quote deadline day (1–7 days): a booking too soon for the default
+  /// window gets the largest window that fits, and one tomorrow becomes a
+  /// flexible week from the day after tomorrow.
+  factory JobDraft.fromBooking(
+    Booking b, {
+    required String draftId,
+    required DateTime today,
+    String? specialtyId,
+  }) {
+    const defaultDeadline = 3;
+    final duration = b.serviceSnapshot.durationMinutes;
+    final day = parseDayKey(b.day);
+    final todayDay = DateTime.utc(today.year, today.month, today.day);
+    final daysUntil = day == null ? 0 : day.difference(todayDay).inDays;
+    final roomForDeadline = daysUntil - 1;
+
+    JobSchedule schedule;
+    int deadlineDays;
+    if (roomForDeadline >= 1) {
+      schedule = JobSchedule(
+        kind: ScheduleKind.fixed,
+        day: b.day,
+        start: b.start,
+        end: b.end,
+        durationMinutes: duration,
+      );
+      deadlineDays = roomForDeadline < defaultDeadline
+          ? roomForDeadline
+          : defaultDeadline;
+    } else {
+      final from = todayDay.add(const Duration(days: 2));
+      schedule = JobSchedule(
+        kind: ScheduleKind.flexible,
+        from: dayKeyOf(from),
+        to: dayKeyOf(from.add(const Duration(days: 6))),
+        durationMinutes: duration,
+      );
+      deadlineDays = 1;
+    }
+
+    final place = b.place;
+    final hasCoords = place.lat != null && place.lng != null;
+    return JobDraft(
+      draftId: draftId,
+      specialtyId: specialtyId ?? '',
+      title: '',
+      description: b.note ?? '',
+      schedule: schedule,
+      area: hasCoords
+          ? JobDraftArea(
+              areaId: '',
+              name: place.name,
+              lat: place.lat!,
+              lng: place.lng!,
+            )
+          : const JobDraftArea(areaId: '', name: '', lat: 0, lng: 0),
+      // The server needs 0 < min <= max: the price already agreed is both.
+      budget: JobBudget(
+        min: b.serviceSnapshot.price,
+        max: b.serviceSnapshot.price,
+      ),
+      deadlineDays: deadlineDays,
     );
   }
 

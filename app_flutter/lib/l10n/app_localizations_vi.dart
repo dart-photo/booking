@@ -985,6 +985,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String photographerResponds(int minutes) {
+    return 'Phản hồi ~$minutes phút';
+  }
+
+  @override
   String photographerSessions(int n) {
     return '$n buổi';
   }
@@ -2026,6 +2031,40 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
 
   @override
+  String get bookBackupTitle => 'Thợ dự phòng (tuỳ chọn)';
+
+  @override
+  String bookBackupHint(int minutes) {
+    return 'Nếu thợ chính không nhận trong $minutes phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+  }
+
+  @override
+  String get bookBackupEmpty => 'Chưa có thợ dự phòng phù hợp cho ngày này.';
+
+  @override
+  String get bookBackupMore => 'Xem thêm';
+
+  @override
+  String get bookBackupUnavailable =>
+      'Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.';
+
+  @override
+  String bookBackupResponse(int minutes) {
+    return 'Phản hồi ~$minutes phút';
+  }
+
+  @override
+  String get bookBackupPick => 'Chọn';
+
+  @override
+  String get bookBackupPicked => 'Đã chọn';
+
+  @override
+  String bookBackupPickLabel(String name) {
+    return 'Chọn $name làm thợ dự phòng';
+  }
+
+  @override
   String bookPay(String amount) {
     return 'Thanh toán $amount';
   }
@@ -2246,6 +2285,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timelineWaitingHint => 'Thường trong 1 giờ';
+
+  @override
+  String get timelineWaitingForwarded =>
+      'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng';
+
+  @override
+  String detailWaitingSla(String time) {
+    return 'Thợ phản hồi trong $time';
+  }
+
+  @override
+  String detailWaitingBackups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nếu không nhận, đơn tự chuyển cho $count thợ dự phòng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailForwarded =>
+      'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+
+  @override
+  String get detailNoTakerTitle => 'Chưa có thợ nhận đơn';
+
+  @override
+  String get detailNoTakerBody =>
+      'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.';
+
+  @override
+  String get detailPostJob => 'Đăng việc mở';
 
   @override
   String get timelineConfirmed => 'Đã xác nhận';

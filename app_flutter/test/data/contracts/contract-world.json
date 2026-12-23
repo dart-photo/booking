@@ -211,6 +211,18 @@
       "day": "2026-11-03",
       "completedDaysAgo": null,
       "unlocked": true
+    },
+    {
+      "id": "ctr_b_backups",
+      "photographerId": "ctr_photographer",
+      "status": "requested",
+      "day": "2026-11-09",
+      "completedDaysAgo": null,
+      "unlocked": true,
+      "backups": [
+        { "photographerId": "ctr_photographer_zalo", "serviceId": "ctr_photographer_zalo_service", "price": 1000000 },
+        { "photographerId": "ctr_photographer_cantho", "serviceId": "ctr_photographer_cantho_service", "price": 1000000 }
+      ]
     }
   ],
   "pushTokens": [

@@ -53,6 +53,7 @@ class _OrderedBookingRepository extends FakeBookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) {
     log.add('createBooking');
     return super.createBooking(
@@ -69,6 +70,7 @@ class _OrderedBookingRepository extends FakeBookingRepository {
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
       entry: entry,
+      backups: backups,
     );
   }
 

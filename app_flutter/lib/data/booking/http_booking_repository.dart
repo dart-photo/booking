@@ -6,6 +6,7 @@ import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/booking/booking_topics.dart';
+import 'package:photobooking/data/content/http_photographer_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/list_report.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -178,6 +179,7 @@ class HttpBookingRepository implements BookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) => _guard(
     () async => bookingFromJson(
       await _api.post(
@@ -196,11 +198,67 @@ class HttpBookingRepository implements BookingRepository {
           spotScheduleId: spotScheduleId,
           slotOfferId: slotOfferId,
           entry: entry,
+          backups: backups,
         ),
         idempotencyKey: newUlid(),
       ),
     ),
   );
+
+  @override
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
+  }) => _guard(() async {
+    final json = _object(
+      await _api.get(
+        ApiPaths.backupCandidates,
+        query: {
+          'photographerId': photographerId,
+          'serviceId': serviceId,
+          'day': day,
+          'start': start,
+          'lat': _coord(lat),
+          'lng': _coord(lng),
+        },
+      ),
+    );
+    final items = json['items'];
+    if (items is! List) throw const ApiException(200, ApiException.malformed);
+    return [for (final i in items) _backupCandidate(i)];
+  });
+
+  /// At most 6 decimals (the contract allows 8), trailing zeros dropped.
+  static String _coord(double v) {
+    final s = v.toStringAsFixed(6);
+    return s.contains('.')
+        ? s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
+        : s;
+  }
+
+  static BackupCandidate _backupCandidate(Object? json) {
+    final m = _object(json);
+    final photographer = photographerSummaryFromJson(m['photographer']);
+    final serviceId = m['serviceId'];
+    final serviceName = m['serviceName'];
+    final price = m['price'];
+    if (photographer == null ||
+        serviceId is! String ||
+        serviceName is! String ||
+        price is! int) {
+      throw const ApiException(200, ApiException.malformed);
+    }
+    return BackupCandidate(
+      photographer: photographer,
+      serviceId: serviceId,
+      serviceName: serviceName,
+      price: price,
+    );
+  }
 
   /// Every call is a new payment ("Tạo QR mới"), so every call has its own
   /// key; the server counts the attempts.

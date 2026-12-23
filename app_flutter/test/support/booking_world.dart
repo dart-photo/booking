@@ -22,7 +22,9 @@ import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/contact/external_launcher.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
+
 import 'fake_payments_repository.dart';
+
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
@@ -111,6 +113,9 @@ const bookingProfileSummary = PhotographerSummary(
   tomatoPct: 96,
   score: 0.92,
   areaLabel: 'Quận 3',
+  // #430: S04.03 asks for backups around the photographer's location.
+  lat: 10.7769,
+  lng: 106.7009,
   startingPriceVnd: 1500000,
   acceptingOrders: true,
 );
@@ -460,7 +465,9 @@ Future<BookingWorldHandles> pumpBookingRoute(
     publicProfileRepositoryProvider.overrideWithValue(
       FakePublicProfileRepository([bookingProfile]),
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
     realPaymentsProvider.overrideWithValue(realPayments),
     paymentsRepositoryProvider.overrideWithValue(paymentsRepo),
     addonRepositoryProvider.overrideWithValue(addonRepo),
@@ -633,6 +640,7 @@ Future<BookingDetailHandles> pumpBookingDetail(
         '/chat/:id',
         '/b/:id/review',
         '/disputes/:id',
+        '/jobs/new',
       ])
         GoRoute(path: p, builder: stub),
     ],
@@ -665,7 +673,9 @@ Future<BookingDetailHandles> pumpBookingDetail(
     photographerContactRepositoryProvider.overrideWithValue(
       photographerContacts,
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
     if (!hasCustomChat)
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
     paymentsRepositoryProvider.overrideWithValue(paymentsRepo),
@@ -834,7 +844,9 @@ Future<BookingsTabHandles> pumpBookingsTab(
         clock: () => effectiveClock.now,
       ),
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
     spotRepositoryProvider.overrideWithValue(spots ?? FakeSpotRepository()),
     ...grantedNotificationPermissionUnless(extraOverrides),
     ...extraOverrides,

@@ -289,7 +289,11 @@ List<TimelineStep> timelineSteps(
   );
   TimelineStep step2(TimelineStepState st) => TimelineStep(
     title: l.timelineWaiting(photographerName),
-    subtitle: st == done ? null : l.timelineWaitingHint,
+    subtitle: st == done
+        ? null
+        : b.forwardCount > 0
+        ? l.timelineWaitingForwarded
+        : l.timelineWaitingHint,
     state: st,
   );
   TimelineStep step3(TimelineStepState st) => TimelineStep(

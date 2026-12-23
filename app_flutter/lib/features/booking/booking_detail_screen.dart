@@ -631,6 +631,18 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ),
           if (customer) _EntryLine(booking: b),
           const SizedBox(height: AppSpace.s4),
+          // #430 S05.02-waiting: the customer sees the response window, the
+          // backups still queued and whether the booking was forwarded.
+          if (customer && b.status == BookingStatus.requested)
+            ?_waitingCard(b, now),
+          // #430 S05.02-no-taker: nobody accepted, the money is back; one
+          // tap turns the booking into an open job post (S15.01).
+          if (customer && _noTaker(b)) ...[
+            _NoTakerCard(
+              onPostJob: () => context.push('/jobs/new?fromBooking=${b.id}'),
+            ),
+            const SizedBox(height: AppSpace.s4),
+          ],
           // Mock S05.02-refund: a policy refund of a bank transfer waits for
           // the customer's account (server mirror) until S22.04 or 24 h.
           if (customer && b.refundAccountNeeded) ...[
@@ -946,11 +958,18 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       );
     }
     if (has(DetailAction.bookAgain)) {
+      // #430: "Đăng việc mở" is the primary of a declined / expired
+      // customer booking, so "Đặt lại" steps down to an outline.
       add(
-        AppButton.primary(
-          l10n.detailBookAgain,
-          onPressed: () => run(DetailAction.bookAgain),
-        ),
+        role == BookingRole.customer && _noTaker(b)
+            ? AppButton.outline(
+                l10n.detailBookAgain,
+                onPressed: () => run(DetailAction.bookAgain),
+              )
+            : AppButton.primary(
+                l10n.detailBookAgain,
+                onPressed: () => run(DetailAction.bookAgain),
+              ),
       );
     }
     if (has(DetailAction.review)) {
@@ -1031,6 +1050,44 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       );
     }
     return out;
+  }
+
+  /// Declined or expired: no photographer took the booking (#430).
+  bool _noTaker(Booking b) =>
+      b.status == BookingStatus.declined || b.status == BookingStatus.expired;
+
+  /// S05.02-waiting (#430): the SLA countdown (a [CountdownText], never a
+  /// periodic timer: battery rule #79), the backups line and the forward
+  /// notice; null when there is nothing to say.
+  Widget? _waitingCard(Booking b, DateTime now) {
+    final l10n = context.l10n;
+    final deadline = b.acceptDeadline;
+    final counting = deadline != null && deadline.isAfter(now);
+    final lines = <Widget>[
+      if (counting)
+        CountdownText(
+          deadline: deadline,
+          now: ref.read(clockProvider),
+          builder: (context, left) {
+            final time = countdownLabel(left, l10n);
+            return time == null
+                ? const SizedBox.shrink()
+                : Text(
+                    l10n.detailWaitingSla(time),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  );
+          },
+        ),
+      if (b.backups.isNotEmpty)
+        Text(l10n.detailWaitingBackups(b.backups.length)),
+      if (b.forwardCount > 0) Text(l10n.detailForwarded),
+    ];
+    if (lines.isEmpty) return null;
+    return Padding(
+      key: const Key('detail-waiting'),
+      padding: const EdgeInsets.only(bottom: AppSpace.s4),
+      child: _StatusNoticeCard.lines(lines: lines, icon: AppIcons.schedule),
+    );
   }
 
   Widget _acceptButton(Booking b, void Function(DetailAction) run) {
@@ -1123,9 +1180,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
 }
 
 class _StatusNoticeCard extends StatelessWidget {
-  const _StatusNoticeCard({required this.text, required this.icon});
+  const _StatusNoticeCard({required String this.text, required this.icon})
+    : lines = const [];
 
-  final String text;
+  /// Several lines under one icon (S05.02-waiting, #430).
+  const _StatusNoticeCard.lines({required this.lines, required this.icon})
+    : text = null;
+
+  final String? text;
+  final List<Widget> lines;
   final IconData icon;
 
   @override
@@ -1145,8 +1208,62 @@ class _StatusNoticeCard extends StatelessWidget {
         children: [
           AppIcon(icon, size: 18),
           const SizedBox(width: AppSpace.s2),
-          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+          Expanded(
+            child: text != null
+                ? Text(text!, style: theme.textTheme.bodyMedium)
+                : DefaultTextStyle.merge(
+                    style: theme.textTheme.bodyMedium,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < lines.length; i++) ...[
+                          if (i > 0) const SizedBox(height: AppSpace.s1),
+                          lines[i],
+                        ],
+                      ],
+                    ),
+                  ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// S05.02-no-taker (#430): declined or expired for the customer. The money
+/// is refunded in full; "Đăng việc mở" is the screen's one primary.
+class _NoTakerCard extends StatelessWidget {
+  const _NoTakerCard({required this.onPostJob});
+
+  final VoidCallback onPostJob;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return GlassCard(
+      key: const Key('detail-no-taker'),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.detailNoTakerTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpace.s1),
+            Text(
+              l10n.detailNoTakerBody,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpace.s3),
+            AppButton.primary(
+              l10n.detailPostJob,
+              key: const Key('detail-post-job'),
+              onPressed: onPostJob,
+            ),
+          ],
+        ),
       ),
     );
   }

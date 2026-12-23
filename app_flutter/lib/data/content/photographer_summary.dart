@@ -24,6 +24,7 @@ class PhotographerSummary {
     this.score = 0,
     this.completedCount = 0,
     this.responseMinutes,
+    this.acceptanceRatePct,
     this.startingPriceVnd,
     this.hasDayPricing = false,
     this.nextFreeDate,
@@ -80,6 +81,10 @@ class PhotographerSummary {
 
   /// Median reply time in minutes, when known.
   final int? responseMinutes;
+
+  /// Share of the requests of the last 90 days the photographer accepted,
+  /// 0–100; null below five closed requests (server-written, #430).
+  final int? acceptanceRatePct;
 
   /// Integer VND, the lowest price of the cheapest active package or of one of
   /// its price series that still has a next occurrence (`startingPrice`,

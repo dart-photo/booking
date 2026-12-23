@@ -157,6 +157,7 @@ class BookingFlowState {
     this.spot,
     this.entryOn = true,
     this.entryPicks,
+    this.backups = const [],
   });
 
   final BookingStep step;
@@ -215,6 +216,16 @@ class BookingFlowState {
   /// S04.03-entry: the customer's tickets per type; null until changed
   /// (one ticket of the first type).
   final Map<String, int>? entryPicks;
+
+  /// #430 S04.03 "Thợ dự phòng": the chosen backups, in the order picked.
+  /// Cleared when the day, start or place changes (the candidates depend on
+  /// them).
+  final List<BackupCandidate> backups;
+
+  /// #430: backups only on a plain package booking: no spot (so no slot offer
+  /// and no entry tickets), no add-ons and no pickup.
+  bool get backupsAllowed =>
+      spot == null && picks.isEmpty && pickupName.isEmpty;
 
   /// A slot-offer booking (S29.06): opens on S04.03, no add-ons or pickup.
   bool get isSlot => spot?.offer != null;
@@ -391,6 +402,8 @@ class BookingFlowState {
     SpotBookingContext? spot,
     bool? entryOn,
     Map<String, int>? entryPicks,
+    List<BackupCandidate>? backups,
+    bool clearBackups = false,
   }) {
     return BookingFlowState(
       step: step ?? this.step,
@@ -422,6 +435,7 @@ class BookingFlowState {
       spot: spot ?? this.spot,
       entryOn: entryOn ?? this.entryOn,
       entryPicks: entryPicks ?? this.entryPicks,
+      backups: clearBackups ? const [] : (backups ?? this.backups),
     );
   }
 }

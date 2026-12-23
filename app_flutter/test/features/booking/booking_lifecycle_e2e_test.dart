@@ -55,6 +55,7 @@ class _ServerLikeRepository extends RecordingBookingRepository {
     String? spotScheduleId,
     String? slotOfferId,
     BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     final b = await super.createBooking(
       photographerId: photographerId,
@@ -70,6 +71,7 @@ class _ServerLikeRepository extends RecordingBookingRepository {
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
       entry: entry,
+      backups: backups,
     );
     final fixed = b.copyWith(
       serviceSnapshot: const BookingServiceSnapshot(

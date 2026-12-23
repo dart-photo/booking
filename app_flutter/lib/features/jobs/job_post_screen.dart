@@ -17,15 +17,35 @@ import 'package:photobooking/features/jobs/job_draft_controller.dart';
 import 'package:photobooking/features/jobs/job_post_sheets.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
+/// The `/jobs/new` route: `?from=<jobId>` (Đăng lại), `?edit=<jobId>` and
+/// `?fromBooking=<bookingId>` (S05.02 "Đăng việc mở", #430).
+Widget jobPostPage(BuildContext _, GoRouterState state) {
+  final q = state.uri.queryParameters;
+  return JobPostScreen(
+    fromJobId: q['from'],
+    editJobId: q['edit'],
+    fromBookingId: q['fromBooking'],
+  );
+}
+
 class JobPostScreen extends ConsumerStatefulWidget {
   const JobPostScreen({
     super.key,
     this.fromJobId,
     this.editJobId,
+    this.fromBookingId,
   });
 
   final String? fromJobId;
   final String? editJobId;
+  final String? fromBookingId;
+
+  /// The draft this entry route fills.
+  JobPostArgs get args => JobPostArgs(
+    fromJobId: fromJobId,
+    editJobId: editJobId,
+    fromBookingId: fromBookingId,
+  );
 
   @override
   ConsumerState<JobPostScreen> createState() => _JobPostScreenState();
@@ -40,7 +60,7 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
   @override
   void initState() {
     super.initState();
-    final draft = ref.read(jobDraftStateProvider).draft;
+    final draft = ref.read(jobDraftStateProvider(widget.args)).draft;
     _titleCtl = TextEditingController(text: draft.title);
     _descCtl = TextEditingController(text: draft.description);
     _budgetMinCtl = TextEditingController(
@@ -61,8 +81,8 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
   }
 
   Future<bool> _onWillPop() async {
-    final state = ref.read(jobDraftStateProvider);
-    final ctl = ref.read(jobDraftStateProvider.notifier);
+    final state = ref.read(jobDraftStateProvider(widget.args));
+    final ctl = ref.read(jobDraftStateProvider(widget.args).notifier);
     final l = context.l10n;
 
     if (state.draft.title.isNotEmpty || state.draft.specialtyId.isNotEmpty) {
@@ -86,20 +106,20 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
   }
 
   void _onSpecialtySelected(String id) {
-    ref.read(jobDraftStateProvider.notifier).setSpecialty(id);
+    ref.read(jobDraftStateProvider(widget.args).notifier).setSpecialty(id);
   }
 
   Future<void> _pickImages() async {
     final picker = ref.read(imagePickerProvider);
     final picked = await picker.pickImages(max: 5);
     if (picked.isNotEmpty) {
-      await ref.read(jobDraftStateProvider.notifier).addReferences(picked);
+      await ref.read(jobDraftStateProvider(widget.args).notifier).addReferences(picked);
     }
   }
 
   Future<void> _submit() async {
     final l = context.l10n;
-    final res = await ref.read(jobDraftStateProvider.notifier).submit();
+    final res = await ref.read(jobDraftStateProvider(widget.args).notifier).submit();
     if (!mounted) return;
 
     if (res != null) {
@@ -114,8 +134,8 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final state = ref.watch(jobDraftStateProvider);
-    final ctl = ref.read(jobDraftStateProvider.notifier);
+    final state = ref.watch(jobDraftStateProvider(widget.args));
+    final ctl = ref.read(jobDraftStateProvider(widget.args).notifier);
 
     // Sync controllers if updated from draft restore
     if (_titleCtl.text.isEmpty && state.draft.title.isNotEmpty) {
@@ -123,6 +143,12 @@ class _JobPostScreenState extends ConsumerState<JobPostScreen> {
     }
     if (_descCtl.text.isEmpty && state.draft.description.isNotEmpty) {
       _descCtl.text = state.draft.description;
+    }
+    // A job or booking filled the draft after the first frame (#430).
+    final budget = state.draft.budget;
+    if (state.prefilled && budget != null && _budgetMaxCtl.text.isEmpty) {
+      if (budget.min > 0) _budgetMinCtl.text = budget.min.toString();
+      _budgetMaxCtl.text = budget.max.toString();
     }
 
     return ScreenCode(
