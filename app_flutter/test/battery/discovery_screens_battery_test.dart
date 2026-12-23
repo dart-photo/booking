@@ -1,15 +1,18 @@
 // test/battery/discovery_screens_battery_test.dart
 import 'dart:io';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/find/find_screen.dart';
 import 'package:photobooking/features/home/home_screen.dart';
 import 'package:photobooking/features/photo/photo_detail_screen.dart';
 
+import '../support/ads_world.dart';
 import '../support/blur.dart';
 import '../support/content_fixtures.dart';
 import '../support/discovery_world.dart';
@@ -33,12 +36,13 @@ GoRouter _router(String start) => GoRouter(
 Future<GoRouter> _open(
   WidgetTester tester,
   DiscoveryWorld w,
-  String start,
-) async {
+  String start, {
+  List<Override> extra = const [],
+}) async {
   await w.init();
   final router = _router(start);
   await tester.pumpWidget(
-    screenRouterApp(router: router, overrides: w.overrides),
+    screenRouterApp(router: router, overrides: [...w.overrides, ...extra]),
   );
   await tester.pumpAndSettle();
   return router;
@@ -170,6 +174,32 @@ void main() {
       await _open(tester, w, '/find');
       expect(find.byType(PhotographerCard), findsWidgets);
       expect(find.byType(PhotographerCard).evaluate().length, lessThan(10));
+    });
+
+    testWidgets('Find with 60 photographers and the unlock gate on (#431)', (
+      tester,
+    ) async {
+      _phone(tester);
+      final w = DiscoveryWorld(
+        photographers: [
+          for (var i = 0; i < 60; i++)
+            fixturePhotographer('q$i', name: 'Thợ $i', tomatoCount: 10 + i),
+        ],
+      );
+      await _open(
+        tester,
+        w,
+        '/find',
+        extra: AdsWorld(policy: adsOn()).adOverrides,
+      );
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -100000),
+        100000,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(UnlockMoreTile), findsOneWidget);
+      await expectIdle(tester);
     });
   });
 

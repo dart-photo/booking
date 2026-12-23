@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/ads_policy.dart';
+import 'package:photobooking/data/ads/ads_providers.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
 import 'package:photobooking/features/discovery/photographer_meta.dart';
 import 'package:photobooking/features/explore/area_picker_sheet.dart';
@@ -54,6 +57,7 @@ class _FindPhotographerScreenState
     super.initState();
     _scroll.addListener(() {
       if (_scroll.hasClients &&
+          !_gated() &&
           _scroll.position.extentAfter < _loadMoreExtent) {
         ref.read(findResultsProvider.notifier).loadMore();
       }
@@ -106,6 +110,14 @@ class _FindPhotographerScreenState
     });
   }
 
+  /// Loaded photographers are still hidden behind the unlock gate (#431):
+  /// scrolling to the end must not page in more nobody can see yet.
+  bool _gated() {
+    final data = ref.read(findResultsProvider).value;
+    return data != null &&
+        visibleCount(data, ref.read(adsPolicyProvider)) < data.items.length;
+  }
+
   /// A page the % cà chua filter shrank can leave the list shorter than the
   /// viewport: nothing scrolls, so ask for the next page once per cursor
   /// until the list fills or the pages run out.
@@ -123,6 +135,7 @@ class _FindPhotographerScreenState
         cursor == null ||
         data.loadingMore ||
         cursor == _filledFor ||
+        _gated() ||
         _scroll.position.extentAfter >= _loadMoreExtent) {
       return;
     }
@@ -354,6 +367,10 @@ class _FindPhotographerScreenState
               _ResultsList(
                 data: data,
                 filters: filters,
+                policy: ref.watch(adsPolicyProvider),
+                // The tile showed the ad (showUnlockAd) before calling back.
+                onUnlock: () =>
+                    ref.read(findResultsProvider.notifier).unlockNext(),
                 onProfile: (item) {
                   ref.read(findResultsProvider.notifier).sendClick(item);
                   context.push('/u/${item.photographer.id}');
@@ -422,17 +439,22 @@ class _ResultsHeader extends StatelessWidget {
 }
 
 /// The photographer cards as a lazy sliver (one or two per row), then the
-/// paging loader and the bottom space.
+/// unlock tile while some are behind the ad gate (#431), the paging loader
+/// and the bottom space.
 class _ResultsList extends StatelessWidget {
   const _ResultsList({
     required this.data,
     required this.filters,
+    required this.policy,
+    required this.onUnlock,
     required this.onProfile,
     required this.onBook,
   });
 
   final FindResults data;
   final FindFilters filters;
+  final AdsPolicy policy;
+  final VoidCallback onUnlock;
   final void Function(RecommendedPhotographer item) onProfile;
   final void Function(RecommendedPhotographer item) onBook;
 
@@ -445,7 +467,7 @@ class _ResultsList extends StatelessWidget {
           sliver: SliverLayoutBuilder(
             builder: (context, constraints) {
               final columns = constraints.crossAxisExtent >= 600.0 ? 2 : 1;
-              final itemCount = data.items.length;
+              final itemCount = visibleCount(data, policy);
               final rows = (itemCount / columns).ceil();
               final day = filters.date;
               return SliverList.separated(
@@ -477,6 +499,22 @@ class _ResultsList extends StatelessWidget {
             },
           ),
         ),
+        // One tile across the row (both columns on a wide screen).
+        if (hasLocked(data, policy))
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s4,
+              AppSpace.s3,
+              AppSpace.s4,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: UnlockMoreTile(
+                batchSize: policy.unlock.batchSize,
+                onUnlocked: onUnlock,
+              ),
+            ),
+          ),
         if (data.loadingMore)
           const SliverToBoxAdapter(
             child: Padding(
