@@ -1432,10 +1432,11 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
           <div class="tl now"><i></i><div><b>Chờ Hồng Nhung nhận</b><span>Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng</span></div></div>
           <div class="tl"><i></i><div><b>Đã xác nhận</b><span>Nhắn tin để chốt chi tiết</span></div></div>
         </div>
+        <div class="card" style="align-items:center;gap:10px" aria-label="Được tài trợ"><div class="th ph p5" style="width:56px;height:56px;flex:none"></div><div class="t"><span class="meta" style="display:block;font-size:11px;letter-spacing:.04em">Được tài trợ · Studio Ánh Dương</span><b>Studio chụp ảnh gia đình</b><span class="meta" style="display:block">Giảm 10% khi đặt kèm thợ</span></div><span class="btn txt sm">Xem studio</span></div>
         <div class="btn txt sm">Huỷ yêu cầu · hoàn 100%</div>
       </div>
     </div></div>
-    <div class="cap"><span class="n new">Mới</span><span class="n">S05.02 · Chờ thợ nhận</span><b>Đếm ngược thời hạn phản hồi, đơn tự chuyển cho thợ dự phòng</b><span>Chỉ khách, khi <code>requested</code>: thẻ đếm ngược tới <code>acceptDeadline</code> (CountdownText, không lặp khung hình); có thợ dự phòng thì thêm dòng số thợ còn lại; <code>forwardCount &gt; 0</code> thì báo đơn đã chuyển, không phải thanh toán lại (#430).</span></div></div>
+    <div class="cap"><span class="n new">Mới</span><span class="n">S05.02 · Chờ thợ nhận</span><b>Đếm ngược thời hạn phản hồi, đơn tự chuyển cho thợ dự phòng</b><span>Chỉ khách, khi <code>requested</code>: thẻ đếm ngược tới <code>acceptDeadline</code> (CountdownText, không lặp khung hình); có thợ dự phòng thì thêm dòng số thợ còn lại; <code>forwardCount &gt; 0</code> thì báo đơn đã chuyển, không phải thanh toán lại (#430). Sau timeline, trên nút huỷ: một ô "Được tài trợ" tĩnh (nhà tài trợ nội bộ; không có thì banner AdMob nhãn "Quảng cáo"; không có gì thì không chiếm chỗ), chỉ khách, chỉ khi chưa có khiếu nại (#431).</span></div></div>
 
     <div class="step" id="S05.02-no-taker"><div class="phone" data-code="S05.02"><div class="scr">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
@@ -3373,10 +3374,11 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
           <div class="irow2"><span class="av m" style="background:var(--p5)"></span><div class="grow"><b>Quốc Bảo</b><span class="meta">vừa nhận việc khác</span></div><span class="st no">Không tính</span></div>
         </div>
         <div class="meta x" style="text-align:center">Chưa ai nhận thì bạn chọn tiếp trong 5 người khác, không trả thêm. Tiền vẫn được giữ cho tới khi có người nhận hoặc bạn huỷ.</div>
+        <div class="card" style="align-items:center;gap:10px" aria-label="Được tài trợ"><div class="th ph p5" style="width:56px;height:56px;flex:none"></div><div class="t"><span class="meta" style="display:block;font-size:11px;letter-spacing:.04em">Được tài trợ · Studio Ánh Dương</span><b>Studio chụp ảnh gia đình</b><span class="meta" style="display:block">Giảm 10% khi đặt kèm thợ</span></div><span class="btn txt sm">Xem studio</span></div>
       </div>
       <div class="foot"><div class="btn txt" style="color:var(--bad)">Huỷ yêu cầu</div></div>
     </div></div>
-    <div class="cap"><span class="n">S13.03 · Đang chờ trả lời</span><b>Thấy từng người đang xem lời mời</b><span>Lời mời gửi cùng lúc cho những người khách chọn, hạn 60 giây. Mỗi dòng có trạng thái bằng chữ: Đang xem, Đã từ chối, Hết hạn, hoặc "vừa nhận việc khác" (nhãn "Không tính") khi người đó bận ngay lúc gửi; "Đã gửi lời mời cho {n} người" chỉ đếm người thật sự nhận được lời mời của lượt này. Ai nhận trước thì S13.04. Không ai nhận → về S13.02 với 5 người tiếp theo. Loading đặc trưng với sóng rung (chờ nhiếp ảnh gia trả lời) chỉ chạy khi đang chờ; giảm chuyển động thì đứng yên, không sóng. Huỷ là chữ đỏ mở S13.08.</span></div></div>
+    <div class="cap"><span class="n">S13.03 · Đang chờ trả lời</span><b>Thấy từng người đang xem lời mời</b><span>Lời mời gửi cùng lúc cho những người khách chọn, hạn 60 giây. Mỗi dòng có trạng thái bằng chữ: Đang xem, Đã từ chối, Hết hạn, hoặc "vừa nhận việc khác" (nhãn "Không tính") khi người đó bận ngay lúc gửi; "Đã gửi lời mời cho {n} người" chỉ đếm người thật sự nhận được lời mời của lượt này. Ai nhận trước thì S13.04. Không ai nhận → về S13.02 với 5 người tiếp theo. Loading đặc trưng với sóng rung (chờ nhiếp ảnh gia trả lời) chỉ chạy khi đang chờ; giảm chuyển động thì đứng yên, không sóng. Huỷ là chữ đỏ mở S13.08. Dưới ghi chú: một ô "Được tài trợ" (hoặc banner "Quảng cáo") tĩnh, không che nút huỷ ở chân (#431).</span></div></div>
 
     <div class="step" id="S13.04"><div class="phone" data-code="S13.04"><div class="scr hb" style="--hbimg:var(--p3)">
       <div class="sb"><span>9:41</span><span>●●● ▮</span></div>

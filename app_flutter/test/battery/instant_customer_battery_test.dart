@@ -5,12 +5,14 @@
 // leaving S13.05 closes the request and track listeners; nothing polls (the
 // server ticks are one-shot per deadline, InstantTickScheduler); going to the
 // background and back costs at most one tick.
+import 'package:flutter/foundation.dart' show Key;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/features/instant/instant_ticks.dart';
 
+import '../support/ads_world.dart';
 import '../support/idle.dart';
 import '../support/instant_customer_world.dart';
 
@@ -142,6 +144,31 @@ void main() {
         ),
       );
       await tester.pump();
+      await expectIdle(tester);
+    });
+
+    testWidgets('S13.03 with a sponsor card stays idle (#431)', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd(), network: TestAdNetwork());
+      final w = InstantCustomerWorld(extra: ads.adOverrides);
+      await pumpInstantFlow(tester, w, request: _waiting());
+      await w.base.wait(tester, const Duration(minutes: 2));
+      w.repo.emitRequest(
+        'req1',
+        _waiting().copyWith(
+          offers: [
+            const InstantOfferRow(
+              photographerId: 'p1',
+              name: 'Minh Trí',
+              tomatoPct: 97,
+              reviewCount: 58,
+              etaMinutes: 9,
+              outcome: OfferOutcome.expired,
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('waiting-ad-slot')), findsOneWidget);
       await expectIdle(tester);
     });
 

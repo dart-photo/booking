@@ -22,6 +22,7 @@ import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/disputes/dispute.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/features/ads/waiting_ad_slot.dart';
 import 'package:photobooking/features/booking/ask_shot_sheet.dart';
 import 'package:photobooking/features/booking/booking_errors.dart';
 import 'package:photobooking/features/booking/booking_features.dart';
@@ -720,6 +721,13 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             ),
           ),
           const SizedBox(height: AppSpace.s4),
+          // #431: one sponsored slot while the customer waits for the
+          // photographer, after the status and above the actions (cancel
+          // stays reachable); never for the other roles or a disputed one.
+          if (customer &&
+              b.status == BookingStatus.requested &&
+              b.disputeId == null)
+            WaitingAdSlot(contextId: 'booking:${b.id}'),
           ..._actions(context, b, role, actions, name, run),
         ],
       ),

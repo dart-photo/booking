@@ -95,10 +95,16 @@ class AdsWorld {
   final TestAdNetwork network;
   final launcher = FakeExternalLauncher();
 
-  List<Override> get overrides => [
+  /// The ad providers only, for a screen world that already overrides the
+  /// external launcher (S05.02, S13.03, S02.06, S02.07).
+  List<Override> get adOverrides => [
     adsPolicyProvider.overrideWithValue(policy),
     sponsoredAdRepositoryProvider.overrideWithValue(repo),
     adNetworkProvider.overrideWithValue(network),
+  ];
+
+  List<Override> get overrides => [
+    ...adOverrides,
     externalLauncherProvider.overrideWithValue(launcher),
   ];
 
