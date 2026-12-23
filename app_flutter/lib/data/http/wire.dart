@@ -36,6 +36,13 @@ abstract final class ApiPaths {
   static const config = '/v1/config';
   static const me = '/v1/me';
   static const myStaffRole = '/v1/me/staff-role';
+
+  /// #436 phone side of the dashboard QR sign-in (scan, approve, reject).
+  static String qrLoginSession(String id) =>
+      '/v1/auth/qr-sessions/${Uri.encodeComponent(id)}';
+  static String qrLoginScan(String id) => '${qrLoginSession(id)}/scan';
+  static String qrLoginApprove(String id) => '${qrLoginSession(id)}/approve';
+  static String qrLoginReject(String id) => '${qrLoginSession(id)}/reject';
   static String user(String id) => '/v1/users/${Uri.encodeComponent(id)}';
   static String userRole(String id) => '${user(id)}/role';
   static String userContact(String id) => '${user(id)}/contact';
@@ -471,6 +478,9 @@ const apiOperations = <(String, String)>[
   ('PUT', '/v1/me/recent-places/{kind}/{placeId}'),
   ('PUT', '/v1/me'),
   ('GET', '/v1/me/staff-role'),
+  ('POST', '/v1/auth/qr-sessions/{sessionId}/scan'),
+  ('POST', '/v1/auth/qr-sessions/{sessionId}/approve'),
+  ('POST', '/v1/auth/qr-sessions/{sessionId}/reject'),
   ('GET', '/v1/users/{userId}'),
   ('PATCH', '/v1/users/{userId}'),
   ('PUT', '/v1/users/{userId}/role'),
