@@ -219,16 +219,18 @@ InstantTrack? instantTrackFromJson(Object? json) {
 }
 
 /// `InstantMeetState`: the other person's point, null while they do not share.
-MeetPerson? meetPersonFromJson(Object? json) {
+/// Its age comes from the server and is counted back from [now], the phone's own
+/// clock: that clock may be minutes off the server's.
+MeetPerson? meetPersonFromJson(Object? json, DateTime now) {
   final d = _map(_map(json)['other']);
   final lat = d['lat'];
   final lng = d['lng'];
-  final at = _date(d['at']);
-  if (lat is! num || lng is! num || at == null) return null;
+  final age = d['ageSeconds'];
+  if (lat is! num || lng is! num || age is! num) return null;
   return MeetPerson(
     at: MapPoint(lat: lat.toDouble(), lng: lng.toDouble()),
     accuracyM: _dbl(d['accuracyM']),
-    seenAt: at,
+    seenAt: now.subtract(Duration(seconds: age.toInt())),
     heightM: (d['heightM'] as num?)?.toDouble(),
   );
 }

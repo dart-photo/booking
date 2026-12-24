@@ -16287,6 +16287,18 @@ abstract class AppLocalizations {
   /// **'Cho phép dùng vị trí để hai người thấy nhau.'**
   String get meetLocationNeeded;
 
+  /// No description provided for @meetPreciseNeeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật vị trí chính xác cho ứng dụng. Vị trí gần đúng có thể lệch vài km nên không chia sẻ được.'**
+  String get meetPreciseNeeded;
+
+  /// No description provided for @meetRemoving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xoá vị trí của bạn. Tới khi xoá xong, {name} vẫn có thể thấy.'**
+  String meetRemoving(String name);
+
   /// No description provided for @meetShare.
   ///
   /// In vi, this message translates to:

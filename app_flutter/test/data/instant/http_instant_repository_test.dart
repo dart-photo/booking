@@ -90,8 +90,13 @@ void main() {
   setUp(() => channel = FakeRealtimeChannel());
 
   var n = 0;
-  HttpInstantRepository make(MockApi mock, {String? uid = 'u1'}) =>
+  HttpInstantRepository make(
+    MockApi mock, {
+    String? uid = 'u1',
+    DateTime Function()? now,
+  }) =>
       HttpInstantRepository(
+        now: now,
         api: mock.api(),
         uid: uid,
         channel: channel,
@@ -413,18 +418,24 @@ void main() {
       'lng': 106.7,
       'accuracyM': 9.0,
       'heightM': 4.0,
-      'at': '2026-12-01T02:05:00.000Z',
+      // An hour off the phone's clock: only the age counts.
+      'at': '2026-12-01T01:05:00.000Z',
+      'ageSeconds': 40,
     };
     final mock = MockApi({
       'GET /v1/instant/requests/req1/meet-point': (_) =>
           (200, {'other': other}),
     });
     final seen = <MeetPerson?>[];
-    final sub = make(mock).watchMeetPoint('req1').listen(seen.add);
+    final phone = DateTime.utc(2026, 12, 1, 2, 5);
+    final sub = make(mock, now: () => phone).watchMeetPoint('req1').listen(seen.add);
     await settle();
     expect(seen.single?.at, const MapPoint(lat: 10.78, lng: 106.7));
     expect(seen.single?.heightM, 4);
-    expect(seen.single?.seenAt, DateTime.utc(2026, 12, 1, 2, 5));
+    expect(
+      seen.single?.seenAt,
+      phone.subtract(const Duration(seconds: 40)),
+    );
     other = null;
     channel.emit(const ChangeEvent(topic: 'instant:req1:meet', kind: 'changed'));
     await settle();

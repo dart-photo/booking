@@ -3,6 +3,7 @@
 // from S13.05 and S14.03 while the photographer is on the way or has arrived;
 // the way there stays Google Maps' ("Chỉ đường").
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -79,9 +80,6 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _age = Timer.periodic(const Duration(seconds: 10), (_) => setState(() {}));
-    ref.listenManual(instantRequestProvider(widget.requestId), (_, next) {
-      if (next.hasValue && !meetingOpen(next.value)) _leave();
-    }, fireImmediately: true);
   }
 
   @override
@@ -98,27 +96,45 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
     _controller.setForeground(state == AppLifecycleState.resumed);
   }
 
-  /// The shoot started or the request ended: back to its own screen.
-  void _leave() => WidgetsBinding.instance
-    ..addPostFrameCallback((_) {
-      if (mounted) _back();
-    })
-    ..scheduleFrame();
+  /// Once only: this screen is still there while it slides away, and a second
+  /// pop would take the screen under it.
+  bool _left = false;
 
-  void _back() => context.canPop()
-      ? context.pop()
-      : context.go(
-          widget.photographer
-              ? '/work/instant/${widget.requestId}'
-              : '/instant/${widget.requestId}',
-        );
+  void _back() {
+    if (_left || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _left = true;
+    context.canPop()
+        ? context.pop()
+        : context.go(
+            widget.photographer
+                ? '/work/instant/${widget.requestId}'
+                : '/instant/${widget.requestId}',
+          );
+  }
 
-  void _frame(MeetPerson me, MeetPerson other) => unawaited(
-    _map.fit(
-      meetFrame(me.at, other.at),
-      padding: const EdgeInsets.fromLTRB(48, 120, 48, 280),
-    ),
-  );
+  final _panel = GlobalKey();
+
+  /// Frames both people in what the buttons and the panel leave free.
+  void _frame(MeetPerson me, MeetPerson other) {
+    if (!mounted) return;
+    final screen = MediaQuery.sizeOf(context);
+    final panel = _panel.currentContext?.size?.height ?? 0;
+    final safe = MediaQuery.paddingOf(context).bottom;
+    unawaited(
+      _map.fit(
+        meetFrame(me.at, other.at),
+        padding: EdgeInsets.fromLTRB(
+          48,
+          math.min(120, screen.height * 0.15),
+          48,
+          math.min(
+            panel + safe + AppSpace.s5 + AppSpace.s6,
+            screen.height * 0.7,
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _directions(InstantRequest r) async {
     final failed = context.l10n.contactOpenError;
@@ -129,17 +145,31 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
   }
 
   @override
-  Widget build(BuildContext context) => ScreenCode(
-    ScreenCodes.instantMeet,
-    child: Scaffold(
-      body: AsyncView<InstantRequest?>(
-        value: ref.watch(instantRequestProvider(widget.requestId)),
-        onRetry: () => ref.invalidate(instantRequestProvider(widget.requestId)),
-        data: (context, r) =>
-            meetingOpen(r) ? _content(context, r!) : const SizedBox.shrink(),
+  Widget build(BuildContext context) {
+    final request = ref.watch(instantRequestProvider(widget.requestId));
+    // The shoot started or the request ended: back to its own screen, once
+    // nothing lies on top of this one.
+    if (request.hasValue &&
+        !meetingOpen(request.value) &&
+        !_left &&
+        (ModalRoute.isCurrentOf(context) ?? true)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _back();
+      });
+    }
+    return ScreenCode(
+      ScreenCodes.instantMeet,
+      child: Scaffold(
+        body: AsyncView<InstantRequest?>(
+          value: request,
+          onRetry: () =>
+              ref.invalidate(instantRequestProvider(widget.requestId)),
+          data: (context, r) =>
+              meetingOpen(r) ? _content(context, r!) : const SizedBox.shrink(),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _content(BuildContext context, InstantRequest r) {
     final l = context.l10n;
@@ -258,6 +288,7 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
           child: SafeArea(
             top: false,
             child: _Panel(
+              key: _panel,
               name: name,
               ui: ui,
               shared: other != null,
@@ -289,10 +320,14 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
   required String name,
   required bool shared,
   required MeetStatus? status,
+  bool sharing = false,
 }) {
   if (status == null) {
     return shared
-        ? (title: l.meetOtherShares(name), detail: l.meetNeedYou)
+        ? (
+            title: l.meetOtherShares(name),
+            detail: sharing ? l.meetStale : l.meetNeedYou,
+          )
         : (title: l.meetOtherWaiting(name), detail: null);
   }
   final climb = status.climbM;
@@ -314,6 +349,7 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
 
 class _Panel extends StatelessWidget {
   const _Panel({
+    super.key,
     required this.name,
     required this.ui,
     required this.shared,
@@ -341,11 +377,18 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final text = meetText(l, name: name, shared: shared, status: status);
+    final text = meetText(
+      l,
+      name: name,
+      shared: shared,
+      status: status,
+      sharing: ui.sharing,
+    );
     final permission = ui.permission;
     final denied =
         permission != null && permission != LocationPermissionStatus.granted;
     final settings =
+        ui.coarse ||
         permission == LocationPermissionStatus.deniedForever ||
         permission == LocationPermissionStatus.serviceOff;
     final muted = theme.textTheme.bodySmall?.copyWith(
@@ -359,70 +402,96 @@ class _Panel extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         side: BorderSide(color: theme.colorScheme.outline),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.s4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                text.title,
-                key: const Key('meet-title'),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+      // Never more than this of the map; the words scroll, the button stays.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          text.title,
+                          key: const Key('meet-title'),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (text.detail case final detail?)
+                        Text(detail, key: const Key('meet-detail')),
+                      if (status?.range == MeetRange.far) ...[
+                        const SizedBox(height: AppSpace.s2),
+                        AppButton.outline(
+                          l.jobDirections,
+                          key: const Key('meet-directions'),
+                          size: AppButtonSize.small,
+                          onPressed: onDirections,
+                        ),
+                      ],
+                      if (floors.isNotEmpty) ...[
+                        const SizedBox(height: AppSpace.s2),
+                        Text(l.meetFloor, style: muted),
+                        const SizedBox(height: AppSpace.s1),
+                        // One row: a building can have 30 floors.
+                        SingleChildScrollView(
+                          key: const Key('meet-floors'),
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            spacing: AppSpace.s1,
+                            children: [
+                              for (final f in floors)
+                                AppChip(
+                                  key: Key('meet-floor-${f.code}'),
+                                  label: f.name,
+                                  selected: f == ui.floor,
+                                  onChanged: (_) => onFloor(f),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpace.s2),
+                      Text(
+                        key: const Key('meet-note'),
+                        ui.removing
+                            ? l.meetRemoving(name)
+                            : denied
+                            ? l.meetLocationNeeded
+                            : ui.coarse
+                            ? l.meetPreciseNeeded
+                            : l.meetPrivacy(name),
+                        style: muted,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (text.detail case final detail?)
-              Text(detail, key: const Key('meet-detail')),
-            if (status?.range == MeetRange.far) ...[
               const SizedBox(height: AppSpace.s2),
-              AppButton.outline(
-                l.jobDirections,
-                key: const Key('meet-directions'),
-                size: AppButtonSize.small,
-                onPressed: onDirections,
-              ),
+              if (ui.sharing)
+                AppButton.outline(
+                  l.meetStop,
+                  key: const Key('meet-stop'),
+                  onPressed: onStop,
+                )
+              else
+                AppButton.primary(
+                  settings ? l.meetSettings : l.meetShare,
+                  key: const Key('meet-share'),
+                  onPressed: settings ? onSettings : onShare,
+                ),
             ],
-            if (floors.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.s2),
-              Text(l.meetFloor, style: muted),
-              const SizedBox(height: AppSpace.s1),
-              Wrap(
-                spacing: AppSpace.s1,
-                runSpacing: AppSpace.s1,
-                children: [
-                  for (final f in floors)
-                    AppChip(
-                      key: Key('meet-floor-${f.code}'),
-                      label: f.name,
-                      selected: f == ui.floor,
-                      onChanged: (_) => onFloor(f),
-                    ),
-                ],
-              ),
-            ],
-            const SizedBox(height: AppSpace.s2),
-            Text(
-              denied ? l.meetLocationNeeded : l.meetPrivacy(name),
-              style: muted,
-            ),
-            const SizedBox(height: AppSpace.s2),
-            if (ui.sharing)
-              AppButton.outline(
-                l.meetStop,
-                key: const Key('meet-stop'),
-                onPressed: onStop,
-              )
-            else
-              AppButton.primary(
-                settings ? l.meetSettings : l.meetShare,
-                key: const Key('meet-share'),
-                onPressed: settings ? onSettings : onShare,
-              ),
-          ],
+          ),
         ),
       ),
     );

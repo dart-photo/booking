@@ -30,7 +30,11 @@ class HttpInstantRepository implements InstantRepository {
     required this.uid,
     this.channel,
     String Function()? newKey,
-  }) : _newKey = newKey ?? newUlid;
+    DateTime Function()? now,
+  }) : _newKey = newKey ?? newUlid,
+       _now = now ?? _utcNow;
+
+  static DateTime _utcNow() => DateTime.now().toUtc();
 
   final ApiClient api;
 
@@ -40,6 +44,7 @@ class HttpInstantRepository implements InstantRepository {
   /// Defaults to `RealtimeChannelHolder.current` (see `watchQuery`).
   final RealtimeChannel? channel;
   final String Function() _newKey;
+  final DateTime Function() _now;
 
   /// Idempotency keys of actions not yet answered 2xx: the same action (same
   /// path and body) sent again reuses its key, so the server replays instead
@@ -219,6 +224,7 @@ class HttpInstantRepository implements InstantRepository {
       [InstantTopics.meet(requestId)],
       () async => meetPersonFromJson(
         await _orNull(() => api.get(ApiPaths.instantMeetPoint(requestId))),
+        _now(),
       ),
     );
   }

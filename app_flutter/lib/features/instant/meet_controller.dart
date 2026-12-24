@@ -20,11 +20,22 @@ import 'package:photobooking/features/explore/location_controller.dart';
 /// The server refuses a point within 4 s of the last one.
 const kMeetSendEvery = Duration(seconds: 5);
 
+/// How often a delete that failed is tried again; after [kMeetExpires] the
+/// server no longer shows the point anyway.
+const kMeetRetryEvery = Duration(seconds: 5);
+
 @immutable
 class MeetUi {
-  const MeetUi({this.me, this.sharing = false, this.floor, this.permission});
+  const MeetUi({
+    this.me,
+    this.sharing = false,
+    this.floor,
+    this.permission,
+    this.coarse = false,
+    this.removing = false,
+  });
 
-  /// Where the caller stands, shared or not; null until the first fix.
+  /// Where the caller stands, shared or not; null until the first usable fix.
   final MeetPerson? me;
   final bool sharing;
 
@@ -33,6 +44,12 @@ class MeetUi {
 
   /// Set once asked for; anything but granted shows why nothing is shared.
   final LocationPermissionStatus? permission;
+
+  /// Only approximate location is allowed: too vague to share.
+  final bool coarse;
+
+  /// Stopped, but the server has not confirmed the delete yet.
+  final bool removing;
 }
 
 final meetControllerProvider = NotifierProvider.autoDispose
@@ -45,19 +62,31 @@ class MeetController extends Notifier<MeetUi> {
 
   late InstantRepository _repo;
   StreamSubscription<LocationFix>? _fixes;
+  Timer? _relisten;
   DateTime? _sentAt;
 
   /// The writes in order, so a stop never overtakes the point before it.
   Future<void> _writes = Future.value();
+
+  /// The server may hold a point: from the first send to a confirmed delete.
   bool _onServer = false;
+
+  /// Names the running delete; a newer stop or a new point ends its retries.
+  int _removal = 0;
+  Timer? _retry;
   bool _foreground = true;
+  bool _asking = false;
+  bool _closed = false;
 
   LocationRepository get _location => ref.read(locationRepositoryProvider);
 
   @override
   MeetUi build() {
     _repo = ref.read(instantRepositoryProvider);
-    ref.onDispose(_halt);
+    ref.onDispose(() {
+      _closed = true;
+      _halt();
+    });
     unawaited(_open());
     return const MeetUi();
   }
@@ -66,29 +95,63 @@ class MeetController extends Notifier<MeetUi> {
   /// for the button.
   Future<void> _open() async {
     final status = await _location.permissionStatus();
-    if (!ref.mounted || status != LocationPermissionStatus.granted) return;
+    if (_closed || status != LocationPermissionStatus.granted) return;
     // Allowed since, in the system settings: the button shares again.
-    if (state.permission != null && !state.sharing) {
-      state = MeetUi(me: state.me, floor: state.floor);
+    if (!state.sharing && !_asking) {
+      state = MeetUi(
+        me: state.me,
+        floor: state.floor,
+        removing: state.removing,
+      );
     }
     _listen();
   }
 
   void _listen() {
-    if (!_foreground || _fixes != null) return;
-    _fixes = _location.watchFixes().listen(_onFix, onError: (Object _) {});
+    if (_closed || !_foreground || _fixes != null) return;
+    _fixes = _location.watchFixes().listen(
+      _onFix,
+      onError: (Object _) => unawaited(_lost()),
+      onDone: () => unawaited(_lost()),
+    );
   }
 
-  void _set({MeetPerson? me, bool? sharing, SpotFloor? floor}) =>
-      state = MeetUi(
-        me: me ?? state.me,
-        sharing: sharing ?? state.sharing,
-        floor: floor ?? state.floor,
-        permission: state.permission,
-      );
+  /// The positions stopped coming (location switched off, permission taken
+  /// away): says so instead of looking as if it still shared. When the OS still
+  /// allows it, listens again.
+  Future<void> _lost() async {
+    if (_fixes == null) return;
+    unawaited(_fixes?.cancel());
+    _fixes = null;
+    final status = await _location.permissionStatus();
+    if (_closed) return;
+    if (status == LocationPermissionStatus.granted) {
+      _relisten?.cancel();
+      _relisten = Timer(kMeetRetryEvery, _listen);
+      return;
+    }
+    _set(sharing: false, permission: status);
+    _unshare();
+  }
+
+  void _set({
+    MeetPerson? me,
+    bool? sharing,
+    SpotFloor? floor,
+    LocationPermissionStatus? permission,
+    bool? coarse,
+    bool? removing,
+  }) => state = MeetUi(
+    me: me ?? state.me,
+    sharing: sharing ?? state.sharing,
+    floor: floor ?? state.floor,
+    permission: permission ?? state.permission,
+    coarse: coarse ?? state.coarse,
+    removing: removing ?? state.removing,
+  );
 
   void _onFix(LocationFix fix) {
-    if (!ref.mounted) return;
+    if (_closed || fix.accuracyM > kMeetUsableM) return;
     _set(
       me: MeetPerson(
         at: MapPoint(lat: fix.lat, lng: fix.lng),
@@ -109,13 +172,12 @@ class MeetController extends Notifier<MeetUi> {
     if (sentAt != null && now.difference(sentAt) < kMeetSendEvery) return;
     _sentAt = now;
     _onServer = true;
-    _write(() => _repo.shareMeetPoint(requestId, me));
-  }
-
-  void _write(Future<void> Function() call) {
-    _writes = _writes.then((_) async {
+    _removal++;
+    _retry?.cancel();
+    if (state.removing) _set(removing: false);
+    _write(() async {
       try {
-        await call();
+        await _repo.shareMeetPoint(requestId, me);
       } on Object catch (e) {
         // Offline or refused: the next fix tries again, and the server drops
         // a point nobody refreshes.
@@ -124,8 +186,12 @@ class MeetController extends Notifier<MeetUi> {
     });
   }
 
+  void _write(Future<void> Function() call) =>
+      _writes = _writes.then((_) => call());
+
   /// Reads no more positions and deletes the shared one.
   void _halt() {
+    _relisten?.cancel();
     unawaited(_fixes?.cancel());
     _fixes = null;
     _unshare();
@@ -134,13 +200,44 @@ class MeetController extends Notifier<MeetUi> {
   void _unshare() {
     _sentAt = null;
     if (!_onServer) return;
-    _onServer = false;
-    final repo = _repo;
-    _write(() => repo.stopMeetPoint(requestId));
+    _retry?.cancel();
+    if (!_closed) _set(removing: true);
+    _remove(++_removal, kMeetExpires.inSeconds ~/ kMeetRetryEvery.inSeconds);
   }
+
+  /// Deletes the point, trying [again] more times; goes on after the screen
+  /// closed.
+  void _remove(int removal, int again) => _write(() async {
+    if (removal != _removal) return;
+    try {
+      await _repo.stopMeetPoint(requestId);
+    } on Object catch (e) {
+      final code = instantErrorCodeOf(e);
+      debugPrint('instant meet stop failed: $code');
+      if (removal != _removal) return;
+      // `not_found`: no longer the caller's request, so nothing to delete.
+      if (code != 'not_found' && again > 0) {
+        _retry = Timer(kMeetRetryEvery, () => _remove(removal, again - 1));
+        return;
+      }
+    }
+    if (removal != _removal) return;
+    _onServer = false;
+    if (!_closed) _set(removing: false);
+  });
 
   /// "Chia sẻ vị trí của tôi": asks the OS when needed, then starts sending.
   Future<void> share() async {
+    if (_asking) return;
+    _asking = true;
+    try {
+      await _share();
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<void> _share() async {
     var status = await _location.permissionStatus();
     if (status == LocationPermissionStatus.notAsked ||
         status == LocationPermissionStatus.denied) {
@@ -150,18 +247,14 @@ class MeetController extends Notifier<MeetUi> {
         debugPrint('instant meet location failed: ${e.runtimeType}');
       }
     }
-    if (!ref.mounted) return;
-    final granted = status == LocationPermissionStatus.granted;
-    state = MeetUi(
-      me: state.me,
-      floor: state.floor,
-      sharing: granted,
-      permission: status,
-    );
-    if (!granted) return;
-    // A position known to a kilometre finds nobody.
-    await _location.ensurePreciseAccuracy();
-    if (!ref.mounted) return;
+    if (_closed) return;
+    _set(permission: status, coarse: false);
+    if (status != LocationPermissionStatus.granted) return;
+    // A position known to a kilometre finds nobody, so nothing is sent before
+    // the answer.
+    final precise = await _location.ensurePreciseAccuracy();
+    if (_closed) return;
+    _set(sharing: precise, coarse: !precise);
     _listen();
     _send();
   }
@@ -194,7 +287,11 @@ class MeetController extends Notifier<MeetUi> {
 
   /// Foreground only: nobody is followed with the app away.
   void setForeground(bool foreground) {
-    if (foreground == _foreground) return;
+    if (foreground == _foreground) {
+      // Location can be switched back on without leaving the app.
+      if (foreground && !state.sharing) unawaited(_open());
+      return;
+    }
     _foreground = foreground;
     if (!foreground) {
       _halt();

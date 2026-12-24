@@ -22451,6 +22451,7 @@ components:
         - accuracyM
         - heightM
         - at
+        - ageSeconds
       properties:
         lat:
           type: number
@@ -22465,6 +22466,9 @@ components:
         at:
           type: string
           format: date-time
+        ageSeconds:
+          type: integer
+          description: How old the point was when this answer was made, by the server clock; a phone clock may be wrong, so the app counts from this and not from `at`.
     InstantPresence:
       type: object
       description: The photographer's own Live Shutter row; only its owner reads it.

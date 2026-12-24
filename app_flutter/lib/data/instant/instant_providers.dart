@@ -5,6 +5,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/instant/http_instant_repository.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
@@ -18,6 +19,7 @@ final instantRepositoryProvider = Provider<InstantRepository>((ref) {
     api: ref.watch(apiClientProvider),
     uid: uid,
     channel: ref.watch(realtimeChannelProvider),
+    now: ref.watch(clockProvider),
   );
 });
 

@@ -126,6 +126,9 @@ class _World {
 String _title(WidgetTester t) =>
     t.widget<Text>(find.byKey(const Key('meet-title'))).data!;
 
+String _note(WidgetTester t) =>
+    t.widget<Text>(find.byKey(const Key('meet-note'))).data!;
+
 Future<void> _tap(WidgetTester t, String key) async {
   await t.tap(find.byKey(Key(key)));
   await settleInstant(t);
@@ -311,6 +314,204 @@ void main() {
     expect(w.count('stopMeetPoint'), 1);
     await w.end(tester);
   });
+
+  testWidgets('updates while it closes never take the screen under it', (
+    tester,
+  ) async {
+    final w = _World();
+    final router = await w.pump(tester);
+    int depth() => router.routerDelegate.currentConfiguration.matches.length;
+    router.pop();
+    await settleInstant(tester);
+    unawaited(router.push('/before'));
+    await settleInstant(tester);
+    unawaited(router.push('/meet'));
+    await settleInstant(tester);
+    expect(depth(), 3);
+    w.base.repo.emitRequest('req1', _request(InstantStatus.inProgress));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    w.base.repo.emitRequest('req1', _request(InstantStatus.completed));
+    await settleInstant(tester);
+    expect(depth(), 2);
+    await w.end(tester);
+  });
+
+  testWidgets('ends under another screen: leaves once that one is gone', (
+    tester,
+  ) async {
+    final w = _World();
+    final router = await w.pump(tester);
+    unawaited(router.push('/before'));
+    await settleInstant(tester);
+    w.base.repo.emitRequest('req1', _request(InstantStatus.inProgress));
+    await settleInstant(tester);
+    final matches = router.routerDelegate.currentConfiguration.matches;
+    expect(matches, hasLength(3));
+    router.pop();
+    await settleInstant(tester);
+    expect(router.routerDelegate.currentConfiguration.matches, hasLength(1));
+    await w.end(tester);
+  });
+
+  testWidgets('a stop that fails is said and tried again until it works', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.repo.failNext('stopMeetPoint', 'network');
+    await _tap(tester, 'meet-stop');
+    expect(w.count('stopMeetPoint'), 1);
+    expect(_note(tester), contains('vẫn có thể thấy'));
+    await tester.pump(const Duration(seconds: 5));
+    await settleInstant(tester);
+    expect(w.count('stopMeetPoint'), 2);
+    expect(_note(tester), contains('Dừng là xoá ngay'));
+    await tester.pump(const Duration(seconds: 30));
+    expect(w.count('stopMeetPoint'), 2);
+    await w.end(tester);
+  });
+
+  testWidgets('a failed stop goes on after the screen closed', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.repo.failNext('stopMeetPoint', 'network');
+    await _tap(tester, 'meet-back');
+    expect(w.count('stopMeetPoint'), 1);
+    await tester.pump(const Duration(seconds: 5));
+    expect(w.count('stopMeetPoint'), 2);
+    await w.end(tester);
+  });
+
+  testWidgets('sharing again ends the retries of the stop', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.repo.failNext('stopMeetPoint', 'network');
+    await _tap(tester, 'meet-stop');
+    await _tap(tester, 'meet-share');
+    expect(w.count('shareMeetPoint'), 2);
+    await tester.pump(const Duration(seconds: 30));
+    expect(w.count('stopMeetPoint'), 1);
+    await w.end(tester);
+  });
+
+  testWidgets('location switched off: sharing ends and says why', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.location
+      ..status = LocationPermissionStatus.serviceOff
+      ..emitError(StateError('off'));
+    await settleInstant(tester);
+    expect(find.byKey(const Key('meet-stop')), findsNothing);
+    expect(find.text('Mở Cài đặt'), findsOneWidget);
+    expect(w.count('stopMeetPoint'), 1);
+    // Back on from the quick settings: the app only went inactive.
+    w.base.location.status = LocationPermissionStatus.granted;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleInstant(tester);
+    await _tap(tester, 'meet-share');
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 2);
+    await w.end(tester);
+  });
+
+  testWidgets('a broken position stream is opened again', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.location.emitError(StateError('lost'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    w.base.clock.now = w.base.clock.now.add(const Duration(seconds: 5));
+    await w.fix(tester, _near);
+    expect(w.base.location.watchCalls, 2);
+    expect(w.lastShared().at, _near);
+    await w.end(tester);
+  });
+
+  testWidgets('approximate location only: nothing is sent, and it says why', (
+    tester,
+  ) async {
+    final w = _World();
+    final gate = Completer<void>();
+    w.base.location
+      ..preciseNow = false
+      ..preciseAfterAsk = false
+      ..preciseGate = gate;
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 0);
+    gate.complete();
+    await settleInstant(tester);
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 0);
+    expect(_note(tester), contains('Bật vị trí chính xác'));
+    await _tap(tester, 'meet-share');
+    expect(w.base.location.openSettingsCalls, 1);
+    await w.end(tester);
+  });
+
+  testWidgets('a fix that is kilometres wide is no position', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    w.base.location.emit(const LocationFix(lat: 10.8, lng: 106.7, accuracyM: 2000));
+    await settleInstant(tester);
+    expect(w.engine.lastScene.pins.map((p) => p.id), ['meet']);
+    await w.end(tester);
+  });
+
+  for (final size in const [Size(390, 844), Size(844, 390), Size(320, 640)]) {
+    testWidgets('30 floors at $size leave room for the map', (tester) async {
+      final w = _World();
+      w.spots
+        ..spotHere = 's1'
+        ..spots['s1'] = SpotViewpoints(
+          layout: SpotLayout(
+            spotId: 's1',
+            zones: const [],
+            floors: [
+              for (var i = 0; i < 30; i++)
+                SpotFloor(code: 'L$i', name: 'Tầng $i', heightM: i * 4.0),
+            ],
+            paths: const [],
+            attribution: '',
+          ),
+          viewpoints: const [],
+          fetchedAt: instantNow,
+        );
+      await w.pump(tester, size: size);
+      await w.fix(tester);
+      w.other();
+      await settleInstant(tester);
+      expect(tester.takeException(), isNull);
+      final title = tester.getRect(find.byKey(const Key('meet-title')));
+      expect(title.top, greaterThan(size.height * 0.4));
+      expect(
+        tester.getRect(find.byKey(const Key('meet-share'))).bottom,
+        lessThanOrEqualTo(size.height),
+      );
+      final p = w.engine.fitPaddings.single;
+      // Nobody is framed under the panel, and some map is left to frame in.
+      expect(p.bottom, greaterThan(size.height - title.top));
+      expect(size.height - p.vertical, greaterThan(size.height * 0.1));
+      await w.end(tester);
+    });
+  }
 
   testWidgets('fits 320 dp at 1.3x text', (tester) async {
     final w = _World();

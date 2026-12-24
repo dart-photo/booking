@@ -19,6 +19,10 @@ const kMeetStale = Duration(seconds: 30);
 /// out then, but nothing tells the app to read again, so it drops its own copy.
 const kMeetExpires = Duration(minutes: 2);
 
+/// A fix less certain than this is no position to meet by: it is what a phone
+/// gives while only approximate location is allowed.
+const double kMeetUsableM = 500;
+
 /// "Together" follows the GPS error of both, within these limits.
 const double _togetherMinM = 15;
 const double _togetherMaxM = 40;

@@ -9521,6 +9521,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cho phép dùng vị trí để hai người thấy nhau.';
 
   @override
+  String get meetPreciseNeeded =>
+      'Bật vị trí chính xác cho ứng dụng. Vị trí gần đúng có thể lệch vài km nên không chia sẻ được.';
+
+  @override
+  String meetRemoving(String name) {
+    return 'Đang xoá vị trí của bạn. Tới khi xoá xong, $name vẫn có thể thấy.';
+  }
+
+  @override
   String get meetShare => 'Chia sẻ vị trí của tôi';
 
   @override
