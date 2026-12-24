@@ -1,0 +1,348 @@
+// S13.09: the meeting map of the customer and the photographer.
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/map_providers.dart';
+import 'package:photobooking/data/map/meet.dart';
+import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
+import 'package:photobooking/features/instant/meet_screen.dart';
+
+import '../../support/fake_map_engine.dart';
+import '../../support/fake_viewpoints_repository.dart';
+import '../../support/instant_customer_world.dart';
+import '../../support/instant_work_world.dart';
+import '../../support/screen_host.dart';
+
+const _ring = [
+  MapPoint(lat: 10.774, lng: 106.691),
+  MapPoint(lat: 10.774, lng: 106.692),
+  MapPoint(lat: 10.775, lng: 106.692),
+];
+
+/// About 55 m north of [taoDan].
+const _near = MapPoint(lat: 10.775, lng: 106.6918);
+
+InstantRequest _request([InstantStatus status = InstantStatus.arrived]) =>
+    customerRequestOf(status: status, paid: true).copyWith(
+      photographer: const InstantParty(id: 'p1', name: 'Minh Trí'),
+    );
+
+class _World {
+  _World({LocationPermissionStatus status = LocationPermissionStatus.granted})
+    : base = InstantWorld(
+        location: FakeLocationRepository(status: status, position: taoDan),
+      );
+
+  final InstantWorld base;
+  final engine = FakeMapEngine();
+  final spots = FakeViewpointsRepository();
+
+  int count(String name) => base.repo.callsOf(name).length;
+
+  MeetPerson lastShared() =>
+      base.repo.callsOf('shareMeetPoint').last.args['me']! as MeetPerson;
+
+  Future<void> fix(WidgetTester tester, [MapPoint? at]) async {
+    base.location.emit(
+      LocationFix(
+        lat: at?.lat ?? taoDan.lat,
+        lng: at?.lng ?? taoDan.lng,
+        accuracyM: 6,
+        at: base.clock.now,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  void other({
+    double? heightM,
+    MapPoint at = _near,
+    Duration ago = Duration.zero,
+  }) => base.repo.emitMeetPoint(
+    'req1',
+    MeetPerson(
+      at: at,
+      accuracyM: 6,
+      seenAt: base.clock.now.subtract(ago),
+      heightM: heightM,
+    ),
+  );
+
+  Future<GoRouter> pump(
+    WidgetTester tester, {
+    bool photographer = false,
+    InstantStatus status = InstantStatus.arrived,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    base.repo.emitRequest('req1', _request(status));
+    final router = GoRouter(
+      initialLocation: '/before',
+      routes: [
+        GoRoute(
+          path: '/before',
+          builder: (_, _) => const Scaffold(body: Text('before')),
+        ),
+        GoRoute(
+          path: '/meet',
+          builder: (_, _) =>
+              MeetScreen(requestId: 'req1', photographer: photographer),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      screenRouterApp(
+        router: router,
+        overrides: [
+          ...base.overrides,
+          mapEngineProvider.overrideWithValue(engine),
+          viewpointsRepositoryProvider.overrideWithValue(spots),
+        ],
+        textScale: textScale,
+      ),
+    );
+    unawaited(router.push('/meet'));
+    await settleInstant(tester);
+    return router;
+  }
+
+  Future<void> end(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  }
+}
+
+String _title(WidgetTester t) =>
+    t.widget<Text>(find.byKey(const Key('meet-title'))).data!;
+
+Future<void> _tap(WidgetTester t, String key) async {
+  await t.tap(find.byKey(Key(key)));
+  await settleInstant(t);
+}
+
+void main() {
+  testWidgets('opening shows me to myself and sends nothing', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    expect(w.engine.lastScene.pins.map((p) => p.id), ['meet', 'me']);
+    expect(_title(tester), 'Minh Trí chưa chia sẻ vị trí');
+    expect(w.count('shareMeetPoint'), 0);
+    expect(w.base.location.requestCalls, 0);
+    await w.end(tester);
+    expect(w.count('stopMeetPoint'), 0);
+  });
+
+  testWidgets('sharing sends at most every 5 s, stopping deletes the point', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    expect(w.count('shareMeetPoint'), 1);
+    await w.fix(tester, _near);
+    expect(w.count('shareMeetPoint'), 1);
+    w.base.clock.now = w.base.clock.now.add(const Duration(seconds: 5));
+    await w.fix(tester, _near);
+    expect(w.count('shareMeetPoint'), 2);
+    expect(w.lastShared().at, _near);
+
+    await _tap(tester, 'meet-stop');
+    expect(w.count('stopMeetPoint'), 1);
+    w.base.clock.now = w.base.clock.now.add(const Duration(minutes: 1));
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 2);
+    expect(find.byKey(const Key('meet-share')), findsOneWidget);
+    await w.end(tester);
+  });
+
+  testWidgets('leaving the screen deletes the point', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    await _tap(tester, 'meet-back');
+    expect(find.text('before'), findsOneWidget);
+    expect(w.count('stopMeetPoint'), 1);
+    await w.end(tester);
+  });
+
+  testWidgets('the background deletes the point, coming back shares again', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(w.count('stopMeetPoint'), 0);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(w.count('stopMeetPoint'), 1);
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 1);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleInstant(tester);
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 2);
+    await w.end(tester);
+  });
+
+  testWidgets('says how far, which level, when stale and when together', (
+    tester,
+  ) async {
+    final w = _World();
+    w.spots
+      ..spotHere = 's1'
+      ..spots['s1'] = SpotViewpoints(
+        layout: const SpotLayout(
+          spotId: 's1',
+          zones: [],
+          floors: [
+            SpotFloor(code: 'G', name: 'Mặt đất', heightM: 0),
+            SpotFloor(code: 'L1', name: 'Tầng 1', heightM: 4),
+          ],
+          paths: [],
+          attribution: '',
+        ),
+        viewpoints: const [],
+        fetchedAt: instantNow,
+        borders: const [_ring],
+        architecture: const [_ring],
+      );
+    await w.pump(tester);
+    expect(w.engine.lastScene.blocks, hasLength(1));
+    expect(w.engine.lastScene.areas, hasLength(1));
+    await w.fix(tester);
+    await _tap(tester, 'meet-floor-G');
+    w.other(heightM: 4);
+    await settleInstant(tester);
+    expect(_title(tester), 'Minh Trí cách bạn 60 m');
+    expect(find.text('Minh Trí ở phía trên bạn 4 m.'), findsOneWidget);
+    expect(w.engine.controllerCalls, ['fit']);
+    // The chosen floor travels with the point.
+    await _tap(tester, 'meet-share');
+    expect(w.lastShared().heightM, 0);
+
+    w.other(ago: const Duration(seconds: 40));
+    await settleInstant(tester);
+    expect(find.text('Đang chờ cập nhật vị trí'), findsOneWidget);
+
+    w.other(
+      at: MapPoint(lat: taoDan.lat, lng: taoDan.lng),
+    );
+    await settleInstant(tester);
+    expect(_title(tester), 'Hai người đang ở cạnh nhau');
+    expect(find.byKey(const Key('meet-directions')), findsNothing);
+
+    // Their app was killed: no event says so, the point just gets too old.
+    w.base.clock.now = w.base.clock.now.add(const Duration(seconds: 125));
+    await tester.pump(const Duration(seconds: 10));
+    expect(_title(tester), contains('chưa chia sẻ vị trí'));
+    await w.end(tester);
+  });
+
+  testWidgets('far apart offers Google Maps', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    w.other(at: const MapPoint(lat: 10.80, lng: 106.6918));
+    await settleInstant(tester);
+    await _tap(tester, 'meet-directions');
+    expect(w.base.launcher.opened.single.host, 'www.google.com');
+    await w.end(tester);
+  });
+
+  testWidgets('a refusal is explained; allowed in Settings, sharing works', (
+    tester,
+  ) async {
+    final w = _World(status: LocationPermissionStatus.notAsked);
+    w.base.location.statusAfterRequest = LocationPermissionStatus.deniedForever;
+    await w.pump(tester);
+    await _tap(tester, 'meet-share');
+    expect(w.base.location.requestCalls, 1);
+    expect(find.text('Cho phép dùng vị trí để hai người thấy nhau.'), findsOne);
+    await _tap(tester, 'meet-share');
+    expect(w.base.location.openSettingsCalls, 1);
+
+    w.base.location.status = LocationPermissionStatus.granted;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await settleInstant(tester);
+    expect(find.text('Chia sẻ vị trí của tôi'), findsOneWidget);
+    await _tap(tester, 'meet-share');
+    await w.fix(tester);
+    expect(w.count('shareMeetPoint'), 1);
+    await w.end(tester);
+  });
+
+  testWidgets('the shoot starts: the screen closes and the point goes', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester, photographer: true);
+    expect(_title(tester), 'Lan Anh chưa chia sẻ vị trí');
+    await w.fix(tester);
+    await _tap(tester, 'meet-share');
+    w.base.repo.emitRequest('req1', _request(InstantStatus.inProgress));
+    await settleInstant(tester);
+    expect(find.text('before'), findsOneWidget);
+    expect(w.count('stopMeetPoint'), 1);
+    await w.end(tester);
+  });
+
+  testWidgets('fits 320 dp at 1.3x text', (tester) async {
+    final w = _World();
+    await w.pump(tester, size: const Size(320, 640), textScale: 1.3);
+    await w.fix(tester);
+    w.other(at: const MapPoint(lat: 10.80, lng: 106.6918));
+    await settleInstant(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.widget<ScreenCode>(find.byType(ScreenCode)).code,
+      ScreenCodes.instantMeet,
+    );
+    await w.end(tester);
+  });
+
+  testWidgets('S13.05 opens it only on the way and at the meet point', (
+    tester,
+  ) async {
+    for (final (status, shown) in [
+      (InstantStatus.assigned, false),
+      (InstantStatus.enRoute, true),
+      (InstantStatus.arrived, true),
+    ]) {
+      final w = InstantCustomerWorld();
+      await pumpInstantFlow(tester, w, request: _request(status));
+      expect(
+        find.byKey(const Key('meet-open')),
+        shown ? findsOneWidget : findsNothing,
+        reason: '$status',
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    }
+  });
+}

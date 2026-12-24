@@ -10,6 +10,8 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/map/meet.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);
@@ -213,6 +215,21 @@ InstantTrack? instantTrackFromJson(Object? json) {
     lng: lng.toDouble(),
     accuracyM: _dbl(d['accuracyM']),
     at: at,
+  );
+}
+
+/// `InstantMeetState`: the other person's point, null while they do not share.
+MeetPerson? meetPersonFromJson(Object? json) {
+  final d = _map(_map(json)['other']);
+  final lat = d['lat'];
+  final lng = d['lng'];
+  final at = _date(d['at']);
+  if (lat is! num || lng is! num || at == null) return null;
+  return MeetPerson(
+    at: MapPoint(lat: lat.toDouble(), lng: lng.toDouble()),
+    accuracyM: _dbl(d['accuracyM']),
+    seenAt: at,
+    heightM: (d['heightM'] as num?)?.toDouble(),
   );
 }
 

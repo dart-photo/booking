@@ -4573,6 +4573,95 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/instant/requests/{requestId}/meet-point:
+    get:
+      operationId: getInstantMeetPoint
+      summary: Where the other person of the meeting stands, while they share it
+      description: |
+        The request's customer and its assigned photographer (`not_found` for anyone else). `other` is null when they do not share, have not sent a point for 2 minutes, or the request is not `en_route` or `arrived`.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantMeetState"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    put:
+      operationId: shareInstantMeetPoint
+      summary: Show the other person where the caller stands (at most one point every 4 seconds)
+      description: |
+        Only when the caller chose to share. The customer or the assigned photographer (`not_found` for anyone else), while the request is `en_route` or `arrived`; `not_eligible` otherwise or when the last point is not more than 4 seconds old. Only the last point is kept, and it is deleted when the shoot starts or the request ends.
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShareInstantMeetPointRequest"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: stopInstantMeetPoint
+      summary: "Stop sharing: deletes the caller's point at once"
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/Id"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstantEmpty"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/instant/requests/{requestId}/payment-check:
     post:
       operationId: checkInstantPayment
@@ -12739,6 +12828,94 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/staff/spots/{spotId}/borders/analyze:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: analyzeSpotBorders
+      summary: Compare the borders users recorded with the spot's, and preview their merge (spot.manage, be#179)
+      description: |
+        Writes nothing. New ground inside another active spot's border is left out (`clippedNeighbourIds`); the present
+        border is never cut. A walk that is not a waiting recording of this spot's border, or cannot be drawn, is 409
+        `conflict` with `details.field` `walkIds`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeSpotBordersRequest"
+      responses:
+        "200":
+          description: The analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotBorderAnalysis"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: The spot is archived (`spot_archived`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/staff/spots/{spotId}/borders/merge:
+    parameters:
+      - name: spotId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Id"
+    post:
+      operationId: mergeSpotBorders
+      summary: Merge recorded borders into the spot's (spot.manage, be#179)
+      description: |
+        Saves what `analyzeSpotBorders` previews for the same walks and grows the radius to reach it. The walks become
+        `published` with `mergedAt` and their recorders are told; no fee reward is granted. A spot changed since
+        `baseUpdatedAt` is 409 `conflict` with `details.field` `baseUpdatedAt`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MergeSpotBordersRequest"
+      responses:
+        "200":
+          description: The spot with its merged border
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MergeSpotBordersResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          description: The spot is archived (`spot_archived`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /v1/staff/spots/{spotId}/layout:
     parameters:
       - name: spotId
@@ -15482,6 +15659,17 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Album"
+    AnalyzeSpotBordersRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        walkIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: The recordings to analyse; absent = the spot's waiting refinements, oldest first (at most 20).
+          items:
+            $ref: "#/components/schemas/Id"
     AnswerExtraRoundRequest:
       type: object
       additionalProperties: false
@@ -22065,6 +22253,17 @@ components:
         name:
           type: string
           maxLength: 400
+    InstantMeetState:
+      type: object
+      description: The meeting map as the caller sees it. `other` is null until the other person shares, and again once they stop.
+      additionalProperties: false
+      required:
+        - other
+      properties:
+        other:
+          allOf:
+            - $ref: "#/components/schemas/InstantPersonPoint"
+          nullable: true
     InstantOffer:
       type: object
       description: |
@@ -22241,6 +22440,29 @@ components:
         requestId:
           $ref: "#/components/schemas/Id"
         expiresAt:
+          type: string
+          format: date-time
+    InstantPersonPoint:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+        - heightM
+        - at
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        accuracyM:
+          type: number
+        heightM:
+          type: number
+          nullable: true
+          description: The level the person chose, in metres above the ground; null when not chosen.
+        at:
           type: string
           format: date-time
     InstantPresence:
@@ -23404,6 +23626,44 @@ components:
     McpResponse:
       type: object
       description: A JSON-RPC 2.0 response (`result` or `error`), validated by the MCP SDK.
+    MergeSpotBordersRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - walkIds
+        - baseUpdatedAt
+      properties:
+        walkIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Id"
+        baseUpdatedAt:
+          type: string
+          format: date-time
+          description: The analysis's `baseUpdatedAt`; another value now is a 409.
+    MergeSpotBordersResult:
+      type: object
+      additionalProperties: false
+      required:
+        - spot
+        - mergedWalkIds
+        - clippedNeighbourIds
+        - addedAreaM2
+      properties:
+        spot:
+          $ref: "#/components/schemas/Spot"
+        mergedWalkIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        clippedNeighbourIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/Id"
+        addedAreaM2:
+          type: integer
     ModerateEventChatRequest:
       type: object
       additionalProperties: false
@@ -28969,6 +29229,24 @@ components:
       properties:
         postId:
           type: string
+    ShareInstantMeetPointRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - lat
+        - lng
+        - accuracyM
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+        accuracyM:
+          type: number
+        heightM:
+          type: number
+          nullable: true
+          description: -100–1000.
     ShareInstantTrackRequest:
       type: object
       additionalProperties: false
@@ -29390,6 +29668,135 @@ components:
           description: be#175 the walking paths inside the spot; empty when it has none. Only on `getSpot` and `staffGetSpot`.
           items:
             $ref: "#/components/schemas/SpotWalkingPath"
+    SpotBorderAnalysis:
+      type: object
+      additionalProperties: false
+      description: be#179 what merging these recordings would make of the spot's border. Nothing is stored.
+      required:
+        - spotId
+        - baseUpdatedAt
+        - currentBorders
+        - previewOutline
+        - previewExtraBorders
+        - clippedNeighbourIds
+        - qualityScore
+        - diffSummary
+        - walks
+      properties:
+        spotId:
+          $ref: "#/components/schemas/Id"
+        baseUpdatedAt:
+          type: string
+          format: date-time
+          description: The spot's `updatedAt` this was computed from; send it with the merge.
+        currentBorders:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotRing"
+        previewOutline:
+          allOf:
+            - $ref: "#/components/schemas/SpotRing"
+          nullable: true
+          description: The main border after the merge; null when there is nothing to draw.
+        previewExtraBorders:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotRing"
+        clippedNeighbourIds:
+          type: array
+          description: Active spots whose border the recordings enter; that ground is left out.
+          items:
+            $ref: "#/components/schemas/Id"
+        qualityScore:
+          type: number
+          description: Mean of the recordings, 0–1; 0 without any
+        diffSummary:
+          $ref: "#/components/schemas/SpotBorderDiff"
+        walks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotBorderWalk"
+    SpotBorderDiff:
+      type: object
+      additionalProperties: false
+      description: be#179 the spot's border before and after the merge.
+      required:
+        - currentAreaM2
+        - mergedAreaM2
+        - addedAreaM2
+        - iou
+        - bordersBefore
+        - bordersAfter
+        - radiusBeforeM
+        - radiusAfterM
+      properties:
+        currentAreaM2:
+          type: integer
+        mergedAreaM2:
+          type: integer
+        addedAreaM2:
+          type: integer
+          description: Ground the merge adds
+        iou:
+          type: number
+          description: Intersection over union of the two borders, 0–1; 0 when the spot has none
+        bordersBefore:
+          type: integer
+        bordersAfter:
+          type: integer
+        radiusBeforeM:
+          type: integer
+        radiusAfterM:
+          type: integer
+          description: Over 3000 the merge is refused
+    SpotBorderWalk:
+      type: object
+      additionalProperties: false
+      required:
+        - walkId
+        - kind
+        - recorder
+        - createdAt
+        - flags
+        - qualityScore
+        - iou
+        - agreement
+        - areaM2
+        - addedAreaM2
+        - outline
+      properties:
+        walkId:
+          $ref: "#/components/schemas/Id"
+        kind:
+          $ref: "#/components/schemas/SpotWalkKind"
+        recorder:
+          allOf:
+            - $ref: "#/components/schemas/StaffSpotWalkRecorder"
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotWalkFlag"
+        qualityScore:
+          type: number
+          description: 0–1, from the accuracy, gaps and number of the GPS fixes
+        iou:
+          type: number
+          description: Intersection over union with the present border, 0–1
+        agreement:
+          type: number
+          nullable: true
+          description: Mean intersection over union with the other recordings; null for a single one
+        areaM2:
+          type: integer
+        addedAreaM2:
+          type: integer
+          description: Ground outside the present border and the neighbours'
+        outline:
+          $ref: "#/components/schemas/SpotRing"
     SpotCandidate:
       type: object
       additionalProperties: false
@@ -30283,6 +30690,7 @@ components:
         - inside_incomplete_spot
         - path_off_spot
         - managed_spot
+        - refines_border
         - photo_unchecked
         - photo_flagged
         - photo_not_ready
@@ -30290,13 +30698,15 @@ components:
         - too_many_today
         - auto_publish_off
         - processing_failed
-      description: Why a walk waits for an admin (staff only).
+      description: Why a walk waits for an admin (staff only). `refines_border` waits for a merge into the spot's border (be#179).
     SpotWalkKind:
       type: string
       enum:
         - new_spot
         - fill_gap
-      description: "`new_spot` adds a place; `fill_gap` adds the outline, path or cover a spot still lacks (`walkNeeded`)."
+        - refine_border
+      description: |
+        `new_spot` adds a place; `fill_gap` adds the outline, path or cover a spot still lacks (`walkNeeded`); `refine_border` (be#179) records the border of a spot again, to be merged with the one it has. A `fill_gap` of a spot that lacks nothing is treated as a `refine_border`.
     SpotWalkPage:
       type: object
       additionalProperties: false
@@ -33036,6 +33446,7 @@ components:
         - flags
         - recorder
         - createdAt
+        - mergedAt
       properties:
         id:
           $ref: "#/components/schemas/Id"
@@ -33068,6 +33479,11 @@ components:
         createdAt:
           type: string
           format: date-time
+        mergedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: be#179 when its border was merged into the spot's
     StaffSupportAssignee:
       type: object
       additionalProperties: false
@@ -35598,7 +36014,7 @@ components:
           type: string
           nullable: true
           pattern: ^[A-Za-z0-9_-]{1,64}$
-          description: The spot a `fill_gap` walk completes; absent or null for `new_spot`.
+          description: The spot a `fill_gap` or `refine_border` walk is about; absent or null for `new_spot`.
         name:
           type: string
           nullable: true
@@ -35618,7 +36034,7 @@ components:
           type: string
           nullable: true
           pattern: ^[A-Za-z0-9_-]{1,64}$
-          description: A `spot_photo` file of the caller (`processing` or `ready`). Required for `new_spot`; optional for a fill.
+          description: A `spot_photo` file of the caller (`processing` or `ready`). Required for `new_spot`; optional for a fill; refused for `refine_border`.
         startedAt:
           type: string
           format: date-time

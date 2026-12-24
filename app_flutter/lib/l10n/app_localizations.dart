@@ -16197,6 +16197,114 @@ abstract class AppLocalizations {
   /// **'{name} đến trễ. Bạn có thể huỷ yêu cầu.'**
   String trackingLateUnpaid(String name);
 
+  /// S13.05 and S14.03: opens the meeting map S13.09
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm nhau trên bản đồ 3D'**
+  String get meetOpen;
+
+  /// No description provided for @meetPoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm hẹn'**
+  String get meetPoint;
+
+  /// No description provided for @meetFrame.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về chỗ hai người'**
+  String get meetFrame;
+
+  /// No description provided for @meetOtherWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} chưa chia sẻ vị trí'**
+  String meetOtherWaiting(String name);
+
+  /// No description provided for @meetOtherShares.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang chia sẻ vị trí'**
+  String meetOtherShares(String name);
+
+  /// No description provided for @meetNeedYou.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ vị trí của bạn để biết hai người cách nhau bao xa.'**
+  String get meetNeedYou;
+
+  /// No description provided for @meetDistance.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} cách bạn {distance}'**
+  String meetDistance(String name, String distance);
+
+  /// No description provided for @meetAbove.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} ở phía trên bạn {metres} m.'**
+  String meetAbove(String name, int metres);
+
+  /// No description provided for @meetBelow.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} ở phía dưới bạn {metres} m.'**
+  String meetBelow(String name, int metres);
+
+  /// No description provided for @meetStale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ cập nhật vị trí'**
+  String get meetStale;
+
+  /// No description provided for @meetTogether.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai người đang ở cạnh nhau'**
+  String get meetTogether;
+
+  /// No description provided for @meetTogetherHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhìn quanh và đối chiếu ảnh đại diện.'**
+  String get meetTogetherHint;
+
+  /// No description provided for @meetFloor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang ở tầng nào?'**
+  String get meetFloor;
+
+  /// No description provided for @meetPrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ {name} thấy vị trí của bạn, và chỉ khi bạn mở màn này. Dừng là xoá ngay.'**
+  String meetPrivacy(String name);
+
+  /// No description provided for @meetLocationNeeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép dùng vị trí để hai người thấy nhau.'**
+  String get meetLocationNeeded;
+
+  /// No description provided for @meetShare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ vị trí của tôi'**
+  String get meetShare;
+
+  /// No description provided for @meetStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng chia sẻ'**
+  String get meetStop;
+
+  /// No description provided for @meetSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt'**
+  String get meetSettings;
+
   /// No description provided for @trackingArrived.
   ///
   /// In vi, this message translates to:

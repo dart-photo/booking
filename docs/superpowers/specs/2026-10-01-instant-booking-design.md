@@ -209,8 +209,11 @@ Firestore (bản sao, chỉ dịch vụ ghi): `instant_requests/{id}` (`status`,
 | S14.02 | Lời mời việc (toàn màn, chồng thẻ tới 3 lời mời, mỗi thẻ đếm ngược 60 giây) | `/work/instant/offer/:offerId` | NAG |
 | S14.03 | Đang đến / đã đến / đang chụp | `/work/instant/:id` | NAG |
 | S13.08 | Huỷ chụp ngay (sheet) | `/instant/:id/cancel` (đã làm: sheet không route riêng, xem dưới bảng) | cả hai |
+| S13.09 | Tìm nhau trên bản đồ 3D (hai bên tự chọn chia sẻ vị trí) | `/instant/:id/meet` · `/work/instant/:id/meet` (`en_route`, `arrived`) | cả hai |
 | **S13.02** | **Vuốt chọn nhiếp ảnh gia** (5 thẻ, tóm tắt người đã chọn, nút gửi lời mời) | `/instant/:id` (`choosing`) | khách |
 | **S13.04** | **Đã match** (chuyển tiếp ~1,5 giây) | không có route riêng (lớp phủ trên S13.05/S14.03) | cả hai |
+
+**S13.09 (tìm nhau, thay quy tắc "vị trí trực tiếp của khách không rời máy"):** quãng đi bộ cuối, khi hai người đã ở gần nhau. Mỗi bên chỉ gửi vị trí sau khi tự bấm "Chia sẻ vị trí của tôi", và chỉ khi màn này đang mở; dừng, rời màn hoặc đưa app xuống nền là xoá ngay trên máy chủ. Máy chủ giữ đúng một điểm mới nhất mỗi người (`instant_meet_points`, không có lịch sử), chỉ người kia đọc được, không hiện điểm cũ hơn 2 phút, và xoá khi bắt đầu chụp hoặc yêu cầu kết thúc. Bản đồ vẽ ranh giới, đường đi bộ và khối kiến trúc của điểm chứa điểm hẹn. Không chỉ đường trong app: còn xa thì mở Google Maps.
 
 **Đã làm (#140):** `/instant/:id/cancel` không thêm: S13.08 là sheet trên view của `/instant/:id` (như S05.03), màn đã đóng là S13.08 `done` trên chính `/instant/:id`; điểm hẹn là vị trí GPS hiện tại + một tên khách gõ (≤ 80 ký tự), không kéo ghim, không tìm địa chỉ (plan khách Decisions 3, 4).
 

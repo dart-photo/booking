@@ -51,6 +51,8 @@ class _Stream implements ViewpointsRepository {
   final c = StreamController<SpotViewpoints?>();
   @override
   Stream<SpotViewpoints?> watchSpot(String spotId) => c.stream;
+  @override
+  Future<String?> spotAt(MapPoint at) async => null;
 }
 
 Future<ViewpointsWorld> _pump(

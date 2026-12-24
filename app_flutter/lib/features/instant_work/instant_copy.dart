@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/contact/external_launcher.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -61,3 +62,17 @@ String instantDistanceText(AppLocalizations l, double metres) => metres < 995
 /// "1,4": kilometres to 0,1 for a line that writes the unit itself.
 String instantKmNumber(double km) =>
     math.max(0.1, roundKm(km)).toStringAsFixed(1).replaceAll('.', ',');
+
+/// Google Maps' directions to the meet point of [r]; false when no app opened.
+Future<bool> openDirections(ExternalLauncher launcher, InstantRequest r) async {
+  try {
+    return await launcher.open(
+      Uri.parse(
+        'https://www.google.com/maps/dir/?api=1'
+        '&destination=${r.meetPoint.lat},${r.meetPoint.lng}',
+      ),
+    );
+  } on Object {
+    return false;
+  }
+}

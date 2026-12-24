@@ -136,6 +136,7 @@ abstract final class ApiPaths {
   static const spotDirectory = '/v1/spots/directory';
   static String spot(String id) => '/v1/spots/${Uri.encodeComponent(id)}';
   /// Borders and walking paths in one map tile (be#175); public.
+  static const spotLookup = '/v1/spots/lookup';
   static String spotShapeTile(String z, String x, String y) =>
       '/v1/public/spots/shapes/$z/$x/$y';
   static String spotPosts(String id) => '${spot(id)}/posts';
@@ -416,6 +417,8 @@ abstract final class ApiPaths {
   static String instantJobActions(String id) =>
       '${instantRequest(id)}/job-actions';
   static String instantTrack(String id) => '${instantRequest(id)}/track';
+  static String instantMeetPoint(String id) =>
+      '${instantRequest(id)}/meet-point';
   static String instantContact(String id) => '${instantRequest(id)}/contact';
   static const instantPresence = '/v1/instant/presence';
   static const instantHeartbeat = '/v1/instant/presence/heartbeat';
@@ -577,6 +580,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/spots/directory'),
   ('GET', '/v1/spots/{spotId}'),
   ('GET', '/v1/spots/{spotId}/posts'),
+  ('POST', '/v1/spots/lookup'),
   ('GET', '/v1/public/spots/shapes/{z}/{x}/{y}'),
   // be#64 check-ins.
   ('GET', '/v1/checkins/density'),
@@ -793,6 +797,9 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/instant/requests/{requestId}/job-actions'),
   ('GET', '/v1/instant/requests/{requestId}/track'),
   ('PUT', '/v1/instant/requests/{requestId}/track'),
+  ('GET', '/v1/instant/requests/{requestId}/meet-point'),
+  ('PUT', '/v1/instant/requests/{requestId}/meet-point'),
+  ('DELETE', '/v1/instant/requests/{requestId}/meet-point'),
   ('GET', '/v1/instant/requests/{requestId}/contact'),
   // #57 job posts and quotes.
   ('POST', '/v1/jobs'),

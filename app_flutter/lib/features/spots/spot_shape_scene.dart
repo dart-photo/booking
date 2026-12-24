@@ -19,6 +19,26 @@ List<SceneArea> borderAreas(
       SceneArea(id: 'border:$spotId:$i', name: '', color: color, ring: ring),
 ];
 
+/// The height of a building nobody measured: low enough to see over.
+const double kUnknownBlockHeightM = 6;
+
+/// The buildings of a spot (be#181) as blocks, `arch:<spotId>:<i>`. A ring
+/// that cannot be a polygon is left out.
+List<SceneBlock> architectureBlocks(
+  String spotId,
+  List<List<MapPoint>> rings,
+  Color color,
+) => [
+  for (final (i, ring) in rings.indexed)
+    if (ring.length >= 3)
+      SceneBlock(
+        id: 'arch:$spotId:$i',
+        ring: ring,
+        color: color,
+        heightM: kUnknownBlockHeightM,
+      ),
+];
+
 /// The walking paths of a spot as dashed lines (a border is a solid one),
 /// `path:<id>`.
 List<SceneLine> pathLines(List<SpotPath> paths, Color color) => [

@@ -18,6 +18,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
+import 'package:photobooking/data/map/meet.dart';
 import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
@@ -1137,6 +1138,16 @@ class _SimRepository implements InstantRepository {
       accuracyM: accuracyM,
     )),
   );
+
+  /// The meeting map (S13.09) is not simulated: nobody shares.
+  @override
+  Stream<MeetPerson?> watchMeetPoint(String requestId) => Stream.value(null);
+
+  @override
+  Future<void> shareMeetPoint(String requestId, MeetPerson me) async {}
+
+  @override
+  Future<void> stopMeetPoint(String requestId) async {}
 
   /// #140 never shares the customer's number (unpaid).
   @override

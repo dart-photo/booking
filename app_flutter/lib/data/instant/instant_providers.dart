@@ -9,6 +9,7 @@ import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/instant/http_instant_repository.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
+import 'package:photobooking/data/map/meet.dart';
 
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 final instantRepositoryProvider = Provider<InstantRepository>((ref) {
@@ -61,6 +62,12 @@ final instantTrackProvider = StreamProvider.autoDispose
       if (!enRoute) return Stream.value(null);
       return ref.watch(instantRepositoryProvider).watchTrack(id);
     });
+
+/// Where the other person of the meeting stands (S13.09).
+final instantMeetProvider = StreamProvider.autoDispose
+    .family<MeetPerson?, String>(
+      (ref, id) => ref.watch(instantRepositoryProvider).watchMeetPoint(id),
+    );
 
 final instantCustomerContactProvider = StreamProvider.autoDispose
     .family<BookingContactSnapshot?, String>(

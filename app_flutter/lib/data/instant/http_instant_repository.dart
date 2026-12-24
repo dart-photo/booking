@@ -13,6 +13,7 @@ import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
 import 'package:photobooking/data/instant/instant_topics.dart';
 import 'package:photobooking/data/instant/instant_wire.dart';
+import 'package:photobooking/data/map/meet.dart';
 
 /// `InstantRepository` over the booking-be API (#57). Every state change is a
 /// call; the two position writes are `PUT` calls the server rate-limits (one
@@ -210,6 +211,37 @@ class HttpInstantRepository implements InstantRepository {
   // ---- both ------------------------------------------------------------------
 
   static bool _validId(String id) => id.isNotEmpty && !id.contains('/');
+
+  @override
+  Stream<MeetPerson?> watchMeetPoint(String requestId) {
+    if (uid == null || !_validId(requestId)) return Stream.value(null);
+    return _watch(
+      [InstantTopics.meet(requestId)],
+      () async => meetPersonFromJson(
+        await _orNull(() => api.get(ApiPaths.instantMeetPoint(requestId))),
+      ),
+    );
+  }
+
+  @override
+  Future<void> shareMeetPoint(String requestId, MeetPerson me) async {
+    if (uid == null) throw const InstantError('permission_denied');
+    if (!_validId(requestId)) throw const InstantError('invalid_argument');
+    await _position(
+      () => api.put(ApiPaths.instantMeetPoint(requestId), {
+        'lat': me.at.lat,
+        'lng': me.at.lng,
+        'accuracyM': me.accuracyM,
+        'heightM': me.heightM,
+      }),
+    );
+  }
+
+  @override
+  Future<void> stopMeetPoint(String requestId) async {
+    if (uid == null || !_validId(requestId)) return;
+    await _guard(() => api.delete(ApiPaths.instantMeetPoint(requestId)));
+  }
 
   @override
   Stream<InstantRequest?> watchRequest(String requestId) {

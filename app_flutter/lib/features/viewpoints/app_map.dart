@@ -87,10 +87,52 @@ class AppMap extends ConsumerWidget {
                 ),
               ),
             ),
-            child: Text(text, style: Theme.of(context).textTheme.labelSmall),
+            // On its own ground: the map under it is light in both themes.
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.surface
+                  .withValues(alpha: 0.8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s1),
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A round button on top of a map (mock `.vside .ic`).
+class MapRoundButton extends StatelessWidget {
+  const MapRoundButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.selected = false,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surface,
+      shape: CircleBorder(side: BorderSide(color: theme.colorScheme.outline)),
+      child: IconButton(
+        tooltip: tooltip,
+        isSelected: selected,
+        icon: AppIcon(icon),
+        onPressed: onPressed,
+      ),
     );
   }
 }

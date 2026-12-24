@@ -268,6 +268,19 @@ void main() {
       }
     });
 
+    test('Android keeps the service geolocator streams through', () {
+      // geolocator binds GeolocatorLocationService before it starts a position
+      // stream; with the service removed, watchFixes never sends a fix.
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      final service = RegExp(r'<service[^>]*GeolocatorLocationService[^>]*>')
+          .firstMatch(manifest)
+          ?.group(0);
+      expect(service, isNotNull);
+      expect(service, isNot(contains('tools:node="remove"')));
+      expect(service, contains('tools:remove="android:foregroundServiceType"'));
+    });
+
     test(
       'iOS asks for when-in-use location only, with a Vietnamese reason',
       () {

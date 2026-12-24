@@ -9,6 +9,8 @@ import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/instant/http_instant_repository.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/map/meet.dart';
 
 import '../events/openapi_schema_check.dart';
 import '../http/mock_api.dart';
@@ -403,6 +405,54 @@ void main() {
       make(mock).shareTrack('req1', lat: 1, lng: 1, accuracyM: 1),
       throwsA(const InstantError('permission_denied')),
     );
+  });
+
+  test('watchMeetPoint reads the other person, null while they do not share', () async {
+    Object? other = {
+      'lat': 10.78,
+      'lng': 106.7,
+      'accuracyM': 9.0,
+      'heightM': 4.0,
+      'at': '2026-12-01T02:05:00.000Z',
+    };
+    final mock = MockApi({
+      'GET /v1/instant/requests/req1/meet-point': (_) =>
+          (200, {'other': other}),
+    });
+    final seen = <MeetPerson?>[];
+    final sub = make(mock).watchMeetPoint('req1').listen(seen.add);
+    await settle();
+    expect(seen.single?.at, const MapPoint(lat: 10.78, lng: 106.7));
+    expect(seen.single?.heightM, 4);
+    expect(seen.single?.seenAt, DateTime.utc(2026, 12, 1, 2, 5));
+    other = null;
+    channel.emit(const ChangeEvent(topic: 'instant:req1:meet', kind: 'changed'));
+    await settle();
+    expect(seen.last, isNull);
+    await sub.cancel();
+  });
+
+  test('shareMeetPoint puts the point, stopMeetPoint deletes it; a refused '
+      'point is dropped', () async {
+    var status = 200;
+    final mock = MockApi({
+      'PUT /v1/instant/requests/req1/meet-point': (_) => status == 200
+          ? (200, <String, Object?>{})
+          : (403, apiError('not_eligible')),
+      'DELETE /v1/instant/requests/req1/meet-point': (_) =>
+          (200, <String, Object?>{}),
+    });
+    final repo = make(mock);
+    final me = MeetPerson(
+      at: const MapPoint(lat: 10.78, lng: 106.7),
+      accuracyM: 5,
+      seenAt: DateTime.utc(2026),
+    );
+    await repo.shareMeetPoint('req1', me);
+    status = 403;
+    await repo.shareMeetPoint('req1', me);
+    await repo.stopMeetPoint('req1');
+    expect(mock.requests.map((r) => r.method), ['PUT', 'PUT', 'DELETE']);
   });
 
   test('presence must be {presence: null|row}; anything else is malformed', () async {

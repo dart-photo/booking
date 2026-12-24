@@ -300,10 +300,10 @@
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>viewpointCapture</key>
-		<string>Cần vị trí chính xác để ghi toạ độ chỗ đứng chụp cho khách tìm đúng chỗ.</string>
+		<string>Cần vị trí chính xác để hai người tìm thấy nhau ở điểm hẹn, và để nhân sự ghi toạ độ chỗ đứng chụp.</string>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Chúng tôi dùng vị trí của bạn để gợi ý sự kiện quanh đây và, với nhân sự thu thập, để ghi toạ độ chỗ đứng chụp.</string>
+	<string>Chúng tôi dùng vị trí của bạn để gợi ý sự kiện quanh đây, để bạn và người hẹn tìm thấy nhau khi bạn chọn chia sẻ và, với nhân sự thu thập, để ghi toạ độ chỗ đứng chụp.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Dùng camera để quét mã QR vé và chụp ảnh chỗ đứng chụp gửi duyệt.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

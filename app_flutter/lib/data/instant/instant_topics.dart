@@ -6,5 +6,6 @@
 abstract final class InstantTopics {
   static String request(String id) => 'instant:$id';
   static String track(String id) => 'instant:$id:track';
+  static String meet(String id) => 'instant:$id:meet';
   static String user(String uid) => 'user:$uid:instant';
 }

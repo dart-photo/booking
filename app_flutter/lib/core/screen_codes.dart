@@ -96,6 +96,7 @@ abstract final class ScreenCodes {
   static const instantInProgress = 'S13.06';
   static const instantNoMatch = 'S13.07';
   static const instantCancel = 'S13.08';
+  static const instantMeet = 'S13.09';
   // S14 Chụp ngay (nhiếp ảnh gia).
   static const instantAvailability = 'S14.01';
   static const instantOffer = 'S14.02';
@@ -268,6 +269,7 @@ abstract final class ScreenCodes {
     instantInProgress,
     instantNoMatch,
     instantCancel,
+    instantMeet,
     instantAvailability,
     instantOffer,
     instantJob,

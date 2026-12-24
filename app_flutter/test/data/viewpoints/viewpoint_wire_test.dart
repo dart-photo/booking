@@ -52,6 +52,21 @@ void main() {
     );
   });
 
+  test('architecture borders parse; an API without them gives none', () {
+    final now = DateTime.utc(2026, 12, 1);
+    final ring = [latLng(16, 108), latLng(16, 108.001), latLng(16.001, 108)];
+    final v = spotViewpointsFromJson({
+      ...spotViewpointsJson(),
+      'architectureBorders': [ring],
+    }, now);
+    expect(v.architecture.single, hasLength(3));
+    expect(v.copyWith(fromDisk: true).architecture, v.architecture);
+    expect(
+      spotViewpointsFromJson(spotViewpointsJson(), now).architecture,
+      isEmpty,
+    );
+  });
+
   group('spotViewpointsFromJson', () {
     test('reads zones, floors, a profiled path and viewpoints with photos', () {
       final v = spotViewpointsFromJson(spotViewpointsJson(), _now);
