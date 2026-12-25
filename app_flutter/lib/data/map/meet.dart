@@ -33,6 +33,19 @@ const double _sameLevelM = 2;
 /// The meeting map never looks closer than this around its middle.
 const double _frameM = 40;
 
+/// How a person is drawn on the meeting map, as they chose it. The names are
+/// the API's.
+enum MeetAvatar {
+  photo,
+  walk,
+  motorbike,
+  car;
+
+  /// A figure this version does not know shows as the photo or initial.
+  static MeetAvatar of(Object? name) =>
+      values.asNameMap()[name] ?? MeetAvatar.photo;
+}
+
 /// One side of the meeting. [heightM] is the level the person chose (a floor's
 /// height above the ground), never GPS altitude; null when unknown.
 @immutable
@@ -42,12 +55,27 @@ class MeetPerson {
     required this.accuracyM,
     required this.seenAt,
     this.heightM,
+    this.avatar = MeetAvatar.photo,
+    this.avatarUrl,
   });
 
   final MapPoint at;
   final double accuracyM;
   final DateTime seenAt;
   final double? heightM;
+  final MeetAvatar avatar;
+
+  /// Their profile photo; only the server's answer carries it.
+  final String? avatarUrl;
+
+  MeetPerson drawnAs(MeetAvatar avatar) => MeetPerson(
+    at: at,
+    accuracyM: accuracyM,
+    seenAt: seenAt,
+    heightM: heightM,
+    avatar: avatar,
+    avatarUrl: avatarUrl,
+  );
 }
 
 enum MeetRange { far, near, together }
@@ -93,6 +121,8 @@ MapScene buildMeetScene({
   required String otherLabel,
   required Color meColor,
   required Color otherColor,
+  PinFace? meFace,
+  PinFace? otherFace,
   ScenePin? meetPoint,
   List<SceneBlock> blocks = const [],
   List<SceneArea> areas = const [],
@@ -100,21 +130,22 @@ MapScene buildMeetScene({
   bool tilted = true,
 }) {
   final people = [
-    if (me != null) ('me', me, meLabel, meColor),
-    if (other != null) ('other', other, otherLabel, otherColor),
+    if (me != null) ('me', me, meLabel, meColor, meFace),
+    if (other != null) ('other', other, otherLabel, otherColor, otherFace),
   ];
   return MapScene(
     blocks: blocks,
     areas: areas,
     lines: lines,
     circles: [
-      for (final (_, p, _, color) in people)
+      for (final (_, p, _, color, _) in people)
         SceneCircle(center: p.at, radiusM: p.accuracyM, color: color),
     ],
+    // The first label wins where two meet: people before the place.
     pins: [
+      for (final (id, p, label, color, face) in people)
+        ScenePin(id: id, at: p.at, label: label, color: color, face: face),
       ?meetPoint,
-      for (final (id, p, label, color) in people)
-        ScenePin(id: id, at: p.at, label: label, color: color),
     ],
     hillshade: false,
     tilted: tilted,

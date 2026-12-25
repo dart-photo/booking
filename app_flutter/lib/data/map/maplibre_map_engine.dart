@@ -2,13 +2,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 import 'package:photobooking/data/map/latest_runner.dart';
 import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
+import 'package:photobooking/data/map/pin_image.dart';
 import 'package:photobooking/data/map/tile_packs.dart';
 
 /// [MapEngine] on `maplibre_gl` with OpenFreeMap vector tiles (owner,
@@ -684,8 +685,14 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
   static const _circles = 'vp-circles';
   static const _pins = 'vp-pins';
   static const _extrude = 'vp-extrude';
-  static const _tappable = ['vp-cluster', 'vp-pin', 'vp-pin-label'];
+  static const _tappable = [
+    'vp-cluster',
+    'vp-pin',
+    'vp-pin-face',
+    'vp-pin-label',
+  ];
   static const _pinLayers = [
+    'vp-pin-face',
     'vp-pin-label',
     'vp-pin',
     'vp-cluster-count',
@@ -749,7 +756,42 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       }),
   ]);
 
-  static Map<String, dynamic> _pinsJson(MapScene s) => _collection([
+  /// The faces the map has a picture of, by their image name.
+  final _faces = <(PinFace, Color), String>{};
+  final _drawingFaces = <(PinFace, Color)>{};
+  var _faceCount = 0;
+
+  /// A picture came after its pin: the pins go to the map again.
+  var _newFace = false;
+
+  /// Draws the pictures [scene] needs and the map does not have. The dot shows
+  /// until then, and stays when a picture fails.
+  void _drawFaces(MapScene scene) {
+    for (final p in scene.pins) {
+      final face = p.face;
+      if (face == null) continue;
+      final key = (face, p.color);
+      if (_faces.containsKey(key) || !_drawingFaces.add(key)) continue;
+      unawaited(_drawFace(key));
+    }
+  }
+
+  Future<void> _drawFace((PinFace, Color) key) async {
+    try {
+      final png = await drawPinImage(key.$1, key.$2);
+      final map = _map;
+      if (map == null || !mounted) return;
+      final name = 'vp-face-${_faceCount++}';
+      await map.addImage(name, png, false, kPinImageRatio);
+      _faces[key] = name;
+      _newFace = true;
+      if (_ready && mounted) await _refresh.run(widget.scene);
+    } on Object catch (e) {
+      debugPrint('map pin picture failed: ${e.runtimeType}');
+    }
+  }
+
+  Map<String, dynamic> _pinsJson(MapScene s) => _collection([
     for (final p in s.pins)
       _feature(
         {'type': 'Point', 'coordinates': _pt(p.at)},
@@ -758,6 +800,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
           'label': p.label,
           'color': _hex(p.color),
           'style': p.style.name,
+          'face': ?_faces[(p.face, p.color)],
         },
       ),
   ]);
@@ -837,6 +880,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     if (scene.tilted) await _tilt(true);
     // The scene may have changed while the style was loading.
     if (mounted && widget.scene != scene) await _refresh.run(widget.scene);
+    if (mounted) _drawFaces(widget.scene);
     await _idle();
   }
 
@@ -920,13 +964,36 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     );
     await map.addSymbolLayer(
       _pins,
+      'vp-pin-face',
+      const SymbolLayerProperties(
+        iconImage: ['get', 'face'],
+        // People stay on the map however close they stand.
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+      ),
+      filter: ['has', 'face'],
+    );
+    await map.addSymbolLayer(
+      _pins,
       'vp-pin-label',
       SymbolLayerProperties(
         textField: ['get', 'label'],
         textFont: _font,
         textSize: 12,
         textMaxWidth: 10,
-        textOffset: [0, 1.4],
+        // Under the dot, or under the larger picture.
+        textOffset: [
+          'case',
+          ['has', 'face'],
+          [
+            'literal',
+            [0, 2],
+          ],
+          [
+            'literal',
+            [0, 1.4],
+          ],
+        ],
         textAnchor: 'top',
         textColor: _hex(AppColors.foreground),
         textHaloColor: _hex(AppColors.background),
@@ -962,7 +1029,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       await map.removeSource(_pins);
       await _addPins(scene);
       _clustered = scene.clusterPins;
-    } else if (changed.contains(SceneLayer.pins)) {
+    } else if (_newFace || changed.contains(SceneLayer.pins)) {
+      _newFace = false;
       await map.setGeoJsonSource(_pins, _pinsJson(scene));
     }
     if (changed.contains(SceneLayer.areas)) {
@@ -981,6 +1049,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       await map.setLayerVisibility(_hillshade, scene.hillshade);
     }
     _drawn = scene;
+    _drawFaces(scene);
     if (scene.tilted != _tilted) await _tilt(scene.tilted);
   }
 

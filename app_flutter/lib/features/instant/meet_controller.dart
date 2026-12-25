@@ -16,6 +16,7 @@ import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/meet.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart' show SpotFloor;
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/instant/meet_avatar.dart';
 
 /// The server refuses a point within 4 s of the last one.
 const kMeetSendEvery = Duration(seconds: 5);
@@ -175,9 +176,10 @@ class MeetController extends Notifier<MeetUi> {
     _removal++;
     _retry?.cancel();
     if (state.removing) _set(removing: false);
+    final shown = me.drawnAs(ref.read(meetAvatarProvider));
     _write(() async {
       try {
-        await _repo.shareMeetPoint(requestId, me);
+        await _repo.shareMeetPoint(requestId, shown);
       } on Object catch (e) {
         // Offline or refused: the next fix tries again, and the server drops
         // a point nobody refreshes.
