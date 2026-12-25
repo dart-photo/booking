@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/theme/tokens.g.dart';
 
-/// Two-line display headline, the second line in the violet accent.
+/// Two-line display headline, the second line in the brand accent.
 class AuroraHero extends StatelessWidget {
   const AuroraHero({
     super.key,
@@ -27,7 +27,7 @@ class AuroraHero extends StatelessWidget {
       letterSpacing: -0.5,
       color: theme.colorScheme.onSurface,
     );
-    // The one violet accent of the screen: second headline line.
+    // The one brand accent of the screen: second headline line.
     final accentColor = dark ? AppColorsDark.accent : AppColors.accent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,5 @@
 // lib/features/album/edit_album_sheet.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
@@ -71,6 +71,9 @@ class _EditAlbumBodyState extends ConsumerState<_EditAlbumBody> {
   bool _busy = false;
   bool _touched = false;
   String? _titleError;
+
+  /// The description refused for a phone number, e-mail or link (be#153).
+  String? _descError;
   String? _formError;
 
   /// Null = cover unchanged.
@@ -133,6 +136,7 @@ class _EditAlbumBodyState extends ConsumerState<_EditAlbumBody> {
     setState(() {
       _busy = true;
       _titleError = null;
+      _descError = null;
       _formError = null;
     });
     try {
@@ -166,6 +170,13 @@ class _EditAlbumBodyState extends ConsumerState<_EditAlbumBody> {
             _titleError = l.albumPickDup;
           case 'limit_exceeded':
             _formError = l.albumPickLimit;
+          case 'contact_leak':
+            // Under the refused field; the typed text stays (be#153).
+            if (e.field == 'description') {
+              _descError = l.fieldErrContactLeak;
+            } else {
+              _titleError = l.fieldErrContactLeak;
+            }
           default:
             _formError = _editing
                 ? l.albumEditSaveError
@@ -324,9 +335,15 @@ class _EditAlbumBodyState extends ConsumerState<_EditAlbumBody> {
                       maxLength: kAlbumDescriptionMax,
                       minLines: 2,
                       maxLines: 4,
-                      onChanged: (_) => setState(() => _formError = null),
+                      onChanged: (_) => setState(() {
+                        _descError = null;
+                        _formError = null;
+                      }),
                       buildCounter: _counter(kAlbumDescriptionMax),
-                      decoration: InputDecoration(labelText: l.albumEditDesc),
+                      decoration: InputDecoration(
+                        labelText: l.albumEditDesc,
+                        errorText: _descError,
+                      ),
                     ),
                     const SizedBox(height: AppSpace.s2),
                     Semantics(

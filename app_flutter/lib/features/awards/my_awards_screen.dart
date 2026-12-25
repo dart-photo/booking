@@ -1,5 +1,5 @@
 // lib/features/awards/my_awards_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import 'package:photobooking/data/award/award_providers.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/features/awards/edit_award_sheet.dart';
 import 'package:photobooking/features/awards/my_awards_controller.dart';
+import 'package:photobooking/features/verification/verify_start_screen.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 /// S25.01 "Giải thưởng của tôi" at `/me/awards`: list the awards claimed,
@@ -312,10 +313,16 @@ class _TierCard extends StatelessWidget {
     final since = tier.artistSince;
     final n = tier.approvedCount;
     final left = (kAwardTierThreshold - n).clamp(0, kAwardTierThreshold);
+    final needsVerify = !artist && n >= kAwardTierThreshold && !tier.verified;
+    final pendingUpgrade = !artist && n >= kAwardTierThreshold && tier.verified;
     final sub = artist
         ? (since == null
               ? l.s2501IsArtistNoDate
               : l.s2501IsArtist(awardDate(since)))
+        : needsVerify
+        ? l.s2501EligibleVerify
+        : pendingUpgrade
+        ? l.s2501EligiblePending
         : l.s2501Remaining(left);
     return GlassCard(
       key: const Key('awards-tier-card'),
@@ -366,6 +373,14 @@ class _TierCard extends StatelessWidget {
                 used: n,
                 total: kAwardTierThreshold,
                 label: l.s2501Progress(n, kAwardTierThreshold),
+              ),
+            ],
+            if (needsVerify) ...[
+              const SizedBox(height: AppSpace.s3),
+              AppButton.outline(
+                l.s2501VerifyNow,
+                key: const Key('awards-tier-verify'),
+                onPressed: () => context.push(verifyStartPath),
               ),
             ],
           ],

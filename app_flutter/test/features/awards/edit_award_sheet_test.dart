@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/award/award.dart';
@@ -62,6 +62,7 @@ class _ManualUploader implements MediaUploader {
   Stream<UploadEvent> upload(PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
+    String? chatId,
   }) {
     final c = StreamController<UploadEvent>();
     pending[storagePath] = c;

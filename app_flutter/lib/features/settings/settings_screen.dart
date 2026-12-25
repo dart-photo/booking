@@ -1,17 +1,33 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/clock/clock.dart';
+import 'package:photobooking/data/collab/collab_repository.dart';
+import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/organizer/organizer_providers.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/push/push_providers.dart';
+import 'package:photobooking/data/recruit/recruit_providers.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
+import 'package:photobooking/data/studio/studio_providers.dart';
+import 'package:photobooking/data/studio/studio_repository.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/verification/verification.dart';
+import 'package:photobooking/data/verification/verification_providers.dart';
+import 'package:photobooking/data/violations/violation.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
+import 'package:photobooking/features/collab/collab_controller.dart';
 import 'package:photobooking/features/onboarding/role_controller.dart';
+import 'package:photobooking/features/organizer/organizer_routes.dart';
 import 'package:photobooking/features/photographer_setup/stored_provider_type.dart';
 import 'package:photobooking/features/settings/button_style_controller.dart';
 import 'package:photobooking/features/settings/provider_type_sheet.dart';
@@ -29,6 +45,7 @@ const settingsGroupOrder = [
   'appearance',
   'buttonStyle',
   'notifications',
+  'organizer',
   'paymentsData',
   'support',
   'debug',
@@ -56,8 +73,13 @@ class SettingsScreen extends ConsumerWidget {
         ? ref.watch(liveProviderTypeProvider).value
         : null;
     final verifyReady = ref.watch(verifyStartReadyProvider);
+    // S21.04 opens once the studio owner is verified (Decision 16).
+    final ownerVerified =
+        type == ProviderType.studio &&
+        (ref.watch(myIntroProvider).value?.verified ?? false);
     final studioReady = ref.watch(studioRoutesReadyProvider);
     final isStaff = ref.watch(staffRoleProvider).value != null;
+    final violations = ref.watch(myViolationsProvider).value;
     // While the mode switches, only the mode card reacts.
     final switching = ref.watch(roleSwitchControllerProvider).isLoading;
     // Here, not in the card: the card can scroll out and be disposed.
@@ -76,8 +98,27 @@ class SettingsScreen extends ConsumerWidget {
       ),
       const _PhoneTile(),
       if (isPhotographer) ...[
-        _SkillsTile(uid: profile!.uid),
+        _AreaConfirmationBanner(uid: profile!.uid),
+        _SkillsTile(uid: profile.uid),
         _ProviderTypeTile(uid: profile.uid),
+        _LinkTile(
+          key: const Key('settings-addons'),
+          icon: AppIcons.addCircle,
+          title: l.settingsAddons,
+          path: '/me/addons',
+        ),
+        _LinkTile(
+          key: const Key('settings-partner-links'),
+          icon: AppIcons.people,
+          title: l.settingsPartnerLinks,
+          path: '/me/partners',
+        ),
+        _LinkTile(
+          key: const Key('settings-partner-profile'),
+          icon: AppIcons.store,
+          title: l.settingsPartnerProfile,
+          path: '/me/partner',
+        ),
         if (type == ProviderType.studio) _StudioAddressTile(uid: profile.uid),
         _LinkTile(
           key: const Key('profile-awards'),
@@ -86,30 +127,20 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: l.settingsAwardsBody,
           path: '/me/awards',
         ),
-        if (verifyReady)
-          _LinkTile(
-            key: const Key('settings-verify'),
-            icon: AppIcons.verified,
-            title: l.settingsVerify,
-            subtitle: l.settingsVerifyBody,
-            path: '/verify/start',
-          ),
+        if (verifyReady) ...[
+          const _VerifyTile(),
+          if (ownerVerified) const _BusinessTile(),
+        ],
         if (studioReady && type == ProviderType.studio)
-          _LinkTile(
-            key: const Key('settings-studio-members'),
-            icon: AppIcons.people,
-            title: l.settingsStudioMembers,
-            subtitle: l.settingsStudioMembersBody,
-            path: '/studio/members',
-          )
+          const _StudioMembersTile()
         else if (studioReady && type != null)
-          _LinkTile(
-            key: const Key('settings-my-studio'),
-            icon: AppIcons.people,
-            title: l.settingsMyStudio,
-            subtitle: l.settingsMyStudioBody,
-            path: '/me/studio',
-          ),
+          const _MyStudioTile(),
+        // S27 (#151): after the studio rows, before the public profile.
+        if (type == ProviderType.studio) ...[
+          const _CollabStudioTile(),
+          const _RecruitTile(),
+        ] else if (type != null)
+          const _CollabMemberTile(),
         _LinkTile(
           key: const Key('profile-public'),
           icon: AppIcons.store,
@@ -118,6 +149,25 @@ class SettingsScreen extends ConsumerWidget {
           path: '/u/${profile.uid}',
         ),
       ],
+      _LinkTile(
+        key: const Key('settings-blocked'),
+        icon: AppIcons.block,
+        title: l.settingsBlocked,
+        subtitle: l.settingsBlockedBody,
+        path: '/settings/blocked',
+      ),
+      // S09.04 (#436): staff and studio owners sign in to the web dashboard
+      // by scanning its QR.
+      if (isStaff || type == ProviderType.studio)
+        _LinkTile(
+          key: const Key('settings-web-login'),
+          icon: AppIcons.qrScanner,
+          title: l.settingsWebLogin,
+          subtitle: l.settingsWebLoginBody,
+          path: '/scan?mode=web-login',
+        ),
+      if (violations != null && violations.items.isNotEmpty)
+        _ViolationsTile(violations),
       if (isStaff)
         _LinkTile(
           key: const Key('settings-manage-events'),
@@ -265,6 +315,63 @@ class SettingsScreen extends ConsumerWidget {
                         title: l.notificationTitle,
                         subtitle: l.settingsNotificationsBody,
                         path: '/settings/notifications',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.s6),
+                  // S30 (#223): organizer and gate-staff rows.
+                  _SectionLabel(
+                    l.s3001_title,
+                    key: const Key('settings-group-organizer'),
+                  ),
+                  guard(
+                    const GlassCard(highlight: false, child: _OrganizerRows()),
+                  ),
+                  const SizedBox(height: AppSpace.s6),
+                  _SectionLabel(
+                    l.settingsPaymentsData,
+                    key: const Key('settings-group-paymentsData'),
+                  ),
+                  guard(
+                    GlassCard(
+                      highlight: false,
+                      child: Column(
+                        children: [
+                          _LinkTile(
+                            key: const Key('settings-payment-history'),
+                            icon: AppIcons.receipt,
+                            title: l.settingsPaymentHistory,
+                            subtitle: l.settingsPaymentHistoryBody,
+                            path: '/me/payments',
+                          ),
+                          const _RowDivider(),
+                          _LinkTile(
+                            key: const Key('settings-privacy'),
+                            icon: AppIcons.privacy,
+                            title: l.settingsPrivacy,
+                            subtitle: isPhotographer
+                                ? l.settingsPrivacyBody
+                                : l.settingsPrivacyBodyCustomer,
+                            path: '/settings/privacy',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.s6),
+                  _SectionLabel(
+                    l.settingsSupportSection,
+                    key: const Key('settings-group-support'),
+                  ),
+                  guard(
+                    GlassCard(
+                      highlight: false,
+                      child: _LinkTile(
+                        key: const Key('settings-help'),
+                        icon: AppIcons.help,
+                        title: l.settingsHelp,
+                        subtitle: l.settingsHelpBody,
+                        path: '/help',
                       ),
                     ),
                   ),
@@ -494,6 +601,240 @@ class _LinkTile extends StatelessWidget {
   );
 }
 
+/// "Vi phạm của tôi" (S20.03, be#84): only once the user has a violation; the
+/// subtitle is the penalty in force, if any.
+class _ViolationsTile extends ConsumerWidget {
+  const _ViolationsTile(this.v);
+
+  final MyViolations v;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final now = ref.watch(clockProvider)();
+    final upload = v.penalties.uploadSuspendedAt(now);
+    final orders = v.penalties.ordersPausedAt(now);
+    final subtitle = upload != null
+        ? l.settingsViolationsUploadLocked(uploadUntilLabel(l, upload, now))
+        : orders != null
+        ? l.settingsViolationsOrdersPaused(formatDayMonth(toVn(orders)))
+        : l.settingsViolationsBody;
+    return _LinkTile(
+      key: const Key('settings-violations'),
+      icon: AppIcons.violation,
+      title: l.settingsViolations,
+      subtitle: subtitle,
+      path: '/settings/violations',
+    );
+  }
+}
+
+/// "Xác minh & nhận đơn" (S21.02) with where the provider stands: the intro
+/// line until they start (or while it loads), then Còn {n} bước, Đang chờ
+/// duyệt, Đã xác minh, Chưa được duyệt or Đã thu hồi.
+class _VerifyTile extends ConsumerWidget {
+  const _VerifyTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final s = ref.watch(myVerificationProvider).value;
+    final subtitle = switch (s?.status) {
+      null || VerificationStatus.notStarted => l.settingsVerifyBody,
+      // All done but not sent yet: sending is the step left.
+      VerificationStatus.inProgress => l.settingsVerifyStepsLeft(
+        s!.stepsLeft == 0 ? 1 : s.stepsLeft,
+      ),
+      VerificationStatus.submitted => l.settingsVerifyPending,
+      VerificationStatus.approved => l.settingsVerifyApproved,
+      VerificationStatus.rejected => l.settingsVerifyRejected,
+      VerificationStatus.revoked => l.settingsVerifyRevoked,
+    };
+    return _LinkTile(
+      key: const Key('settings-verify'),
+      icon: AppIcons.verified,
+      title: l.settingsVerify,
+      subtitle: subtitle,
+      path: '/verify/start',
+    );
+  }
+}
+
+/// "Thành viên studio" (S26.01) with "{n}/{max} thợ" once both the relations
+/// and the own intro (the max is 30 with a business record, else 3) have
+/// loaded; until then #148's line, so the max never jumps from 3 to 30.
+class _StudioMembersTile extends ConsumerWidget {
+  const _StudioMembersTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final relations = ref.watch(myStudioRelationsProvider).value;
+    final intro = ref.watch(myIntroProvider).value;
+    return _LinkTile(
+      key: const Key('settings-studio-members'),
+      icon: AppIcons.people,
+      title: l.settingsStudioMembers,
+      subtitle: relations == null || intro == null
+          ? l.settingsStudioMembersBody
+          : l.settingsStudioMembersQuota(
+              relations.activeCount,
+              studioMaxMembers(businessVerified: intro.businessVerified),
+            ),
+      path: '/studio/members',
+    );
+  }
+}
+
+/// "Cộng tác" (S27.06) for an individual or artist: "{n} studio · {m} việc
+/// chờ nhận" once both listeners load.
+class _CollabMemberTile extends ConsumerWidget {
+  const _CollabMemberTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final collabs = ref.watch(myCollaborationsProvider).value;
+    final jobs = ref.watch(myCollabJobsProvider).value;
+    final now = ref.watch(clockProvider)();
+    return _LinkTile(
+      key: const Key('settings-collab'),
+      icon: AppIcons.handshake,
+      title: l.settingsCollab,
+      subtitle: collabs == null || jobs == null
+          ? null
+          : l.settingsCollabProviderMeta(
+              collabs.where((c) => c.status == CollabStatus.active).length,
+              liveOffers(jobs, now).length,
+            ),
+      path: '/collab',
+    );
+  }
+}
+
+/// "Cộng tác" (S27.06) for a studio: "{n} cộng tác viên".
+class _CollabStudioTile extends ConsumerWidget {
+  const _CollabStudioTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final collabs = ref.watch(studioCollaborationsProvider).value;
+    return _LinkTile(
+      key: const Key('settings-collab'),
+      icon: AppIcons.handshake,
+      title: l.settingsCollab,
+      subtitle: collabs == null
+          ? null
+          : l.settingsCollabStudioMeta(
+              collabs.where((c) => c.status == CollabStatus.active).length,
+            ),
+      path: '/collab',
+    );
+  }
+}
+
+/// "Tin tuyển" (S27.05) for a studio: "{n}/3 tin mở".
+class _RecruitTile extends ConsumerWidget {
+  const _RecruitTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final counters = ref.watch(myRecruitCountersProvider).value;
+    return _LinkTile(
+      key: const Key('settings-recruit'),
+      icon: AppIcons.campaign,
+      title: l.settingsRecruit,
+      subtitle: counters == null
+          ? null
+          : l.settingsRecruitMeta(counters.openPostCount),
+      path: '/studio/recruit',
+    );
+  }
+}
+
+/// "Studio của tôi" (S26.03) with the studio's name, or "Chưa ở studio nào"
+/// once the relations load.
+class _MyStudioTile extends ConsumerWidget {
+  const _MyStudioTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final relations = ref.watch(myMemberRelationsProvider).value;
+    final active = relations
+        ?.where((r) => r.status == RelationStatus.active)
+        .firstOrNull;
+    return _LinkTile(
+      key: const Key('settings-my-studio'),
+      icon: AppIcons.people,
+      title: l.settingsMyStudio,
+      subtitle: relations == null
+          ? l.settingsMyStudioBody
+          : active == null
+          ? l.settingsMyStudioNone
+          // A studio without a display name keeps the row's own line.
+          : active.studioName.isEmpty
+          ? l.settingsMyStudioBody
+          : active.studioName,
+      path: '/me/studio',
+    );
+  }
+}
+
+/// "Xác minh doanh nghiệp" (S21.04): a studio whose owner is verified
+/// (Decision 16).
+class _BusinessTile extends StatelessWidget {
+  const _BusinessTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _LinkTile(
+      key: const Key('settings-verify-business'),
+      icon: AppIcons.businessVerify,
+      title: l.settingsBusiness,
+      subtitle: l.settingsBusinessTodo,
+      path: '/verify/business',
+    );
+  }
+}
+
+/// One banner "Chọn lại khu vực hoạt động của bạn" while the server flags the
+/// owner's legacy city text as matching no catalogue area (be#66). Opens the
+/// S08.05 city field; the profile is read again on return, and the flag is
+/// gone once a code is saved.
+class _AreaConfirmationBanner extends ConsumerWidget {
+  const _AreaConfirmationBanner({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(photographerProfileProvider(uid)).value;
+    final needs = profile?.needsAreaConfirmation ?? false;
+    if (!needs) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s4,
+        vertical: AppSpace.s2,
+      ),
+      child: EscrowNotice(
+        key: const Key('settings-area-confirm'),
+        text: context.l10n.settingsAreaConfirm,
+        icon: AppIcons.place,
+        onTap: () async {
+          await context.push('/setup/4?from=settings');
+          if (context.mounted) {
+            ref.invalidate(photographerProfileProvider(uid));
+          }
+        },
+      ),
+    );
+  }
+}
+
 /// "Địa chỉ studio" (studios only): the public district, else "Chưa có địa
 /// chỉ". Opens the S08.05 address form, which pops back here when done; the
 /// profile is read again on return.
@@ -523,6 +864,67 @@ class _StudioAddressTile extends ConsumerWidget {
           ref.invalidate(photographerProfileProvider(uid));
         }
       },
+    );
+  }
+}
+
+/// S30 rows (S09.02 spec): "Tổ chức sự kiện / quản lý địa điểm" (→ S30.01)
+/// for everyone; an organizer sees "Địa điểm của tôi" (→ S30.03 of the first
+/// managed spot, or S30.02 without one); active gate staff see one "Soát vé
+/// · {spot}" row per organizer (→ S30.07).
+class _OrganizerRows extends ConsumerWidget {
+  const _OrganizerRows();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final org = ref.watch(myOrganizerProvider).value;
+    final gates = [
+      for (final g in ref.watch(myGateInvitesProvider).value ?? const [])
+        if (g.status == GateStaffStatus.active) g,
+    ];
+    final spots = org?.managedSpotIds ?? const <String>[];
+    return Column(
+      children: [
+        _LinkTile(
+          key: const Key('settings-organizer'),
+          icon: AppIcons.ticket,
+          title: org == null ? l.s0902_organizer : l.s0902_mySpots,
+          path: org == null
+              ? organizerApplyPath
+              : spots.isEmpty
+              ? spotClaimPath
+              : managedSpotPath(spots.first),
+        ),
+        for (final g in gates) ...[
+          const _RowDivider(),
+          _GateTile(organizerId: g.organizerId),
+        ],
+      ],
+    );
+  }
+}
+
+/// "Soát vé · {spot}": the organizer's first managed spot (its name once
+/// read), else the organizer's name.
+class _GateTile extends ConsumerWidget {
+  const _GateTile({required this.organizerId});
+
+  final String organizerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final org = ref.watch(organizerProvider(organizerId)).value;
+    final spotId = org?.managedSpotIds.firstOrNull;
+    final spotName = spotId == null
+        ? null
+        : ref.watch(spotProvider(spotId)).value?.name;
+    return _LinkTile(
+      key: Key('settings-gate-$organizerId'),
+      icon: AppIcons.qrCode,
+      title: l.s0902_gate(spotName ?? org?.name ?? ''),
+      path: scanPath,
     );
   }
 }

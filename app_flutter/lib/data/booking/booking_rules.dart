@@ -1,14 +1,17 @@
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+import 'package:photobooking/data/config/app_config.dart';
 
-/// Client-side mirror of booking domain policies and math (matches booking_policy.ts).
+/// Client-side booking math (matches booking_policy.ts); the policy numbers
+/// come from the API config (`GET /v1/config` `money`, be#65).
 class BookingRules {
   const BookingRules._();
 
-  static const int upfrontPercent = 100;
-  static const int disputeWindowHours = 24;
-  static const int draftExpiryMinutes = 30;
-  static const int maxBookingDaysAhead = 365;
+  static int get upfrontPercent => AppConfig.current.money.upfrontPercent;
+  static int get draftExpiryMinutes =>
+      AppConfig.current.money.draftExpiryMinutes;
+  static int get maxBookingDaysAhead =>
+      AppConfig.current.money.maxBookingDaysAhead;
 
   /// Up-front payment for a service price (integer VND): the whole price, so
   /// `remaining` is always 0. The name and fields stay for now (Decision 1 of #129).
@@ -61,8 +64,14 @@ class BookingRules {
   static BookingTab? tabForBooking(Booking booking) {
     return switch (booking.status) {
       BookingStatus.draft => null,
-      BookingStatus.requested => BookingTab.pending,
-      BookingStatus.accepted || BookingStatus.upcoming => BookingTab.upcoming,
+      BookingStatus.requested ||
+      BookingStatus.shot ||
+      BookingStatus.delivered ||
+      BookingStatus.revisionRequested => BookingTab.pending,
+      BookingStatus.accepted ||
+      BookingStatus.upcoming ||
+      BookingStatus.shooting => BookingTab.upcoming,
+      BookingStatus.approved ||
       BookingStatus.completed ||
       BookingStatus.reviewed ||
       BookingStatus.declined ||
@@ -107,16 +116,19 @@ class BookingRules {
     return map;
   }
 
-  /// A finished shoot the customer has not reviewed yet.
+  /// An approved or completed shoot the customer has not reviewed yet.
   static bool canReview(Booking booking) =>
-      booking.status == BookingStatus.completed && booking.reviewedAt == null;
+      (booking.status == BookingStatus.approved ||
+          booking.status == BookingStatus.completed) &&
+      booking.reviewedAt == null;
 
   /// Reviewed: `reviewedAt` is set (a booking keeps its status after a
   /// review), or the legacy status `reviewed`.
   static bool isReviewed(Booking booking) =>
       booking.reviewedAt != null || booking.status == BookingStatus.reviewed;
 
-  /// Checks if customer can cancel the booking.
+  /// Checks if customer can cancel the booking. Never once `shooting` (the
+  /// server answers `not_eligible`, spec §6.3).
   static bool canCustomerCancel(Booking booking) {
     return booking.status == BookingStatus.requested ||
         booking.status == BookingStatus.accepted ||
@@ -133,39 +145,51 @@ class BookingRules {
     return booking.status == BookingStatus.requested;
   }
 
-  /// Checks if photographer can complete the booking (after shoot ends).
+  /// Checks if photographer can complete the booking ("Đã chụp xong").
+  /// `shooting` (the pass was scanned): any time. A booking with a pass
+  /// (`passCode4`) that is still `upcoming`/`accepted`: never, the scan comes
+  /// first (Decision 14). A legacy booking: after the shoot ends.
+  /// Never a studio booking without an assignee: nobody shot it, the server
+  /// refuses `mark_shot` and cancels it at the start (#136).
   static bool canPhotographerComplete(Booking booking, DateTime now) {
+    if (booking.status == BookingStatus.shooting) return true;
+    if (booking.passCode4 != null) return false;
     if (booking.status != BookingStatus.upcoming &&
         booking.status != BookingStatus.accepted) {
       return false;
     }
+    final studio = booking.studio;
+    if (studio != null && studio.assigneeId == null) return false;
     final endsAt = parseBookingDateTime(booking.day, booking.end);
     return now.isAfter(endsAt) || now.isAtSameMomentAs(endsAt);
   }
 
-  /// Checks if customer can open a dispute within 24h after completion.
-  static bool canCustomerDispute(Booking booking, DateTime now) {
-    if (booking.status != BookingStatus.upcoming &&
-        booking.status != BookingStatus.completed) {
-      return false;
-    }
-    if (booking.escrowStatus != EscrowStatus.held &&
-        booking.escrowStatus != EscrowStatus.partiallyRefunded) {
-      return false;
-    }
-    if (booking.completedAt != null) {
-      final diff = now.difference(booking.completedAt!).inHours;
-      if (diff > disputeWindowHours) {
-        return false;
-      }
-    }
-    return true;
+  /// Due instant for the first delivery round: `shotAt + deliveryDays × 24 h`,
+  /// or null when `shotAt` is absent (matches `deliveryDueAt` in domain).
+  static DateTime? deliveryDueAt(Booking booking) {
+    final shotAt = booking.shotAt;
+    if (shotAt == null) return null;
+    final days = booking.deliveryDays < 1
+        ? 7
+        : booking.deliveryDays > 90
+        ? 90
+        : booking.deliveryDays;
+    return shotAt.add(Duration(days: days));
+  }
+
+  /// Whether a `shot` booking has passed its delivery deadline without a
+  /// submitted round (`status == shot && now > dueAt`).
+  static bool isDeliveryLate(Booking booking, DateTime now) {
+    if (booking.status != BookingStatus.shot) return false;
+    final due = deliveryDueAt(booking);
+    if (due == null) return false;
+    return now.isAfter(due);
   }
 }
 
 /// S05.01 tab categories.
 enum BookingTab {
-  /// Sắp tới: accepted, upcoming
+  /// Sắp tới: accepted, upcoming, shooting
   upcoming,
 
   /// Đang chờ: requested

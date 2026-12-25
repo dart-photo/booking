@@ -1,11 +1,13 @@
 // test/support/booking_world.dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:photobooking/data/addons/addon_providers.dart';
+import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/booking/booking.dart';
@@ -18,6 +20,11 @@ import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
 import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/contact/external_launcher.dart';
+import 'package:photobooking/data/payments/payment_instructions.dart';
+import 'package:photobooking/data/payments/payments_repository.dart';
+
+import 'fake_payments_repository.dart';
+
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
@@ -32,9 +39,12 @@ import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/photographer/service_package.dart';
+import 'package:photobooking/data/pricing/pricing_providers.dart';
+import 'package:photobooking/data/pricing/price_rules.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/data/skills/skills_repository.dart';
 import 'package:photobooking/data/skills/skills_server_info.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
@@ -44,7 +54,8 @@ import 'package:photobooking/data/chat/chat_providers.dart';
 import 'package:photobooking/features/booking/booking_features.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
 import 'package:photobooking/features/booking/booking_sheet_page.dart';
-import 'package:photobooking/features/booking/payment_pending_screen.dart';
+import 'package:photobooking/features/payment/pay_subject.dart';
+import 'package:photobooking/features/payment/payment_screen.dart';
 import 'package:photobooking/features/chat/chat_list_screen.dart';
 import 'package:photobooking/features/chat/chat_screen.dart';
 import 'package:photobooking/features/chat/inquiry_entry.dart';
@@ -55,12 +66,15 @@ import 'package:photobooking/features/photographer_profile/profile_providers.dar
 import 'package:photobooking/features/photographer_profile/profile_section.dart';
 import 'package:photobooking/features/shell/placeholder_tabs.dart';
 
+import 'fake_addon_repository.dart';
 import 'fake_push.dart';
 
 import 'content_fixtures.dart';
 import 'fake_booking_repository.dart';
 import 'fake_chat_repository.dart';
+import 'fake_price_rule_repository.dart';
 import 'fake_review_repository.dart';
+import 'fake_spot_repository.dart';
 import 'screen_host.dart';
 
 final worldBookingToday = DateTime.utc(2026, 10, 3, 10, 0);
@@ -99,6 +113,9 @@ const bookingProfileSummary = PhotographerSummary(
   tomatoPct: 96,
   score: 0.92,
   areaLabel: 'Quận 3',
+  // #430: S04.03 asks for backups around the photographer's location.
+  lat: 10.7769,
+  lng: 106.7009,
   startingPriceVnd: 1500000,
   acceptingOrders: true,
 );
@@ -111,6 +128,72 @@ const bookingProfile = PhotographerProfile(
   ),
 );
 
+/// The mock's package for the add-on frames (`#S04.01-addons`, `#S04.03-addons`).
+const bookingPortrait2h = ServiceSummary(
+  id: 's1',
+  photographerId: 'p1',
+  name: 'Chân dung 2 giờ',
+  priceVnd: 1500000,
+  durationMinutes: 120,
+  photoCount: 40,
+  active: true,
+);
+
+/// An active add-on of photographer `p1`.
+ServiceAddon bookingAddon(
+  String id, {
+  required AddonKind kind,
+  required String name,
+  String? description,
+  required AddonUnit unit,
+  required int price,
+  int maxQty = 1,
+  List<String> serviceIds = const [],
+}) => ServiceAddon(
+  id: id,
+  providerId: 'p1',
+  kind: kind,
+  name: name,
+  description: description,
+  price: price,
+  unit: unit,
+  maxQty: maxQty,
+  serviceIds: serviceIds,
+  active: true,
+  createdAt: DateTime.utc(2026, 10),
+  updatedAt: DateTime.utc(2026, 10),
+);
+
+/// Mock `#S04.01-addons`: makeup per person (≤ 4), retouch per photo (≤ 10),
+/// and a car that only applies to package `s1`.
+final addonMakeup = bookingAddon(
+  'a_makeup',
+  kind: AddonKind.makeup,
+  name: 'Trang điểm',
+  description: 'Trang điểm tự nhiên, làm tóc cơ bản',
+  unit: AddonUnit.perPerson,
+  price: 800000,
+  maxQty: 4,
+);
+final addonRetouch = bookingAddon(
+  'a_retouch',
+  kind: AddonKind.retouch,
+  name: 'Chỉnh thêm ảnh',
+  description: 'Hậu kỳ thêm ngoài 40 ảnh của gói',
+  unit: AddonUnit.perItem,
+  price: 20000,
+  maxQty: 10,
+);
+final addonTransport = bookingAddon(
+  'a_car',
+  kind: AddonKind.transport,
+  name: 'Xe đón trong nội thành',
+  description: 'Đón đi và đưa về, xe 4 chỗ',
+  unit: AddonUnit.perBooking,
+  price: 300000,
+  serviceIds: ['s1'],
+);
+
 class BookingWorldHandles {
   const BookingWorldHandles({
     required this.router,
@@ -118,10 +201,16 @@ class BookingWorldHandles {
     required this.availRepo,
     required this.contactRepo,
     required this.externalLauncher,
+    required this.addonRepo,
+    required this.priceRules,
     this.reviewRepo,
   });
 
   final GoRouter router;
+  final FakeAddonRepository addonRepo;
+
+  /// The price series of `p1`: seed or change them while the flow is open.
+  final FakePriceRuleRepository priceRules;
   final FakeBookingRepository bookings;
   final FakeAvailabilityRepository availRepo;
   final FakeUserContactRepository contactRepo;
@@ -160,6 +249,18 @@ Future<BookingWorldHandles> pumpBookingRoute(
   /// Signs in as this uid instead of the registered fake user (S05.02 shows
   /// a booking only to its two parties; the world's customer is `c1`).
   String? signedInUid,
+
+  /// Active add-ons of `p1` (S04.01); none by default.
+  List<ServiceAddon> addons = const [],
+
+  /// More pages, e.g. a stand-in for S29.02 that opens S29.06.
+  List<RouteBase> extraRoutes = const [],
+
+  /// The price series of `p1` (#316); none by default.
+  List<PriceRule> priceRules = const [],
+
+  /// Replaces the in-memory price repository (e.g. one that fails).
+  FakePriceRuleRepository? priceRuleRepository,
 }) async {
   final effectiveNow = now ?? worldBookingToday;
   final effectiveBookings = bookings ?? FakeBookingRepository();
@@ -182,6 +283,22 @@ Future<BookingWorldHandles> pumpBookingRoute(
     );
   }
   final externalLauncher = FakeExternalLauncher();
+  final paymentsRepo = FakePaymentsRepository();
+  paymentsRepo.onConfirm = (paymentId, kind) async {
+    await effectiveBookings.confirmFakePayment(
+      paymentId: paymentId,
+      kind: kind,
+    );
+  };
+  final addonRepo = FakeAddonRepository();
+  for (final a in addons) {
+    addonRepo.seed(a);
+  }
+  final priceRuleRepo =
+      priceRuleRepository ?? FakePriceRuleRepository(today: () => effectiveNow);
+  for (final r in priceRules) {
+    priceRuleRepo.seed(r);
+  }
 
   tester.view.physicalSize = viewSize;
   tester.view.devicePixelRatio = 1;
@@ -211,6 +328,9 @@ Future<BookingWorldHandles> pumpBookingRoute(
                 state.uri.queryParameters['day'] ??
                 state.uri.queryParameters['date'],
             area: state.uri.queryParameters['area'],
+            scheduleId: state.uri.queryParameters['scheduleId'],
+            slotOfferId: state.uri.queryParameters['offerId'],
+            start: state.uri.queryParameters['start'],
           ),
         ),
       ),
@@ -237,8 +357,10 @@ Future<BookingWorldHandles> pumpBookingRoute(
       ),
       GoRoute(
         path: '/b/:id/pay',
-        builder: (_, s) =>
-            PaymentPendingScreen(bookingId: s.pathParameters['id']!),
+        builder: (_, s) => PaymentScreen(
+          subject: BookingPay(s.pathParameters['id']!),
+          initial: s.extra as PaymentInstructions?,
+        ),
       ),
       GoRoute(
         path: '/chat/:chatId',
@@ -252,6 +374,7 @@ Future<BookingWorldHandles> pumpBookingRoute(
       ...bookingDetailRoutes(),
       for (final p in ['/home', '/profile/phone', '/bookings'])
         GoRoute(path: p, builder: stub),
+      ...extraRoutes,
     ],
   );
 
@@ -342,8 +465,13 @@ Future<BookingWorldHandles> pumpBookingRoute(
     publicProfileRepositoryProvider.overrideWithValue(
       FakePublicProfileRepository([bookingProfile]),
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
     realPaymentsProvider.overrideWithValue(realPayments),
+    paymentsRepositoryProvider.overrideWithValue(paymentsRepo),
+    addonRepositoryProvider.overrideWithValue(addonRepo),
+    priceRuleRepositoryProvider.overrideWithValue(priceRuleRepo),
     ...extraOverrides,
   ];
 
@@ -371,6 +499,8 @@ Future<BookingWorldHandles> pumpBookingRoute(
     availRepo: availRepo,
     contactRepo: contactRepo,
     externalLauncher: externalLauncher,
+    addonRepo: addonRepo,
+    priceRules: priceRuleRepo,
     reviewRepo: effectiveReviews,
   );
 }
@@ -387,6 +517,8 @@ typedef TransitionCall = ({String bookingId, String action, String? reason});
 /// [FakeBookingRepository] that records `transitionBooking` calls and can
 /// hold them in flight with [gate].
 class RecordingBookingRepository extends FakeBookingRepository {
+  RecordingBookingRepository({super.customerId, super.clock});
+
   final transitions = <TransitionCall>[];
 
   /// When set, every transition waits for it before answering.
@@ -397,6 +529,7 @@ class RecordingBookingRepository extends FakeBookingRepository {
     required String bookingId,
     required String action,
     String? reason,
+    bool keepTickets = false,
   }) async {
     transitions.add((bookingId: bookingId, action: action, reason: reason));
     final g = gate;
@@ -405,7 +538,15 @@ class RecordingBookingRepository extends FakeBookingRepository {
       bookingId: bookingId,
       action: action,
       reason: reason,
+      keepTickets: keepTickets,
     );
+  }
+
+  @override
+  Future<Booking> cancelLateDelivery({required String bookingId}) async {
+    final g = gate;
+    if (g != null) await g.future;
+    return super.cancelLateDelivery(bookingId: bookingId);
   }
 }
 
@@ -416,6 +557,7 @@ class BookingDetailHandles {
     required this.launcher,
     required this.links,
     required this.clock,
+    required this.payments,
   });
 
   final GoRouter router;
@@ -423,6 +565,9 @@ class BookingDetailHandles {
   final FakeExternalLauncher launcher;
   final FakeContactLinkRepository links;
   final TestClock clock;
+
+  /// S22.04's refund account calls (#141).
+  final FakePaymentsRepository payments;
 
   /// Location of the top-most route, pushed ones included.
   String get location => router.state.uri.toString();
@@ -454,8 +599,16 @@ Future<BookingDetailHandles> pumpBookingDetail(
   double textScale = 1.0,
   Size viewSize = const Size(390, 844),
   List<Override> extraOverrides = const [],
+
+  /// More public profiles by uid (a studio and its member); each also gets
+  /// [photographerChannels].
+  Map<String, PhotographerProfile> profiles = const {},
+
+  /// The refund account calls of S22.04 (#141); a fresh fake by default.
+  FakePaymentsRepository? payments,
 }) async {
   final effectiveClock = clock ?? TestClock(now ?? worldBookingToday);
+  final paymentsRepo = payments ?? FakePaymentsRepository();
   tester.view.physicalSize = viewSize;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -464,6 +617,9 @@ Future<BookingDetailHandles> pumpBookingDetail(
   final links = FakeContactLinkRepository();
   final photographerContacts = FakePhotographerContactRepository()
     ..seed('p1', channels: photographerChannels);
+  for (final uid in profiles.keys) {
+    photographerContacts.seed(uid, channels: photographerChannels);
+  }
   final userRepo = FakeUserRepository();
   await userRepo.ensureProfile(
     const AuthUser(uid: 'c1', displayName: 'Lan Anh'),
@@ -480,8 +636,11 @@ Future<BookingDetailHandles> pumpBookingDetail(
         '/home',
         '/bookings',
         '/u/:uid/book',
+        '/u/:uid',
         '/chat/:id',
         '/b/:id/review',
+        '/disputes/:id',
+        '/jobs/new',
       ])
         GoRoute(path: p, builder: stub),
     ],
@@ -504,16 +663,22 @@ Future<BookingDetailHandles> pumpBookingDetail(
     calendarTodayProvider.overrideWithValue(effectiveClock.now),
     bookingRepositoryProvider.overrideWithValue(bookings),
     bookingFeaturesProvider.overrideWithValue(features),
-    photographerProfileProvider('p1')
-        .overrideWithValue(const AsyncData(bookingProfile)),
+    if (!profiles.containsKey('p1'))
+      photographerProfileProvider('p1')
+          .overrideWithValue(const AsyncData(bookingProfile)),
+    for (final e in profiles.entries)
+      photographerProfileProvider(e.key).overrideWithValue(AsyncData(e.value)),
     externalLauncherProvider.overrideWithValue(launcher),
     contactLinkRepositoryProvider.overrideWithValue(links),
     photographerContactRepositoryProvider.overrideWithValue(
       photographerContacts,
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
     if (!hasCustomChat)
       chatRepositoryProvider.overrideWithValue(FakeChatRepository()),
+    paymentsRepositoryProvider.overrideWithValue(paymentsRepo),
     ...grantedNotificationPermissionUnless(extraOverrides),
     ...extraOverrides,
   ];
@@ -536,6 +701,7 @@ Future<BookingDetailHandles> pumpBookingDetail(
     launcher: launcher,
     links: links,
     clock: effectiveClock,
+    payments: paymentsRepo,
   );
 }
 
@@ -597,6 +763,9 @@ Future<BookingsTabHandles> pumpBookingsTab(
 
   /// Other users' public profiles (e.g. the studio that assigned a booking).
   List<AuthUser> otherUsers = const [],
+
+  /// Spot schedules for the S06.01 "Lịch tại điểm · {n} đang mở" line.
+  FakeSpotRepository? spots,
 }) async {
   final effectiveClock = clock ?? TestClock(now ?? worldBookingToday);
   tester.view.physicalSize = viewSize;
@@ -644,6 +813,8 @@ Future<BookingsTabHandles> pumpBookingsTab(
         '/events/mine',
         '/events/new',
         '/events/:id/manage',
+        '/me/spot-schedules',
+        '/scan',
       ])
         GoRoute(path: p, builder: stub),
     ],
@@ -673,7 +844,10 @@ Future<BookingsTabHandles> pumpBookingsTab(
         clock: () => effectiveClock.now,
       ),
     ),
-    photographerPoolCacheProvider.overrideWithValue(FakePhotographerRepository()),
+    photographerPoolCacheProvider.overrideWithValue(
+      FakePhotographerRepository(),
+    ),
+    spotRepositoryProvider.overrideWithValue(spots ?? FakeSpotRepository()),
     ...grantedNotificationPermissionUnless(extraOverrides),
     ...extraOverrides,
   ];

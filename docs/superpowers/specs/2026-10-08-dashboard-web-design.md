@@ -2,6 +2,7 @@
 
 - **Issue:** #161 (spec), áp dụng luôn cho #162 (nền tảng). Epic #83, milestone Phase 1.5.
 - **Ngày:** 2026-10-08. **Trạng thái:** chờ chủ dự án duyệt.
+- **Cập nhật 2026-10-27 (chủ dự án, #299 quyết định D3):** code dashboard nằm trong repo booking-be (https://github.com/dart-photo/booking-be), không ở repo app; spec, mock và plan vẫn ở repo này (D11).
 - **Mock:** `docs/design/dashboard-mock.html` (màn S23.08–S23.11 và khung studio). Mở bằng trình duyệt, nút "Debug" hiện mã màn, thêm `#S23.09` vào URL để nhảy tới màn. Bản xuất bản: https://claude.ai/artifact/PG6UzagCjTxGfGUn9HRKJi (riêng tư; tệp trong repo là bản gốc để sửa).
 - **Spec liên quan:** spec chính `2026-10-01-remaining-screens.md` (§2 bảng mã, §3i.6 S23), `data-model/README.md` (quy ước, ma trận quyền), `2026-10-06-payments-payouts-design.md`, `2026-10-06-identity-verification-design.md`, `2026-10-06-studio-members-design.md`.
 - **Spec màn của từng ticket** (viết sau spec này, dùng chung mọi quy định ở đây):
@@ -20,7 +21,7 @@
 
 | # | Quyết định | Nguồn |
 |---|---|---|
-| D1 | Dashboard là một ứng dụng Next.js (App Router, TypeScript strict) ở `apps/dashboard/`, dùng cho staff và chủ studio. Trả lời câu hỏi mở 22 của spec chính: web nội bộ riêng, không phải chế độ staff trong app. | #83, chủ dự án 2026-10-08 |
+| D1 | Dashboard là một ứng dụng Next.js (App Router, TypeScript strict) ở `apps/dashboard/` của repo booking-be (D11), dùng cho staff và chủ studio. Trả lời câu hỏi mở 22 của spec chính: web nội bộ riêng, không phải chế độ staff trong app. | #83, chủ dự án 2026-10-08 |
 | D2 | **Trình duyệt không gọi Firestore hay Storage.** Mọi dữ liệu qua lớp server của Next.js (BFF). BFF **đọc** bằng Firebase Admin SDK qua các interface đọc, **ghi** bằng cách gọi callable của Cloud Functions với ID token của chính người dùng. BFF không tự ghi Firestore. | chủ dự án 2026-10-08 (hướng B) |
 | D3 | **Phase 1.5 chạy local với emulator**, không deploy. Chủ dự án tắt mọi thứ cần gói Blaze (2026-10-09, công tắc `BLAZE_ENABLED` trong `firebase-deploy.yml`, `docs/FIREBASE-SETUP.md` §10). Khi bật Blaze: deploy lên **Firebase App Hosting**, region `asia-southeast1`, cùng project với Functions (§9). Phase 2 chuyển sang VPS cùng Go (#92, #98). | chủ dự án 2026-10-08, 2026-10-09 |
 | D4 | Vai trò staff: `admin`, `finance`, `support`, `sales` (claim `staffRole`, mỗi người một vai trò). Trả lời câu hỏi mở 18. | chủ dự án 2026-10-08 |
@@ -30,6 +31,7 @@
 | D8 | File riêng tư (giấy tờ, minh chứng, bằng chứng) chỉ xem qua callable `getSensitiveFileUrl`: kiểm vai trò, ghi audit, trả signed URL sống 5 phút. | — |
 | D9 | Staff giữ use case S23, thêm S23.08–S23.11. Studio trên web là use case mới **S28**. | §6 |
 | D10 | Không dùng listener realtime. Hàng đợi tự tải lại mỗi 30 giây khi tab đang mở và sau mỗi thao tác. | chi phí, đơn giản |
+| D11 | Dashboard nằm trong repo **booking-be** (`apps/dashboard/`), cạnh `packages/domain`, Cloud Functions, rules, index, seed và emulator mà #299 chuyển sang đó: BFF import domain bằng `tsconfig` `paths`, callable staff và Playwright trên emulator đều ở cùng repo. Spec, mock (`docs/design/dashboard-mock.html`) và plan vẫn ở repo app; `design-system/tokens.json` vẫn ở repo app, dashboard giữ một bản chụp ghim commit (§8). Dashboard chạy sau #299. | chủ dự án 2026-10-27 (#299, D3) |
 
 ## 1. Mục tiêu và phạm vi
 
@@ -59,10 +61,10 @@ Next.js server (BFF, apps/dashboard/src/server)
                                      └─ packages/domain: luật, quyền, audit_log
 ```
 
-### 2.1 Vị trí trong repo
+### 2.1 Vị trí trong repo (booking-be)
 
 ```
-apps/dashboard/
+apps/dashboard/                    (repo booking-be, D11)
   package.json, tsconfig.json, next.config.ts, apphosting.yaml, eslint.config.js
   src/
     app/
@@ -77,12 +79,13 @@ apps/dashboard/
     components/                    thành phần web dùng chung (§8)
     lib/   screen-codes.ts, format.ts (tiền, ngày giờ), permissions.ts
     messages/vi.ts                 mọi chữ hiển thị
-    styles/tokens.css              sinh từ design-system/tokens.json, không sửa tay
+    styles/tokens.css              sinh từ bản chụp design-tokens/tokens.json (§8), không sửa tay
+  design-tokens/ tokens.json, tokens.lock   bản chụp tokens của repo app, ghim commit (§8)
   test/  (Vitest), e2e/ (Playwright)
 ```
 
-- `@photobooking/domain` được import qua `tsconfig` `paths` như Functions đang làm. Dashboard chỉ dùng **kiểu, hàm kiểm tra đầu vào, bảng quyền và nhãn**; không chạy use case ghi.
-- Không có npm workspace ở gốc repo (giữ như hiện tại). `apps/dashboard` có `npm ci` riêng.
+- `@photobooking/domain` được import qua `tsconfig` `paths` (`../../packages/domain/src/index` trong booking-be) như Functions đang làm. Dashboard chỉ dùng **kiểu, hàm kiểm tra đầu vào, bảng quyền và nhãn**; không chạy use case ghi.
+- Không dựng npm workspace: gốc repo booking-be là `package.json` riêng của API (Fastify). `apps/dashboard` có `package.json`, lockfile và `npm ci` riêng.
 
 ### 2.2 Phiên và luồng một request
 
@@ -100,7 +103,7 @@ Chống CSRF: server action của Next.js đã kiểm `Origin`; route handler t�
 - Mỗi màn có một interface đọc trong `server/read/<màn>.ts` và DTO của nó. Adapter `server/read/firestore/<màn>.ts` dùng Admin SDK. Phase 2 thêm `server/read/http/` gọi Go; màn không đổi.
 - DTO theo quy ước `data-model/README.md`: id là chuỗi, tiền là số nguyên VND (`amount` + không có số thực), thời điểm là chuỗi ISO UTC, enum là mã chuỗi. Không gửi `Timestamp` hay `DocumentReference` xuống trình duyệt.
 - Danh sách phân trang bằng con trỏ (sau id hoặc sau thời điểm), mỗi trang 50 dòng. Số đếm hàng đợi dùng truy vấn `count()` (tính 1 lượt đọc cho mỗi 1.000 doc).
-- Mỗi truy vấn mới kèm index trong `app_flutter/firebase/firestore.indexes.json`, do spec của từng ticket liệt kê.
+- Mỗi truy vấn mới kèm index trong `firebase/firestore.indexes.json` của booking-be, do spec của từng ticket liệt kê.
 - Dữ liệu nhạy cảm không đi qua lớp đọc: số tài khoản ngân hàng chỉ hiện 4 số cuối như app; số giấy tờ tuỳ thân chỉ 4 số cuối (spec xác minh 10-06); ảnh và file riêng tư qua `getSensitiveFileUrl` (§5.3).
 
 ### 2.4 Lớp ghi
@@ -126,16 +129,29 @@ Không dùng listener. Màn hàng đợi gọi `router.refresh()` mỗi 30 giây
 ### 2.7 Sang phase 2 (#98)
 
 - Lớp đọc: thêm adapter `http/` gọi API Go, chọn bằng biến môi trường; bỏ adapter Firestore.
-- Lớp ghi: `CALLABLE_BASE_URL` trỏ sang Go; tên thao tác giữ nguyên, Go cung cấp endpoint cùng tên và cùng dạng dữ liệu (`services/api` lấy `relational-schema.md` làm đích).
+- Lớp ghi: `CALLABLE_BASE_URL` trỏ sang Go; tên thao tác giữ nguyên, Go cung cấp endpoint cùng tên và cùng dạng dữ liệu (API phase 2 trong booking-be lấy `relational-schema.md` làm đích).
 - Đăng nhập: vẫn Firebase Auth tới phase 3.
 
 ## 3. Đăng nhập và phiên
 
 ### 3.1 Cách đăng nhập
 
-Giống app (S01.03): Google, Facebook, email và mật khẩu, bằng `firebase/auth` trên web. Không tạo tài khoản trên dashboard: tài khoản phải có sẵn từ app (staff được cấp vai trò sau, studio đã thiết lập hồ sơ ở S08).
+**Từ #436 (2026-12), ở production dashboard chỉ đăng nhập bằng mã QR quét từ app.** Không tạo tài khoản trên dashboard: tài khoản phải có sẵn từ app (staff được cấp vai trò sau, studio đã thiết lập hồ sơ ở S08).
+
+- **Luồng:**
+  1. `/login` gọi `/api/qr-login` (route handler của dashboard, proxy `createQrLoginSession`). Trang nhận mã QR (`dartbooking://qr-login?v=1&s=<sessionId>&t=<scanToken>`), **số xác nhận** 2 chữ số và hạn. Mã bí mật để nhận phiên (claim secret) chỉ nằm trong cookie HttpOnly `SameSite=Strict` của đường dẫn `/api/qr-login`; JavaScript của trang không giữ nó, điện thoại không bao giờ nhận nó.
+  2. Người dùng mở app DartBooking (đã đăng nhập bằng tài khoản staff hoặc chủ studio) → Cài đặt → "Đăng nhập Web / Desktop" (hoặc bất kỳ màn `/scan`) và quét mã. App hiện S09.04: trình duyệt, IP đã che (`113.161.*.*`), giờ tạo, cảnh báo lừa đảo và **ba số**.
+  3. Người dùng chọn số đang hiện trên máy tính rồi bấm "Xác nhận đăng nhập". **Chọn sai số là yêu cầu bị huỷ ngay** (trạng thái bị từ chối), máy tính phải tải mã mới; không có lần đoán thứ hai. "Không phải tôi" cũng huỷ yêu cầu.
+  4. Trang hỏi trạng thái mỗi 2 giây (chỉ khi tab đang hiện). Khi đã duyệt, trang gọi claim một lần, nhận Firebase custom token dùng một lần (claim `{ qr_login: true, qr_sid }`) và `signInWithCustomToken`, rồi đi tiếp như §3.4.
+- **Hạn:** mã sống **180 giây** (`QR_LOGIN_TTL_SECONDS`, 60–300). Hết hạn thì trang tự tải mã mới **một lần** nếu tab đang hiện; sau đó người dùng bấm "Tải lại mã QR" (để tab bỏ quên không tạo phiên mãi).
+- **Trạng thái trên trang:** chờ quét · đã quét ("Chọn số **42** trên điện thoại") · đang đăng nhập · hết hạn · bị từ chối. Mã QR bị làm mờ ở mọi trạng thái trừ chờ quét.
+- **Ai quét được:** chỉ tài khoản có dòng `staff_members` hoặc chủ studio, tài khoản không bị xoá hay đang chờ xoá. Server kiểm lại khi claim: mất vai trò giữa lúc duyệt và lúc claim thì không có token. Staff bị thu hồi phiên (`sessions_valid_after`) phải đăng nhập lại app trước khi duyệt.
+- **Bước hai của staff:** phiên QR **được tính là bước xác thực thứ hai** của staff: việc duyệt trên điện thoại cùng App Check thay cho TOTP trên máy tính (chủ dự án, #436). Giới hạn 12 giờ, `sessions_valid_after` và luật thu hồi ở §3.3 giữ nguyên.
+- **Emulator:** Google, Facebook và email + mật khẩu chỉ còn khi `NEXT_PUBLIC_USE_EMULATORS=1` (khung "Đăng nhập thử (emulator)"), để E2E vẫn đăng nhập bằng `signIn()`.
 
 ### 3.2 TOTP cho staff
+
+> **Từ #436:** đăng ký và nhập TOTP **chỉ còn trên emulator** (cùng khung đăng nhập thử). Ở production bước hai của staff là việc duyệt mã QR trên điện thoại (§3.1). Phiên mật khẩu cũ của staff không có bước hai thì bị đăng xuất và được nhắc quét mã. TOTP đã đăng ký từ trước vẫn vô hại; phần dưới giữ lại làm tham chiếu.
 
 - Project nâng Firebase Auth lên **Identity Platform** và bật nhà cung cấp MFA TOTP (miễn phí dưới 50.000 MAU; không tốn SMS). Việc nâng làm cùng lúc với bật Blaze (D3); tới lúc đó chỉ chạy trên emulator với `MFA_DEV_BYPASS` nếu emulator không hỗ trợ TOTP.
 - **Lần đầu** một tài khoản có `staffRole` đăng nhập mà chưa có TOTP: S23.08 bước "Thiết lập ứng dụng xác thực": hiện mã QR và mã bí mật (`TotpMultiFactorGenerator.generateSecret`), người dùng nhập mã 6 số để đăng ký. Chưa đăng ký xong thì không vào được màn staff nào.
@@ -243,11 +259,13 @@ audit_log/{ulid}
 
 `kind` của `getSensitiveFileUrl` (ticket sau thêm vào bảng khi cần):
 
-| `kind` | Đường dẫn | Quyền |
-|---|---|---|
-| `award_proof` | `awardProofs/{uid}/{awardId}/{file}` | `award.review` |
-| `business_doc` | `businessDocs/{uid}/{file}` (S21) | `verification.review` |
-| `dispute_evidence` | `disputeEvidence/{uid}/{disputeId}/{fileId}` (S18); chỉ ký khi đường dẫn nằm trong `disputes/{id}.evidencePaths` | `dispute.view` |
+| `kind` | `entityId` | Đường dẫn | Quyền |
+|---|---|---|---|
+| `award_proof` | `<uid>/<awardId>` | `awardProofs/{uid}/{awardId}/{file}`; chỉ ký khi đường dẫn nằm trong `awardProofs/{awardId}.files[].storagePath` (ruling 8), không thì `not_found` | `award.review` |
+| `business_doc` | `<uid>` | `businessDocs/{uid}/{file}` (S21) | `verification.review` |
+| `dispute_evidence` | `<uid>/<disputeId>` | `disputeEvidence/{uid}/{disputeId}/{fileId}` (S18); chỉ ký khi đường dẫn nằm trong `disputes/{id}.evidencePaths` | `dispute.evidence.view` (ruling 7) |
+
+`entityId` và `file` mỗi đoạn (tách bằng `/`) chỉ gồm `A-Za-z0-9_.-`, không có `..`; sai số đoạn hay ký tự thì `invalid_argument`. Dòng audit `file.view` có `entityType` = `kind` và `entityId` = đường dẫn đầy đủ.
 
 Thêm CLI `npm run staff -- list | set-role <uid> <role|none> --reason "…" | reset-mfa <uid>` (Admin SDK, chạy với service account) để tạo admin đầu tiên và chữa cháy.
 
@@ -274,9 +292,20 @@ staff_approvals/{ulid}
 - Bảng `APPROVAL_KINDS` trong `packages/domain/src/staff_approvals.ts`: với mỗi `kind`, `StaffAction` để đề xuất, `StaffAction` để duyệt, và hàm chạy thao tác gốc. Ticket nào thêm thao tác cần hai người thì thêm một dòng vào bảng này.
 - Callable của thao tác gốc tạo yêu cầu `pending` khi luật của thao tác đòi hai người, trả `{status: 'awaiting_second_approval', approvalId}`. Mỗi đối tượng có tối đa một yêu cầu `pending` (`approval_pending`).
 - `decideStaffApproval({approvalId, decision: 'approve' | 'reject', note})`: người duyệt có quyền duyệt của `kind` và khác người đề xuất (`same_person`). `approve` chạy thao tác gốc với `params` đã lưu trong cùng transaction, kiểm lại trạng thái đối tượng; đối tượng đã đổi thì yêu cầu thành `rejected` với ghi chú hệ thống (`stale`). Quá `expiresAt` thì `expired`.
+- **Đường `execute` (#163, D2).** `run(tx, …)` ở trên hợp với thao tác mà kho của nó dùng chung được một giao dịch Firestore. Thao tác tiền đi qua kho riêng của đối tượng (booking, vé, xác minh, chụp ngay, hoàn tiền), mỗi kho tự mở giao dịch, nên `ApprovalKindSpec` có thêm `execute(approver, params, ref)` tuỳ chọn; mỗi `kind` có đúng một trong `run` hoặc `execute`. `approve` một `kind` `execute` đi ba bước:
+  1. **Nhận việc.** Một giao dịch duyệt kiểm đủ như trên (quyền duyệt, `same_person`, `pending`, hạn, `stillValid`), rồi ghi `claimedBy`/`claimedAt` và để dòng `pending`. Dấu nhận việc dưới `APPROVAL_CLAIM_SECONDS = 120` giây khiến duyệt lần hai hoặc `cancelStaffApproval` trả `conflict`; quá 120 giây thì người khác nhận lại được.
+  2. **Chạy.** `execute` chạy thao tác với người duyệt là actor. Mỗi thao tác chỉ chạy được ở một trạng thái của đối tượng nên chạy hai lần là `conflict`, không có lần chi thứ hai. Lỗi `DomainError` có mã trong `STALE_CODES` (`conflict`, `not_found`, `not_eligible`, `already_paid`) nghĩa là đối tượng đã đổi (`stale`). Lỗi khác nhả dấu nhận việc trong giao dịch riêng và ném lại; dòng vẫn `pending`, duyệt lại được.
+  3. **Đóng.** Giao dịch duyệt thứ hai đóng dòng `approved`, hoặc `rejected` với ghi chú `stale`, ghi `approval.decide` và xoá dấu nhận việc. Dòng không còn do người gọi nhận thì trả `conflict`.
+  Trạng thái tiền luôn là sự thật: trường hợp xấu nhất là dòng còn `pending` mà thao tác đã chạy; lần duyệt kế tiếp ra `stale` và đóng dòng đó.
+  **Hợp đồng cho mọi `kind` `execute` (final review #163):**
+  - (a) `APPROVAL_CLAIM_SECONDS` (120) phải lớn hơn timeout của callable duyệt (`PAYMENT_CALLABLE_OPTIONS.timeoutSeconds`, 30), để một lần `execute` còn sống không bao giờ sống lâu hơn dấu nhận việc; test của Functions kiểm điều này.
+  - (b) Mép tiếp quản ở bước đóng: thao tác đã commit nhưng bước đóng thấy dòng đã bị người khác tiếp quản hoặc đã đóng thì người duyệt nhận `conflict`, và dòng có thể hiện `rejected`/`stale` (lần duyệt kia chạy lại bước kiểm trạng thái và thấy đối tượng đã đổi).
+  - (c) `reject` một dòng `execute` còn dấu nhận việc cũ (một lần `execute` bị sập có thể đã chạy) thì chạy `stillValid`; sai thì đóng `rejected` với ghi chú `stale` thay vì từ chối thường.
+  - (d) Mã trong `STALE_CODES` chỉ được đến từ bước kiểm trạng thái đối tượng trước khi ghi gì; adapter (cổng chi, kho) không bao giờ ném chúng, nếu không lỗi adapter bị đọc thành "đối tượng đã đổi".
+  - `params` của `payout_approve` là `{payoutId, accountId, amountNet}`: người duyệt thứ hai duyệt đúng tài khoản và số tiền người đầu đã xem; `stillValid` và `execute` từ chối (stale) khi lô đã đổi tài khoản hoặc số tiền, và dòng thiếu hai trường này coi là stale.
 - `cancelStaffApproval({approvalId})`: chỉ người đề xuất, khi còn `pending`.
 - `audit_log`: một dòng cho đề xuất (`approval.request`), một cho quyết định (`approval.decide`), một cho thao tác gốc (actor là người duyệt, `diff` ghi cả hai uid).
-- Rules: client không đọc, không ghi. Index `(status, requestedAt)`, `(entityType, entityId, status)`.
+- Rules: client không đọc, không ghi. Index `(status, requestedAt)`, `(entityType, entityId, status)`, và cho thẻ chờ duyệt (#163) `(status, kind, expiresAt)`, `(status, kind, requestedBy, expiresAt)`: yêu cầu của chính người xem không tính vào số chờ duyệt.
 - CLI không có người thứ hai: thao tác cần hai người chạy bằng CLI cũng chỉ tạo yêu cầu.
 
 ## 6. Mã màn
@@ -289,7 +318,7 @@ staff_approvals/{ulid}
   | S23.09 | Tổng quan staff: các hàng đợi, số việc, việc quá hạn | `/staff` | mọi staff |
   | S23.10 | Staff: cấp, đổi, bỏ vai trò; đặt lại xác thực hai lớp | `/staff/team` | admin |
   | S23.11 | Nhật ký kiểm toán | `/staff/audit` | admin |
-  | S23.15 | Chờ duyệt lần hai (§5.4; mã cấp ở spec #163) | `/staff/approvals` | ai có quyền duyệt ít nhất một `kind` |
+  | S23.15 | Chờ duyệt lần hai (§5.4; mã cấp ở spec #163) | `/staff/approvals` | ai có quyền duyệt hoặc đề xuất ít nhất một `kind` (`canApproveAny \|\| canRequestAny`) |
 
   S23.01–S23.07 có route web khi spec ticket của chúng chốt (ví dụ `/staff/payouts`). Mã mới cho màn staff còn lại lấy tiếp từ S23.12 theo thứ tự viết spec ticket.
 - Studio: use case mới **S28 · Studio trên web**; mã S28.yy do spec #167 và #169 cấp.
@@ -300,12 +329,12 @@ staff_approvals/{ulid}
 ### S23.08 · Đăng nhập & xác thực hai lớp
 
 - **Thông tin:** `/login` · staff, chủ studio · chưa có.
-- **Mục đích:** vào dashboard đúng quyền, staff qua được bước TOTP.
+- **Mục đích:** vào dashboard đúng quyền bằng mã QR quét từ app (#436, §3.1).
 - **Điểm vào → ra:** mở dashboard khi chưa có phiên, hết phiên, bị thu hồi → §3.4.
-- **Bố cục:** khung giữa màn hình trên nền aurora, rộng 400. Logo, tiêu đề "Dashboard", nút "Tiếp tục với Google", "Tiếp tục với Facebook", dải phân cách, ô email + mật khẩu, nút chính "Đăng nhập". Bước TOTP thay nội dung khung: tiêu đề "Nhập mã xác thực", ô 6 số (tự nhảy ô, dán được), nút chính "Xác nhận". Bước thiết lập: 1. tải ứng dụng xác thực, 2. mã QR + mã bí mật (nút sao chép), 3. ô 6 số, nút chính "Bật xác thực hai lớp".
-- **Trạng thái:** đang đăng nhập (nút `loading`); sai mật khẩu; sai mã 6 số ("Mã không đúng hoặc đã hết hạn"); quá nhiều lần thử (thông điệp từ Firebase `auth/too-many-requests`); tài khoản không dùng được dashboard; phiên hết hạn ("Phiên đã hết, đăng nhập lại").
-- **Tương tác:** Enter gửi; mã 6 số đủ thì tự gửi.
-- **Chấp nhận:** staff không có TOTP không vào được `/staff/*`; token không có bước hai bị BFF và callable từ chối; chủ studio vào `/studio` không cần TOTP.
+- **Bố cục:** khung giữa màn hình trên nền aurora, rộng 400. Logo, tiêu đề "Quét mã để đăng nhập", mã QR 224 px (nền trắng có lề cho máy quét), **số xác nhận** lớn ("Số xác nhận: 42"), đếm ngược "Mã hết hạn sau 2:41", dòng trạng thái, nút phụ "Tải lại mã QR" (khi hết hạn, bị từ chối hoặc lỗi) và dòng trợ giúp "Chưa có app? Tải DartBooking trên điện thoại và đăng nhập bằng tài khoản staff hoặc chủ studio." Ở emulator có thêm khung gập "Đăng nhập thử (emulator)" chứa Google, Facebook, email + mật khẩu và các bước TOTP cũ.
+- **Trạng thái:** chờ quét ("Mở app DartBooking → Cài đặt → Đăng nhập Web / Desktop, rồi quét mã này."); đã quét ("Đã quét. Chọn số **42** trên điện thoại để xác nhận."); đang đăng nhập (`DotRingLoader`); hết hạn ("Mã QR đã hết hạn."); bị từ chối ("Yêu cầu đăng nhập đã bị từ chối trên điện thoại."); lỗi / quá nhiều yêu cầu; sau khi vào: bước `choose` (cả staff lẫn chủ studio) và `not-allowed` ("Tài khoản này không dùng được dashboard", nút "Đăng xuất") giữ nguyên; phiên hết hạn ("Phiên đã hết, đăng nhập lại").
+- **Tương tác:** hỏi trạng thái mỗi 2 giây khi tab hiện; tự tải lại mã một lần khi hết hạn; claim đúng một lần.
+- **Chấp nhận:** ở production không còn nút Google / Facebook / mật khẩu; mã bí mật claim không bao giờ tới JavaScript của trang hay điện thoại; chọn sai số trên app thì trang hiện "bị từ chối"; staff vào `/staff` qua QR mà không cần TOTP; chủ studio vào `/studio`.
 
 ### S23.09 · Tổng quan staff
 
@@ -347,7 +376,7 @@ staff_approvals/{ulid}
 
 ## 8. Bố cục chung và thành phần web
 
-- **Theme:** dark aurora mặc định, có sáng; màu 60-30-10 (tím chỉ cho nút chính, mục đang chọn, link, tiêu điểm); icon Material Symbols Rounded; chữ Be Vietnam Pro, tiêu đề Fraunces. `styles/tokens.css` sinh bằng `tool/gen_tokens_css.mjs` (mới, nằm trong repo, thay cho script ngoài repo mà `design-system/README.md` đang nhắc) từ `design-system/tokens.json`; CI báo lỗi khi file sinh ra cũ (giống kiểm `tokens.g.dart`).
+- **Theme:** dark aurora mặc định, có sáng; màu 60-30-10 (tím chỉ cho nút chính, mục đang chọn, link, tiêu điểm); icon Material Symbols Rounded; chữ Be Vietnam Pro, tiêu đề Fraunces. `styles/tokens.css` sinh bằng `apps/dashboard/tool/gen_tokens_css.mjs` (mới, thay cho script ngoài repo mà `design-system/README.md` đang nhắc) từ **bản chụp** `apps/dashboard/design-tokens/tokens.json`. Bản gốc `design-system/tokens.json` ở repo app; `design-tokens/tokens.lock` ghi commit của repo app đã chụp (`ref=<sha>`), script `tool/sync_tokens.mjs` lấy đúng tệp đó ở commit đó. Đổi tokens trong repo app thì mở một PR booking-be nâng `tokens.lock`. CI báo lỗi khi `tokens.css` cũ so với bản chụp (giống kiểm `tokens.g.dart`).
 - **Kích thước:** staff dùng tốt từ 1024 px trở lên (dưới 1024 hiện thanh "Dashboard staff cần màn hình rộng hơn" nhưng vẫn đọc được). Studio dùng tốt từ 768 px (tablet); dưới 768 thanh bên thu thành menu.
 - **`StaffShell` / `StudioShell`:** thanh bên trái 248 px, nhóm mục (staff: Hàng đợi · Tiền · Nội dung · Hệ thống), mỗi hàng đợi có số đếm, đỏ khi có việc quá hạn; thanh trên: ô "Tìm theo mã" (dán id booking, người dùng, thanh toán, khiếu nại → mở chi tiết), chip vai trò, menu tài khoản (Đăng xuất).
 - **Mẫu hàng đợi (`QueueLayout`):** cột trái là `DataTable` có bộ lọc, mặc định sắp việc quá hạn rồi việc cũ nhất lên đầu; cột phải là `DetailPane`. Chân `DetailPane` có **một** nút chính (ví dụ "Duyệt") và nút phụ. Phím `j`/`k` chuyển dòng, `Enter` mở.
@@ -358,13 +387,13 @@ staff_approvals/{ulid}
 
 ## 9. Deploy, môi trường, chi phí
 
-- **Local:** `../scripts/backend-local.sh` (emulator + seed), rồi trong `apps/dashboard`: `npm run dev` với `USE_EMULATORS=1` (Admin SDK đọc `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`; callable trỏ functions emulator).
+- **Local (repo booking-be):** `scripts/backend-local.sh` (emulator + seed; #299 chuyển script này sang booking-be), rồi trong `apps/dashboard`: `npm run dev` với `USE_EMULATORS=1` (Admin SDK đọc `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`; callable trỏ functions emulator).
 - **Blaze tắt (hiện tại):** chỉ có cách chạy local ở trên. Mọi thứ cần Blaze mà dashboard dùng (App Hosting, Cloud Functions cho mọi thao tác ghi và URL ký, Storage cho file riêng tư và tệp xuất, Identity Platform) chỉ có trên emulator. Không thêm bước deploy nào ngoài công tắc `BLAZE_ENABLED`.
 - **App Hosting (khi bật Blaze):** backend `dashboard`, region `asia-southeast1`, `apphosting.yaml`: `runConfig.minInstances: 0`, `maxInstances: 2`, `concurrency: 80`; biến `CALLABLE_BASE_URL`, `FIREBASE_PROJECT_ID`. Không có secret: Admin SDK dùng service account của backend.
 - **Service account của backend:** chỉ `roles/datastore.viewer` và `roles/firebaseauth.viewer` (cho `checkRevoked`). Không có quyền Storage: mọi URL ký đi qua callable.
 - **CI:**
-  - Workflow mới `.github/workflows/dashboard.yml` (chạy khi đổi `apps/dashboard/**`, `packages/domain/**`, `design-system/**`): `npm ci`, lint, typecheck, Vitest, `next build`, kiểm `tokens.css` không cũ; job Playwright chạy trên emulator như `functions-test`.
-  - `firebase-deploy.yml` thêm job `deploy-dashboard` sau `deploy-functions` (`firebase deploy --only apphosting:dashboard`), cùng môi trường `dev` / `production`; chạy cùng điều kiện với `deploy-functions`: có `FIREBASE_PROJECT_ID` **và** `BLAZE_ENABLED` = `true`; ngược lại chỉ in cảnh báo.
+  - Workflow mới `.github/workflows/dashboard.yml` **của booking-be** (chạy khi đổi `apps/dashboard/**`, `packages/domain/**`, `firebase/**`): `npm ci`, lint, typecheck, Vitest, `next build`, kiểm `tokens.css` khớp bản chụp; job Playwright chạy trên emulator như job test Functions của booking-be.
+  - Workflow deploy Firebase của booking-be (bản `firebase-deploy.yml` mà #299 chuyển sang) thêm job `deploy-dashboard` sau `deploy-functions` (`firebase deploy --only apphosting:dashboard`), cùng môi trường `dev` / `production`; chạy cùng điều kiện với `deploy-functions`: có `FIREBASE_PROJECT_ID` **và** `BLAZE_ENABLED` = `true`; ngược lại chỉ in cảnh báo.
 - **Chi phí** (đơn giá theo `2026-10-07-google-cloud-costs.md`, Cloud Run Tier 2; ước tính, sai số cao):
   - Dashboard ít người dùng (5 staff, 8 giờ/ngày; vài chục chủ studio), `minInstances: 0`: thời gian chạy nằm trong hạn mức miễn phí của Cloud Run → **~$0/tháng**, cold start vài trăm ms.
   - Đọc Firestore: 5 staff × 8 giờ × 120 lần làm mới/giờ × ~10 truy vấn (`count()` + trang đầu) ≈ 48.000 lượt/ngày, chạm hạn mức miễn phí 50.000/ngày. Vì vậy: chỉ làm mới màn đang mở (không làm mới thẻ tổng quan ở tab ẩn), và S23.09 làm mới mỗi 60 giây thay vì 30. Phần vượt (nếu có) ≈ $0,06/100K đọc → **< $1/tháng** ở cả mức 1.000 và 10.000 người dùng app.
@@ -385,7 +414,7 @@ staff_approvals/{ulid}
 - Spec chính §2: thêm S23.08–S23.11, đổi cột Vai trò của S23.01–S23.07 theo §4.2, thêm tiêu đề S28; §3i.6 ghi đã chốt nền tảng; §8 câu 18 và 22 ghi đã chốt.
 - `screens/README.md`: mục lục thêm các tệp spec dashboard; ghi rằng quy ước chung về code Flutter không áp dụng cho dashboard (dashboard theo §8 ở đây).
 
-Phần đổi `data-model` (§5.1), `shared-components.md` (§8) và `design-system/README.md` làm trong plan #162 cùng code.
+Phần đổi `data-model` (§5.1), `shared-components.md` (§8) và `design-system/README.md` làm trong plan #162 cùng code; ba tệp này ở repo app (D11), nên plan #162 có một PR tài liệu ở repo app bên cạnh PR code ở booking-be.
 
 ## 12. Câu hỏi mở (có mặc định, không chặn)
 
@@ -399,6 +428,8 @@ Phần đổi `data-model` (§5.1), `shared-components.md` (§8) và `design-sys
 | Q6 | Chủ studio có bắt buộc TOTP khi studio có doanh thu lớn? | Không bắt buộc, khuyến khích bật |
 
 ## 13. Thứ tự gợi ý cho plan #162
+
+Plan #162 chạy sau #299; bước 1, 2, 4–8 là code trong booking-be (D11).
 
 1. Domain: `staff_permissions.ts` (`STAFF_ROLES`, `StaffAction`, `staffMay`), `audit.ts` (`AuditWriter`), `StaffActor {uid, role}` cho use case chi trả.
 2. Functions: `assertStaff`, adapter `audit_log`, `staff_approvals` (§5.4) với `decideStaffApproval`/`cancelStaffApproval`, `setStaffRole`, `resetStaffMfa`, `findUserForStaff`, `getSensitiveFileUrl`, CLI `staff`, rules + index, seed bốn tài khoản.

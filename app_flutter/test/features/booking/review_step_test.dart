@@ -1,12 +1,15 @@
 // test/features/booking/review_step_test.dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/money/money_providers.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
+import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
@@ -17,6 +20,10 @@ import 'package:photobooking/features/booking/steps/place_step.dart';
 import 'package:photobooking/features/booking/steps/review_step.dart';
 
 import '../../support/booking_world.dart';
+import '../../support/calendar_finders.dart';
+import '../../support/fake_booking_repository.dart';
+import '../../support/fake_normalisation_repository.dart';
+import '../../support/spot_booking_fixtures.dart';
 
 void main() {
   final now = DateTime.utc(2026, 10, 5);
@@ -43,6 +50,7 @@ void main() {
     List<ServiceSummary>? packages,
     UserContact? contact = const UserContact(phone: '+84903123456'),
     List<Override> extraOverrides = const [],
+    FakeBookingRepository? bookings,
     Brightness brightness = Brightness.dark,
     double textScale = 1.0,
     Size viewSize = const Size(390, 844),
@@ -50,6 +58,7 @@ void main() {
     await pumpBookingRoute(
       tester,
       path: path,
+      bookings: bookings,
       packages: packages,
       days: testDays,
       now: now,
@@ -62,11 +71,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // On DateTimeStep: select day 15 and first slot
-    // Found by widget, not by the semantics tree: on a short screen the day
-    // can sit below the scroll fold, where its semantics node is dropped.
-    final day15 = find.byWidgetPredicate(
-      (w) => w is Semantics && w.properties.label == '15 tháng 10, rảnh',
-    );
+    // Found by key, not by the semantics tree: on a short screen the day can
+    // sit below the scroll fold, where its semantics node is dropped.
+    final day15 = calendarCell(DateTime.utc(2026, 10, 15));
     await tester.ensureVisible(day15);
     await tester.pumpAndSettle();
     await tester.tap(day15);
@@ -120,7 +127,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Navigate to Place then Review
-      await tester.tap(find.bySemanticsLabel('15 tháng 10, rảnh'));
+      await tester.tap(calendarCell(DateTime.utc(2026, 10, 15)));
       await tester.pumpAndSettle();
 
       final slotChip = find.widgetWithText(AppChip, '06:00');
@@ -224,6 +231,22 @@ void main() {
       );
     },
   );
+
+  testWidgets('shows the free orders badge from the normalisation status', (
+    tester,
+  ) async {
+    await navigateToReviewStep(
+      tester,
+      extraOverrides: [
+        normalisationRepositoryProvider.overrideWithValue(
+          FakeNormalisationRepository(
+            status: FakeNormalisationRepository.freeOrders(2),
+          ),
+        ),
+      ],
+    );
+    expect(find.text('Còn 2 đơn miễn phí'), findsOneWidget);
+  });
 
   testWidgets('no "cọc" or "Còn lại" text anywhere', (tester) async {
     await navigateToReviewStep(tester);
@@ -412,4 +435,286 @@ void main() {
       }
     },
   );
+
+  group('#430 Thợ dự phòng', () {
+    BackupCandidate cand(String id, String name, {int price = 1200000, int? minutes}) =>
+        BackupCandidate(
+          photographer: PhotographerSummary(
+            id: id,
+            displayName: name,
+            responseMinutes: minutes,
+          ),
+          serviceId: 'svc_$id',
+          serviceName: 'Gói $name',
+          price: price,
+        );
+
+    Future<void> scrollTo(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('review shows Thợ dự phòng with candidates for a package booking', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình', minutes: 10),
+          cand('b2', 'Cúc', price: 1500000),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsOneWidget);
+      expect(
+        find.text(
+          'Nếu thợ chính không nhận trong 120 phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Bình'), findsOneWidget);
+      expect(find.textContaining('Gói Bình'), findsOneWidget);
+      expect(find.textContaining('1.200.000₫'), findsOneWidget);
+      expect(find.textContaining('Phản hồi ~10 phút'), findsOneWidget);
+      expect(find.textContaining('Phản hồi'), findsOneWidget); // Cúc: none
+      expect(repo.backupCandidatesCalls, greaterThan(0));
+      // Chips and toggles only: the pay button stays the one primary action.
+      expect(find.byType(CtaSurface), findsOneWidget);
+    });
+
+    testWidgets('a toggle picks a backup and submit sends it', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [cand('b1', 'Bình'), cand('b2', 'Cúc')];
+      await navigateToReviewStep(tester, bookings: repo);
+
+      final chip = find.byKey(const Key('book-backup-b2'));
+      await scrollTo(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppChip>(chip).selected, isTrue);
+
+      final pay = find.widgetWithText(AppButton, 'Thanh toán 1.500.000₫');
+      await scrollTo(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+
+      expect(repo.createCalls.single.backups, const [
+        (photographerId: 'b2', serviceId: 'svc_b2'),
+      ]);
+    });
+
+    testWidgets('a third toggle is refused when maxBackups is 2', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình'),
+          cand('b2', 'Cúc'),
+          cand('b3', 'Dũng'),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+      for (final id in ['b1', 'b2', 'b3']) {
+        final chip = find.byKey(Key('book-backup-$id'));
+        await scrollTo(tester, chip);
+        await tester.tap(chip, warnIfMissed: false);
+        await tester.pumpAndSettle();
+      }
+      final third = tester.widget<AppChip>(find.byKey(const Key('book-backup-b3')));
+      expect(third.selected, isFalse);
+      expect(third.enabled, isFalse);
+    });
+
+    testWidgets('more than three candidates: the rest behind Xem thêm', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [
+          cand('b1', 'Bình'),
+          cand('b2', 'Cúc'),
+          cand('b3', 'Dũng'),
+          cand('b4', 'Hà'),
+        ];
+      await navigateToReviewStep(tester, bookings: repo);
+      expect(find.text('Hà'), findsNothing);
+      final more = find.widgetWithText(AppButton, 'Xem thêm');
+      await scrollTo(tester, more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('Hà'), findsOneWidget);
+      expect(find.widgetWithText(AppButton, 'Xem thêm'), findsNothing);
+    });
+
+    testWidgets('empty candidates show bookBackupEmpty', (tester) async {
+      await navigateToReviewStep(tester, bookings: FakeBookingRepository());
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsOneWidget);
+      expect(find.text('Chưa có thợ dự phòng phù hợp cho ngày này.'), findsOneWidget);
+    });
+
+    testWidgets('backup_unavailable clears backups and shows bookBackupUnavailable', (tester) async {
+      final repo = FakeBookingRepository()
+        ..backupCandidatesResult = [cand('b1', 'Bình')];
+      await navigateToReviewStep(tester, bookings: repo);
+      final chip = find.byKey(const Key('book-backup-b1'));
+      await scrollTo(tester, chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      repo.nextError = BookingErrorCode.backupUnavailable;
+      final pay = find.widgetWithText(AppButton, 'Thanh toán 1.500.000₫');
+      await scrollTo(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.'), findsOneWidget);
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(tester.widget<AppChip>(chip).selected, isFalse);
+    });
+
+    testWidgets('hidden when the photographer has no location', (tester) async {
+      await navigateToReviewStep(
+        tester,
+        extraOverrides: [
+          photographerProfileProvider('p1').overrideWithValue(
+            const AsyncData(
+              PhotographerProfile(
+                summary: PhotographerSummary(
+                  id: 'p1',
+                  displayName: 'Minh Trí',
+                  acceptingOrders: true,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
+    });
+  });
+
+  group('S04.03 with add-ons', () {
+    Future<void> toReview(
+      WidgetTester tester, {
+      int makeup = 2,
+      bool car = true,
+    }) async {
+      await pumpBookingRoute(
+        tester,
+        packages: [bookingPortrait2h],
+        addons: [addonMakeup, addonTransport],
+        days: testDays,
+        now: now,
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      for (var i = 0; i < makeup; i++) {
+        await tester.ensureVisible(find.byKey(const Key('addon-a_makeup-plus')));
+        await tester.tap(find.byKey(const Key('addon-a_makeup-plus')));
+        await tester.pump();
+      }
+      if (car) {
+        await tester.ensureVisible(find.byKey(const Key('addon-a_car-check')));
+        await tester.tap(find.byKey(const Key('addon-a_car-check')));
+        await tester.pump();
+      }
+      final total = formatMoney(
+        1500000 + makeup * 800000 + (car ? 300000 : 0),
+      );
+      Future<void> next() async {
+        final b = find.widgetWithText(AppButton, 'Tiếp tục · $total');
+        await tester.ensureVisible(b);
+        await tester.tap(b);
+        await tester.pumpAndSettle();
+      }
+
+      await next();
+      final day15 = calendarCell(DateTime.utc(2026, 10, 15));
+      await tester.ensureVisible(day15);
+      await tester.tap(day15);
+      await tester.pumpAndSettle();
+      final slotChip = find.widgetWithText(AppChip, '06:00');
+      await tester.ensureVisible(slotChip);
+      await tester.tap(slotChip);
+      await tester.pumpAndSettle();
+      await next();
+
+      await tester.enterText(find.byType(TextField).first, 'Bến Bạch Đằng, Quận 1');
+      if (car) {
+        await tester.enterText(
+          find.byKey(const Key('book-pickup-field')),
+          'Ga Sài Gòn, Quận 3',
+        );
+      }
+      await tester.pump();
+      await next();
+      expect(find.byType(ReviewStep), findsOneWidget);
+    }
+
+    List<String?> moneyTexts(WidgetTester tester) => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(MoneyBreakdown),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data)
+        .toList();
+
+    testWidgets('money lines: Gói Chân dung 2 giờ 1.500.000₫, Trang điểm · 2 người 1.600.000₫, Xe đón trong nội thành 300.000₫, Thanh toán 100% 3.400.000₫', (
+      tester,
+    ) async {
+      await toReview(tester);
+      expect(moneyTexts(tester), [
+        'Gói Chân dung 2 giờ',
+        '1.500.000₫',
+        'Trang điểm · 2 người',
+        '1.600.000₫',
+        'Xe đón trong nội thành',
+        '300.000₫',
+        'Thanh toán 100%',
+        '3.400.000₫',
+      ]);
+    });
+
+    testWidgets('summary card shows "Điểm đón: Ga Sài Gòn, Quận 3"', (
+      tester,
+    ) async {
+      await toReview(tester);
+      expect(
+        find.descendant(
+          of: find.byType(BookingCard),
+          matching: find.text('Điểm đón: Ga Sài Gòn, Quận 3'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('pay button "Thanh toán 3.400.000₫"', (tester) async {
+      await toReview(tester);
+      expect(
+        find.widgetWithText(AppButton, 'Thanh toán 3.400.000₫'),
+        findsOneWidget,
+      );
+      expect(find.byType(CtaSurface), findsOneWidget);
+    });
+
+    testWidgets('#430: no Thợ dự phòng with add-ons', (tester) async {
+      await toReview(tester);
+      expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
+    });
+
+    testWidgets('without add-ons the lines are as before', (tester) async {
+      await toReview(tester, makeup: 0, car: false);
+      expect(moneyTexts(tester), [
+        'Gói Chân dung 2 giờ',
+        '1.500.000₫',
+        'Thanh toán 100%',
+        '1.500.000₫',
+      ]);
+      expect(find.textContaining('Điểm đón'), findsNothing);
+    });
+  });
+
+  testWidgets('summary shows "Tại Hồ Tây"', (tester) async {
+    await walkSpotPackage(tester, until: BookingStep.review, car: true);
+
+    expect(find.byType(ReviewStep), findsOneWidget);
+    expect(find.text('Tại Hồ Tây'), findsOneWidget);
+    expect(find.text('Điểm đón: Ga Hà Nội, Đống Đa'), findsOneWidget);
+    expect(find.text('Thanh toán 1.800.000₫'), findsOneWidget);
+    // #430: a booking at a spot takes no backups.
+    expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
+  });
 }

@@ -1,14 +1,17 @@
 // lib/features/create_post/create_post_screen.dart
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/data/album/album.dart';
 import 'package:photobooking/data/album/album_providers.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/features/create_post/album_picker_sheet.dart';
 import 'package:photobooking/features/create_post/create_post_providers.dart';
 import 'package:photobooking/features/create_post/post_composer.dart';
@@ -48,19 +51,16 @@ class CreatePostScreen extends ConsumerStatefulWidget {
 
 class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   late final TextEditingController _caption;
-  late final TextEditingController _location;
 
   @override
   void initState() {
     super.initState();
     final s = ref.read(postComposerProvider);
     _caption = TextEditingController(text: s.caption);
-    _location = TextEditingController(text: s.locationName ?? '');
     // A new form (after a publish, or another account): show its fields.
     ref.listenManual(postComposerProvider.select((s) => s.draftId), (_, _) {
       final now = ref.read(postComposerProvider);
       _caption.text = now.caption;
-      _location.text = now.locationName ?? '';
     });
     _applyInitialCaption();
   }
@@ -96,7 +96,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   @override
   void dispose() {
     _caption.dispose();
-    _location.dispose();
     super.dispose();
   }
 
@@ -120,6 +119,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       case PublishOutcome.publishFailed:
         _toast(l.createPublishFailed);
       case PublishOutcome.notReady:
+        break;
+      case PublishOutcome.contactLeak:
+        // Shown under the refused field (be#153); no toast.
         break;
     }
   }
@@ -230,18 +232,32 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     }
     final canAdd = s.images.length < PostComposerController.maxImages;
 
-    final location = TextField(
-      key: const Key('create-location'),
-      controller: _location,
+    // Any place name is valid (a cafe, a street); the suggestions are the
+    // hot places and spots people already use (be#66). A new draft starts a
+    // new field.
+    final locationLeak = s.contactLeakField == 'locationName';
+    final locationField = PlaceSuggestField(
+      key: ValueKey('create-location-${s.draftId}'),
+      fieldKey: const Key('create-location'),
+      repository: ref.watch(placeRepositoryProvider),
+      label: l.createLocationLabel,
+      initialText: s.locationName,
       enabled: !s.publishing,
       maxLength: 60,
+      allowFreeText: true,
       textInputAction: TextInputAction.done,
-      onChanged: ctl.setLocation,
-      decoration: InputDecoration(
-        labelText: l.createLocationLabel,
-        counterText: '',
-      ),
+      forceError: locationLeak,
+      onText: ctl.setLocation,
+      onChanged: (_) {},
     );
+    // PlaceSuggestField has no errorText: a contact refusal goes under it.
+    final location = locationLeak
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [locationField, _FieldError(l.fieldErrContactLeak)],
+          )
+        : locationField;
     final style = _PickField(
       key: const Key('create-style'),
       label: l.createStyleLabel,
@@ -249,6 +265,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       placeholder: l.createStyleNone,
       onTap: s.publishing ? null : () => _pickStyle(s.styleId),
     );
+
+    final suspended = ref.watch(uploadSuspendedUntilProvider) != null;
 
     return ScreenCode(
       ScreenCodes.createPost,
@@ -282,6 +300,18 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 ),
                 const SizedBox(height: AppSpace.s3),
               ],
+              // be#84: why a photo was refused, or the suspension before any
+              // photo is picked.
+              if (s.rejection != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.s3),
+                  child: UploadRejectedCard(
+                    s.rejection!,
+                    key: const Key('create-upload-rejected'),
+                  ),
+                )
+              else
+                const UploadSuspendedBanner(key: Key('create-upload-suspended')),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -295,7 +325,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   if (i == s.images.length) {
                     return _AddTile(
                       key: const Key('create-add'),
-                      onTap: s.publishing ? null : ctl.pickImages,
+                      onTap: s.publishing || suspended ? null : ctl.pickImages,
                     );
                   }
                   final img = s.images[i];
@@ -338,6 +368,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   labelText: l.createCaptionLabel,
                   hintText: l.createCaptionHint,
                   alignLabelWithHint: true,
+                  errorText: s.contactLeakField == 'caption'
+                      ? l.fieldErrContactLeak
+                      : null,
                 ),
               ),
               const SizedBox(height: AppSpace.s3),
@@ -364,6 +397,18 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                     Expanded(child: style),
                   ],
                 ),
+              if (ref.watch(postSpotSuggestionProvider) case final spot?) ...[
+                const SizedBox(height: AppSpace.s1),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _SpotChip(
+                    name: spot.name,
+                    onRemove: s.publishing
+                        ? null
+                        : () => ctl.dismissSpot(spot.spotId),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpace.s2),
               _PickField(
                 key: const Key('create-album'),
@@ -384,6 +429,75 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
               key: const Key('create-publish'),
               loading: s.publishing,
               onPressed: s.canPublish && chosen != null ? _publish : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// S10.01-spot: "Gắn với {tên điểm} ×". Selected context chip (accent subtle
+/// fill and border); one tap on it removes the tag.
+class _SpotChip extends StatelessWidget {
+  const _SpotChip({required this.name, required this.onRemove});
+
+  final String name;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final subtle = theme.brightness == Brightness.dark
+        ? AppColorsDark.primarySubtle
+        : AppColors.primarySubtle;
+    return Semantics(
+      button: true,
+      enabled: onRemove != null,
+      label: l.postSpotChipRemove(name),
+      excludeSemantics: true,
+      onTap: onRemove,
+      child: GestureDetector(
+        key: const Key('create-spot-chip'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onRemove,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: subtle,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+                border: Border.all(color: scheme.primary),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s3,
+                  vertical: AppSpace.s2,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIcon(AppIcons.place, size: 14, color: scheme.primary),
+                    const SizedBox(width: AppSpace.s1),
+                    Flexible(
+                      child: Text(
+                        l.postSpotChip(name),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.s1),
+                    AppIcon(AppIcons.close, size: 14, color: scheme.primary),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -680,6 +794,7 @@ class _ImageTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final failed = image.status == ComposerImageStatus.failed;
+    final blocked = image.status == ComposerImageStatus.blocked;
     final uploading = image.status == ComposerImageStatus.uploading;
     final editable = !locked && !uploading;
     const ink = AppColors.foregroundInverse;
@@ -705,6 +820,18 @@ class _ImageTile extends StatelessWidget {
               ),
               if (failed || uploading)
                 const ColoredBox(color: AppColors.overlay),
+              // A refused photo is not stored: darkened, with its glyph.
+              if (blocked) ...[
+                const ColoredBox(color: AppColors.overlay),
+                const Center(
+                  child: AppIcon(
+                    AppIcons.hideImage,
+                    key: Key('create-blocked-icon'),
+                    size: 28,
+                    color: AppColors.error,
+                  ),
+                ),
+              ],
               if (editable) ...[
                 Positioned(
                   top: 0,

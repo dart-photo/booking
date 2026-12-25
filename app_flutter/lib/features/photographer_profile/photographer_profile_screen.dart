@@ -1,5 +1,5 @@
 // lib/features/photographer_profile/photographer_profile_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,13 +8,18 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/data/safety/safety.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/features/discovery/engagement_controller.dart';
+import 'package:photobooking/features/profile/checkin_timeline_section.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 import 'package:photobooking/features/photographer_profile/profile_section.dart';
 import 'package:photobooking/features/photographer_profile/widgets/profile_bottom_bar.dart';
 import 'package:photobooking/features/photographer_profile/widgets/profile_header.dart';
 import 'package:photobooking/features/photographer_profile/widgets/profile_sections.dart';
+import 'package:photobooking/features/safety/blocked_profile_view.dart';
+import 'package:photobooking/features/safety/safety_menu.dart';
 
 /// S03.01 "Hồ sơ nhiếp ảnh gia" at `/u/:uid`, for visitors and the owner.
 class PhotographerProfileScreen extends ConsumerStatefulWidget {
@@ -96,6 +101,12 @@ class _PhotographerProfileScreenState
     final profile = ref.watch(photographerProfileProvider(widget.uid));
     final owner =
         ref.read(authRepositoryProvider).currentUser?.uid == widget.uid;
+    final blockIndex = ref.watch(blockIndexProvider).value;
+    if (blockIndex != null && blockIndex.hides(widget.uid) && !owner) {
+      final byMe = blockIndex.blockedByMe(widget.uid);
+      final name = profile.value?.summary.displayName ?? '';
+      return BlockedProfileView(uid: widget.uid, name: name, byMe: byMe);
+    }
     return ScreenCode(
       ScreenCodes.photographerProfile,
       child: AsyncView<PhotographerProfile?>(
@@ -180,21 +191,33 @@ class _PhotographerProfileScreenState
                 );
               },
             ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.s1),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.overlay,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                key: const Key('profile-more'),
-                tooltip: l.profileMoreOptions,
-                icon: const AppIcon(AppIcons.more, color: Colors.white),
-                onPressed: _share,
+          if (!owner)
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.s1),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.overlay,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  key: const Key('profile-more'),
+                  tooltip: l.profileMoreOptions,
+                  icon: const AppIcon(AppIcons.more, color: Colors.white),
+                  onPressed: () => showSafetyMenu(
+                    context,
+                    ref,
+                    target: ReportTarget.user(
+                      uid: widget.uid,
+                      name: p.summary.displayName,
+                      avatarUrl: p.summary.avatarUrl,
+                    ),
+                    blockUserId: widget.uid,
+                    blockName: p.summary.displayName,
+                    onShare: _share,
+                  ),
+                ),
               ),
             ),
-          ),
           const SizedBox(width: AppSpace.s1),
         ],
       ),
@@ -203,6 +226,9 @@ class _PhotographerProfileScreenState
           SliverToBoxAdapter(
             child: ProfileHeader(profile: p, owner: owner),
           ),
+          // S29.12 entry (be#64): only another user's public timeline.
+          if (!owner)
+            SliverToBoxAdapter(child: CheckinTimelineSection(uid: widget.uid)),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
@@ -285,7 +311,8 @@ class _EditSheet extends StatelessWidget {
     final l = context.l10n;
     final entries = [
       ('edit-intro', l.profileEditIntro, AppIcons.badge, '/setup/1'),
-      ('edit-packages', l.profileEditPackages, AppIcons.tag, '/setup/2'),
+      ('edit-packages', l.profileEditPackages, AppIcons.tag, '/me/packages'),
+      ('edit-addons', l.profileEditAddons, AppIcons.addCircle, '/me/addons'),
       (
         'edit-skills',
         l.profileEditSkills,

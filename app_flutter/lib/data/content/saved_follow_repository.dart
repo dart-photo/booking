@@ -41,4 +41,16 @@ abstract class SavedFollowRepository {
 
   /// Reads photographers/{id}.followerCount, returning null when absent.
   Future<int?> followerCount(String photographerId);
+
+  /// The photo spots [uid] saved, newest save first (be#63). Archived spots
+  /// stay listed with [SavedSpot.archived]. Saved on the API only.
+  Future<MarkerPage<SavedSpot>> savedSpots(
+    String uid, {
+    String? cursor,
+    int limit = 20,
+  });
+
+  Future<bool> isSpotSaved(String uid, String spotId);
+
+  Future<void> setSpotSaved(String uid, String spotId, bool saved);
 }

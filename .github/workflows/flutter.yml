@@ -2,41 +2,82 @@ name: flutter
 on:
   push:
     branches: [flutter-rewrite, develop, main]
+  # Every pull request, with no paths filter: analyze and report are required checks of develop,
+  # and a workflow that never starts leaves them missing, so a PR that changes only other files
+  # (a plan, a script) could never merge. The changes job decides instead; a job skipped by its
+  # `if:` counts as passed (#324).
   pull_request:
-    # Also every file a test reads from outside app_flutter/ (the main spec
-    # for screen_codes_test, domain fixtures, the API contract under
-    # services/): test/tool/affected checks it.
-    paths: ['app_flutter/**', 'design-system/**', 'packages/**', 'services/**', 'docs/superpowers/specs/**', '.github/workflows/flutter.yml']
 
 permissions:
   contents: read
   checks: write          # needed by test-reporter to post annotations
-
-# ──────────────────────────────────────────────────────────────────────
-# All top-level jobs (analyze, test, firestore-rules, domain) start
-# immediately in parallel.  No sequential prepare stage needed.
-# ──────────────────────────────────────────────────────────────────────
+  pull-requests: read    # the changes job lists the PR's files
 
 jobs:
-  # ── 1. Static analysis ────────────────────────────────────────────
+  # ── 0. Does this PR touch the app? (one API call, no checkout, a few seconds) ──
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Also every file a test reads from outside app_flutter/ (test/tool/affected checks it):
+          # the tests read only app files and the main spec (screen_codes_test). The Firebase
+          # backend and the domain live in booking-be since #299 and are tested there.
+          APP_PATHS=('app_flutter/**' 'design-system/**' 'docs/superpowers/specs/**' 'docs/design/ui-mock.html' '.github/workflows/flutter.yml')
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # New and old names, so a file moved out of app_flutter/ still counts.
+          if ! files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" -q '.[] | .filename, (.previous_filename // empty)'); then
+            echo "::warning title=Changed files::cannot list the PR files; running the app jobs"
+            echo "app=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          app=false
+          while IFS= read -r f; do
+            # Unquoted pattern on purpose: in [[ == ]] * also matches /, so dir/** covers every depth.
+            for p in "${APP_PATHS[@]}"; do
+              if [[ $f == $p ]]; then app=true; break 2; fi
+            done
+          done <<< "$files"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          [ "$app" = true ] || echo "::notice title=Changed files::no app file changed; analyze, test and report are skipped (skipped counts as passed)"
+
+  # The app jobs run unless the changes job answered false: if it failed, its output is empty
+  # and they still run, so a broken changes job can never turn a required check green.
   analyze:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: app_flutter
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      # Pinned to the version the project-local SDK uses (.flutter, scripts/install-flutter.sh); an
+      # unpinned stable can move past what the app is migrated to. Bump on purpose, all three places in one PR.
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
       - run: flutter pub get
-      - name: Generate code (tokens, freezed, l10n)
+      # Generated code (tokens.g.dart, *.freezed.dart, *.g.dart, lib/l10n/*) is committed. This is
+      # the one job that regenerates it; the test shards compile the committed files directly.
+      - name: Generated code is committed and fresh
         run: |
           dart run tool/gen_tokens.dart
-          git diff --exit-code lib/core/theme/tokens.g.dart || (echo "tokens.g.dart is stale: run dart run tool/gen_tokens.dart" && exit 1)
           dart run build_runner build --delete-conflicting-outputs
           flutter gen-l10n
+          git diff --exit-code -- lib test || {
+            echo "::error::generated code is stale: run dart run tool/gen_tokens.dart, dart run build_runner build --delete-conflicting-outputs and flutter gen-l10n, then commit"
+            exit 1
+          }
       - name: Stub Firebase options (real file is gitignored)
         run: |
           cat > lib/firebase_options.dart <<'DART'
@@ -48,24 +89,140 @@ jobs:
           DART
       - run: flutter analyze
 
-  # ── 2. Detect affected tests (import graph + git diff, ~1 s) ─────
-  # app_flutter/tool/affected_test.dart, see docs/testing/affected-tests.md.
-  # Push events run everything; when the tool is unsure it answers ALL.
-  affected:
+  # ── 1b. Release build carries no fake payment UI (be#25) ─────────
+  release-guard:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
-    outputs:
-      test-scope: ${{ steps.detect.outputs.scope }}
-      test-files: ${{ steps.detect.outputs.files }}
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: app_flutter
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
       - uses: subosito/flutter-action@v2
-        if: github.event_name == 'pull_request'
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      - run: flutter pub get
+      - name: Stub Firebase config (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => android;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+          }
+          DART
+          cat > android/app/google-services.json <<'JSON'
+          {"project_info":{"project_number":"1","project_id":"demo-nag","storage_bucket":"demo-nag.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"com.thanhbk.photobooking"}},
+           "api_key":[{"current_key":"ci"}],"oauth_client":[],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JSON
+      # No --dart-define on purpose: the guard must hold without REAL_PAYMENTS.
+      # be#16: release builds refuse the committed debug keystore, so generate an ephemeral one for this CI guard.
+      - name: Build release APK with ephemeral CI keystore
+        env:
+          ANDROID_UPLOAD_STORE_FILE: ${{ runner.temp }}/ci-release-guard.jks
+          ANDROID_UPLOAD_STORE_PASSWORD: ci-guard-password
+          ANDROID_UPLOAD_KEY_ALIAS: ci-guard
+          ANDROID_UPLOAD_KEY_PASSWORD: ci-guard-password
+        run: |
+          keytool -genkeypair -v -keystore "$ANDROID_UPLOAD_STORE_FILE" -storetype JKS \
+            -alias "$ANDROID_UPLOAD_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$ANDROID_UPLOAD_STORE_PASSWORD" -keypass "$ANDROID_UPLOAD_KEY_PASSWORD" \
+            -dname "CN=CI release guard"
+          flutter build apk --release --target-platform android-arm64
+          rm -f "$ANDROID_UPLOAD_STORE_FILE"
+      - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
+
+  # ── 1c. iOS builds for the Simulator (#420) ──────────────────────
+  # No signing and no secrets: Secrets.xcconfig comes from the committed example, the Firebase
+  # options are a stub. Plugins come through Swift Package Manager (Flutter's default; every
+  # plugin ships a Package.swift), so there is no CocoaPods step.
+  ios-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      # Swift packages (firebase-ios-sdk and friends), cloned and unpacked. Flutter keeps them in
+      # build/ios/SourcePackages (xcodebuild -clonedSourcePackagesDirPath), not in DerivedData.
+      # Package.resolved holds the versions they were resolved to, so Xcode does not look for them again.
+      - name: Restore the Swift packages
+        id: spm
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            app_flutter/build/ios/SourcePackages
+            app_flutter/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            app_flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          key: spm-src-${{ runner.os }}-${{ hashFiles('app_flutter/pubspec.lock') }}
+          restore-keys: spm-src-${{ runner.os }}-
+      - run: flutter pub get
+      - name: Stub Firebase options and iOS secrets (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => ios;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+            static const FirebaseOptions ios = FirebaseOptions(apiKey: 'ci', appId: '1:1:ios:1', messagingSenderId: '1', projectId: 'demo-nag', iosBundleId: 'com.thanhbk.photobooking');
+          }
+          DART
+          cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
+      - run: xcodebuild -version
+      - name: Build for the iOS Simulator (no signing)
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=BASE_URL=http://127.0.0.1:8787
+      # Only develop saves: every PR can read its cache, and a copy per PR would push the others out of
+      # the repository's 10 GB.
+      - name: Save the Swift packages
+        if: github.ref == 'refs/heads/develop' && steps.spm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            app_flutter/build/ios/SourcePackages
+            app_flutter/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            app_flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          key: ${{ steps.spm.outputs.cache-primary-key }}
+
+  # ── 2. Unit / widget tests — 8 shards in parallel ────────────────
+  # Each shard detects the affected tests itself (import graph + git diff,
+  # ~1 s: app_flutter/tool/affected_test.dart, docs/testing/affected-tests.md);
+  # only the few-second changes job sits in front of the shards. Push events
+  # run everything; when the tool is unsure it answers ALL. The shards compile
+  # the committed generated code (the analyze job checks it is fresh) and write
+  # the raw flutter JSON report, which the report job reads directly.
+  test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      SHARDS: 8
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The detector diffs against the PR base; push events need no history.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+      # Pinned to the version the project-local SDK uses (.flutter, scripts/install-flutter.sh); an
+      # unpinned stable can move past what the app is migrated to. Bump on purpose, all three places in one PR.
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+
       - name: Detect affected tests
         id: detect
         env:
@@ -88,29 +245,14 @@ jobs:
             || { echo "::warning title=Affected tests::detector failed, running ALL tests"
                  echo "scope=ALL" >> "$GITHUB_OUTPUT"; echo "files=" >> "$GITHUB_OUTPUT"; }
 
-  # ── 3. Unit / widget tests — 4 shards in parallel ─────────────────
-  test:
-    runs-on: ubuntu-latest
-    needs: affected
-    if: needs.affected.outputs.test-scope != 'NONE'
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
-    defaults:
-      run:
-        working-directory: app_flutter
-    steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+      - name: No test is affected by this change
+        if: steps.detect.outputs.scope == 'NONE'
+        run: echo "::notice title=Affected tests::no test reads the changed files; shard ${{ matrix.shard }} skipped (set the repo variable AFFECTED_ON_NONE=all to run everything instead)"
+
       - run: flutter pub get
-      - name: Generate code
-        run: |
-          dart run tool/gen_tokens.dart
-          dart run build_runner build --delete-conflicting-outputs
-          flutter gen-l10n
-      - name: Stub Firebase options
+        if: steps.detect.outputs.scope != 'NONE'
+      - name: Stub Firebase options (real file is gitignored)
+        if: steps.detect.outputs.scope != 'NONE'
         run: |
           cat > lib/firebase_options.dart <<'DART'
           import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
@@ -120,105 +262,76 @@ jobs:
           }
           DART
 
-      - name: Install junitreport
-        run: dart pub global activate junitreport
-
-      - name: Run tests (shard ${{ matrix.shard }}/4)
+      - name: Run tests (shard ${{ matrix.shard }}/${{ env.SHARDS }})
+        if: steps.detect.outputs.scope != 'NONE'
         env:
-          TEST_SCOPE: ${{ needs.affected.outputs.test-scope }}
-          TEST_FILES: ${{ needs.affected.outputs.test-files }}
+          TEST_SCOPE: ${{ steps.detect.outputs.scope }}
+          TEST_FILES: ${{ steps.detect.outputs.files }}
+          SHARD: ${{ matrix.shard }}
         run: |
-          # A failing test must fail this shard (default shell has no pipefail).
-          set -o pipefail
           mkdir -p test-results
+          REPORT="test-results/shard-$SHARD.json"
 
           if [ "$TEST_SCOPE" = "ALL" ]; then
-            echo "🔄 Running ALL tests (shard ${{ matrix.shard }}/4)"
+            echo "🔄 Running ALL tests (shard $SHARD/$SHARDS)"
             flutter test \
               --exclude-tags golden \
               --concurrency=4 \
-              --total-shards=4 \
-              --shard-index=${{ matrix.shard }} \
-              --reporter=json \
-            | dart pub global run junitreport:tojunit --output test-results/shard-${{ matrix.shard }}.xml
+              --total-shards="$SHARDS" \
+              --shard-index="$SHARD" \
+              --file-reporter "json:$REPORT"
           else
-            echo "🎯 Running AFFECTED tests only (shard ${{ matrix.shard }}/4)"
+            echo "🎯 Running AFFECTED tests only (shard $SHARD/$SHARDS)"
             ALL_FILES=($TEST_FILES)
             TOTAL=${#ALL_FILES[@]}
 
             SHARD_FILES=()
-            for (( i=${{ matrix.shard }}; i<TOTAL; i+=4 )); do
+            for (( i=SHARD; i<TOTAL; i+=SHARDS )); do
               SHARD_FILES+=("${ALL_FILES[$i]}")
             done
 
             if [ ${#SHARD_FILES[@]} -eq 0 ]; then
               echo "⏭️ No files for this shard"
-              echo '<?xml version="1.0" encoding="UTF-8"?><testsuites><testsuite name="shard-${{ matrix.shard }}" tests="0"/></testsuites>' \
-                > test-results/shard-${{ matrix.shard }}.xml
             else
               echo "Running ${#SHARD_FILES[@]} test files: ${SHARD_FILES[*]}"
               flutter test \
                 --exclude-tags golden \
                 --concurrency=4 \
-                --reporter=json \
-                "${SHARD_FILES[@]}" \
-              | dart pub global run junitreport:tojunit --output test-results/shard-${{ matrix.shard }}.xml
+                --file-reporter "json:$REPORT" \
+                "${SHARD_FILES[@]}"
             fi
           fi
 
       - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v5
+        if: always() && steps.detect.outputs.scope != 'NONE'
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-shard-${{ matrix.shard }}
           path: app_flutter/test-results/
+          if-no-files-found: ignore
           retention-days: 14
 
-  # ── 4. Firestore rules tests (parallel with everything) ───────────
-  firestore-rules:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '17' }
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - name: Firestore rules tests (emulator)
-        working-directory: app_flutter/firebase/rules-test
-        run: npm ci && npm test
-
-  # ── 5. Publish test report ────────────────────────────────────────
+  # ── 3. Publish test report ────────────────────────────────────────
   report:
     runs-on: ubuntu-latest
-    needs: test
-    if: always() && needs.test.result != 'skipped'
+    needs: [changes, test]
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Download all shard results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: test-results-shard-*
           merge-multiple: true
           path: test-results
 
       - name: Publish test report
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: '🧪 Flutter Test Report'
-          path: test-results/**/*.xml
-          reporter: java-junit
+          path: test-results/**/*.json
+          reporter: flutter-json
+          # No file when every shard was skipped (no affected test).
+          fail-on-empty: false
           fail-on-error: true
 
-  # ── 6. Domain package (fully independent) ─────────────────────────
-  # Cloud Functions are not built here: firebase-deploy.yml (job
-  # functions-test) builds and tests them once the code is merged into
-  # develop, not on pull requests.
-  domain:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - name: Domain package (pure TypeScript)
-        working-directory: packages/domain
-        run: npm ci && npm run typecheck && npm run lint && npm test

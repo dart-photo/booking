@@ -88,6 +88,10 @@ Thực thể phẳng, quan hệ qua khoá ngoại. Mảng của Firestore (`spec
 
 Xoá mềm (`deleted_at`) cho nội dung người dùng (bài đăng, đánh giá, tin nhắn); xoá cứng/ẩn danh cho dữ liệu cá nhân theo yêu cầu (quy trình `erase_user`). Số điện thoại trong `booking_contacts` bị xoá sau 30 ngày kể từ `completed` (spec chính mục 3b). `audit_log` không xoá.
 
+### 2.11 Hằng số dùng chung với backend (`GET /v1/config`, be#65)
+
+App không giữ bản sao hằng số của miền. Danh sách ngân hàng, giới hạn tài khoản nhận tiền, khu vực, danh mục (taxonomy), giới hạn tải ảnh và chính sách tiền đến từ `GET /v1/config` (công khai, không cần token, có `ETag`), với các mục `version`, `banks`, `payoutAccount`, `areas`, `taxonomy`, `upload`, `money`; các cụm sau thêm mục riêng bằng `registerConfigSection` (ví dụ `monetization`, be#67). App tải cấu hình trước `runApp` (bản lưu trước, làm mới ở nền cho lần mở sau; không có bản lưu và không có mạng thì hiện màn hình thử lại) và đọc đồng bộ qua `AppConfig.current`. Bản chụp hợp đồng: `app_flutter/test/data/contracts/config.json`.
+
 ## 3. Cổng và bộ chuyển đổi
 
 Mỗi cổng là một interface ở lớp miền/ứng dụng; hiện thực Firebase nằm trong `lib/data/firebase/` (ứng dụng) và `functions/` (máy chủ). Thay thế cho hệ thống riêng chỉ cần viết cài đặt mới.
@@ -116,35 +120,47 @@ Mọi ảnh người dùng tải lên đi qua `MediaUploader.upload(image, stora
 | `share` | `share` | 1600 px | 80 | ~300 KB | 2 MiB | `public, max-age=31536000` | `posts/…` (ảnh thực tế, ảnh sự kiện), `eventCovers/{uid}/{eventId}/{ulid}.jpg` |
 | `deliverySample` | `delivery_sample` | 1600 px | 75 | ~250 KB | 2 MiB | `private, max-age=31536000` | do #152 đặt |
 | `portfolio` | `portfolio` | 2048 px | 82 | ~500 KB | 3 MiB | `public, max-age=31536000` | `posts/{uid}/{postId}/{key}.jpg` |
-| `document` | `document` | 2048 px | 85 | ~600 KB | 3 MiB | `private, max-age=31536000` | `awardProofs/{uid}/{awardId}/{ulid}.jpg`; giấy tờ định danh do #135 đặt |
+| `document` | `document` | 2048 px | 85 | ~600 KB | 3 MiB | `private, max-age=31536000` | `awardProofs/{uid}/{awardId}/{ulid}.jpg`; `disputeEvidence/{uid}/{disputeId}/{ulid}.jpg` (#142, ≤ 5 mỗi khiếu nại, chỉ người tải và hai bên đọc); giấy tờ định danh do #135 đặt |
+| `claimProof` | `claim_proof` | 2048 px | 85 | ~600 KB | 10 MiB | `private, max-age=31536000` | `claimProofs/{uid}/{ulid}.(jpg\|png\|pdf)` (PDF/PNG/JPEG cho #54) |
+| `viewpointPhoto` | `viewpoint_photo` | 2048 px | 82 | ~1 MB | 12 MiB | `public, max-age=31536000` | `viewpoint_photo/{uid}/{ulid}.jpg`, bản công khai `pub/viewpoint_photo/{fileId}.jpg` chỉ sau khi duyệt (be#77) |
 
 Quy tắc:
 
-- **Chỉ JPEG.** Một kiểu nội dung duy nhất (`image/jpeg`) cho mọi mục đích: giải mã được ở Android, iOS, web và `sharp` của Function đóng dấu mờ; rules chỉ cần một điều kiện. Tệp tải lên mới luôn kết thúc `.jpg` và đổi tên mỗi lần tải (nên cache một năm an toàn); các tệp ảnh chat cũ đuôi `.webp` (nội dung vẫn là JPEG) vẫn đọc được. WebP chưa dùng (câu hỏi chủ sở hữu 1, mặc định JPEG). **Giới hạn đã biết:** nguồn PNG có kênh trong suốt sẽ thành nền đen khi mã hoá JPEG trên Android; trải lên nền trắng trước khi mã hoá là cải tiến sau.
-- **Không còn dữ liệu cá nhân trong tệp.** Ứng dụng gọi bộ mã hoá với `keepExif: false` và `autoCorrectionAngle: true` (hướng ảnh được ghi vào điểm ảnh), rồi `stripJpegMetadata` trong Dart bỏ APP1 (EXIF, XMP, gồm GPS), APP3–APP15, COM và APP2 không phải ICC, ở mọi lần quét và mọi dữ liệu sau EOI. Giữ APP0 (JFIF) và **hồ sơ màu ICC** (ảnh Display P3 vẫn đúng màu; không phải dữ liệu cá nhân). Hệ thống riêng không được nhận ảnh có EXIF từ máy khách mà không xoá lại.
-- **Siêu dữ liệu đối tượng.** `contentType: image/jpeg`, `cacheControl` theo bảng, `customMetadata: {purpose: <mã>}`. `purpose` chỉ để vận hành và kiểm toán; giới hạn thực thi dựa trên đường dẫn, không dựa trên giá trị do máy khách khai.
-- **Giới hạn phía máy chủ theo đường dẫn.** Mỗi đường dẫn nhận một giới hạn bằng `maxBytes` của mục đích của nó (`jpegUpTo(n)` trong `app_flutter/firebase/storage.rules`: `request.resource.contentType == 'image/jpeg' && request.resource.size <= n`). `posts/` chứa cả portfolio (2048) lẫn ảnh chia sẻ (1600) nên lấy giới hạn lớn hơn (3 MiB). Một `FileStorage` tự vận hành (presigned URL của S3/GCS/MinIO) phải ép đúng bảng này: kiểu nội dung `image/jpeg` và kích thước tối đa theo tiền tố khoá (điều kiện `content-length-range` và `Content-Type` trong chính sách POST đã ký, hoặc kiểm tra ở cổng tải lên). Đường dẫn mới dùng `jpegUpTo(<maxBytes của mục đích>)`, không bao giờ `image/.*`. Không có đường dẫn ghi nào dưới `users/{uid}/**` (đã đóng).
-- **Kích thước đi cùng lần tải.** `UploadedMedia` mang `width`, `height`, `sizeBytes` do bộ nén đo; S10.01 ghi `imageMeta.w/h`, dòng thời gian sự kiện dùng lại thay vì đo lại.
-- **Đồng bộ.** `test/data/media/storage_rules_limits_sync_test.dart` so từng khối `match` của `storage.rules` với `ImagePurpose.maxBytes`; sửa bảng thì sửa cả hai. Cùng test đòi mọi dòng `allow create|update|write` không phải `if false` đều dùng `jpegUpTo(`, để đường dẫn Storage mới không bỏ qua giới hạn kiểu và kích thước; ảnh chat và minh chứng thêm `resource == null` (không ghi đè).
+- **Định dạng và kiểu nội dung.** Mặc định JPEG (`image/jpeg`) cho hầu hết các mục đích; riêng `claim_proof` chấp nhận thêm `image/png` và `application/pdf`. Tệp tải lên mới đổi tên bằng ULID mỗi lần tải (nên cache một năm an toàn); các tệp ảnh chat cũ đuôi `.webp` (nội dung vẫn là JPEG) vẫn đọc được.
+- **Không còn dữ liệu cá nhân trong tệp.** Ứng dụng gọi bộ mã hoá với `keepExif: false` và `autoCorrectionAngle: true` (hướng ảnh được ghi vào điểm ảnh), rồi `stripJpegMetadata` trong Dart bỏ APP1 (EXIF, XMP, gồm GPS), APP3–APP15, COM và APP2 không phải ICC. Máy chủ backend (`media.process` qua `sharp`) luôn giải mã và mã hoá lại (loại bỏ EXIF/XMP lần nữa, giữ hồ sơ màu ICC cho ảnh không watermark, sinh blurhash, đóng dấu mờ bản xem trước giao hàng).
+- **Siêu dữ liệu đối tượng và mã dây.** Mã dây (wire codes) là cột `customMetadata.purpose` (`avatar`, `chat`, `share`, `delivery_sample`, `portfolio`, `document`, `claim_proof`, `viewpoint_photo`).
+- **Chính sách tải lên S3/MinIO và khoá đối tượng.** Hệ thống tự vận hành (S3/MinIO) dùng presigned POST (`POST /v1/files` trả về `url` và `fields`). Chính sách POST đã ký ép buộc `Content-Type` và `content-length-range` theo bảng trên. Khoá đối tượng theo quy chuẩn `<purpose>/<ownerId>/<ulid>.<ext>`. Máy khách tải trực tiếp lên kho và gọi `POST /v1/files/{fileId}/complete`.
+- **Kích thước đi cùng lần tải.** `UploadedMedia` mang `fileId`, `width`, `height`, `sizeBytes` do bộ nén đo; S10.01 ghi `imageMeta.w/h`, dòng thời gian sự kiện dùng lại thay vì đo lại.
+- **Đồng bộ hợp đồng.** `image_purpose_sync_test.dart` đồng bộ trực tiếp định nghĩa `ImagePurpose` với tệp snapshot hợp đồng `test/data/contracts/upload-policy.json` (do booking-be xuất ra từ `IMAGE_PURPOSES`). Kiểm tra nghiêm ngặt code, longSide, quality, maxBytes và cacheControl/visibility giữa client và server.
 
 **Luật phụ thuộc** (kiểm bằng test, mục 7): `lib/domain/**` và `lib/features/**` không được `import` `cloud_firestore`, `firebase_*`; chỉ `lib/data/firebase/**`, `lib/firebase_options.dart` và `lib/main.dart` được phép.
 
 ## 4. Ma trận phân quyền (chính sách, không phụ thuộc cách thực thi)
 
-`S` = chính chủ (subject), `P` = bên liên quan trong giao dịch, `A` = admin, `X` = nhân viên bán hàng (`sales`), `U` = mọi người đã đăng nhập, `Svc` = chỉ dịch vụ/use case (không ghi trực tiếp từ máy khách).
+`S` = chính chủ (subject), `P` = bên liên quan trong giao dịch, `A` = admin, `X` = nhân viên bán hàng (`sales`), `C` = nhân sự thu thập (`creator`, be#77), `U` = mọi người đã đăng nhập, `Svc` = chỉ dịch vụ/use case (không ghi trực tiếp từ máy khách).
 
 | Thực thể | Đọc | Ghi |
 |----------|-----|-----|
-| `users` (hồ sơ công khai) | U | S (tên, avatar, thành phố); vai trò `role` qua use case `set_role`; `staff_role` chỉ A qua `set_staff_role` |
+| `users` (hồ sơ công khai) | U | S (tên, avatar, thành phố); vai trò `role` qua use case `set_role`; role staff qua `staff_members`, chỉ A qua `setStaffRole` (#48) |
+| `staff_members` | A (xem danh sách), S (xem quyền của mình) | A (qua `setStaffRole`) (#48) |
+| `audit_log` | A | Svc (chỉ thêm) (#48) |
+| `staff_approvals` | staff có thẩm quyền duyệt | người yêu cầu (tạo qua use case), duyệt bởi approver khác (không bao giờ là requester) (#48) |
+| `idempotency_keys` | Svc | Svc (lưu giữ 48 giờ) (#48) |
+| `promo_campaigns` (S23.21) | A, X (`promo.view`) qua `/v1/staff/promos`; người dùng không bao giờ đọc | A, X (`promo.send`) qua Svc: soạn/sửa bản `draft`, gửi thử cho chính mình, gửi, huỷ (chỉ khi `draft`); không cần người thứ hai; mỗi thao tác một dòng `audit_log` (`promo.save_draft`, `promo.send`, `promo.cancel`) (be#45) |
+| `promo_quota`, `promo_deliveries` | Svc | Svc (job `staff.sendPromoBatch`, lô 500; chỉ người bật kênh `promo`, chưa nhận promo trong 7 ngày; mỗi chiến dịch tới mỗi người một lần) (be#45) |
+| `config_history` (S23.22) | A (`config.view`) qua `/v1/staff/config/history` | Svc khi áp dụng một thay đổi `app_config` khoá `instant`/`money` (`config.change`, chỉ A); trường tiền chờ admin khác duyệt (`config_change`, `config.decide`) (be#45) |
+| `app_config` | khoá công khai qua `GET /v1/config` (U); `instant` và `money` đầy đủ qua `/v1/staff/config` (A) | Svc; `instant`/`money` qua `proposeConfigChange` (A, tiền cần admin thứ hai) (be#45) |
 | `user_contacts` | S | S |
-| `auth_identities`, `devices` | S | Svc/S |
-| `photographers` (công khai) | U (nếu đã `onboarding_complete`), S luôn | S (nội dung); thống kê và `verified` chỉ Svc/A |
+| `auth_identities`, `push_tokens` | S | Svc/S |
+| `photographers` (công khai) | U (nếu đã `onboarding_complete`), S luôn; bộ đếm vi phạm của studio (`late_*_count`, `change_declined_count`) chỉ staff `studio_stats.view` (A, support) qua `/v1/staff/studios`, chỉ đọc (be#45) | S (nội dung); thống kê và `verified` chỉ Svc/A |
 | `photographer_contact_channels` | U | S |
 | `photographer_contact_numbers` | S; người khác chỉ qua use case `get_contact_link` | S |
 | `services`, kỹ năng, minh chứng | U | S |
 | `availability_days` | U | S (`off`); `booked`/`pending` chỉ Svc |
 | `posts`, `post_images` | U (chưa xoá mềm) | S (tác giả); `real_shoot` chỉ qua `submit_review` |
 | `likes`, `saves`, `follows` | S | S |
+| `saved_spots` | S | S (be#63; tối đa 200 điểm) |
+| `spot_notice_marks` | Svc | Svc (be#63) |
 | `bookings` | P, A | Svc (mọi chuyển trạng thái qua `transition_booking`) |
 | `booking_contacts` | P (sau khi đủ điều kiện mở khoá), A | Svc |
 | `payments`, `refunds` | P (số tiền và trạng thái), A | Svc |
@@ -155,8 +171,29 @@ Quy tắc:
 | `chats`, `chat_members`, `messages` | thành viên (nhóm sự kiện: người đăng ký, chủ, staff) | thành viên (gửi tin); `kind`, hạn mức, vai điều hành do Svc |
 | `notifications` | S | Svc; S đánh dấu đã đọc |
 | `event_posts`, `post_hashtags` | U (bài `visible`); `pending/hidden` chỉ điều hành | Svc (`linkEventPosts`, `moderateEventContent`) |
-| `events` | U (không phải `draft`), người quản lý luôn | Svc (`create_event`/`update_event`): NAG host, A, X (sự kiện mình tạo) |
+| `events` | U (không phải `draft`), người quản lý luôn; staff qua `/v1/staff/events`: A mọi sự kiện, X chỉ sự kiện mình tạo (`created_by`; của người khác là `not_found` khi đọc, `permission_denied` khi ghi) (be#45) | Svc (`create_event`/`update_event`): NAG host, A, X (sự kiện mình tạo); huỷ của staff (`staffCancelEvent`) tổng hoàn từ ngưỡng hai người (10.000.000₫) chờ admin khác duyệt (`event_cancel`) (be#45) |
 | `event_registrations` | S, người quản lý sự kiện, A | Svc |
+| `entry_days` (sự kiện vào cửa, S30) | U xem số đã bán/đang giữ của sự kiện không phải `draft`; `checked_in` chỉ chủ sự kiện và nhân viên soát vé của chủ đó; sự kiện `draft` chỉ người quản lý đọc (người khác nhận `not_found` như id không tồn tại) (be#54) | Svc (`closeEntryDay` chỉ chủ sự kiện; nhân viên soát vé không đóng được ngày) |
+| `passes`, `pass_registrations` | chủ vé hoặc chủ booking; chủ sự kiện, nhân viên soát vé và người lạ nhận `not_found` (không lộ vé tồn tại) (be#54) | Svc (`scanPass`: nhân viên soát vé của đúng chủ sự kiện; của chủ khác bị `permission_denied`) |
+| `studio_members`, `studio_quotas` (S26) | hai bên của quan hệ (studio xem phía studio, thành viên xem phía mình; bên kia thấy danh sách rỗng); hạn mức: chính chủ, mỗi tài khoản chỉ thấy số của mình, không bao giờ của studio khác (be#54) | Svc: studio mời, bên được mời trả lời (người lạ và khách bị `permission_denied`); chỉ studio tìm người để mời |
+| `recruit_posts` (S27) | tài khoản nhà cung cấp đọc bài `open`; **khách (vai trò customer) không đọc được bài tuyển**; bài đã đóng/hết hạn chỉ studio đăng và người đã ứng tuyển, người khác (kể cả id không tồn tại) đều nhận `permission_denied` (403), nên không lộ bài có tồn tại hay không (be#54) | Svc: chỉ studio đăng đóng bài của mình (studio khác bị `permission_denied`) |
+| `recruit_applications` | studio đăng bài (cả danh sách) và chính người ứng tuyển (chỉ đơn của mình); người ứng tuyển không liệt kê được đơn của bài | Svc: studio trả lời đơn; người ứng tuyển không tự trả lời đơn của mình |
+| `studio_collaborations`, `collab_jobs` (S27) | đúng cặp (studio, cộng tác viên); người khác thấy danh sách rỗng; việc của CTV không mang số điện thoại, id khách hay điểm đón (be#54) | Svc: hai bên kết thúc quan hệ; CTV được nêu tên trả lời lời mời việc (người lạ và khách bị `permission_denied`) |
+| `organizers` (S30) | chủ tài khoản đọc hồ sơ đầy đủ; người khác đọc bản công khai (không có `phone_verified` và cờ xác minh); id không phải của một chủ sự kiện nhận `not_found` | S (qua use case) |
+| `organizer_gate_staff` | chỉ chủ sự kiện xem danh sách (chỉ tên, không số điện thoại); nhân viên soát vé và khách bị `permission_denied` | chủ sự kiện mời và gỡ nhân viên của mình; của chủ khác `not_found` |
+| `spot_claims` | người gửi yêu cầu (`mine`); chủ khác không thấy; A, X qua công cụ nhân viên | Svc: người gửi tạo; duyệt (`spot_claim.review`) **chỉ A**, `sales` và chính người gửi bị `staff_forbidden`, ghi một dòng `audit_log` (be#54) |
+| `disputes` | P (`parties`: khách và bên cung cấp); staff qua API `/v1/staff/disputes`: A, support xem đầy đủ, finance chỉ số tiền, trạng thái và kết quả (không lời kể, bằng chứng, hội thoại), sales không thấy | Svc (`open_dispute` của khách đã trả; `resolve_dispute` qua `POST /v1/staff/disputes/{id}/resolve`: `dispute.resolve` cho admin và support, hoàn từ 10.000.000₫ cần người thứ hai qua `staff_approvals` kind `dispute_resolve`) |
+| `dispute_evidence` (tệp) | người tải lên, P của khiếu nại, A | S tải lên dưới uid của mình trước khi khiếu nại tồn tại; xoá chỉ khi khiếu nại chưa tồn tại; sau đó giữ làm bằng chứng |
+| `support_threads`, `support_messages` | chủ luồng `help`; `participants` của luồng `dispute`; staff qua API `/v1/staff/support`: A và support xem cả hai loại, sales chỉ luồng `help` (`assignee_id` chỉ staff thấy, view của người dùng không có trường staff) | Svc (`send_support_message`; trả lời, nhận xử lý, đóng của staff qua `/v1/staff/support/threads/{id}/reply\|assign\|close`) |
+| `support_staff_notes` (be#42) | chỉ staff (`support.note`: A, support, sales); người dùng không bao giờ đọc được | staff thêm qua `POST /v1/staff/support/threads/{id}/notes` (id ULID của client, gửi lại không nhân đôi) |
+| chat của cặp khách–thợ của khiếu nại (`messages` của chat `<khách>_<thợ>`, một chat mỗi cặp, có thể gồm tin của booking khác của cặp) | staff `dispute.chat_view` (A, support), chỉ đọc, chỉ khi khiếu nại booking đang mở hoặc mới có kết quả trong 7 ngày (khiếu nại vé loại trừ); mỗi lần mở ghi `audit_log` `dispute.chat_view` | — |
+| `albums` | U (album rỗng: chủ) | S (chủ, qua API) |
+| `awards`, `award_proofs`, `award_audit` | U nếu `approved`, còn lại chủ và staff; bằng chứng: chủ, staff | S (chủ); duyệt: staff `award.review`; `award_audit`: Svc |
+| `areas`, `area_aliases`, `hot_places` (be#66) | U (chỉ khu và địa điểm `active`) | A (seed và migration `content`) |
+| `user_recent_places` (be#66) | S | S (qua `PUT /v1/me/recent-places/{kind}/{placeId}`) |
+| `spots`, `spot_access_fees` | U (`archived` không đọc được) | staff `spot.manage` (admin) |
+| `spot_viewpoints`, `spot_viewpoint_photos` (be#77) | U chỉ bản `approved`; C bản của mình và bản đã duyệt; A tất cả | C tạo, sửa và nộp bản của mình; chỉ A duyệt, lưu trữ và sửa bản của người khác |
+| `spot_zones`, `spot_floors`, `spot_paths` (be#77) | U | chỉ A, qua `PUT …/layout` |
 | `badge_definitions` | U | A |
 | `user_badges` | U | Svc |
 | `badge_progress` | S | Svc |
@@ -164,6 +201,8 @@ Quy tắc:
 | `recommendation_logs`, `audit_log`, `contact_access_log` | A | Svc |
 
 Quy tắc: mọi ghi vào cột/bảng "Svc" đi qua use case có kiểm điều kiện; máy khách không bao giờ ghi trạng thái, bộ đếm, tiền, mã vé, huy hiệu, hay quyền nhân viên.
+
+Các đường đọc lọc theo người gọi (không thêm hàng nào ở bảng trên): `/v1/staff/*` theo vai trò staff; và, cho chủ studio trên web (S28, be#44), `GET /v1/studio/overview`, `/v1/studio/calendar`, `/v1/studio/bookings` (+ `/{id}` và `/{id}/delivery-uploads`), `/v1/studio/members` và, cho phần kinh doanh (be#46), `/v1/studio/packages`, `/v1/studio/earnings` và `/v1/studio/reviews`, sau `studioOwnerGate()`: người gọi phải là nhà cung cấp `provider_type = 'studio'`, id studio luôn là uid của token (không đọc từ đường dẫn, query hay body), mọi truy vấn chỉ lấy dữ liệu của studio của token (`photographer_id`, `payee_id`, `via_studio_id` hoặc `subject_id` = studioId), dữ liệu của studio khác là `not_found`, và lịch chỉ lộ khoảng giờ "Bận · việc riêng" của booking cá nhân của thành viên. Chúng chỉ đọc các bảng đã có (`bookings`, `booking_assignments`, `studio_members`, `availability_days`, `studio_day_load_bookings`, `booking_delivery_staged`, `files`, và cho phần kinh doanh `services`, `payments`, `payment_milestones`, `payouts`, `payout_items`, `payout_accounts`, `reviews`); thao tác ghi của chủ studio dùng đúng use case của app.
 
 ## 5. Danh mục use case (hợp đồng nghiệp vụ độc lập nơi chạy)
 
@@ -181,32 +220,42 @@ Mỗi use case có tên, đầu vào/ra, điều kiện, phụ thuộc cổng. H
 | `save_payout_account` | Nhiếp ảnh gia khai/đổi tài khoản nhận tiền (đổi cần đăng nhập lại ≤ 5 phút) | `savePayoutAccount` |
 | `refresh_earnings` | Tính lại các dòng Thu nhập và ba tổng của một người nhận | `onPaymentWritten`, `onPayoutWritten` |
 | `hold_payout`, `resume_payout` | Nhân viên giữ/tiếp tục một lô chưa chạy; CLI `payouts` gọi `create`/`execute`/`hold`/`resume` | CLI `payouts` |
-| `open_dispute`, `resolve_dispute` | Khiếu nại trong cửa sổ, admin xử lý | `openDispute`, `resolveDispute` |
+| `open_dispute` | Khách đã trả mở khiếu nại trong cửa sổ của booking (`shot` → mốc chụp, `approved` → mốc bàn giao, booking không có mốc → cả khoản) hoặc vé có phí (24 giờ sau khi sự kiện kết thúc): giữ mốc hoặc cả khoản (`disputed`), ghi bản sao `disputeId` lên booking/vé, mở luồng ba bên `dispute_{id}` với dòng hệ thống và mô tả. Một khiếu nại mở cho mỗi chủ thể (`conflict`); gửi lại cùng id trả về khiếu nại cũ (#142) | `openDispute` |
+| `resolve_dispute` | Staff (`dispute.resolve`: `admin` và `support`) quyết định thả / hoàn / chia (1–99%) số đang giữ trong một giao dịch: trả mốc/khoản về trạng thái trước, hoàn từ số đang giữ, thả phần còn lại; ghi `outcome` (ai, lúc nào, ghi chú), đóng luồng; sau khi ghi xong gửi lệnh hoàn qua cổng (`dispatch_dispute_refund`, quy tắc V2: lỗi ném thì giữ `pending` cho lần gửi lại) (#142) | `POST /v1/staff/disputes/{id}/resolve` (be#42; ghi `audit_log` `dispute.resolve` trong cùng giao dịch; hoàn từ 10.000.000₫ mở yêu cầu `dispute_resolve` ở `staff_approvals` cho người thứ hai, chưa chuyển tiền cho tới khi được duyệt), giao diện S23.01 trên dashboard |
+| `notify_dispute_change` | Mở → `dispute_opened` cho bên cung cấp (không gửi với sự kiện nền tảng); có kết quả → `dispute_resolved` cho mọi bên (#142) | trigger `onDisputeWrite` |
 | `link_event_posts`, `moderate_event_content`, `join_event_chat` | Timeline theo hashtag, kiểm duyệt, nhóm chat sự kiện | `linkEventPosts`, `moderateEventContent`, `joinEventChat` |
 | `expire_requests`, `schedule_reminders` | Hết hạn 24 giờ, nhắc lịch | cron |
 | `submit_review` | Ghi đánh giá, tạo bài `real_shoot`, cập nhật thống kê, huy hiệu | `onReviewWrite` |
 | `create_event`, `update_event`, `cancel_event` | Quản lý sự kiện (kiểm quyền mục 3.6 spec chính) | `createEvent`, `updateEvent`, `cancelEvent` |
 | `register_event`, `cancel_registration`, `check_in_registration`, `release_expired_holds`, `close_events` | Đăng ký, vé, check‑in, dọn giữ chỗ | `registerEvent`, `cancelRegistration`, `checkInRegistration`, `releaseExpiredHolds`, `closeEvents` |
+| `register_entry`, `close_entry_day` | Vé vào cửa theo ngày tham quan (S30, #223): giữ vé với sức chứa của ngày trong cùng giao dịch, đóng một ngày và hoàn 100% | `registerEntry`, `closeEntryDay` |
+| `scan_pass`, `answer_shoot_happened`, `ask_shoot_happened`, `expire_shoot_questions` | Mã gặp thợ / mã vào cửa (S30, #223): máy chủ quyết theo vai trò người quét (thợ → booking `shooting`; cổng → vé; chủ sự kiện → vé; cổng của điểm → `gateCheckedInAt`), `checkInRegistration` cũ gọi sang như người quản lý sự kiện; câu hỏi "Buổi chụp có diễn ra không?" lúc `end + 24 giờ` khi không ai quét, không trả lời 48 giờ → `shot` | `scanPass`, `answerShootHappened` (Task 6), `bookingClock` |
 | `get_contact_link` | Trả URL gọi/Zalo/WhatsApp nếu đã mở khoá | `getContactLink` |
 | `send_message_guard` | Áp hạn mức chat hỏi trước (3 tin tới khi nhiếp ảnh gia trả lời), đóng sau 14 ngày | trigger `messages` |
+| `send_support_message` | Gửi tin nhắn vào hộp thư hỗ trợ hoặc luồng khiếu nại (tự động tạo thread `help_{uid}` nếu chưa có); luồng khiếu nại chỉ cho `parties` gửi khi khiếu nại còn mở (`not_eligible` sau khi có kết quả), vai `customer`/`provider`; tin của một bên báo `dispute_message` cho bên kia, tin của staff báo `support_reply` cho mọi bên (trigger `onSupportMessageCreated`) | `sendSupportMessage` (người dùng); staff trả lời qua `POST /v1/staff/support/threads/{id}/reply` (be#42: tin lưu `sender_id` null, ký "Hỗ trợ"; sales chỉ trả lời luồng `help`), giao diện S23.06 trên dashboard |
 | `award_badges`, `reconcile_badges` | Trao/thu hồi huy hiệu | `onReviewWrite`, cron |
 | `recommend`, `record_recommendation_feedback` | Gợi ý và nhật ký | `recommend`, `recommendFeedback` |
+| `block_user`, `unblock_user` | Chặn/bỏ chặn người dùng, cập nhật chỉ mục hai chiều và đóng/mở chat 1-1 | `blockUser`, `unblockUser` |
+| `submit_report`, `decide_report` | Báo cáo nội dung vi phạm kèm bản chụp, hạn ngạch 20/ngày; staff xử lý | `submitReport`, CLI `reports` |
+| `grant_fee_reward`, `revoke_fee_rewards_of_source`, `get_my_fee_rewards` | Phần thưởng góp điểm (be#162): trao khi đăng lượt đi bộ (trong trần tháng), thu hồi khi gỡ, khách xem ở `GET /v1/me/fee-rewards`; đặt chỗ và đồng bộ trạng thái nằm trong `create_payment` / ghi khoản (cổng `FeeRewardDesk`) | mới (API) |
 | `erase_user`, `export_user_data` | Xoá/ẩn danh, xuất dữ liệu cá nhân | mới |
 
 ## 6. Kế hoạch di trú sang hệ thống riêng
 
-Làm theo bậc thang, mỗi bậc triển khai độc lập và quay lui được.
+**Thay bằng spec #170** (`../2026-11-20-phase2-backend-api-design.md`, 2026-11-20): ra mắt thẳng trên API Node.js + PostgreSQL, không chuyển dữ liệu Firestore, không chạy song song; chuyển theo cụm, thứ tự và hợp đồng chung ở spec đó. Bậc thang cũ (giữ để tra lịch sử):
 
-| Bậc | Việc | Kết quả kiểm được |
-|-----|------|--------------------|
-| 0 | Hoàn thiện lớp miền thuần và cổng; tách `lib/data/firebase/`; thêm kiểm tra luật phụ thuộc | Không còn `import` Firebase ngoài adapter |
-| 1 | Viết lược đồ quan hệ (tệp này), bộ ánh xạ hai chiều Firestore ↔ bảng cho từng thực thể, **kiểm thử hợp đồng** chạy với `Fake`, Firestore và (về sau) SQL | Cả ba cài đặt qua cùng bộ test |
-| 2 | Xuất toàn bộ Firestore ra NDJSON theo bảng (công cụ `tools/export`), nhập vào PostgreSQL thử nghiệm, so khớp số bản ghi và checksum | Bản sao đúng, id giữ nguyên |
-| 3 | Chạy song song: thay đổi Firestore được chép sang PostgreSQL (trigger/Change Streams); chỉ đọc từ PostgreSQL ở môi trường thử | Độ trễ và sai khác đo được |
-| 4 | Dựng máy chủ API cho các use case (mục 5) và `RealtimeChannel`; ứng dụng chọn adapter bằng cấu hình (cờ từ xa) theo từng thực thể | Chuyển từng cụm (nội dung → hồ sơ → booking → sự kiện → chat) |
-| 5 | Chuyển ghi sang hệ thống riêng; Firestore chuyển thành chỉ đọc rồi tắt; đổi `IdentityProvider` bằng cách nhập `auth_identities` và cấp token mới (người dùng không phải đăng ký lại) | Không còn phụ thuộc Firebase ở môi trường thật |
-
-Rủi ro cần chuẩn bị từ đầu: (a) mật khẩu Firebase Auth không xuất được dạng rõ nên cần luồng đặt lại hoặc liên kết nhà cung cấp xã hội; (b) quy tắc Firestore phải dịch sang chính sách ở lớp API/Row‑Level Security; (c) thời gian thực và ngoại tuyến của Firestore cần thay bằng bộ nhớ đệm cục bộ + đồng bộ; (d) truy vấn địa lý geohash chuyển sang chỉ mục không gian; (e) FCM giữ được nếu vẫn dùng FCM làm kênh đẩy.
+> Làm theo bậc thang, mỗi bậc triển khai độc lập và quay lui được.
+>
+> | Bậc | Việc | Kết quả kiểm được |
+> |-----|------|--------------------|
+> | 0 | Hoàn thiện lớp miền thuần và cổng; tách `lib/data/firebase/`; thêm kiểm tra luật phụ thuộc | Không còn `import` Firebase ngoài adapter |
+> | 1 | Viết lược đồ quan hệ (tệp này), bộ ánh xạ hai chiều Firestore ↔ bảng cho từng thực thể, **kiểm thử hợp đồng** chạy với `Fake`, Firestore và (về sau) SQL | Cả ba cài đặt qua cùng bộ test |
+> | 2 | Xuất toàn bộ Firestore ra NDJSON theo bảng (công cụ `tools/export`), nhập vào PostgreSQL thử nghiệm, so khớp số bản ghi và checksum | Bản sao đúng, id giữ nguyên |
+> | 3 | Chạy song song: thay đổi Firestore được chép sang PostgreSQL (trigger/Change Streams); chỉ đọc từ PostgreSQL ở môi trường thử | Độ trễ và sai khác đo được |
+> | 4 | Dựng máy chủ API cho các use case (mục 5) và `RealtimeChannel`; ứng dụng chọn adapter bằng cấu hình (cờ từ xa) theo từng thực thể | Chuyển từng cụm (nội dung → hồ sơ → booking → sự kiện → chat) |
+> | 5 | Chuyển ghi sang hệ thống riêng; Firestore chuyển thành chỉ đọc rồi tắt; đổi `IdentityProvider` bằng cách nhập `auth_identities` và cấp token mới (người dùng không phải đăng ký lại) | Không còn phụ thuộc Firebase ở môi trường thật |
+>
+> Rủi ro cần chuẩn bị từ đầu: (a) mật khẩu Firebase Auth không xuất được dạng rõ nên cần luồng đặt lại hoặc liên kết nhà cung cấp xã hội; (b) quy tắc Firestore phải dịch sang chính sách ở lớp API/Row‑Level Security; (c) thời gian thực và ngoại tuyến của Firestore cần thay bằng bộ nhớ đệm cục bộ + đồng bộ; (d) truy vấn địa lý geohash chuyển sang chỉ mục không gian; (e) FCM giữ được nếu vẫn dùng FCM làm kênh đẩy.
 
 ## 7. Tiêu chí chấp nhận
 
@@ -220,11 +269,11 @@ Rủi ro cần chuẩn bị từ đầu: (a) mật khẩu Firebase Auth không x
 
 ## 8. Câu hỏi mở
 
-1. **Hệ quản trị đích**: PostgreSQL (đề xuất, có PostGIS) hay khác? Có dùng ORM/Query builder cụ thể (Drizzle, Prisma, jOOQ…) hay không.
-2. **Ngôn ngữ máy chủ riêng**: TypeScript (dùng chung kiểu với Functions và recommender, đề xuất) hay Go/Kotlin?
-3. **Id mới**: ULID (đề xuất) hay UUIDv7? Hai loại đều sắp theo thời gian; chọn một và giữ.
-4. **Thời gian thực**: WebSocket tự quản hay dịch vụ ngoài (Ably, Pusher, Supabase Realtime) ở máy chủ riêng?
-5. **Đăng nhập**: giữ Firebase Auth riêng làm IdP (dễ nhất, vẫn "phụ thuộc Firebase" một phần) hay chuyển hẳn sang OIDC khác? Quyết định ảnh hưởng bậc 5.
+1. **Hệ quản trị đích**: PostgreSQL (đề xuất, có PostGIS) hay khác? Có dùng ORM/Query builder cụ thể (Drizzle, Prisma, jOOQ…) hay không. **Đã chốt (#170):** PostgreSQL 16 + PostGIS, Kysely.
+2. **Ngôn ngữ máy chủ riêng**: TypeScript (dùng chung kiểu với Functions và recommender, đề xuất) hay Go/Kotlin? **Đã chốt (#170):** TypeScript (Fastify), dùng chung `packages/domain`.
+3. **Id mới**: ULID (đề xuất) hay UUIDv7? Hai loại đều sắp theo thời gian; chọn một và giữ. **Đã chốt:** ULID.
+4. **Thời gian thực**: WebSocket tự quản hay dịch vụ ngoài (Ably, Pusher, Supabase Realtime) ở máy chủ riêng? **Đã chốt (#170):** SSE tự vận hành trên `LISTEN/NOTIFY`, sự kiện chỉ báo thay đổi.
+5. **Đăng nhập**: giữ Firebase Auth riêng làm IdP (dễ nhất, vẫn "phụ thuộc Firebase" một phần) hay chuyển hẳn sang OIDC khác? Quyết định ảnh hưởng bậc 5. **Đã chốt (2026-11-15):** giữ Firebase Auth làm IdP; Google chỉ còn Auth và FCM.
 6. **Thời hạn lưu**: thời hạn giữ `messages`, `recommendation_logs`, `audit_log` (đề xuất 12/6/60 tháng).
 7. **Dữ liệu từ app Java cũ** (`booking`, `albums`, `users`): có đưa vào bảng mới không (đề xuất chỉ `users` và `albums → posts`, theo spec gốc mục 5 phần Migration).
 8. Mã danh mục trùng giữa hai nhóm: `couple` là thể loại và cũng là khách phù hợp (seed ở relational-schema.md §6), trong khi `taxonomy_items.id` là khoá chính và `taxonomy/skills/items/{id}` là id tài liệu. Ứng dụng đã tra theo (`group`, `id`). Trước khi di trú cần chọn: khoá chính (`grp`, `id`) và khoá ngoại hai cột, hoặc đổi mã khách thành `couples` (cần di trú dữ liệu `audiences`).

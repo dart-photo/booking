@@ -1,5 +1,5 @@
 // lib/features/event_manage/manage_event_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,11 +13,11 @@ import 'package:photobooking/data/events/event_social_providers.dart';
 import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/features/booking/booking_parties.dart';
 import 'package:photobooking/features/event_create/create_event_screen.dart';
+import 'package:photobooking/features/scan/scan_screen.dart';
 import 'package:photobooking/features/event_manage/announce_sheet.dart';
 import 'package:photobooking/features/event_manage/cancel_event_sheet.dart';
-import 'package:photobooking/features/event_manage/checkin_sheet.dart';
+import 'package:photobooking/features/event_manage/entry_days_tab.dart';
 import 'package:photobooking/features/event_manage/manage_event_controller.dart';
-import 'package:photobooking/features/event_manage/ticket_scanner.dart';
 import 'package:photobooking/features/events/event_links.dart';
 import 'package:photobooking/features/explore/event_routes.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -95,12 +95,6 @@ class ManageEventScreen extends ConsumerStatefulWidget {
 }
 
 class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
-  /// A scan or result sheet is open: the button is off, without a loader.
-  bool _scanning = false;
-
-  /// A check-in call is on its way: the only time the button shows a loader.
-  bool _checking = false;
-
   void _say(String text) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
@@ -114,50 +108,10 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
     }
   }
 
-  Future<void> _scan(EventDetail event) async {
-    if (_scanning) {
-      return;
-    }
-    setState(() => _scanning = true);
-    final ctl = ref.read(
-      manageEventControllerProvider(widget.eventId).notifier,
-    );
-    try {
-      while (true) {
-        if (!mounted) {
-          return;
-        }
-        final code = await ref.read(ticketScannerProvider).scan(context);
-        if (code == null || !mounted) {
-          return;
-        }
-        setState(() => _checking = true);
-        final CheckinResult result;
-        try {
-          result = await ctl.checkIn(
-            code,
-            event: event,
-            now: ref.read(clockProvider)(),
-          );
-        } finally {
-          if (mounted) {
-            setState(() => _checking = false);
-          }
-        }
-        if (!mounted) {
-          return;
-        }
-        final again = await showCheckinResultSheet(context, result);
-        if (!again) {
-          return;
-        }
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _scanning = false);
-      }
-    }
-  }
+  /// S30.07 for this event (`scanPass` checks the ticket in as its
+  /// manager; the old in-screen scanner is gone, Task 9).
+  void _scan(EventDetail event) =>
+      context.push(scanLocation(eventId: event.id));
 
   /// "Nhắn nhóm": pins an announcement at the top of the group chat.
   Future<void> _announce() async {
@@ -228,9 +182,20 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
           }
           // My own draft is edited in S12.01; a staff-made draft I accepted
           // as host stays here (read-only until staff publish it, O1).
-          if (detail.createdBy == me) {
+          // Decision 16: a published draft that waits for its venue stays
+          // here with "Địa điểm: chờ đồng ý" (S12.03).
+          if (detail.createdBy == me &&
+              detail.venueConsent != HostConsent.pending) {
             return EventRouteRedirect('/events/new?draft=${detail.id}');
           }
+        }
+        // S12.03-entry: an entry event is managed per visit day.
+        if (detail.entry case final entry? when detail.isEntry) {
+          return _frame(
+            context,
+            title: context.l10n.s3004_title,
+            body: EntryDaysTab(event: entry),
+          );
         }
         return _content(context, detail);
       },
@@ -240,6 +205,7 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
   Widget _frame(
     BuildContext context, {
     required Widget body,
+    String? title,
     List<Widget>? actions,
     Widget? footer,
   }) {
@@ -256,7 +222,7 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
               icon: const AppIcon(AppIcons.back),
               onPressed: _back,
             ),
-            title: Text(l.manageTitle),
+            title: Text(title ?? l.manageTitle),
             actions: actions,
           ),
           body: body,
@@ -357,10 +323,7 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
                       child: AppButton.primary(
                         l.manageScan,
                         key: const Key('manage-scan'),
-                        loading: _checking,
-                        onPressed: scanOpen && !_scanning && !busy
-                            ? () => _scan(e)
-                            : null,
+                        onPressed: scanOpen && !busy ? () => _scan(e) : null,
                       ),
                     ),
                   ),
@@ -398,6 +361,15 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
         padding: const EdgeInsets.all(AppSpace.s4),
         children: [
           _SummaryCard(event: e),
+          if (venueStatusLine(l, e) case final venue?) ...[
+            const SizedBox(height: AppSpace.s2),
+            Text(
+              venue,
+              key: const Key('manage-venue-status'),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
           if (cancelled) ...[
             const SizedBox(height: AppSpace.s3),
             _CancelledStrip(text: l.eventCancelled),
@@ -434,7 +406,7 @@ class _ManageEventScreenState extends ConsumerState<ManageEventScreen> {
           _ParticipantsHeader(
             title: l.manageParticipants,
             linkLabel: cancelled ? null : l.manageCheckinLink,
-            onLink: scanOpen && !_scanning && !busy ? () => _scan(e) : null,
+            onLink: scanOpen && !busy ? () => _scan(e) : null,
           ),
           AsyncView<List<EventRegistration>>(
             value: regs,
@@ -617,6 +589,21 @@ class _ParticipantsHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// S12.03: "Địa điểm: {consent} · phí quản lý {fee}" of an event at a
+/// managed spot whose manager was asked (the host's own spot asks no one);
+/// without a fee the amount is left out (never "0₫"). Null otherwise.
+String? venueStatusLine(AppLocalizations l, EventDetail e) {
+  if (e.venue?.kind != VenueKind.managedSpot ||
+      e.venueConsent == HostConsent.notRequired) {
+    return null;
+  }
+  final status = l.s1203_venueConsent(e.venueConsent.code);
+  final fee = e.venueFeePerGuest;
+  return e.venueConsent == HostConsent.accepted && fee > 0
+      ? l.s1203_venueStatus(status, formatMoney(fee))
+      : l.s1203_venueStatusNoFee(status);
 }
 
 class _SummaryCard extends StatelessWidget {

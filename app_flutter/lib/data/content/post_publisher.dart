@@ -20,6 +20,7 @@ class PostDraft {
     this.styleId,
     this.inPortfolio = true,
     this.albumId,
+    this.spotId,
   });
 
   /// A ULID created on the device; publishing the same id again overwrites.
@@ -37,6 +38,25 @@ class PostDraft {
 
   /// Optional album to file the post in; the server sets its position.
   final String? albumId;
+
+  /// The photo spot the post is tagged with (S10.01 chip); null = none. The
+  /// rules accept only the id of an active spot.
+  final String? spotId;
+}
+
+/// The server refused the post for a reason the composer can show under a
+/// field (`contact_leak` with `caption` or `locationName`, be#153). Nothing was
+/// posted.
+class PostPublishError implements Exception {
+  const PostPublishError(this.code, {this.field});
+  final String code;
+
+  /// The input the server refused (`details.field`); never user text.
+  final String? field;
+
+  @override
+  String toString() =>
+      'PostPublishError($code${field == null ? '' : ', $field'})';
 }
 
 abstract class PostPublisher {

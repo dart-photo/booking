@@ -46,6 +46,13 @@ Các màn mock của một luồng `BookingSheetController` (`/u/:uid/book`), b�
 - **Dữ liệu**: tạo booking `draft` rồi gọi `createPayment({bookingId, method})` (`method` ∈ `bank_qr`, `momo`, `zalopay`; trả về `checkout`, bản sao nằm ở `bookings/{id}.checkout`); trước khi gọi kiểm tra lại `availability`. Số tiền thanh toán = `Booking.deposit` (giữ tên trường, nay là toàn bộ giá; `remaining` luôn 0, xem `domain-model.md` mục 3.2).
 - **Trạng thái**: đang gọi → nút loading và vô hiệu mọi điều khiển (kể cả radio); lỗi `day_taken` → quay S04.02 với ngày đó gạch và báo "Hôm đó vừa có người đặt"; lỗi `phone_required` → S04.05; lỗi `payment_attempts_exceeded` (khoản thứ 4 của một booking) → "Đã tạo QR 3 lần. Hãy đặt lại từ đầu."; lỗi mạng → giữ nguyên, "Không gửi được. Kiểm tra mạng rồi thử lại."; thanh toán chưa mở trên máy chủ → "Thanh toán chưa mở trên máy chủ này."; thành công → sang S04.04 (không mở cổng ngoài ở bước này).
 - **Tương tác**: ghi chú tối đa 300 ký tự có đếm; SĐT kiểm tra định dạng khi rời ô; chọn phương thức không gọi máy chủ, chỉ đổi `method` gửi đi.
+- **Thợ dự phòng (#430)**: thẻ `GlassCard` "Thợ dự phòng (tuỳ chọn)" ngay dưới `BookingCard` (sau thẻ vé nếu có), trước hàng Ghi chú/SĐT, với dòng phụ "Nếu thợ chính không nhận trong {bookingQueue.backupAcceptMinutes} phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.".
+  - **Khi nào hiện**: chỉ với đơn gói thường của thợ cá nhân: không đặt từ điểm chụp (nên không suất, không vé vào cửa), không dịch vụ thêm, không điểm đón, thợ chính không phải studio, và hồ sơ thợ chính có toạ độ. Mọi trường hợp khác ẩn thẻ (máy chủ trả `invalid_argument` nếu gửi `backups`).
+  - **Dữ liệu**: `GET /v1/bookings/backup-candidates?photographerId&serviceId&day&start&lat&lng` (tâm là toạ độ của thợ chính vì bước Địa điểm chỉ có tên); máy chủ lọc thợ rảnh ngày đó, nhận đơn, cùng chuyên môn, gói giá ngày đó ≤ gói chính, trong 30 km; tối đa 10, thợ phản hồi tốt trước. `createBooking` gửi `backups: [{photographerId, serviceId}]` theo thứ tự chọn, chỉ khi có chọn.
+  - **Hàng**: avatar, tên, "{gói} · {giá} · Phản hồi ~{X} phút" (phần phản hồi chỉ khi có `responseMinutes`), chip bật/tắt "Chọn"/"Đã chọn" (`AppChip` loại context). Tối đa 3 hàng, phần còn lại sau nút chữ "Xem thêm". Chọn tối đa `bookingQueue.maxBackups` (mặc định 2): đủ thì chip của thợ chưa chọn bị vô hiệu. Không có nút chính thứ hai: nút "Thanh toán" vẫn là hành động chính duy nhất.
+  - **Trạng thái**: đang tải → khung xương hàng qua `AsyncView`; rỗng hoặc lỗi đọc → một dòng mờ "Chưa có thợ dự phòng phù hợp cho ngày này." (thợ dự phòng là tuỳ chọn, lỗi không chặn thanh toán). Đổi gói, ngày, giờ hoặc địa điểm → bỏ các thợ đã chọn. Lỗi `backup_unavailable` (409) khi tạo đơn → bỏ các thợ đã chọn, ở lại S04.03, tải lại danh sách và báo "Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.".
+  - **Cấu hình**: ngưỡng lấy từ mục `bookingQueue` của `GET /v1/config` (`maxBackups`, `backupAcceptMinutes`, `nudgeMinutes`, `warnBeforeMinutes`); thiếu mục hoặc trường sai kiểu thì dùng mặc định 2 / 120 / 15 / 60.
+  - **Chuỗi**: `bookBackupTitle`, `bookBackupHint`, `bookBackupEmpty`, `bookBackupMore`, `bookBackupUnavailable`, `bookBackupResponse`, `bookBackupPick` "Chọn", `bookBackupPicked` "Đã chọn", `bookBackupPickLabel` (nhãn đọc màn hình).
 - **Chuỗi** (khoá `app_vi.arb`): `bookReview` "Xem lại", `bookNote` "Ghi chú", `bookYourPhone` "SĐT của bạn", `bookPackageLine` "Gói {name}", `bookDepositToday` "Thanh toán 100%", `bookPolicy` "Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.", `payMethodLabel` "Phương thức thanh toán", `payMethodBankQr` "Chuyển khoản QR", `payMethodBankQrNote` "Miễn phí · xác nhận ngay", `payMethodMomo` "MoMo", `payMethodZaloPay` "ZaloPay", `bookPay` "Thanh toán {amount}", `payAttemptsExceeded` "Đã tạo QR 3 lần. Hãy đặt lại từ đầu.", `bookPaymentsOff` "Thanh toán chưa mở trên máy chủ này.", `bookNetworkError` "Không gửi được. Kiểm tra mạng rồi thử lại.". Tên khoá `bookDepositToday` giữ lại cho đỡ đổi hàng loạt, giá trị đã bỏ chữ "cọc".
 - **Phân tích**: `book_step{n}`, `book_submit{method}`, `book_error{code}`.
 - **Chấp nhận**: không gọi `createPayment` khi SĐT sai hoặc thiếu; client không tin kết quả redirect, chỉ tin `bookings.status`; hai hàng tiền cộng đúng giá gói (số đồng, không làm tròn); không còn chữ "cọc" trên màn.
@@ -54,12 +61,12 @@ Các màn mock của một luồng `BookingSheetController` (`/u/:uid/book`), b�
 
 ## S04.04 · Chờ thanh toán (VietQR / ví)
 
-- **Thông tin**: `/b/:id/pay` · khách · sub‑project 4 · Đã làm (#129).
-- **Mục đích**: trả một khoản đang `created` của booking `draft`: chuyển khoản VietQR có đếm ngược, hoặc chờ ví (MoMo, ZaloPay) báo về. Màn không bao giờ tin redirect; chỉ `bookings.status` (và `checkout`) làm màn chuyển.
-- **Điểm vào → ra**: từ S04.03 sau `createPayment`; link `/b/{id}/pay` (booking `draft` cũ chưa có `checkout` thì màn gọi `createPayment` một lần với `bank_qr`). Booking rời `draft` (đã `requested`) → tự chuyển S05.02 (`?paid=1` hiện toast); booking biến mất (`draft` bị dọn) → trạng thái trống "Yêu cầu đã hết hạn" với "Đặt lại" (về S04.01 của đúng nhiếp ảnh gia và gói) hoặc "Về trang chủ".
-- **Bố cục, chuyển khoản QR** (`QrCheckoutView`, toàn màn, thanh trên "Chuyển khoản QR"): khối QR (thẻ trắng bo góc, giữ nền sáng ở chế độ tối để máy quét đọc được); số tiền lớn; dòng "{tên} · {gói}" kèm badge "Chờ thanh toán"; `CountdownPill` "Còn mm:ss"; khung 3 hàng khoá/giá trị: "Ngân hàng" → tên ngân hàng (chú thích "Tài khoản thu hộ của trung gian thanh toán"), "Số tài khoản" → số đã che, "Nội dung" → `PB XXXXXX` kèm chip "Sao chép" (nút sao chép duy nhất); dòng chữ phụ "Chuyển đúng số tiền và nội dung. Chuyển thiếu, thừa hoặc sau khi QR hết hạn sẽ được hoàn tự động."; chân: viền "Tạo QR mới" (≈38% chiều rộng) và chính "Mở app ngân hàng" (≈62%; mở `checkout.bankAppsUrl` qua `externalLauncherProvider`, **ẩn** khi `bankAppsUrl` rỗng, lúc đó "Tạo QR mới" chiếm cả hàng).
-- **Bố cục, ví** (`WalletWaitingView`, thanh trên "Thanh toán"): `SignatureLoader` sóng rung ("vibration", đang chờ bên khác), "Đang chờ xác nhận", số tiền, dòng "{tên} · {gói}" kèm badge "Chờ thanh toán"; chân: viền "Kiểm tra lại" (gọi `checkPayment`) và chính "Mở lại {MoMo|ZaloPay}" (mở `checkout.payUrl`, ẩn khi rỗng). Không có "Đổi cổng thanh toán".
-- **Dữ liệu**: lắng nghe `bookings/{id}` (có `checkout`: `paymentId`, `method`, `amount`, `expiresAt`, `transferCode`, `attempt`, `qrPayload?`, `bankName?`, `accountMasked?`, `payUrl?`, `bankAppsUrl?`); đếm ngược theo đồng hồ chèn vào (`clockProvider`) nên chạm 0 ngay cả khi chưa job nào chạy. "Tạo QR mới" gọi lại `createPayment` cùng phương thức: khoản cũ thành `expired` (đã nhận gì thì hoàn), khoản mới có 15 phút; luồng booking mang về `checkout` mới.
+- **Thông tin**: `/b/:id/pay` (booking), `/e/:eventId/pay/:regId` (vé sự kiện), `/instant/:id/pay` (Chụp ngay, `InstantPay`; mã S04.04 nhãn `instant`) · khách · sub‑project 4 · Đã làm (#129, mở rộng #200, Chụp ngay [#202](https://github.com/dart-photo/booking/issues/202)).
+- **Mục đích**: trả một khoản đang `created` (hoặc giữ chỗ `held` của vé) cho mọi chủ thể (`PaymentScreen`): chuyển khoản VietQR có đếm ngược, hoặc chờ ví (MoMo, ZaloPay) báo về. Màn không bao giờ tin redirect; chỉ trạng thái chủ thể (`bookings.status`, `registrations.status`, `instant_requests.status`) và `PaymentInstructions` làm màn chuyển.
+- **Điểm vào → ra**: từ S04.03 sau `createPayment`; từ S11.03 sau `registerEvent`; hoặc link `/b/{id}/pay`, `/e/{eventId}/pay/{regId}` (dữ liệu lấy từ stream của chủ thể và `getPaymentInstructions`). Booking rời `draft` (đã `requested`) → tự chuyển S05.02 (`?paid=1` hiện toast); đăng ký vé `paid` → tự chuyển `/bookings?tab=events&highlight={regId}` với toast `registerDone` ("Đã đăng ký") và hành động "Vào nhóm chat" (`/e/{eventId}/chat`). Chụp ngay (#202): mở từ "Thanh toán {giá} và gửi lời mời" / "Thanh toán tiếp" ở S13.02; yêu cầu rời `pending_payment` → đã trả: `/instant/{id}?paid=1` (S13.03, hỏi primer thông báo một lần), hết hạn trả hoặc mất: `/instant/{id}`; "Tạo QR mới" mời lại cùng người, cùng phương thức (server dùng lại hoặc mở khoản mới); "Kiểm tra lại" của ví gọi `checkInstantPayment`. Chủ thể biến mất hoặc hết hạn giữ chỗ → trạng thái trống: booking hiện "Yêu cầu đã hết hạn" với "Đặt lại" hoặc "Về trang chủ"; vé hiện "Chỗ giữ đã hết hạn" kèm nút "Về sự kiện" (`/e/{eventId}`).
+- **Bố cục, chuyển khoản QR** (`QrCheckoutView`, toàn màn, thanh trên "Chuyển khoản QR"): khối QR (thẻ trắng bo góc, giữ nền sáng ở chế độ tối để máy quét đọc được); số tiền lớn; dòng đối tượng: booking hiện "{tên} · {gói}", vé hiện "{tên sự kiện} · {số lượng} vé", kèm badge "Chờ thanh toán"; `CountdownPill` "Còn mm:ss"; khung 3 hàng khoá/giá trị: "Ngân hàng" → tên ngân hàng (chú thích "Tài khoản thu hộ của trung gian thanh toán"), "Số tài khoản" → số đã che, "Nội dung" → `PB XXXXXX` kèm chip "Sao chép" (nút sao chép duy nhất); dòng chữ phụ "Chuyển đúng số tiền và nội dung. Chuyển thiếu, thừa hoặc sau khi QR hết hạn sẽ được hoàn tự động."; chân: booking có viền "Tạo QR mới" (≈38% chiều rộng) và chính "Mở app ngân hàng" (≈62%; mở `instructions.bankAppsUrl` qua `externalLauncherProvider`, **ẩn** khi `bankAppsUrl` rỗng, lúc đó "Tạo QR mới" chiếm cả hàng); vé sự kiện không hỗ trợ tạo lại QR từ S04.04 (`canRenew = false`), khi QR hết hạn chân chuyển thành một nút chính duy nhất "Về sự kiện" (`payBackToEvent`).
+- **Bố cục, ví** (`WalletWaitingView`, thanh trên "Thanh toán"): `SignatureLoader` sóng rung ("vibration", đang chờ bên khác), "Đang chờ xác nhận", số tiền, dòng đối tượng kèm badge "Chờ thanh toán"; chân: viền "Kiểm tra lại" (gọi `checkPayment` hoặc `checkTicketPayment`) và chính "Mở lại {MoMo|ZaloPay}" (mở `instructions.payUrl`, ẩn khi rỗng). Không có "Đổi cổng thanh toán".
+- **Dữ liệu**: `paymentControllerProvider(subject)` lắng nghe stream chủ thể kết hợp `PaymentInstructions` (`paymentId`, `method`, `amount`, `expiresAt`, `transferCode`, `attempt?`, `qrPayload?`, `bankName?`, `accountMasked?`, `payUrl?`, `bankAppsUrl?`); đếm ngược theo đồng hồ chèn vào (`clockProvider`) nên chạm 0 ngay cả khi chưa job nào chạy. Với booking, "Tạo QR mới" gọi lại `createPayment` cùng phương thức: khoản cũ thành `expired` (đã nhận gì thì hoàn), khoản mới có 15 phút. Với vé, giữ chỗ hết hạn chuyển `PayGone(ticket)`.
 - **Trạng thái**:
   - Hết giờ (đếm ngược 0): QR mờ kèm "QR đã hết hạn", pill đổi "Hết hạn", chip "Sao chép" ẩn, chân chỉ còn **một** nút chính "Tạo QR mới".
   - "Tạo QR mới" đang chạy → loading và vô hiệu; quá 3 khoản → "Đã tạo QR 3 lần. Hãy đặt lại từ đầu."; lỗi khác → "Yêu cầu đã hết hạn, thử lại nhé.".
@@ -84,14 +91,73 @@ Các màn mock của một luồng `BookingSheetController` (`/u/:uid/book`), b�
 | Trạng thái | Hành động khách | Hành động NAG |
 |-----------|-----------------|---------------|
 | `requested` | Liên hệ, Huỷ | Nhận, Từ chối (S06.03) |
-| `accepted`/`upcoming` | Liên hệ, Đổi lịch, Chỉ đường, Huỷ | Liên hệ, Đổi lịch, Hoàn thành (sau giờ), Huỷ |
-| `declined`/`expired`/`cancelled` | Đặt lại | — |
-| `completed` | Đánh giá (S05.05) | — |
-| `reviewed` | Xem đánh giá | — |
+| `accepted`/`upcoming` | Liên hệ, Đổi lịch, Chỉ đường, Huỷ | Liên hệ, Đổi lịch, Hoàn thành (sau giờ: "Đã chụp xong", tự chuyển sau 24h), Huỷ |
+| `shot` | Liên hệ, Đổi lịch; quá hạn bàn giao (`now > shotAt + deliveryDays`): khối cảnh báo + nút chữ đỏ "Huỷ phần bàn giao" → S05.08 (`#S05.02-late`, đã làm [#207](https://github.com/dart-photo/booking/issues/207)) | Liên hệ, Nộp bàn giao (S06.07) |
+| `delivered` | Liên hệ, Xem bàn giao (S05.06) | Liên hệ, Xem bàn giao (S05.06) |
+| `revision_requested` | Liên hệ, Xem bàn giao (S05.06) | Liên hệ, Nộp bàn giao (vòng n, S06.07), Trả lời xin thêm vòng (nếu có) |
+| `approved` | Liên hệ, Xem bàn giao (S05.06: mở link, kiểm tra 48h), Đánh giá (S05.05) | Liên hệ, Xem bàn giao (S05.06: thông báo tiền chuyển sau 48h) |
+| `declined`/`expired` | Đăng việc mở (nút chính, #430), Đặt lại (viền) | — |
+| `cancelled` | Đặt lại | — |
+| `completed` | Xem bàn giao, Đánh giá (S05.05) | Xem bàn giao |
+| `reviewed` | Xem bàn giao, Xem đánh giá | Xem bàn giao |
 
-- **Chuỗi**: `s09_title` "Buổi chụp #{code}", `s09_contact` "Liên hệ", `s09_reschedule` "Đổi lịch", `s09_cancel` "Huỷ yêu cầu · hoàn {pct}%", `s09_directions` "Chỉ đường".
+- **Chuỗi**: `s09_title` "Buổi chụp #{code}", `s09_contact` "Liên hệ", `s09_reschedule` "Đổi lịch", `s09_cancel` "Huỷ yêu cầu · hoàn {pct}%", `s09_directions` "Chỉ đường"; chi tiết bàn giao: `detailMarkShot` "Đã chụp xong", `detailDeliver` "Nộp bàn giao", `detailDeliverRound` "Nộp vòng {round}", `detailViewDelivery` "Xem bàn giao", `detailRevisionCard` "Khách muốn chỉnh sửa vòng {round}", `detailWaitingApproval` "Đã gửi vòng {round} · chờ khách duyệt", `detailApprovedProvider` "Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra", `detailExtraRoundTitle` "{name} xin thêm 1 vòng sửa", `detailExtraGrant` "Cho thêm 1 vòng", `detailExtraDecline` "Không thêm".
+- **Khiếu nại (S18, #142)**: khách còn trong cửa sổ khiếu nại thấy nút chữ đỏ "Báo vấn đề · còn {h} giờ" (→ S18.01); booking có `disputeId` hiện dải "Đang khiếu nại" / "Khiếu nại đã có kết quả" dưới thẻ booking (→ S18.02); chi tiết ở [disputes-help.md](disputes-help.md).
+- **Hoàn tiền chờ tài khoản (S22.04, #141; mock `#S05.02-refund`)**: chỉ khách, khi `refundAccountNeeded` (máy chủ bật khi lệnh hoàn của khoản QR đang `awaiting_account`): thẻ dưới thẻ booking "Bạn được hoàn {depositRefunded}" (không có số thì bỏ tiêu đề), "Chọn tài khoản để nhận tiền hoàn.", nút viền nhỏ "Chọn tài khoản nhận hoàn" → sheet S22.04 (`BookingRefund(id)`); thẻ ẩn khi máy chủ tắt cờ (khách chọn hoặc hết 24 giờ). Thợ không thấy thẻ ([account.md](account.md#s2204--tài-khoản-nhận-hoàn-sheet)).
+- **Chờ thợ nhận (#430; mock `#S05.02-waiting`)**: chỉ khách, khi `requested`, thẻ ngay dưới `BookingCard`: "Thợ phản hồi trong {time}" đếm ngược tới `acceptDeadline` bằng `CountdownText` (không `Timer.periodic`, quy tắc pin #79; hết hạn thì dòng này ẩn); `backups` còn thợ thì thêm "Nếu không nhận, đơn tự chuyển cho {n} thợ dự phòng."; `forwardCount > 0` thì thêm "Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại." và bước 2 của timeline đổi gợi ý thành "Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng". Thợ không thấy thẻ này (nút "Nhận · còn {time}" giữ nguyên).
+- **Ô tài trợ khi chờ thợ (#431; mock `#S05.02-waiting`)**: chỉ khách, chỉ khi `requested` và không có `disputeId`; một `WaitingAdSlot` (`contextId` `booking:{id}`) nằm sau `StatusTimeline` và trước hàng hành động, không bao giờ giữa `BookingCard` và trạng thái, không che nút "Huỷ yêu cầu · hoàn {x}%". Nhà tài trợ nội bộ trước (nhãn "Được tài trợ", thẻ tĩnh), không có thì banner AdMob nếu `ads.waiting.admobFallback` (nhãn "Quảng cáo"), không có gì thì không chiếm chỗ (không skeleton, không loader). Đếm một lượt hiển thị mỗi booking mỗi phiên, một lượt bấm khi bấm. Thợ, studio, người được giao việc không bao giờ thấy ô này; tắt mặc định khi `GET /v1/config` không có mục `ads`.
+- **Không có thợ nhận (#430; mock `#S05.02-no-taker`)**: chỉ khách, khi `declined`/`expired` (máy chủ đã thử hết thợ dự phòng, hoàn 100%): thẻ "Chưa có thợ nhận đơn" / "Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá." với `AppButton.primary` "Đăng việc mở" → `/jobs/new?fromBooking={id}` (S15.01 điền sẵn, [jobs.md](jobs.md)); "Đặt lại" thành nút viền để màn giữ một nút chính. `cancelled` giữ "Đặt lại" là nút chính.
 - **Phân tích**: `booking_open{status}`, `contact_tapped{channel, source:"S05.02"}`, `booking_action{action}`.
-- **Chấp nhận**: timeline đúng thứ tự và thời điểm; số hoàn trên nút huỷ khớp bảng chính sách theo giờ hiện tại; trạng thái đổi theo thời gian thực không cần tải lại.
+- **Chấp nhận**: timeline đúng thứ tự và thời điểm (thêm bước Bàn giao & duyệt ảnh); số hoàn trên nút huỷ khớp bảng chính sách theo giờ hiện tại; trạng thái đổi theo thời gian thực không cần tải lại; hiển thị đúng các nút hành động bàn giao theo vai trò và trạng thái.
+
+---
+
+## S05.06 · Xem bàn giao & duyệt ảnh
+
+- **Thông tin**: `/b/:id/delivery` · khách (và NAG xem ở chế độ chỉ đọc) · sub‑project 4 · Chưa có (kế hoạch `2026-10-07-s05-delivery-two-layer.md` #152).
+- **Mục đích**: xem ảnh mẫu đã đóng watermark trên server, yêu cầu chỉnh sửa hoặc đồng ý để mở link bộ ảnh gốc và kích hoạt 48 giờ kiểm tra.
+- **Điểm vào → ra**: từ nút "Xem bàn giao" ở S05.02 hoặc push thông báo bàn giao. "Yêu cầu chỉnh sửa" / "Xin thêm 1 vòng" mở sheet S05.07; "Đồng ý ảnh" mở sheet xác nhận; "Mở bộ ảnh gốc" mở link trình duyệt ngoài (`drive.google.com`, `dropbox.com`,...); "Báo vấn đề với ảnh gốc" mở `/b/:id/dispute?from=delivery` (sheet S18.01, biến thể bàn giao: lý do thiếu ảnh, khác ảnh mẫu, link hỏng, khác; [disputes-help.md](disputes-help.md)); "Đánh giá buổi chụp" → S05.05.
+- **Bố cục (trước khi duyệt)**: thanh trên "Bàn giao · vòng {round}"; dòng "{name} gửi {count} ảnh mẫu · {date}"; lưới ảnh mẫu (thumbnail 400px, bấm mở xem toàn màn hình 1600px có watermark); thẻ "Bộ ảnh gốc · {count} ảnh" bị khoá, link bị che dạng `{host}/••••••••`, dòng chú thích "Mở khi bạn đồng ý ảnh"; thông tin lượt sửa: "Còn {left}/{total} lượt sửa miễn phí" (hoặc "Hết lượt sửa miễn phí ({total}/{total})"); đếm ngược "Tự đồng ý sau {time} nếu bạn không phản hồi" (3 ngày kể từ khi nộp); thanh dưới:
+  - Còn lượt sửa: nút viền "Yêu cầu chỉnh sửa" + nút chính "Đồng ý ảnh".
+  - Hết lượt sửa: nút viền "Xin thêm 1 vòng" + nút chính "Đồng ý ảnh".
+  - Đã xin thêm 1 vòng đang chờ: dòng "Đã xin thêm 1 vòng · chờ {name} trả lời", nút viền ẩn.
+  - Bị từ chối thêm vòng: dòng "{name} không thêm vòng sửa", chỉ còn nút chính "Đồng ý ảnh".
+- **Bố cục (sau khi duyệt - trạng thái `approved` / `completed`)**:
+  - Tiêu đề "Bàn giao · đã đồng ý"; thẻ link bộ ảnh gốc đã mở kèm nút viền "Mở bộ ảnh gốc";
+  - Khung kiểm tra 48 giờ: "Kiểm tra bộ ảnh gốc trong 48 giờ: còn {hours} giờ {minutes} phút", giải thích "Thiếu ảnh, link hỏng hay ảnh khác bản mẫu? Báo trong thời gian này, đợt thanh toán thứ hai vẫn được giữ.";
+  - Hàng nút: nút chữ đỏ "Báo vấn đề với ảnh gốc" + nút chính "Đánh giá buổi chụp".
+  - Khi quá 48 giờ: dòng "Đã hết thời gian kiểm tra", nút báo vấn đề ẩn.
+  - Sau 90 ngày hoàn thành: ảnh mẫu xoá tự động, hiện dòng "Ảnh mẫu đã xoá sau 90 ngày".
+- **Dữ liệu**: `deliveryRoundsProvider(bookingId)` lắng nghe các vòng giao; `deliveryLinkProvider(bookingId)` chỉ lắng nghe khi đã duyệt (`approved` / `completed`) hoặc đối với NAG; server lưu link trong `bookings/{id}/private/delivery`.
+- **Chuỗi**: các khoá `deliveryTitleRound`, `deliveryTitleApproved`, `deliverySentBy`, `deliveryOriginals`, `deliveryLinkLocked`, `deliveryLinkMasked`, `deliveryRoundsLeft`, `deliveryNoRoundsLeft`, `deliveryAutoApproveIn`, `deliveryRequestRevision`, `deliveryAskExtra`, `deliveryExtraPending`, `deliveryExtraDeclined`, `deliveryApprove`, `deliveryOpenOriginals`, `deliveryCheckTitle`, `deliveryCheckHint`, `deliveryReport`, `deliveryReviewShoot`, `deliverySamplesPurged`.
+- **Chấp nhận**: khách không bao giờ đọc được link ảnh gốc trước khi bấm "Đồng ý ảnh"; ảnh mẫu hiển thị luôn có watermark của server; tự động chuyển `approved` sau 72 giờ nếu khách không thao tác.
+
+---
+
+## S05.07 · Yêu cầu chỉnh sửa ảnh (sheet)
+
+- **Thông tin**: sheet mở trên S05.06 · khách · sub‑project 4 · Chưa có (kế hoạch `2026-10-07-s05-delivery-two-layer.md` #152).
+- **Mục đích**: gửi phản hồi chi tiết cho từng ảnh mẫu hoặc ghi chú chung cho thợ để sửa vòng tiếp theo, hoặc xin thêm 1 vòng ngoài số lượt miễn phí.
+- **Bố cục**: thanh kéo sheet, tiêu đề "Yêu cầu chỉnh sửa" (hoặc "Xin thêm 1 vòng" khi `extra = true`); dòng trạng thái lượt sửa: "Vòng sửa {round}/{total} (miễn phí)" (hoặc "Hết lượt sửa miễn phí. {name} có thể cho thêm hoặc không."); danh sách/lưới ảnh mẫu kèm ghi chú riêng từng ảnh (chạm ảnh để nhập ghi chú hoặc chọn chip gợi ý: "Da sáng hơn", "Bớt vàng", "Xoá vật thể", "Cân lại nghiêng"); ô "Ghi chú chung" (≤ 500 ký tự); nút chính "Gửi yêu cầu" (hoặc "Gửi đề nghị").
+- **Dữ liệu**: gọi callable `requestRevision({bookingId, note, photoNotes, extra})`.
+- **Trạng thái**: chưa nhập ghi chú chung lẫn ghi chú riêng → nút vô hiệu; đang gửi → loading; thành công → đóng sheet, S05.06 cập nhật trạng thái `revision_requested` hoặc `extraRound.status = 'pending'`.
+- **Chuỗi**: `revisionTitle`, `revisionCount`, `revisionTapHint`, `revisionGeneralNote`, `revisionRoundOf`, `revisionSend`, `revisionExtraTitle`, `revisionExtraHint`, `revisionExtraSend`, `revisionNeedSomething`, `revisionChipSkin`, `revisionChipWarm`, `revisionChipRemove`, `revisionChipLevel`, `revisionPhotoNote`, `revisionSent`, `revisionExtraSent`.
+- **Chấp nhận**: không cho gửi yêu cầu rỗng; chặn gửi vòng sửa mới khi hết lượt mà không bật cờ `extra`; lưu đầy đủ danh sách `photoNotes` vào tài liệu vòng bàn giao.
+
+---
+
+## S05.08 · Huỷ phần bàn giao khi trễ hạn (sheet)
+
+- **Thông tin**: sheet mở trên S05.02 · khách · spec 10-05 §4.1.5, spec 10-06 §4 · Đã làm ([#207](https://github.com/dart-photo/booking/issues/207), kế hoạch `2026-10-18-s05-late-delivery-cancel.md`).
+- **Mục đích**: khi thợ quá `deliveryDays` sau buổi chụp mà chưa nộp vòng bàn giao nào, khách kết thúc booking: mốc 2 hoàn 100%, thợ giữ mốc 1, booking `shot → completed`.
+- **Điểm vào → ra**: nút chữ đỏ "Huỷ phần bàn giao" trên S05.02 (chỉ hiện khi `status = shot` và quá hạn; mock `#S05.02-late`). Xác nhận → S05.02 ở trạng thái `completed` kèm toast; hoàn tiền chuyển khoản chưa có tài khoản nhận thì chờ "Đang hoàn" kèm thông báo `refund_account_needed`; khách chọn tài khoản ở S22.04 (S22.01, #141).
+- **Bố cục**: tiêu đề "Huỷ phần bàn giao?"; hai dòng tiền: "Hoàn mốc 2 cho bạn · {số tiền}" (nổi bật) và "{thợ} giữ mốc 1 (buổi chụp) · {số tiền}" (đọc từ `bookings/{id}/milestones/*`; thiếu thì chia 50/50 trên số đã trả trừ đã hoàn, server là nguồn đúng); ghi chú hậu quả; nút viền "Chờ thêm" và nút đỏ "Huỷ phần bàn giao".
+- **Dữ liệu**: callable `cancelLateDelivery({bookingId})` → `{status: 'completed', refundedAmount}`; booking ghi `completedAt`, `deliveryCancel {at, dueAt, refundedAmount}`, `depositRefunded`; milestone `delivery` của payment → `refunded`, một dòng `refunds`.
+- **Trạng thái**: đang gọi → nút đỏ khoá; `not_eligible` (thợ vừa nộp, hoặc chưa quá hạn) → "{thợ} vừa nộp bàn giao. Xem bàn giao trước khi quyết định." / "Chưa quá hạn bàn giao." và đóng sheet; `conflict` (đang khiếu nại) → "Booking đang khiếu nại, không huỷ được.".
+- **Phía thợ**: S05.02 `completed` có `deliveryCancel` hiện "Khách đã huỷ phần bàn giao vì quá hạn (hạn {ngày}). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách."; S06.05 dòng mốc 2 "Đã hoàn cho khách"; thông báo `delivery_cancelled_late`.
+- **Chuỗi**: `lateDeliveryTitle` "{name} chưa bàn giao đúng hạn (trước {date})", `lateDeliveryBody` "Bạn có thể chờ thêm hoặc huỷ phần bàn giao và nhận lại mốc 2.", `lateDeliveryCancel` "Huỷ phần bàn giao", `detailDeliveryDue` "Hạn bàn giao {date}", `lateCancelTitle` "Huỷ phần bàn giao?", `lateCancelRefundRow` "Hoàn mốc 2 cho bạn", `lateCancelKeepRow` "{name} giữ mốc 1 (buổi chụp)", `lateCancelNote` "Buổi chụp được tính là hoàn thành, bạn sẽ không nhận ảnh. Nếu {name} bàn giao sau khi huỷ thì không còn qua app.", `lateCancelWait` "Chờ thêm", `lateCancelConfirm` "Huỷ phần bàn giao", `lateCancelDoneToast` "Đã huỷ phần bàn giao · hoàn {amount}", `lateCancelAlreadyDelivered` "{name} vừa nộp bàn giao. Xem bàn giao trước khi quyết định.", `lateCancelDisputed` "Booking đang khiếu nại, không huỷ được.", `detailLateCancelledProvider` "Khách đã huỷ phần bàn giao vì quá hạn (hạn {date}). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.", `timelineLateCancelled` "Đã huỷ phần bàn giao · hoàn {amount}".
+- **Phân tích**: `booking_action{action: "cancel_late_delivery"}`.
+- **Chấp nhận**: nút chỉ hiện đúng lúc (`shot`, quá hạn, chưa khiếu nại); thợ nộp bàn giao cùng lúc thì một trong hai thao tác thất bại rõ ràng; mốc 1 không đổi; sau huỷ khách vẫn đánh giá được; booking cũ không có `deliveryDays` dùng mặc định 7 ngày.
 
 ---
 
@@ -101,7 +167,7 @@ Các màn mock của một luồng `BookingSheetController` (`/u/:uid/book`), b�
 - **Mục đích**: huỷ có hiểu rõ hệ quả tiền.
 - **Bố cục**: tiêu đề "Huỷ buổi chụp?"; bảng hoàn tiền 3 dòng tính trên số đã trả (≥ 48 giờ 100% · 24–48 giờ 50% · < 24 giờ 0%) với **dòng đang áp dụng được tô**; "Bạn sẽ nhận lại {số tiền}"; chip lý do (Đổi kế hoạch, Tìm được thợ khác, Lý do khác); hai nút: "Giữ lịch" (viền, bên trái) và "Huỷ buổi chụp" (đỏ, bên phải).
 - **Dữ liệu**: tính hoàn từ `start` và giờ máy chủ; gọi `transitionBooking(cancelled)`.
-- **Trạng thái**: đang gọi → nút loading; lỗi → SnackBar, giữ sheet; huỷ thành công → đóng, S05.02 hiện `cancelled`, toast "Đã huỷ. Hoàn {số tiền} trong 3–5 ngày".
+- **Trạng thái**: đang gọi → nút loading; lỗi → SnackBar, giữ sheet; huỷ thành công → đóng, S05.02 hiện `cancelled`, toast "Đã huỷ. Hoàn {số tiền} trong 3–5 ngày"; khoản trả bằng chuyển khoản QR (`checkout.method == bankQr`) có hoàn > 0 thì sau toast mở sheet S22.04 Tài khoản nhận hoàn (#141; huỷ do lỗi studio cũng vậy); trả bằng ví thì không.
 - **Chuỗi**: `s10_title` "Huỷ buổi chụp?", `s10_refund` "Bạn sẽ nhận lại {amount}", `s10_keep` "Giữ lịch", `s10_confirm` "Huỷ buổi chụp".
 - **Chấp nhận**: nút đỏ chỉ có trong sheet này; hoàn đúng theo thời điểm; chạm ngoài sheet không huỷ.
 
@@ -174,3 +240,27 @@ Các màn mock của một luồng `BookingSheetController` (`/u/:uid/book`), b�
 - **Trạng thái**: sai định dạng → lỗi dưới ô ("Số cần 10 chữ số, bắt đầu bằng 0"); lưu lỗi → SnackBar, giữ sheet; đóng không lưu → huỷ luồng đặt, trở lại màn trước.
 - **Chuỗi**: `s33_title` "Thêm số điện thoại để đặt lịch", `s33_body` "Nhiếp ảnh gia sẽ gọi hoặc nhắn Zalo/WhatsApp cho bạn để chốt chi tiết.", `s33_phone` "Số điện thoại", `s33_example` "Ví dụ: 0903 123 456. Chưa cần mã xác minh; bước xác minh sẽ bổ sung sau.", `s33_allowZalo` "Cho phép liên hệ qua Zalo", `s33_allowWhatsApp` "Cho phép liên hệ qua WhatsApp", `s33_privacy` "Số của bạn chỉ hiện với nhiếp ảnh gia sau khi bạn thanh toán.", `s33_save` "Lưu và tiếp tục", `s33_errorFormat` "Số điện thoại chưa đúng. Ví dụ: 903 123 456".
 - **Chấp nhận**: hợp lệ mới bật nút; chấp nhận `0903123456`, `+84 903 123 456`, từ chối `090312345`, `0123456789`; hồ sơ có số thì sheet không hiện nữa; mọi nhánh server vẫn chặn khi thiếu số.
+
+## Giá theo ngày ở luồng đặt lịch (#316)
+
+> **Mới 2026-11-04, làm lại 2026-11-06**, spec [`../2026-11-06-day-pricing-redesign.md`](../2026-11-06-day-pricing-redesign.md). Mock: `#S03.01-prices`, `#S04.01-dayprice`, `#S04.02-dayprice`, `#S04.03-dayprice`.
+
+- **S03.01, tab Gói**: gói không có chuỗi hiện một giá; có chuỗi hiện "{min}–{max} · theo ngày" (giá thường và giá các chuỗi, bỏ chuỗi một lần đã qua). Chạm vào mở sheet "Bảng giá · {gói}" chỉ đọc: dòng "Giá thường", rồi mỗi chuỗi một dòng (tên, quy tắc; chuỗi âm lịch ghi thêm lần tới theo ngày dương; giá). Không liệt kê ngoại lệ. Nút chính "Đặt gói này" → S04.02.
+- **S04.01**:
+  - gói có chuỗi hiện khoảng "{min}–{max}" như trên, dòng phụ "cuối tuần {giá}" khi có chuỗi hằng tuần, còn lại "giá theo ngày";
+  - nút "Tiếp tục · từ {min}";
+  - vào với ngày đã chọn thì hiện giá đúng ngày đó.
+- **S04.02**:
+  - lịch là `AppCalendar` dùng chung, có ngày âm nhỏ cùng hàng sát chân ngày dương;
+  - dòng "Ngày thường {giá}";
+  - ngày có giá khác giá thường ghi giá rút gọn dưới số ngày, màu nhấn; ngày đầu của chuỗi có tên ghi tên rút gọn (cả tên nếu vừa ô, không thì từ đầu tiên: "Cưới 2M");
+  - dòng chọn ngày "{ngày} · {tên chuỗi} · {giá}";
+  - nút "Tiếp tục · {giá ngày + dịch vụ đi kèm}".
+- **S04.03**:
+  - dòng gói "Gói {tên} · {ngày} ({tên chuỗi})", chuỗi không tên ghi "(giá theo ngày)", giá thường không ghi lý do;
+  - câu "Giá theo ngày chụp bạn chọn. Đổi lịch sau này vẫn giữ giá đã trả.";
+  - `price_changed` dùng thanh hiện có.
+- **S05.02**: chưa có dòng giá nên chưa đổi; "({tên chuỗi})" như S04.03 sẽ hiện ở mọi chỗ hiện `serviceSnapshot.price` (`priceKind`, `ruleName`).
+- **Dữ liệu**: app đọc gói và `price_rules` của gói (một truy vấn), gửi `expectedPrice` = `priceForDay` của ngày. Server tính lại trong giao dịch và ghi `serviceSnapshot.price`, `priceKind`, `ruleName`. Không còn `holidaysProvider`, `specialDaysProvider`.
+- **Chuỗi**: `s0401_priceRange` "{min}–{max}", `s0401_weekendSub` "cuối tuần {amount}", `s0401_perDaySub` "giá theo ngày", `s0401_continueFrom` "Tiếp tục · từ {amount}", `s0402_weekdayPrice` "Ngày thường {amount}", `s0402_rulePrice` "{name} {amount}", `s0402_dayLine` "{day} · {name} · {amount}", `s0403_dayReasonRule` "({name})", `s0403_dayReasonUnnamed` "(giá theo ngày)", `s0403_dayPriceNote` "Giá theo ngày chụp bạn chọn. Đổi lịch sau này vẫn giữ giá đã trả.", `s0301_priceSheetTitle` "Bảng giá · {name}", `s0301_baseRow` "Giá thường", `s0301_byDay` "{range} · theo ngày". Bỏ `s0402_holidayPrice`, `s0402_weekendTag`, `s0402_holidayTag`, `s0403_dayReasonWeekend`, `s0403_dayReasonSpecial`, `s0301_specialRow`.
+- **Chấp nhận**: giá ở S04.02 và S04.03 bằng giá server ghi vào booking với cùng ngày (test với repository giả và bảng ca của domain); gói không có chuỗi không ghi gì dưới ngày; đặt vào Tết năm sau ra giá Tết dù chưa ai nhập gì cho năm đó.

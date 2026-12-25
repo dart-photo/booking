@@ -1,7 +1,7 @@
 // test/features/photographer_profile/photographer_profile_screen_test.dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -9,14 +9,24 @@ import 'package:photobooking/data/award/award.dart';
 import 'package:photobooking/data/award/award_repository.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/content/service_summary.dart';
+import 'package:photobooking/data/pricing/price_rules.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/photographer_intro.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
+import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/safety/safety.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/photographer_profile/widgets/profile_bottom_bar.dart';
+import 'package:photobooking/features/safety/blocked_profile_view.dart';
 
 import '../../support/content_fixtures.dart';
+import '../../support/fake_safety_repository.dart';
+import '../../support/day_pricing_world.dart' show tetRule, weekendRule;
 import '../../support/profile_world.dart';
+import '../../support/recruit_world.dart';
+import '../../support/calendar_finders.dart';
 
 Finder _key(String k) => find.byKey(Key(k));
 
@@ -291,8 +301,13 @@ void main() {
 
       await tester.pumpWidget(w.app('/u/p1?tab=calendar'));
       await tester.pumpAndSettle();
-      expect(find.text('Tháng 10, 2026'), findsOneWidget);
-      expect(find.bySemanticsLabel('10 tháng 10, đã đặt'), findsOneWidget);
+      expect(find.text('Tháng 10 / 2026'), findsOneWidget);
+      expect(dayByLabel('10 tháng 10, đã đặt'), findsOneWidget);
+      // Read-only, and every day shows its lunar day (R6).
+      expect(
+        tester.widget<Text>(calendarLunar(DateTime.utc(2026, 10, 10))).data,
+        '1/9',
+      );
       expect(w.availability.watchers, 1);
 
       await tester.tap(find.text('Đánh giá'));
@@ -306,6 +321,77 @@ void main() {
       h.dispose();
     },
   );
+
+  testWidgets(
+    'a package with price series shows "{min}–{max} · theo ngày"; a tap opens '
+    'the price table and "Đặt gói này" books it',
+    (tester) async {
+      final w = await _world(tester);
+      w.discovery.services.add(
+        const ServiceSummary(
+          id: 's9',
+          photographerId: 'p1',
+          name: 'Chân dung giá ngày',
+          priceVnd: 1500000,
+          durationMinutes: 120,
+        ),
+      );
+      // An's series: Cuối tuần 1,8M (Sat, Sun), Tết Nguyên đán 2,5M (lunar).
+      w.priceRules
+        ..seed(weekendRule(serviceId: 's9'), providerId: 'p1')
+        ..seed(tetRule(serviceId: 's9'), providerId: 'p1');
+      await tester.pumpWidget(w.app('/u/p1?tab=services'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1,5M–2,5M · theo ngày'), findsOneWidget);
+      // One price: still the full amount on the right, a tap books at once.
+      expect(find.text('3.200.000₫'), findsOneWidget);
+
+      await tester.ensureVisible(_key('service-s9'));
+      await tester.tap(_key('service-s9'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bảng giá · Chân dung giá ngày'), findsOneWidget);
+      expect(find.text('Giá thường'), findsOneWidget);
+      expect(find.text('Hằng tuần · T7, CN'), findsOneWidget);
+      expect(find.text('stub /u/p1/book?serviceId=s9'), findsNothing);
+
+      await tester.tap(_key('price-sheet-book'));
+      await tester.pumpAndSettle();
+      expect(find.text('stub /u/p1/book?serviceId=s9'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a package whose series all ended shows one price', (
+    tester,
+  ) async {
+    final w = await _world(tester);
+    w.discovery.services.add(
+      const ServiceSummary(
+        id: 's9',
+        photographerId: 'p1',
+        name: 'Chân dung giá ngày',
+        priceVnd: 1500000,
+        durationMinutes: 120,
+      ),
+    );
+    w.priceRules.seed(
+      const PriceRule(
+        id: 'r-old',
+        serviceId: 's9',
+        price: 4000000,
+        repeat: PriceRepeat.none,
+        name: 'Đã qua',
+        from: '2026-09-01',
+        to: '2026-09-05',
+      ),
+      providerId: 'p1',
+    );
+    await tester.pumpWidget(w.app('/u/p1?tab=services'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('theo ngày'), findsNothing);
+    expect(find.text('1.500.000₫'), findsWidgets);
+  });
 
   testWidgets('?tab=services opens the packages tab', (tester) async {
     final w = await _world(tester);
@@ -439,6 +525,9 @@ void main() {
       expect(w.savedFollow.isPhotographerSaved(w.uid, 'p1'), completion(isTrue));
 
       await tester.tap(_key('profile-more'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('safety-menu-share')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('safety-menu-share')));
       await tester.pump();
       expect(copied, '/u/p1');
       expect(find.text('Đã sao chép liên kết hồ sơ'), findsOneWidget);
@@ -489,7 +578,7 @@ void main() {
     expect(_key('profile-book'), findsNothing);
     expect(_key('profile-follow'), findsNothing);
     expect(_key('profile-save'), findsNothing);
-    expect(_key('profile-more'), findsOneWidget);
+    expect(_key('profile-more'), findsNothing);
     expect(find.byType(ContactDial), findsNothing);
     expect(find.byType(CompletenessMeter), findsOneWidget);
     final loadsBefore = w.profiles.loads;
@@ -505,6 +594,51 @@ void main() {
       greaterThan(loadsBefore),
       reason: 'coming back reloads the profile',
     );
+  });
+
+  testWidgets('the owner menu has Dịch vụ đi kèm and edit-addons opens '
+      '/me/addons', (tester) async {
+    final w = await _world(tester, role: UserRole.photographer);
+    w.profiles.add(
+      PhotographerProfile(
+        summary: fixturePhotographer(w.uid, name: 'Lan Anh'),
+        intro: const PhotographerIntro(),
+      ),
+    );
+    await tester.pumpWidget(w.app('/u/${w.uid}'));
+    await tester.pumpAndSettle();
+    await tester.tap(_key('profile-edit'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(_key('edit-addons')).dy,
+      greaterThan(tester.getTopLeft(_key('edit-packages')).dy),
+    );
+    expect(
+      tester.getTopLeft(_key('edit-addons')).dy,
+      lessThan(tester.getTopLeft(_key('edit-skills')).dy),
+    );
+    await tester.tap(_key('edit-addons'));
+    await tester.pumpAndSettle();
+    expect(find.text('stub /me/addons'), findsOneWidget);
+  });
+
+  testWidgets('the owner menu edit-packages opens /me/packages', (
+    tester,
+  ) async {
+    final w = await _world(tester, role: UserRole.photographer);
+    w.profiles.add(
+      PhotographerProfile(
+        summary: fixturePhotographer(w.uid, name: 'Lan Anh'),
+        intro: const PhotographerIntro(),
+      ),
+    );
+    await tester.pumpWidget(w.app('/u/${w.uid}'));
+    await tester.pumpAndSettle();
+    await tester.tap(_key('profile-edit'));
+    await tester.pumpAndSettle();
+    await tester.tap(_key('edit-packages'));
+    await tester.pumpAndSettle();
+    expect(find.text('stub /me/packages'), findsOneWidget);
   });
 
   for (final b in Brightness.values) {
@@ -1059,6 +1193,22 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a hidden profile opened by link still shows Đặt lịch',
+      (tester) async {
+        final hiddenPhotographer = fixturePhotographer(
+          'p1',
+          hiddenFromDiscovery: true,
+          startingPrice: 1500000,
+        );
+        final w = await _world(tester, photographers: [hiddenPhotographer]);
+        await tester.pumpWidget(w.app('/u/p1'));
+        await tester.pumpAndSettle();
+        expect(find.text('Đặt lịch · từ 1,5M'), findsOneWidget);
+        expect(_enabled(tester, 'profile-book'), isTrue);
+      },
+    );
+
     for (final b in Brightness.values) {
       testWidgets('closed variant fits 320dp at 1.3x text (${b.name})', (
         tester,
@@ -1077,6 +1227,90 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('shows BlockedProfileView when photographer is blocked', (
+      tester,
+    ) async {
+      final safetyRepo = FakeSafetyRepository(
+        initialIndex: const BlockIndex(blockedIds: {'p1'}),
+      );
+      final w = await _world(tester);
+      await tester.pumpWidget(
+        w.app(
+          '/u/p1',
+          extraOverrides: [
+            safetyRepositoryProvider.overrideWithValue(safetyRepo),
+            blockIndexProvider.overrideWith((ref) => safetyRepo.watchIndex()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BlockedProfileView), findsOneWidget);
+      expect(find.text('Bạn đã chặn Minh Trí'), findsOneWidget);
+      expect(find.text('Bỏ chặn'), findsOneWidget);
+    });
+  });
+
+  group('S03.01-studio "Đang tuyển" (S27)', () {
+    PhotographerSummary studio() => fixturePhotographer(
+      'cuc',
+      name: 'Studio Mây',
+      verified: true,
+      businessVerified: true,
+      providerType: ProviderType.studio,
+    );
+
+    Future<ProfileWorld> open(
+      WidgetTester tester, {
+      required UserRole role,
+      int openPosts = 2,
+      bool providerFacts = true,
+    }) async {
+      final w = await _world(tester, role: role, photographers: [studio()]);
+      for (var i = 0; i < openPosts; i++) {
+        w.recruits.seedPost(makeRecruitPost(id: 'r$i'));
+      }
+      w.recruits.seedPost(
+        makeRecruitPost(id: 'closed', status: RecruitPostStatus.closed),
+      );
+      if (providerFacts) {
+        w.recruits.setFacts(
+          w.uid,
+          makeProviderFacts(
+            role: role == UserRole.photographer ? 'photographer' : 'customer',
+          ),
+        );
+      }
+      await tester.pumpWidget(w.app('/u/cuc'));
+      await tester.pumpAndSettle();
+      return w;
+    }
+
+    testWidgets('a provider viewing a studio with 2 open posts sees "Đang '
+        'tuyển · 2 tin" and it opens /recruit?studioId=…', (tester) async {
+      final w = await open(tester, role: UserRole.photographer);
+      final line = find.text('Đang tuyển · 2 tin');
+      expect(line, findsOneWidget);
+      expect(w.recruits.openCountCalls, ['cuc']);
+      await tester.ensureVisible(line);
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(w.router.state.uri.toString(), '/recruit?studioId=cuc');
+    });
+
+    testWidgets('a customer viewer sees no line and the repository count is '
+        'never called', (tester) async {
+      final w = await open(tester, role: UserRole.customer);
+      expect(find.textContaining('Đang tuyển'), findsNothing);
+      expect(w.recruits.openCountCalls, isEmpty);
+    });
+
+    testWidgets('zero open posts shows nothing', (tester) async {
+      final w = await open(tester, role: UserRole.photographer, openPosts: 0);
+      expect(w.recruits.openCountCalls, ['cuc']);
+      expect(find.textContaining('Đang tuyển'), findsNothing);
+    });
   });
 }
 

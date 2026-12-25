@@ -173,11 +173,11 @@ void main() {
       );
     });
 
-    test('accepted, photographer after endsAt → contact, complete', () {
+    test('accepted, photographer after endsAt → contact, markShot', () {
       final b = _b(BookingStatus.upcoming);
       expect(detailActions(b, BookingRole.photographer, endsAt, _off), [
         DetailAction.contact,
-        DetailAction.complete,
+        DetailAction.markShot,
       ]);
     });
 
@@ -245,6 +245,113 @@ void main() {
       ]);
     });
 
+    test('reportProblem only for the customer of a completed booking inside '
+        '24 h with held escrow and no dispute', () {
+      final done = endsAt.add(const Duration(hours: 1));
+      final b = _b(BookingStatus.completed, completedAt: done);
+      final in6h = done.add(const Duration(hours: 6));
+      expect(detailActions(b, BookingRole.customer, in6h, _off), [
+        DetailAction.reportProblem,
+      ]);
+      expect(detailActions(b, BookingRole.photographer, in6h, _off), isEmpty);
+      // Partly refunded money is still held.
+      expect(
+        detailActions(
+          _b(
+            BookingStatus.completed,
+            completedAt: done,
+            escrow: EscrowStatus.partiallyRefunded,
+          ),
+          BookingRole.customer,
+          in6h,
+          _off,
+        ),
+        [DetailAction.reportProblem],
+      );
+      // Released: nothing held, nothing to dispute.
+      expect(
+        detailActions(
+          _b(
+            BookingStatus.completed,
+            completedAt: done,
+            escrow: EscrowStatus.released,
+          ),
+          BookingRole.customer,
+          in6h,
+          _off,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('reportProblem within 24 h of the shoot ("Chờ bàn giao", mock '
+        'S05.02-problem) and during the delivery check', () {
+      final shotAt = endsAt.add(const Duration(minutes: 15));
+      final shot = _b(BookingStatus.shot).copyWith(shotAt: shotAt);
+      expect(
+        detailActions(
+          shot,
+          BookingRole.customer,
+          shotAt.add(const Duration(hours: 6)),
+          _off,
+        ),
+        contains(DetailAction.reportProblem),
+      );
+      expect(
+        detailActions(
+          shot,
+          BookingRole.customer,
+          shotAt.add(const Duration(hours: 24)),
+          _off,
+        ),
+        isNot(contains(DetailAction.reportProblem)),
+      );
+      final approved = _b(
+        BookingStatus.approved,
+      ).copyWith(checkUntil: shotAt.add(const Duration(days: 4)));
+      expect(
+        detailActions(
+          approved,
+          BookingRole.customer,
+          shotAt.add(const Duration(days: 3)),
+          _off,
+        ),
+        contains(DetailAction.reportProblem),
+      );
+    });
+
+    test('not for upcoming, not after 24 h, not when disputeId is set', () {
+      final done = endsAt.add(const Duration(hours: 1));
+      final b = _b(BookingStatus.completed, completedAt: done);
+      expect(
+        detailActions(
+          _b(BookingStatus.upcoming),
+          BookingRole.customer,
+          startsAt.subtract(const Duration(hours: 1)),
+          _off,
+        ),
+        isNot(contains(DetailAction.reportProblem)),
+      );
+      expect(
+        detailActions(
+          b,
+          BookingRole.customer,
+          done.add(const Duration(hours: 24)),
+          _off,
+        ),
+        isEmpty,
+      );
+      expect(
+        detailActions(
+          b.copyWith(disputeId: 'd1'),
+          BookingRole.customer,
+          done.add(const Duration(hours: 6)),
+          _off,
+        ),
+        isEmpty,
+      );
+    });
+
     test('message only when chat is on and the booking has a chat', () {
       final withChat = _b(BookingStatus.accepted, chatId: 'chat1');
       final noChat = _b(BookingStatus.accepted);
@@ -288,17 +395,18 @@ void main() {
         l,
         photographerName: 'Minh Trí',
       );
-      expect(steps, hasLength(7));
+      expect(steps, hasLength(8));
       expect(steps[0].title, 'Đã gửi & thanh toán');
       expect(steps[0].subtitle, 'Hôm nay 09:41 · 450.000₫');
       expect(steps[1].title, 'Chờ Minh Trí nhận');
       expect(steps[1].subtitle, 'Thường trong 1 giờ');
       expect(steps[3].title, 'Sắp tới · T2 12/10');
-      expect(steps[5].subtitle, 'Trả 1.050.000₫ tại chỗ');
-      expect(steps[6].title, 'Đánh giá & chia sẻ ảnh');
+      expect(steps[6].subtitle, 'Trả 1.050.000₫ tại chỗ');
+      expect(steps[7].title, 'Đánh giá & chia sẻ ảnh');
       expect(states(steps), [
         TimelineStepState.done,
         TimelineStepState.current,
+        TimelineStepState.upcoming,
         TimelineStepState.upcoming,
         TimelineStepState.upcoming,
         TimelineStepState.upcoming,
@@ -329,7 +437,7 @@ void main() {
         l,
         photographerName: 'Minh Trí',
       );
-      expect(steps, hasLength(7));
+      expect(steps, hasLength(8));
       expect(states(steps).take(4), [
         TimelineStepState.done,
         TimelineStepState.done,
@@ -369,10 +477,11 @@ void main() {
         TimelineStepState.current,
         TimelineStepState.upcoming,
         TimelineStepState.upcoming,
+        TimelineStepState.upcoming,
       ]);
     });
 
-    test('completed: 1–6 done with completion time, 7 upcoming', () {
+    test('completed: 1–7 done with completion time, 8 upcoming', () {
       final completedAt = DateTime.utc(2026, 10, 12, 11, 0); // 18:00 VN
       final steps = timelineSteps(
         _b(BookingStatus.completed, completedAt: completedAt),
@@ -382,10 +491,10 @@ void main() {
         photographerName: 'Minh Trí',
       );
       expect(states(steps), [
-        for (var i = 0; i < 6; i++) TimelineStepState.done,
+        for (var i = 0; i < 7; i++) TimelineStepState.done,
         TimelineStepState.upcoming,
       ]);
-      expect(steps[5].subtitle, '12/10 18:00');
+      expect(steps[6].subtitle, '12/10 18:00');
     });
 
     test('reviewed: all done', () {
@@ -396,7 +505,7 @@ void main() {
         l,
         photographerName: 'Minh Trí',
       );
-      expect(steps, hasLength(7));
+      expect(steps, hasLength(8));
       expect(states(steps), everyElement(TimelineStepState.done));
     });
 
@@ -600,6 +709,31 @@ void main() {
       expect(d.monthRevenueVnd, 3000000);
     });
 
+    test('the month sum counts the total of completed bookings with '
+        'add-ons', () {
+      final d = workDashboard(
+        [
+          _b(
+            BookingStatus.completed,
+            id: 'with_addons',
+            price: 1500000,
+            escrow: EscrowStatus.released,
+            completedAt: DateTime.utc(2026, 10, 5),
+          ).copyWith(addons: const [testMakeupLine, testTransportLine]),
+          _b(
+            BookingStatus.completed,
+            id: 'plain',
+            price: 1000000,
+            escrow: EscrowStatus.released,
+            completedAt: DateTime.utc(2026, 10, 6),
+          ),
+        ],
+        now,
+        uid: 'p1',
+      );
+      expect(d.monthRevenueVnd, 3400000 + 1000000);
+    });
+
     test('held sums deposit minus refunded for held, partially refunded and '
         'disputed', () {
       final d = workDashboard(
@@ -752,5 +886,669 @@ void main() {
     expect(countdownLabel(const Duration(seconds: 59), l), '59 giây');
     expect(countdownLabel(Duration.zero, l), isNull);
     expect(countdownLabel(const Duration(seconds: -3), l), isNull);
+  });
+
+  group('studio bookings (#136)', () {
+    final weekBefore = DateTime.utc(2026, 10, 5, 3);
+    Booking studio(BookingStatus status, {String? assignee}) =>
+        _b(status, photographerId: 'cuc', chatId: 'ch1').copyWith(
+          studio: StudioBookingInfo(
+            assigneeId: assignee,
+            assignStatus: assignee == null
+                ? StudioAssignStatus.unassigned
+                : StudioAssignStatus.assigned,
+            assignDeadline: DateTime.utc(2026, 10, 11, 8, 30),
+          ),
+        );
+
+    test('the assignee is on the studio side, the studio itself too', () {
+      final b = studio(BookingStatus.accepted, assignee: 'minh');
+      expect(roleIn(b, 'minh'), BookingRole.photographer);
+      expect(isAssigneeOf(b, 'minh'), isTrue);
+      expect(isAssigneeOf(b, 'cuc'), isFalse);
+      expect(roleIn(b, 'cuc'), BookingRole.photographer);
+      expect(roleIn(b, 'other'), isNull);
+    });
+
+    test('the studio can assign before the start and never reschedule', () {
+      final b = studio(BookingStatus.accepted);
+      expect(detailActions(b, BookingRole.photographer, weekBefore, _on), [
+        DetailAction.message,
+        DetailAction.contact,
+        DetailAction.assign,
+        DetailAction.cancel,
+      ]);
+      expect(
+        detailActions(b, BookingRole.customer, weekBefore, _on),
+        isNot(contains(DetailAction.reschedule)),
+      );
+    });
+
+    test('the assignee messages, reaches the customer and marks the shoot; '
+        'no cancel, assign or delivery', () {
+      final b = studio(BookingStatus.accepted, assignee: 'minh');
+      expect(
+        detailActions(
+          b,
+          BookingRole.photographer,
+          weekBefore,
+          _on,
+          assignee: true,
+        ),
+        [DetailAction.message, DetailAction.contact, DetailAction.returnJob],
+      );
+      final shot = studio(BookingStatus.shot, assignee: 'minh');
+      expect(
+        detailActions(
+          shot,
+          BookingRole.photographer,
+          weekBefore,
+          _on,
+          assignee: true,
+        ),
+        [DetailAction.message, DetailAction.contact],
+      );
+      expect(
+        detailActions(shot, BookingRole.photographer, weekBefore, _on),
+        contains(DetailAction.deliver),
+      );
+    });
+
+    test('a studio spot booking keeps the schedule member: no assign, no '
+        '"Trả việc", no change request, no reschedule (#194 Decision 7)', () {
+      final b = studio(
+        BookingStatus.accepted,
+        assignee: 'minh',
+      ).copyWith(spotId: 'spot-ho-tay', spotScheduleId: 'sched-1');
+      expect(
+        detailActions(b, BookingRole.photographer, weekBefore, _on),
+        isNot(contains(DetailAction.assign)),
+      );
+      expect(
+        detailActions(
+          b,
+          BookingRole.photographer,
+          weekBefore,
+          _on,
+          assignee: true,
+        ),
+        [DetailAction.message, DetailAction.contact],
+      );
+      expect(canRequestAssigneeChange(b, weekBefore), isFalse);
+      expect(
+        detailActions(b, BookingRole.customer, weekBefore, _on),
+        isNot(contains(DetailAction.reschedule)),
+      );
+    });
+
+    test(
+      'an individual spot booking cannot be rescheduled (#194 Decision 16)',
+      () {
+        final b = _b(BookingStatus.accepted)
+            .copyWith(spotId: 'spot-ho-tay', spotScheduleId: 'sched-1');
+        expect(
+          detailActions(b, BookingRole.customer, weekBefore, _on),
+          isNot(contains(DetailAction.reschedule)),
+        );
+        expect(
+          detailActions(
+            _b(BookingStatus.accepted),
+            BookingRole.customer,
+            weekBefore,
+            _on,
+          ),
+          contains(DetailAction.reschedule),
+        );
+      },
+    );
+
+    test('"Trả việc" for the assignee while active, before the start and '
+        'not returned; never for the studio or the customer', () {
+      final b = studio(BookingStatus.upcoming, assignee: 'minh');
+      List<DetailAction> forAssignee(Booking x, DateTime at) =>
+          detailActions(x, BookingRole.photographer, at, _on, assignee: true);
+      expect(forAssignee(b, weekBefore), contains(DetailAction.returnJob));
+      expect(
+        forAssignee(b, startsAt.subtract(const Duration(minutes: 1))),
+        contains(DetailAction.returnJob),
+      );
+      expect(forAssignee(b, startsAt), isNot(contains(DetailAction.returnJob)));
+      final returned = b.copyWith(
+        studio: b.studio!.copyWith(returnedAt: weekBefore),
+      );
+      expect(
+        forAssignee(returned, weekBefore),
+        isNot(contains(DetailAction.returnJob)),
+      );
+      expect(
+        forAssignee(studio(BookingStatus.shot, assignee: 'minh'), weekBefore),
+        isNot(contains(DetailAction.returnJob)),
+      );
+      expect(
+        detailActions(b, BookingRole.photographer, weekBefore, _on),
+        isNot(contains(DetailAction.returnJob)),
+      );
+      expect(
+        detailActions(b, BookingRole.customer, weekBefore, _on),
+        isNot(contains(DetailAction.returnJob)),
+      );
+    });
+
+    test('no "Đã chụp" for the studio while nobody is assigned (#136: no '
+        'payout without an assignee)', () {
+      final unassigned = studio(BookingStatus.accepted);
+      expect(
+        detailActions(unassigned, BookingRole.photographer, endsAt, _on),
+        isNot(contains(DetailAction.markShot)),
+      );
+      expect(BookingRules.canPhotographerComplete(unassigned, endsAt), isFalse);
+      final assigned = studio(BookingStatus.upcoming, assignee: 'minh');
+      expect(
+        detailActions(assigned, BookingRole.photographer, endsAt, _on),
+        contains(DetailAction.markShot),
+      );
+      expect(
+        detailActions(
+          assigned,
+          BookingRole.photographer,
+          endsAt,
+          _on,
+          assignee: true,
+        ),
+        contains(DetailAction.markShot),
+      );
+    });
+
+    test('workDashboard lists the studio\'s jobs and the assigned ones', () {
+      final now = DateTime.utc(2026, 10, 5, 3);
+      final own = studio(BookingStatus.accepted);
+      final mine = studio(
+        BookingStatus.upcoming,
+        assignee: 'minh',
+      ).copyWith(id: 'b2');
+      final started = studio(BookingStatus.accepted)
+          .copyWith(id: 'b3', day: '2026-10-01');
+      final forStudio = workDashboard([own, started], now, uid: 'cuc');
+      expect(forStudio.studioJobs.map((b) => b.id), ['b1']);
+      expect(forStudio.assignedJobs, isEmpty);
+      final forMember = workDashboard([mine], now, uid: 'minh');
+      expect(forMember.assignedJobs.map((b) => b.id), ['b2']);
+      expect(forMember.studioJobs, isEmpty);
+      expect(forMember.requests, isEmpty);
+      expect(forMember.isEmpty, isFalse);
+    });
+
+    group('customer block (Task 9)', () {
+      // Deadline Sunday 11/10 15:30 Vietnam; shoot Monday 12/10 15:30.
+      final afterDeadline = DateTime.utc(2026, 10, 11, 9);
+      final afterStart = DateTime.utc(2026, 10, 12, 9);
+      Booking withFault(StudioFaultKind kind, {String? assignee = 'minh'}) {
+        final b = studio(BookingStatus.accepted, assignee: assignee);
+        return b.copyWith(
+          studio: b.studio!.copyWith(
+            studioFault: StudioFault(kind: kind, at: weekBefore),
+          ),
+        );
+      }
+
+      test('studioFaultOf: overdue unassigned even before the sweep, the '
+          'stored fault, nothing after the start', () {
+        final open = studio(BookingStatus.accepted);
+        expect(studioFaultOf(open, weekBefore), isNull);
+        expect(
+          studioFaultOf(open, afterDeadline),
+          StudioFaultKind.assignOverdue,
+        );
+        expect(studioFaultOf(open, afterStart), isNull);
+        expect(
+          studioFaultOf(withFault(StudioFaultKind.changeDeclined), weekBefore),
+          StudioFaultKind.changeDeclined,
+        );
+        expect(
+          studioFaultOf(
+            studio(BookingStatus.accepted, assignee: 'minh'),
+            afterDeadline,
+          ),
+          isNull,
+        );
+        expect(
+          studioFaultOf(_b(BookingStatus.accepted), afterDeadline),
+          isNull,
+        );
+      });
+
+      test('studioBlockStateOf covers the seven states', () {
+        expect(
+          studioBlockStateOf(_b(BookingStatus.accepted), weekBefore),
+          isNull,
+        );
+        expect(
+          studioBlockStateOf(studio(BookingStatus.accepted), weekBefore),
+          StudioBlockState.waiting,
+        );
+        expect(
+          studioBlockStateOf(studio(BookingStatus.accepted), afterDeadline),
+          StudioBlockState.overdue,
+        );
+        final assigned = studio(BookingStatus.accepted, assignee: 'minh');
+        expect(
+          studioBlockStateOf(assigned, weekBefore),
+          StudioBlockState.assigned,
+        );
+        final pending = assigned.copyWith(
+          studio: assigned.studio!.copyWith(
+            changeRequest: StudioChangeRequest(
+              at: weekBefore,
+              respondBy: weekBefore.add(const Duration(hours: 6)),
+            ),
+          ),
+        );
+        expect(
+          studioBlockStateOf(pending, weekBefore),
+          StudioBlockState.changePending,
+        );
+        expect(
+          studioBlockStateOf(
+            withFault(StudioFaultKind.changeDeclined),
+            weekBefore,
+          ),
+          StudioBlockState.changeDeclined,
+        );
+        expect(
+          studioBlockStateOf(
+            withFault(StudioFaultKind.changeExpired),
+            weekBefore,
+          ),
+          StudioBlockState.changeExpired,
+        );
+        expect(
+          studioBlockStateOf(
+            withFault(StudioFaultKind.lateReassign),
+            weekBefore,
+          ),
+          StudioBlockState.lateReassign,
+        );
+        // The right ends at the start: the card stays.
+        expect(
+          studioBlockStateOf(
+            withFault(StudioFaultKind.lateReassign),
+            afterStart,
+          ),
+          StudioBlockState.assigned,
+        );
+      });
+
+      test('the customer gets Huỷ và hoàn 100% instead of the usual cancel '
+          'while a fault lasts', () {
+        final open = studio(BookingStatus.accepted);
+        expect(
+          detailActions(open, BookingRole.customer, weekBefore, _on),
+          allOf(
+            contains(DetailAction.cancel),
+            isNot(contains(DetailAction.cancelStudioFault)),
+          ),
+        );
+        expect(
+          detailActions(open, BookingRole.customer, afterDeadline, _on),
+          allOf(
+            contains(DetailAction.cancelStudioFault),
+            isNot(contains(DetailAction.cancel)),
+          ),
+        );
+        // The studio's own cancel is unchanged.
+        expect(
+          detailActions(open, BookingRole.photographer, afterDeadline, _on),
+          contains(DetailAction.cancel),
+        );
+      });
+
+      test('an unassigned studio booking is not offered a review', () {
+        final unassigned = studio(BookingStatus.completed);
+        final assigned = studio(BookingStatus.completed, assignee: 'minh');
+        expect(
+          detailActions(unassigned, BookingRole.customer, afterStart, _on),
+          isNot(contains(DetailAction.review)),
+        );
+        expect(
+          detailActions(assigned, BookingRole.customer, afterStart, _on),
+          contains(DetailAction.review),
+        );
+      });
+
+      test('primaryActions: view delivery gives way to a review, message '
+          'is never primary here', () {
+        final b = studio(BookingStatus.approved, assignee: 'minh');
+        expect(
+          primaryActions(b, const [
+            DetailAction.message,
+            DetailAction.viewDelivery,
+            DetailAction.review,
+          ]),
+          {DetailAction.review},
+        );
+        final delivered = studio(BookingStatus.delivered, assignee: 'minh');
+        expect(
+          primaryActions(delivered, const [
+            DetailAction.message,
+            DetailAction.viewDelivery,
+          ]),
+          {DetailAction.viewDelivery},
+        );
+        expect(
+          primaryActions(b, const [DetailAction.message, DetailAction.contact]),
+          isEmpty,
+        );
+      });
+
+      test('a change can be asked once, while assigned and before the '
+          'start', () {
+        final assigned = studio(BookingStatus.accepted, assignee: 'minh');
+        expect(canRequestAssigneeChange(assigned, weekBefore), isTrue);
+        expect(canRequestAssigneeChange(assigned, afterStart), isFalse);
+        expect(
+          canRequestAssigneeChange(studio(BookingStatus.accepted), weekBefore),
+          isFalse,
+        );
+        expect(
+          canRequestAssigneeChange(
+            withFault(StudioFaultKind.changeDeclined).copyWith(
+              studio: withFault(StudioFaultKind.changeDeclined).studio!
+                  .copyWith(
+                    changeRequest: StudioChangeRequest(
+                      at: weekBefore,
+                      respondBy: weekBefore,
+                      status: ChangeRequestStatus.declined,
+                    ),
+                  ),
+            ),
+            weekBefore,
+          ),
+          isFalse,
+        );
+      });
+    });
+  });
+
+  group('studioOfferOf (S27)', () {
+    final deadline = DateTime.utc(2026, 10, 23, 8);
+    final now = DateTime.utc(2026, 10, 21, 3);
+
+    Booking offer({required BookingStatus status, bool declined = false}) =>
+        makeTestBooking(
+          id: 'sb1',
+          photographerId: 'cuc',
+          status: status,
+          day: '2026-10-24',
+          start: '15:00',
+          end: '17:00',
+        ).copyWith(
+          studio: StudioBookingInfo(
+            assigneeId: declined ? null : 'lan',
+            assigneeKind: declined ? null : 'collaborator',
+            assignDeadline: deadline,
+            assignments: [
+              StudioAssignment(
+                assigneeId: 'lan',
+                assigneeKind: 'collaborator',
+                at: now,
+                by: 'cuc',
+                offerExpiresAt: now.add(const Duration(hours: 6)),
+                declinedAt: declined ? now : null,
+              ),
+            ],
+          ),
+        );
+
+    test('pending and declined offers of an open booking', () {
+      expect(
+        studioOfferOf(offer(status: BookingStatus.accepted), now)?.state,
+        StudioOfferState.pending,
+      );
+      expect(
+        studioOfferOf(
+          offer(status: BookingStatus.accepted, declined: true),
+          now,
+        )?.state,
+        StudioOfferState.declined,
+      );
+    });
+
+    test('a cancelled or completed booking has no offer line', () {
+      for (final status in [
+        BookingStatus.cancelled,
+        BookingStatus.completed,
+        BookingStatus.reviewed,
+        BookingStatus.declined,
+        BookingStatus.expired,
+      ]) {
+        expect(
+          studioOfferOf(offer(status: status), now),
+          isNull,
+          reason: '$status',
+        );
+        expect(
+          studioOfferOf(offer(status: status, declined: true), now),
+          isNull,
+          reason: '$status declined',
+        );
+      }
+    });
+  });
+
+  group('S30 shooting (#223, t4 sites)', () {
+    final during = DateTime.utc(2026, 10, 12, 9); // 16:00 VN
+    Booking shooting() => _b(BookingStatus.shooting, chatId: 'ch1').copyWith(
+      passCode4: '4R9X',
+      checkedInAt: DateTime.utc(2026, 10, 12, 8, 35),
+    );
+
+    test('photographer: contact and Đã chụp xong; never reschedule, cancel '
+        'or assign', () {
+      final a = detailActions(
+        shooting(),
+        BookingRole.photographer,
+        during,
+        _on,
+      );
+      expect(a, contains(DetailAction.contact));
+      expect(a, contains(DetailAction.markShot));
+      expect(a, isNot(contains(DetailAction.reschedule)));
+      expect(a, isNot(contains(DetailAction.cancel)));
+      expect(a, isNot(contains(DetailAction.assign)));
+    });
+
+    test('customer: contact, directions and Báo vấn đề; no cancel, no '
+        'reschedule (spec §6.3, final fix A-I2)', () {
+      final a = detailActions(shooting(), BookingRole.customer, during, _on);
+      expect(a, contains(DetailAction.contact));
+      expect(a, contains(DetailAction.directions));
+      expect(a, contains(DetailAction.reportProblem));
+      expect(a, isNot(contains(DetailAction.cancel)));
+      expect(a, isNot(contains(DetailAction.reschedule)));
+    });
+
+    test('a studio assignee may contact and mark shot while shooting', () {
+      final a = detailActions(
+        shooting(),
+        BookingRole.photographer,
+        during,
+        _off,
+        assignee: true,
+      );
+      expect(a, containsAll([DetailAction.contact, DetailAction.markShot]));
+      expect(a, isNot(contains(DetailAction.returnJob)));
+    });
+
+    test('a pass booking still upcoming after the end: no Đã chụp xong', () {
+      final b = _b(BookingStatus.upcoming).copyWith(passCode4: '4R9X');
+      final a = detailActions(
+        b,
+        BookingRole.photographer,
+        endsAt.add(const Duration(hours: 1)),
+        _off,
+      );
+      expect(a, isNot(contains(DetailAction.markShot)));
+    });
+
+    test('timeline: "Đang chụp" is current with the scan time', () {
+      final steps = timelineSteps(
+        shooting(),
+        const [],
+        during,
+        l,
+        photographerName: 'Minh Trí',
+      );
+      final i = steps.indexWhere((s) => s.title == 'Đang chụp');
+      expect(i, greaterThan(0));
+      expect(steps[i].state, TimelineStepState.current);
+      expect(steps[i].subtitle, 'Hôm nay 15:35');
+      expect(steps[i - 1].state, TimelineStepState.done);
+    });
+
+    test('timeline: a pass booking waits for the scan, not the clock', () {
+      final b = _b(BookingStatus.upcoming).copyWith(passCode4: '4R9X');
+      final steps = timelineSteps(
+        b,
+        const [],
+        during,
+        l,
+        photographerName: 'Minh Trí',
+      );
+      final up = steps.indexWhere((s) => s.subtitle == 'Thợ quét mã này khi gặp bạn');
+      expect(up, greaterThan(0));
+      expect(steps[up].state, TimelineStepState.current);
+      expect(steps[up + 1].title, 'Đang chụp');
+      expect(steps[up + 1].state, TimelineStepState.upcoming);
+    });
+
+    test('timeline of a legacy booking keeps "Buổi chụp"', () {
+      final steps = timelineSteps(
+        _b(BookingStatus.upcoming),
+        const [],
+        during,
+        l,
+        photographerName: 'Minh Trí',
+      );
+      expect(steps.map((s) => s.title), contains('Buổi chụp'));
+      expect(steps.map((s) => s.title), isNot(contains('Đang chụp')));
+    });
+
+    test('S06.01: a scanned shoot is today\'s card when nothing is left to '
+        'meet, else listed under it', () {
+      final only = workDashboard([shooting()], during, uid: 'p1');
+      expect(only.today?.id, 'b1');
+      expect(only.shooting, isEmpty);
+
+      final next = _b(
+        BookingStatus.upcoming,
+        id: 'b2',
+        start: '18:00',
+        end: '19:00',
+      );
+      final both = workDashboard([shooting(), next], during, uid: 'p1');
+      expect(both.today?.id, 'b2');
+      expect(both.shooting.map((b) => b.id), ['b1']);
+      expect(both.isEmpty, isFalse);
+    });
+  });
+
+  group('late delivery cancel (#207)', () {
+    final shotAt = DateTime.utc(2026, 10, 12, 10, 30); // 12/10 17:30 VN
+    final dueAt = DateTime.utc(2026, 10, 17, 10, 30); // 17/10 17:30 VN
+
+    test('lateCancel: false hides cancelLateDelivery (be#55 not served)', () {
+      final shot = _b(
+        BookingStatus.shot,
+      ).copyWith(shotAt: shotAt, deliveryDays: 5);
+      final lateNow = dueAt.add(const Duration(seconds: 1));
+      expect(
+        detailActions(
+          shot,
+          BookingRole.customer,
+          lateNow,
+          const BookingFeatures(
+            chat: false,
+            reschedule: false,
+            review: false,
+            lateCancel: false,
+          ),
+        ),
+        isNot(contains(DetailAction.cancelLateDelivery)),
+      );
+    });
+
+    test('customer on shot past dueAt gets cancelLateDelivery; before dueAt not; provider never', () {
+      final shot = _b(BookingStatus.shot)
+          .copyWith(shotAt: shotAt, deliveryDays: 5);
+      expect(
+        detailActions(shot, BookingRole.customer, dueAt, _off),
+        isNot(contains(DetailAction.cancelLateDelivery)),
+      );
+      final lateNow = dueAt.add(const Duration(seconds: 1));
+      expect(
+        detailActions(shot, BookingRole.customer, lateNow, _off),
+        contains(DetailAction.cancelLateDelivery),
+      );
+      expect(
+        detailActions(shot, BookingRole.photographer, lateNow, _off),
+        isNot(contains(DetailAction.cancelLateDelivery)),
+      );
+    });
+
+    test(
+      'timeline in shot shows "Hạn bàn giao {date}" and overdue days when late',
+      () {
+        final shot = _b(BookingStatus.shot)
+            .copyWith(shotAt: shotAt, deliveryDays: 5);
+        final beforeSteps = timelineSteps(
+          shot,
+          const [],
+          shotAt.add(const Duration(days: 2)),
+          l,
+          photographerName: 'Minh Trí',
+        );
+        expect(beforeSteps[5].title, 'Bàn giao & duyệt ảnh');
+        expect(beforeSteps[5].subtitle, 'Hạn bàn giao 17/10');
+
+        final lateSteps = timelineSteps(
+          shot,
+          const [],
+          dueAt.add(const Duration(days: 3)),
+          l,
+          photographerName: 'Minh Trí',
+        );
+        expect(lateSteps[5].subtitle, 'Hạn bàn giao 17/10 · đã quá 3 ngày');
+      },
+    );
+
+    test('timeline of a completed booking with deliveryCancel shows "Đã huỷ phần bàn giao · hoàn 500.000₫" and no delivery step', () {
+      final cancelledAt = dueAt.add(const Duration(days: 2));
+      final completed = _b(BookingStatus.completed, completedAt: cancelledAt)
+          .copyWith(
+            shotAt: shotAt,
+            deliveryDays: 5,
+            deliveryCancel: DeliveryCancel(
+              at: cancelledAt,
+              dueAt: dueAt,
+              refundedAmount: 500000,
+            ),
+          );
+      final steps = timelineSteps(
+        completed,
+        const [],
+        cancelledAt.add(const Duration(hours: 1)),
+        l,
+        photographerName: 'Minh Trí',
+      );
+      expect(steps.any((s) => s.title == 'Bàn giao & duyệt ảnh'), isFalse);
+      expect(
+        steps.any(
+          (s) =>
+              s.title == 'Đã huỷ phần bàn giao · hoàn 500.000₫' &&
+              s.state == TimelineStepState.done,
+        ),
+        isTrue,
+      );
+    });
   });
 }

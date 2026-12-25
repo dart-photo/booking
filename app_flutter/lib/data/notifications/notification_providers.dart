@@ -1,20 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/notifications/http_notification_prefs_repository.dart';
+import 'package:photobooking/data/notifications/http_notification_repository.dart';
 import 'package:photobooking/data/notifications/app_notification.dart';
-import 'package:photobooking/data/notifications/firestore_notification_prefs_repository.dart';
-import 'package:photobooking/data/notifications/firestore_notification_repository.dart';
 import 'package:photobooking/data/notifications/notification_prefs.dart';
 import 'package:photobooking/data/notifications/notification_prefs_repository.dart';
 import 'package:photobooking/data/notifications/notification_repository.dart';
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(
-  (ref) => FirestoreNotificationRepository(),
+  (ref) => HttpNotificationRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 final notificationPrefsRepositoryProvider =
     Provider<NotificationPrefsRepository>(
-      (ref) => FirestoreNotificationPrefsRepository(),
+      (ref) => HttpNotificationPrefsRepository(
+        ref.watch(apiClientProvider),
+        channel: ref.watch(realtimeChannelProvider),
+      ),
     );
 
 /// Unread notifications of the signed-in user, live (one document listener);

@@ -1,3 +1,4 @@
+import 'package:photobooking/data/config/app_config.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
 
 /// Group of a skills catalogue item (`taxonomy/skills/items/{id}.group`).
@@ -89,12 +90,16 @@ Iterable<TaxonomyItem> _fromOptions(
   }
 }
 
-/// Built-in mirror of `taxonomy/skills` (seed list in relational-schema.md
-/// §6). A remote catalogue can replace it through `skillCatalogProvider`.
-final TaxonomyCatalog builtInSkillCatalog = TaxonomyCatalog([
-  ..._fromOptions(SkillGroup.specialty, kSpecialties),
-  ..._fromOptions(SkillGroup.style, kStyles),
-  ..._fromOptions(SkillGroup.extra, kExtras),
-  ..._fromOptions(SkillGroup.language, kLanguages),
-  ..._fromOptions(SkillGroup.audience, kAudiences),
-]);
+final _builtInSkillCatalog = ConfigDerived(
+  (_) => TaxonomyCatalog([
+    ..._fromOptions(SkillGroup.specialty, kSpecialties),
+    ..._fromOptions(SkillGroup.style, kStyles),
+    ..._fromOptions(SkillGroup.extra, kExtras),
+    ..._fromOptions(SkillGroup.language, kLanguages),
+    ..._fromOptions(SkillGroup.audience, kAudiences),
+  ]),
+);
+
+/// The skills catalogue of the API config (`GET /v1/config` `taxonomy`,
+/// be#65). A remote catalogue can replace it through `skillCatalogProvider`.
+TaxonomyCatalog get builtInSkillCatalog => _builtInSkillCatalog.value;

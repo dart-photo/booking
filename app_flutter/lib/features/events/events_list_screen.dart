@@ -1,5 +1,5 @@
 // lib/features/events/events_list_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -263,7 +263,7 @@ class _TagRow extends StatelessWidget {
     final l = context.l10n;
     final entries = <(EventType?, String)>[
       (null, l.eventsAll),
-      for (final t in EventType.values) (t, t.tag),
+      for (final t in EventType.listed) (t, t.tag),
     ];
     return SizedBox(
       height: 48,

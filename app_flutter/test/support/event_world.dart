@@ -1,9 +1,7 @@
 // test/support/event_world.dart
 //
-// Fixtures for the events data layer: Firestore documents in the shape the
-// Functions write, and the matching app models.
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+// Fixtures for the events data layer: the app models and the screen world.
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +21,14 @@ import 'package:photobooking/data/events/event_timeline_repository.dart';
 import 'package:photobooking/features/event_chat/event_chat_screen.dart';
 import 'package:photobooking/features/events/event_share_composer.dart';
 import 'package:photobooking/data/events/event_repository.dart';
+import 'package:photobooking/data/payments/payment_instructions.dart';
+import 'package:photobooking/data/payments/payments_repository.dart';
+import 'package:photobooking/features/payment/pay_subject.dart';
+import 'package:photobooking/features/payment/payment_screen.dart';
+
+import 'fake_payments_repository.dart';
+import 'fake_spot_repository.dart';
+
 import 'package:photobooking/data/events/nearby_events_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
@@ -31,6 +37,7 @@ import 'package:photobooking/data/photographer/photographer_intro.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
@@ -40,7 +47,6 @@ import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/features/event_create/create_event_screen.dart';
 import 'package:photobooking/features/event_manage/manage_event_screen.dart';
 import 'package:photobooking/features/event_manage/my_events_screen.dart';
-import 'package:photobooking/features/event_manage/ticket_scanner.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,7 +55,6 @@ import 'package:photobooking/features/events/events_list_screen.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
 import 'fake_push.dart';
-import 'fake_ticket_scanner.dart';
 import 'screen_host.dart';
 
 import 'package:photobooking/core/core.dart';
@@ -59,130 +64,6 @@ import 'package:photobooking/data/events/event_summary.dart';
 
 /// "Now" for event tests: 10 Oct 2026, 03:00 UTC (10:00 in Việt Nam).
 final eventNow = DateTime.utc(2026, 10, 10, 3);
-
-Timestamp ts(DateTime d) => Timestamp.fromDate(d);
-
-/// `events/{id}` as the server writes it. Defaults: an open, paid,
-/// photographer-hosted photo walk three days ahead.
-Map<String, dynamic> eventDoc({
-  String title = 'Photo walk phố cổ',
-  String status = 'open',
-  String type = 'photo_walk',
-  int? price = 250000,
-  int? capacity = 20,
-  int registered = 5,
-  int held = 0,
-  String hostType = 'photographer',
-  String? hostId = 'p1',
-  String hostName = 'Quốc Bảo',
-  String createdBy = 'p1',
-  String? createdByRole,
-  DateTime? startAt,
-  DateTime? endAt,
-  DateTime? createdAt,
-  bool schedule = true,
-  double lat = 10.78,
-  double lng = 106.70,
-  String hashtag = 'PhotoWalkPhoCo1013',
-  String hostConsent = 'not_required',
-  DateTime? hostConsentExpiresAt,
-  List<Map<String, String>> faq = const [],
-  DateTime? publishedAt,
-}) {
-  final start = startAt ?? eventNow.add(const Duration(days: 3));
-  return {
-    'host': {
-      'type': hostType,
-      'id': hostType == 'platform' ? null : hostId,
-      'name': hostType == 'platform' ? null : hostName,
-      'avatarUrl': null,
-      'verified': hostType != 'platform',
-    },
-    'hostId': hostType == 'platform' ? null : hostId,
-    'createdBy': createdBy,
-    'createdByRole': createdByRole ?? 'photographer',
-    'hostConsent': hostConsent,
-    'hostConsentExpiresAt': hostConsentExpiresAt == null
-        ? null
-        : ts(hostConsentExpiresAt),
-    'title': title,
-    'description': 'Đi bộ chụp ảnh khu phố cổ',
-    'type': type,
-    'coverUrl': 'https://img.test/cover.jpg',
-    'coverPath': 'eventCovers/p1/e/cover.jpg',
-    'startAt': schedule ? ts(start) : null,
-    'endAt': schedule ? ts(endAt ?? start.add(const Duration(hours: 2))) : null,
-    'dayKey': '2026-10-13',
-    'location': {
-      'name': 'Công viên Bạch Đằng',
-      'meetingPoint': 'Cổng chính',
-      'lat': lat,
-      'lng': lng,
-      'geohash': encodeGeohash(lat, lng),
-      'areaId': null,
-    },
-    'capacity': capacity,
-    'price': price,
-    'registrationDeadline': schedule
-        ? ts(start.subtract(const Duration(hours: 12)))
-        : null,
-    'faq': faq,
-    'hashtag': hashtag,
-    'hashtagKey': hashtag.toLowerCase(),
-    'hashtagLocked': false,
-    'status': status,
-    'registeredCount': registered,
-    'heldCount': held,
-    'chatId': status == 'draft' ? null : 'event_x',
-    'postCount': 2,
-    'publishedAt': publishedAt == null ? null : ts(publishedAt),
-    'completedAt': null,
-    'createdAt': ts(createdAt ?? eventNow.subtract(const Duration(days: 1))),
-    'updatedAt': ts(eventNow),
-  };
-}
-
-/// `events/{id}/registrations/{id}`.
-Map<String, dynamic> registrationDoc({
-  String eventId = 'ev1',
-  String userId = 'u1',
-  String userName = 'Lan',
-  int quantity = 1,
-  int amount = 0,
-  String status = 'paid',
-  bool contactEligible = false,
-  String ticketCode = 'VE-AB2C-1013',
-  DateTime? createdAt,
-  DateTime? checkedInAt,
-}) => {
-  'id': 'r-$userId',
-  'eventId': eventId,
-  'userId': userId,
-  'userName': userName,
-  'userAvatarUrl': null,
-  'quantity': quantity,
-  'amount': amount,
-  'status': status,
-  'holdExpiresAt': null,
-  'ticketCode': ticketCode,
-  'paymentId': amount > 0 ? 'pay1' : null,
-  'contactEligible': contactEligible,
-  'checkedInAt': checkedInAt == null ? null : ts(checkedInAt),
-  'cancelledAt': null,
-  'refundPercent': null,
-  'event': {
-    'title': 'Photo walk phố cổ',
-    'type': 'photo_walk',
-    'startAt': ts(eventNow.add(const Duration(days: 3))),
-    'endAt': ts(eventNow.add(const Duration(days: 3, hours: 2))),
-    'locationName': 'Công viên Bạch Đằng',
-    'lat': 10.78,
-    'lng': 106.70,
-    'coverUrl': 'https://img.test/cover.jpg',
-  },
-  'createdAt': ts(createdAt ?? eventNow),
-  'updatedAt': ts(eventNow),
-};
 
 EventSummary summaryOf(
   String id, {
@@ -245,6 +126,13 @@ EventDetail detailOf(
   String? hashtag,
   int postCount = 0,
   DateTime? completedAt,
+  String? spotId,
+  bool spotDecided = false,
+  EventVenue? venue,
+  HostConsent venueConsent = HostConsent.notRequired,
+  DateTime? venueConsentExpiresAt,
+  int venueFeePerGuest = 0,
+  String title = 'Photo walk',
 }) {
   final s = summaryOf(
     id,
@@ -257,6 +145,7 @@ EventDetail detailOf(
     status: status,
     startsIn: startsIn,
     schedule: schedule,
+    title: title,
   );
   return EventDetail(
     summary: s,
@@ -271,6 +160,12 @@ EventDetail detailOf(
     faq: faq,
     hostConsent: hostConsent,
     hostConsentExpiresAt: hostConsentExpiresAt,
+    spotId: spotId,
+    spotDecided: spotDecided || spotId != null,
+    venue: venue,
+    venueConsent: venueConsent,
+    venueConsentExpiresAt: venueConsentExpiresAt,
+    venueFeePerGuest: venueFeePerGuest,
   );
 }
 
@@ -344,7 +239,18 @@ class EventsWorld {
        ),
        nearby = FakeNearbyEventsRepository(
          nearbyEvents ?? [for (final e in events) e.summary],
-       );
+       ) {
+    payments.onConfirm = (paymentId, kind) async {
+      repo.maybeFailForTest();
+      repo.fakeConfirmed.add(paymentId);
+      final r = repo.registrations
+          .where((x) => x.paymentId == paymentId)
+          .firstOrNull;
+      if (r != null) {
+        repo.applyPaymentForTest(paymentId);
+      }
+    };
+  }
 
   final String uid;
   final UserRole role;
@@ -367,7 +273,6 @@ class EventsWorld {
   SharedPreferences? prefs;
 
   final FakeImagePicker picker;
-  final scanner = FakeTicketScanner();
   final locationRepo = FakeLocationRepository(
     status: LocationPermissionStatus.granted,
     position: (lat: 10.8, lng: 106.7),
@@ -378,6 +283,10 @@ class EventsWorld {
   final FakeEventChatRepository chat;
   final FakeNearbyEventsRepository nearby;
   final launcher = FakeExternalLauncher();
+
+  /// The spot directory S12.01 "Điểm chụp" reads; empty unless seeded.
+  final spots = FakeSpotRepository();
+  final payments = FakePaymentsRepository();
   final contactRepo = FakePhotographerContactRepository();
   final contactLinks = FakeContactLinkRepository();
   late GoRouter router;
@@ -399,12 +308,13 @@ class EventsWorld {
       ),
     ),
     currentContactProvider.overrideWithValue(AsyncData(contact)),
+    paymentsRepositoryProvider.overrideWithValue(payments),
     eventRepositoryProvider.overrideWithValue(repo),
+    spotRepositoryProvider.overrideWithValue(spots),
     eventTimelineRepositoryProvider.overrideWithValue(timeline),
     eventChatRepositoryProvider.overrideWithValue(chat),
     if (prefs != null) sharedPreferencesProvider.overrideWithValue(prefs!),
     imagePickerProvider.overrideWithValue(picker),
-    ticketScannerProvider.overrideWithValue(scanner),
     locationRepositoryProvider.overrideWithValue(locationRepo),
     nearbyEventsRepositoryProvider.overrideWithValue(nearby),
     externalLauncherProvider.overrideWithValue(launcher),
@@ -455,6 +365,7 @@ class EventsWorld {
 
     /// The real S12 screens (create, manage, mine) instead of stubs.
     bool organizer = false,
+    Brightness brightness = Brightness.dark,
   }) async {
     if (prefs == null) {
       SharedPreferences.setMockInitialValues(prefsValues);
@@ -519,6 +430,16 @@ class EventsWorld {
               EventChatScreen(eventId: s.pathParameters['eventId']!),
         ),
         GoRoute(
+          path: '/e/:eventId/pay/:regId',
+          builder: (_, s) => PaymentScreen(
+            subject: TicketPay(
+              s.pathParameters['eventId']!,
+              s.pathParameters['regId']!,
+            ),
+            initial: s.extra as PaymentInstructions?,
+          ),
+        ),
+        GoRoute(
           path: '/bookings',
           builder: bookings == null ? stub : (_, s) => bookings(s),
         ),
@@ -530,6 +451,9 @@ class EventsWorld {
           '/u/:uid',
           '/u/:uid/ask',
           '/setup',
+          '/disputes/:id',
+          '/scan',
+          '/spots/:spotId/tickets',
         ])
           GoRoute(path: p, builder: stub),
       ],
@@ -545,6 +469,7 @@ class EventsWorld {
           ...extra,
         ],
         textScale: textScale,
+        brightness: brightness,
       ),
     );
     await settle(tester);

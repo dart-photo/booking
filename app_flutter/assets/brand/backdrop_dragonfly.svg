@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="130 270 760 440">
+  <!-- Backdrop layer (dragonfly): the four glassy wings of the owner-chosen login-bg.svg (2026-12-01), no body, static.
+       Colour at the wing base, nearly clear at the tip, white rim and veins. AuroraBackground places and fades it. -->
+  <defs>
+    <linearGradient id="wu" x1="1" y1=".5" x2="0" y2=".5"><stop offset="0" stop-color="#FF9900" stop-opacity=".55"/><stop offset=".6" stop-color="#FF9900" stop-opacity=".22"/><stop offset="1" stop-color="#FF9900" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="wl" x1="1" y1=".3" x2="0" y2=".7"><stop offset="0" stop-color="#00CC99" stop-opacity=".55"/><stop offset=".6" stop-color="#00CC99" stop-opacity=".22"/><stop offset="1" stop-color="#00CC99" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <g id="wing"><path d="M452 468C392 402 276 318 186 300C128 289 96 330 120 382C146 438 238 478 330 492C384 500 428 494 452 482Z" fill="url(#wu)"/><path d="M452 468C392 402 276 318 186 300C128 289 96 330 120 382C146 438 238 478 330 492C384 500 428 494 452 482Z" fill="url(#sheen)"/><path d="M452 468C392 402 276 318 186 300C128 289 96 330 120 382C146 438 238 478 330 492C384 500 428 494 452 482Z" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2.5"/><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity=".28" stroke-width="3" d="M448 474C380 434 280 404 170 360"/><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity=".14" stroke-width="2" d="M430 470C360 452 300 452 220 430M400 446C330 400 260 360 200 318"/><path d="M452 528C396 524 302 534 238 562C186 586 166 632 196 662C226 692 292 676 344 642C398 606 434 566 456 540Z" fill="url(#wl)"/><path d="M452 528C396 524 302 534 238 562C186 586 166 632 196 662C226 692 292 676 344 642C398 606 434 566 456 540Z" fill="url(#sheen)"/><path d="M452 528C396 524 302 534 238 562C186 586 166 632 196 662C226 692 292 676 344 642C398 606 434 566 456 540Z" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="2.5"/><path fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity=".28" stroke-width="3" d="M444 538C386 570 316 616 220 662"/></g>
+  </defs>
+  <use href="#wing" transform="translate(52 0)"/>
+  <use href="#wing" transform="translate(972 0) scale(-1 1)"/>
+</svg>

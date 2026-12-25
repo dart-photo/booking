@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
@@ -36,8 +36,10 @@ class QuickActionsRow extends StatelessWidget {
         (booking!.status == BookingStatus.accepted ||
             booking!.status == BookingStatus.upcoming);
 
+    // A studio booking cannot be moved (the reschedule callable refuses it).
     final showReschedule =
         isAcceptedOrUpcoming &&
+        booking!.studio == null &&
         rescheduleEnabled &&
         !thread.rescheduleUsed &&
         !hasPendingProposal;

@@ -41,6 +41,7 @@ abstract final class ScreenCodes {
   static const reviewAndShare = 'S05.05';
   static const deliveryReview = 'S05.06';
   static const requestRevision = 'S05.07';
+  static const cancelLateDelivery = 'S05.08';
   // S06 Nhận việc (nhiếp ảnh gia).
   static const work = 'S06.01';
   static const workEmpty = 'S06.02';
@@ -52,6 +53,7 @@ abstract final class ScreenCodes {
   // S07 Hội thoại.
   static const chat = 'S07.01';
   static const chats = 'S07.02';
+  static const groupMembers = 'S07.03';
   // S08 Thiết lập hồ sơ nhiếp ảnh gia.
   static const setupProfile = 'S08.01';
   static const skillsPart1 = 'S08.02';
@@ -60,10 +62,18 @@ abstract final class ScreenCodes {
   static const setupContact = 'S08.05';
   static const myAddons = 'S08.06';
   static const editAddon = 'S08.07';
+  static const myPackages = 'S08.08';
+  static const editPackage = 'S08.09';
+  static const dayPricing = 'S08.10';
+  static const partnerProfile = 'S08.11';
+  static const partnerLinks = 'S08.12';
   // S09 Hồ sơ cá nhân & cài đặt.
   static const profile = 'S09.01';
   static const settings = 'S09.02';
   static const editProfile = 'S09.03';
+
+  /// #436: confirm a web dashboard sign-in from a scanned QR (sheet).
+  static const webLogin = 'S09.04';
   // S10 Đăng bài.
   static const createPost = 'S10.01';
   // S11 Tham gia sự kiện.
@@ -86,6 +96,7 @@ abstract final class ScreenCodes {
   static const instantInProgress = 'S13.06';
   static const instantNoMatch = 'S13.07';
   static const instantCancel = 'S13.08';
+  static const instantMeet = 'S13.09';
   // S14 Chụp ngay (nhiếp ảnh gia).
   static const instantAvailability = 'S14.01';
   static const instantOffer = 'S14.02';
@@ -114,6 +125,7 @@ abstract final class ScreenCodes {
   // S20 Báo cáo & chặn.
   static const report = 'S20.01';
   static const blockedUsers = 'S20.02';
+  static const myViolations = 'S20.03';
   // S21 Xác minh.
   static const verifyPhone = 'S21.01';
   static const verifyPhotographer = 'S21.02';
@@ -125,6 +137,7 @@ abstract final class ScreenCodes {
   static const privacy = 'S22.03';
   static const refundAccount = 'S22.04';
   static const restoreAccount = 'S22.05';
+  static const normalisation = 'S22.06';
   // S23 Vận hành nội bộ (staff).
   static const staffDisputes = 'S23.01';
   static const staffPayouts = 'S23.02';
@@ -164,6 +177,16 @@ abstract final class ScreenCodes {
   static const spotScheduleEdit = 'S29.04';
   static const spotSlotOffer = 'S29.05';
   static const spotSlotPick = 'S29.06';
+  static const viewpointMap = 'S29.07';
+  static const viewpointDetail = 'S29.08';
+  static const viewpointCapture = 'S29.09';
+  static const myViewpoints = 'S29.10';
+  static const viewpointReview = 'S29.11';
+  static const checkinTimeline = 'S29.12';
+  static const checkinDensity = 'S29.13';
+  static const spotWalkRecord = 'S29.14';
+  static const spotWalkReview = 'S29.15';
+  static const mySpotWalks = 'S29.16';
   // S30 Chủ sự kiện & vé vào cửa.
   static const organizerApply = 'S30.01';
   static const spotClaim = 'S30.02';
@@ -201,6 +224,7 @@ abstract final class ScreenCodes {
     reviewAndShare,
     deliveryReview,
     requestRevision,
+    cancelLateDelivery,
     work,
     workEmpty,
     declineRequest,
@@ -210,6 +234,7 @@ abstract final class ScreenCodes {
     submitDelivery,
     chat,
     chats,
+    groupMembers,
     setupProfile,
     skillsPart1,
     skillsPart2,
@@ -217,9 +242,15 @@ abstract final class ScreenCodes {
     setupContact,
     myAddons,
     editAddon,
+    myPackages,
+    editPackage,
+    dayPricing,
+    partnerProfile,
+    partnerLinks,
     profile,
     settings,
     editProfile,
+    webLogin,
     createPost,
     events,
     eventDetail,
@@ -238,6 +269,7 @@ abstract final class ScreenCodes {
     instantInProgress,
     instantNoMatch,
     instantCancel,
+    instantMeet,
     instantAvailability,
     instantOffer,
     instantJob,
@@ -259,6 +291,7 @@ abstract final class ScreenCodes {
     followers,
     report,
     blockedUsers,
+    myViolations,
     verifyPhone,
     verifyPhotographer,
     verifyIdentity,
@@ -268,6 +301,7 @@ abstract final class ScreenCodes {
     privacy,
     refundAccount,
     restoreAccount,
+    normalisation,
     staffDisputes,
     staffPayouts,
     staffManualRefunds,
@@ -300,6 +334,16 @@ abstract final class ScreenCodes {
     spotScheduleEdit,
     spotSlotOffer,
     spotSlotPick,
+    viewpointMap,
+    viewpointDetail,
+    viewpointCapture,
+    myViewpoints,
+    viewpointReview,
+    checkinTimeline,
+    checkinDensity,
+    spotWalkRecord,
+    spotWalkReview,
+    mySpotWalks,
     organizerApply,
     spotClaim,
     managedSpot,

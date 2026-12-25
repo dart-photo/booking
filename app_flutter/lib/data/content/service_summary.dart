@@ -1,4 +1,6 @@
-/// A bookable package (`photographers/{uid}/services/{id}`).
+/// A bookable package (`photographers/{uid}/services/{id}`). [priceVnd] is its
+/// base price; the price series of the photographer refine it per day
+/// (`price_rules`, #316).
 class ServiceSummary {
   const ServiceSummary({
     required this.id,

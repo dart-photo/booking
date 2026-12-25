@@ -1,32 +1,42 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 
 void main() {
   test('semantic colors resolve primitive references', () {
-    expect(AppColors.primary, const Color(0xFF8338F5));
-    expect(AppColors.background, const Color(0xFFF4F1EC));
+    // Light primary is the dark olive: small accent text stays >= 4.5:1.
+    expect(AppColors.primary, const Color(0xFF3E5522));
+    expect(AppColors.background, const Color(0xFFF7F6F2));
     expect(AppColors.overlay, const Color(0x6A000000));
   });
   test('dark overrides differ from light and fall back when absent', () {
-    expect(AppColorsDark.background, const Color(0xFF0B0B10));
+    expect(AppColorsDark.background, const Color(0xFF031A0D));
     expect(AppColorsDark.destructive, AppColors.destructive);
   });
-  test('light CTA gradient stays in the brand hue', () {
-    expect(AppColors.ctaLightStart, AppColors.primary);
-    expect(AppColors.ctaLightEnd, const Color(0xFF702BDB));
+  test('the main action is brand orange with forest text in both themes', () {
+    expect(AppColors.ctaStart, const Color(0xFFFFAD33));
+    expect(AppColors.ctaEnd, const Color(0xFFFF9900));
+    expect(AppColors.ctaLightStart, AppColors.ctaStart);
+    expect(AppColors.ctaLightEnd, AppColors.ctaEnd);
+    expect(AppColors.ctaForeground, const Color(0xFF003300));
   });
-  test('accent aliases primary in both themes', () {
-    expect(AppColors.accent, AppColors.primary);
+  test('small accent text is primary; brand olive stays for fills and large text', () {
+    expect(AppColors.accentText, AppColors.primary);
+    expect(AppColorsDark.accentText, AppColorsDark.primary);
     expect(AppColorsDark.accent, AppColorsDark.primary);
-    expect(AppColorsDark.accent, const Color(0xFFB08AFF));
-    expect(AppColorsDark.accentForeground, const Color(0xFF0B0B10));
-    expect(AppColorsDark.accentSoft, const Color(0xFF2C0F5C));
-    expect(AppColors.accent, const Color(0xFF8338F5));
+    expect(AppColorsDark.accent, const Color(0xFF00CC99));
+    expect(AppColorsDark.accentForeground, const Color(0xFF003300));
+    expect(AppColorsDark.accentSoft, const Color(0xFF003D2E));
+    expect(AppColors.accent, const Color(0xFF597931));
     expect(AppColors.accentForeground, const Color(0xFFFFFFFF));
-    expect(AppColors.accentSoft, const Color(0xFFF4EEFF));
+    expect(AppColors.accentSoft, const Color(0xFFF4F7EF));
+    expect(AppColors.foregroundMuted, const Color(0xFF6E6B66));
+    expect(AppColors.canvasTop, const Color(0xFFFBFAF7));
+    expect(AppColors.canvasBottom, const Color(0xFFF2F1EC));
+    expect(AppColorsDark.canvasTop, const Color(0xFF06200F));
+    expect(AppColorsDark.canvasBottom, const Color(0xFF031A0D));
   });
   test('accent meets 4.5:1 on surface in both themes', () {
     double lum(Color c) {

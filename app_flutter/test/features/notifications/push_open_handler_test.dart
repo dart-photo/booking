@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +24,13 @@ Future<(NotificationsWorld, GoRouter)> _mount(
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
-      for (final p in ['/home', '/b/:id', '/chat/:id', '/bookings'])
+      for (final p in [
+        '/home',
+        '/b/:id',
+        '/chat/:id',
+        '/bookings',
+        '/work/instant/offer/:id',
+      ])
         GoRoute(path: p, builder: stub),
     ],
   );
@@ -104,5 +110,40 @@ void main() {
     world.push.emitOpened(const PushOpen(target: '/bookings'));
     await tester.pumpAndSettle();
     expect(find.text('stub /bookings'), findsOneWidget);
+  });
+
+  testWidgets('an entry ticket push opens the buyer\'s tickets tab, switched '
+      'not stacked (final fix A-I3)', (tester) async {
+    final (world, router) = await _mount(tester);
+    world.push.emitOpened(
+      const PushOpen(target: '/bookings?tab=events', notificationId: 'n1'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('stub /bookings?tab=events'), findsOneWidget);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets('an instant offer push (no inbox row) opens S14.02', (
+    tester,
+  ) async {
+    final (world, _) = await _mount(tester);
+    // `offerPushMessage`: data {type: 'instant_offer', target}, push only.
+    world.push.emitOpened(const PushOpen(target: '/work/instant/offer/off_01'));
+    await tester.pumpAndSettle();
+    expect(find.text('stub /work/instant/offer/off_01'), findsOneWidget);
+    expect(world.fake.calls.where((c) => c.startsWith('markRead')), isEmpty);
+  });
+
+  testWidgets('a second offer push replaces the S14.02 on top', (tester) async {
+    final (world, router) = await _mount(tester);
+    world.push.emitOpened(const PushOpen(target: '/work/instant/offer/o1'));
+    await tester.pumpAndSettle();
+    world.push.emitOpened(const PushOpen(target: '/work/instant/offer/o2'));
+    await tester.pumpAndSettle();
+    expect(find.text('stub /work/instant/offer/o2'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('stub /home'), findsOneWidget);
   });
 }

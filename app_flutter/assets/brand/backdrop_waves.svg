@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="-10 538 320 80" preserveAspectRatio="none">
+  <!-- Backdrop layer (sound waves, bottom, full width): cut from design-system/brand/background-dark.svg (owner-approved 2026-12-01).
+       Stretched to the screen width, so it can stay one line on phones, tablets and landscape. -->
+  <!-- music: two smooth sound waves -->
+  <path d="M-10 568C30 548 60 548 100 568S170 588 210 568S270 548 310 568" fill="none" stroke="#FF9900" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M-10 590C30 606 60 606 100 590S170 574 210 590S270 606 310 590" fill="none" stroke="#00CC99" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+
+</svg>

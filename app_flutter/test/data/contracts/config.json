@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "banks": [
+    {
+      "code": "VCB",
+      "bin": "970436",
+      "shortName": "Vietcombank",
+      "name": "Ngân hàng TMCP Ngoại thương Việt Nam"
+    },
+    {
+      "code": "ICB",
+      "bin": "970415",
+      "shortName": "VietinBank",
+      "name": "Ngân hàng TMCP Công thương Việt Nam"
+    },
+    {
+      "code": "BIDV",
+      "bin": "970418",
+      "shortName": "BIDV",
+      "name": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam"
+    },
+    {
+      "code": "VBA",
+      "bin": "970405",
+      "shortName": "Agribank",
+      "name": "Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam"
+    },
+    {
+      "code": "TCB",
+      "bin": "970407",
+      "shortName": "Techcombank",
+      "name": "Ngân hàng TMCP Kỹ thương Việt Nam"
+    },
+    {
+      "code": "MB",
+      "bin": "970422",
+      "shortName": "MBBank",
+      "name": "Ngân hàng TMCP Quân đội"
+    },
+    {
+      "code": "ACB",
+      "bin": "970416",
+      "shortName": "ACB",
+      "name": "Ngân hàng TMCP Á Châu"
+    },
+    {
+      "code": "VPB",
+      "bin": "970432",
+      "shortName": "VPBank",
+      "name": "Ngân hàng TMCP Việt Nam Thịnh Vượng"
+    },
+    {
+      "code": "TPB",
+      "bin": "970423",
+      "shortName": "TPBank",
+      "name": "Ngân hàng TMCP Tiên Phong"
+    },
+    {
+      "code": "STB",
+      "bin": "970403",
+      "shortName": "Sacombank",
+      "name": "Ngân hàng TMCP Sài Gòn Thương Tín"
+    },
+    {
+      "code": "HDB",
+      "bin": "970437",
+      "shortName": "HDBank",
+      "name": "Ngân hàng TMCP Phát triển Thành phố Hồ Chí Minh"
+    },
+    {
+      "code": "VIB",
+      "bin": "970441",
+      "shortName": "VIB",
+      "name": "Ngân hàng TMCP Quốc tế Việt Nam"
+    },
+    {
+      "code": "SHB",
+      "bin": "970443",
+      "shortName": "SHB",
+      "name": "Ngân hàng TMCP Sài Gòn - Hà Nội"
+    },
+    {
+      "code": "MSB",
+      "bin": "970426",
+      "shortName": "MSB",
+      "name": "Ngân hàng TMCP Hàng Hải Việt Nam"
+    },
+    {
+      "code": "OCB",
+      "bin": "970448",
+      "shortName": "OCB",
+      "name": "Ngân hàng TMCP Phương Đông"
+    },
+    {
+      "code": "SEAB",
+      "bin": "970440",
+      "shortName": "SeABank",
+      "name": "Ngân hàng TMCP Đông Nam Á"
+    },
+    {
+      "code": "EIB",
+      "bin": "970431",
+      "shortName": "Eximbank",
+      "name": "Ngân hàng TMCP Xuất Nhập khẩu Việt Nam"
+    },
+    {
+      "code": "LPB",
+      "bin": "970449",
+      "shortName": "LPBank",
+      "name": "Ngân hàng TMCP Lộc Phát Việt Nam"
+    },
+    {
+      "code": "NAB",
+      "bin": "970428",
+      "shortName": "Nam A Bank",
+      "name": "Ngân hàng TMCP Nam Á"
+    },
+    {
+      "code": "SCB",
+      "bin": "970429",
+      "shortName": "SCB",
+      "name": "Ngân hàng TMCP Sài Gòn"
+    }
+  ],
+  "payoutAccount": {
+    "accountNumberMin": 6,
+    "accountNumberMax": 20,
+    "holderNameMin": 2,
+    "holderNameMax": 50,
+    "accountChangeDelayHours": 72
+  },
+  "areas": [
+    {
+      "code": "hcm-q1",
+      "parentCode": null,
+      "level": "area",
+      "name": "Quận 1, TP.HCM",
+      "lat": 10.7769,
+      "lng": 106.7009
+    },
+    {
+      "code": "hcm-q3",
+      "parentCode": null,
+      "level": "area",
+      "name": "Quận 3, TP.HCM",
+      "lat": 10.784,
+      "lng": 106.6842
+    },
+    {
+      "code": "hcm-q7",
+      "parentCode": null,
+      "level": "area",
+      "name": "Quận 7, TP.HCM",
+      "lat": 10.734,
+      "lng": 106.7219
+    },
+    {
+      "code": "hcm-binh-thanh",
+      "parentCode": null,
+      "level": "area",
+      "name": "Bình Thạnh, TP.HCM",
+      "lat": 10.8106,
+      "lng": 106.7091
+    },
+    {
+      "code": "hcm-thu-duc",
+      "parentCode": null,
+      "level": "area",
+      "name": "Thủ Đức, TP.HCM",
+      "lat": 10.8494,
+      "lng": 106.7537
+    },
+    {
+      "code": "hn-hoan-kiem",
+      "parentCode": null,
+      "level": "area",
+      "name": "Hoàn Kiếm, Hà Nội",
+      "lat": 21.0285,
+      "lng": 105.8542
+    },
+    {
+      "code": "hn-ba-dinh",
+      "parentCode": null,
+      "level": "area",
+      "name": "Ba Đình, Hà Nội",
+      "lat": 21.034,
+      "lng": 105.819
+    },
+    {
+      "code": "hn-cau-giay",
+      "parentCode": null,
+      "level": "area",
+      "name": "Cầu Giấy, Hà Nội",
+      "lat": 21.0333,
+      "lng": 105.794
+    },
+    {
+      "code": "dn-hai-chau",
+      "parentCode": null,
+      "level": "area",
+      "name": "Hải Châu, Đà Nẵng",
+      "lat": 16.0471,
+      "lng": 108.2208
+    },
+    {
+      "code": "hue",
+      "parentCode": null,
+      "level": "area",
+      "name": "Huế",
+      "lat": 16.4637,
+      "lng": 107.5909
+    },
+    {
+      "code": "da-lat",
+      "parentCode": null,
+      "level": "area",
+      "name": "Đà Lạt",
+      "lat": 11.9404,
+      "lng": 108.4583
+    },
+    {
+      "code": "nha-trang",
+      "parentCode": null,
+      "level": "area",
+      "name": "Nha Trang",
+      "lat": 12.2388,
+      "lng": 109.1967
+    }
+  ],
+  "taxonomy": {
+    "specialties": [
+      {
+        "id": "portrait",
+        "labelVi": "Chân dung"
+      },
+      {
+        "id": "wedding",
+        "labelVi": "Cưới"
+      },
+      {
+        "id": "couple",
+        "labelVi": "Cặp đôi"
+      },
+      {
+        "id": "family",
+        "labelVi": "Gia đình"
+      },
+      {
+        "id": "graduation",
+        "labelVi": "Kỷ yếu"
+      },
+      {
+        "id": "event",
+        "labelVi": "Sự kiện"
+      },
+      {
+        "id": "product",
+        "labelVi": "Sản phẩm"
+      },
+      {
+        "id": "travel",
+        "labelVi": "Du lịch"
+      },
+      {
+        "id": "fashion",
+        "labelVi": "Thời trang"
+      },
+      {
+        "id": "food",
+        "labelVi": "Ẩm thực"
+      },
+      {
+        "id": "real_estate",
+        "labelVi": "Bất động sản"
+      },
+      {
+        "id": "newborn",
+        "labelVi": "Em bé"
+      },
+      {
+        "id": "street",
+        "labelVi": "Đường phố"
+      },
+      {
+        "id": "commercial",
+        "labelVi": "Thương mại"
+      }
+    ],
+    "styles": [
+      {
+        "id": "natural_light",
+        "labelVi": "Ánh sáng tự nhiên"
+      },
+      {
+        "id": "film",
+        "labelVi": "Film"
+      },
+      {
+        "id": "minimal",
+        "labelVi": "Tối giản"
+      },
+      {
+        "id": "editorial",
+        "labelVi": "Editorial"
+      },
+      {
+        "id": "documentary",
+        "labelVi": "Tư liệu"
+      }
+    ],
+    "extras": [
+      {
+        "id": "retouch",
+        "labelVi": "Hậu kỳ"
+      },
+      {
+        "id": "posing",
+        "labelVi": "Chỉ đạo tạo dáng"
+      },
+      {
+        "id": "video",
+        "labelVi": "Quay video"
+      },
+      {
+        "id": "drone",
+        "labelVi": "Flycam"
+      },
+      {
+        "id": "studio",
+        "labelVi": "Studio"
+      },
+      {
+        "id": "kids",
+        "labelVi": "Chụp trẻ em"
+      },
+      {
+        "id": "pets",
+        "labelVi": "Thú cưng"
+      },
+      {
+        "id": "low_light",
+        "labelVi": "Thiếu sáng"
+      },
+      {
+        "id": "outdoor",
+        "labelVi": "Ngoài trời"
+      }
+    ],
+    "languages": [
+      {
+        "id": "vi",
+        "labelVi": "Tiếng Việt"
+      },
+      {
+        "id": "en",
+        "labelVi": "English"
+      },
+      {
+        "id": "zh",
+        "labelVi": "中文"
+      },
+      {
+        "id": "ko",
+        "labelVi": "한국어"
+      },
+      {
+        "id": "ja",
+        "labelVi": "日本語"
+      }
+    ],
+    "audiences": [
+      {
+        "id": "couple",
+        "labelVi": "Cặp đôi"
+      },
+      {
+        "id": "family_kids",
+        "labelVi": "Gia đình có bé nhỏ"
+      },
+      {
+        "id": "business",
+        "labelVi": "Doanh nghiệp"
+      },
+      {
+        "id": "foreigner",
+        "labelVi": "Khách nước ngoài"
+      },
+      {
+        "id": "shy_subjects",
+        "labelVi": "Người ngại ống kính"
+      }
+    ]
+  },
+  "money": {
+    "upfrontPercent": 100,
+    "draftExpiryMinutes": 30,
+    "maxBookingDaysAhead": 365,
+    "acceptDeadlineHours": 24,
+    "paymentExpiryMinutes": 15,
+    "maxPaymentAttempts": 3,
+    "disputeWindowHours": 24,
+    "escrowReleaseDelayHours": 24,
+    "defaultRevisions": 1,
+    "revisionsMax": 5,
+    "paymentMethods": [
+      "bank_qr",
+      "momo",
+      "zalopay"
+    ],
+    "payout": {
+      "feeBp": {
+        "individual": 0,
+        "artist": 0,
+        "studio": 0,
+        "partner": 0,
+        "organizer": 0
+      },
+      "individualTaxBp": {
+        "vat": 500,
+        "pit": 200
+      }
+    }
+  },
+  "upload": {
+    "purposes": [
+      {
+        "code": "avatar",
+        "longSide": 512,
+        "quality": 80,
+        "maxBytes": 524288,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
+      },
+      {
+        "code": "chat",
+        "longSide": 1280,
+        "quality": 75,
+        "maxBytes": 1572864,
+        "cacheControl": "private, max-age=31536000",
+        "visibility": "private"
+      },
+      {
+        "code": "share",
+        "longSide": 1600,
+        "quality": 80,
+        "maxBytes": 2097152,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
+      },
+      {
+        "code": "delivery_sample",
+        "longSide": 1600,
+        "quality": 75,
+        "maxBytes": 2097152,
+        "cacheControl": "private, max-age=31536000",
+        "visibility": "private"
+      },
+      {
+        "code": "portfolio",
+        "longSide": 2048,
+        "quality": 82,
+        "maxBytes": 3145728,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
+      },
+      {
+        "code": "document",
+        "longSide": 2048,
+        "quality": 85,
+        "maxBytes": 3145728,
+        "cacheControl": "private, max-age=31536000",
+        "visibility": "private"
+      },
+      {
+        "code": "claim_proof",
+        "longSide": 2048,
+        "quality": 85,
+        "maxBytes": 10485760,
+        "cacheControl": "private, max-age=31536000",
+        "visibility": "private"
+      },
+      {
+        "code": "viewpoint_photo",
+        "longSide": 2048,
+        "quality": 82,
+        "maxBytes": 12582912,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
+      },
+      {
+        "code": "spot_photo",
+        "longSide": 2048,
+        "quality": 82,
+        "maxBytes": 12582912,
+        "cacheControl": "public, max-age=31536000",
+        "visibility": "public"
+      }
+    ]
+  }
+}

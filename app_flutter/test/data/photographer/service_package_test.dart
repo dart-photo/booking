@@ -10,27 +10,24 @@ const _input = ServicePackageInput(
 );
 
 void main() {
-  test('writes the document shape the discovery read model expects', () {
-    expect(packageToFirestore(_input), {
+  test('writes the createService / updateService body', () {
+    expect(packageToJson(_input), {
       'name': 'Chân dung 2 giờ',
-      'price': 1500000,
+      'priceVnd': 1500000,
       'durationMinutes': 120,
-      'deliverables': {'editedCount': 40, 'deliveryDays': 3},
+      'editedCount': 40,
+      'deliveryDays': 3,
     });
     expect(
-      packageToFirestore(
+      packageToJson(
         const ServicePackageInput(
           name: 'A b',
           priceVnd: 1,
           durationMinutes: 60,
+          order: 2,
         ),
       ),
-      {
-        'name': 'A b',
-        'price': 1,
-        'durationMinutes': 60,
-        'deliverables': <String, dynamic>{},
-      },
+      {'name': 'A b', 'priceVnd': 1, 'durationMinutes': 60, 'order': 2},
     );
   });
 
@@ -38,8 +35,10 @@ void main() {
     'reads packages back, hidden ones included; broken ones are dropped',
     () {
       expect(
-        packageFromFirestore('s1', {
-          ...packageToFirestore(_input),
+        packageFromJson({
+          'id': 's1',
+          ...packageToJson(_input),
+          'position': 3,
           'active': false,
         }),
         const ServicePackage(
@@ -49,36 +48,38 @@ void main() {
           durationMinutes: 120,
           editedCount: 40,
           deliveryDays: 3,
+          order: 3,
           active: false,
         ),
       );
       expect(
-        packageFromFirestore('s2', {
+        packageFromJson({
+          'id': 's2',
           'name': 'X',
-          'price': 0,
+          'priceVnd': 0,
           'durationMinutes': 60,
         }),
         isNull,
       );
       expect(
-        packageFromFirestore('s3', {
+        packageFromJson({
+          'id': 's3',
           'name': 'X',
-          'price': 1.5,
+          'priceVnd': 1.5,
           'durationMinutes': 60,
         }),
         isNull,
       );
       expect(
-        packageFromFirestore('s4', {'price': 100, 'durationMinutes': 60}),
+        packageFromJson({'id': 's4', 'priceVnd': 100, 'durationMinutes': 60}),
         isNull,
       );
+      expect(packageFromJson('nope'), isNull);
       expect(
-        packageFromFirestore('s5', {
-          'name': 'X',
-          'price': 100,
-        })!.durationMinutes,
+        packageFromJson({'id': 's5', 'name': 'X', 'priceVnd': 100})!
+            .durationMinutes,
         60,
-        reason: 'old documents without a duration default to one hour',
+        reason: 'a package without a duration defaults to one hour',
       );
     },
   );
@@ -117,9 +118,52 @@ void main() {
     expect(repo.stored('p2'), isEmpty);
   });
 
+  test('the fake shows a hidden package again with setActive', () async {
+    final repo = FakeServicePackageRepository();
+    final a = await repo.add('p1', _input);
+    await repo.hide('p1', a.id);
+    expect(repo.stored('p1').single.active, isFalse);
+    await repo.setActive('p1', a.id, true);
+    expect(repo.stored('p1').single.active, isTrue);
+  });
+
   test('failing writes throw and change nothing', () async {
     final repo = FakeServicePackageRepository(failWrites: true);
     await expectLater(repo.add('p1', _input), throwsStateError);
     expect(repo.stored('p1'), isEmpty);
+  });
+
+  test('the fake reorders to order 0..n-1 and lists by it', () async {
+    final repo = FakeServicePackageRepository();
+    final a = await repo.add('p1', _input);
+    final b = await repo.add(
+      'p1',
+      const ServicePackageInput(
+        name: 'Cặp đôi',
+        priceVnd: 3200000,
+        durationMinutes: 240,
+      ),
+    );
+    final c = await repo.add(
+      'p1',
+      const ServicePackageInput(
+        name: 'Gia đình',
+        priceVnd: 1,
+        durationMinutes: 60,
+      ),
+    );
+    await repo.reorder('p1', [c.id, a.id, b.id]);
+    expect(repo.stored('p1').map((p) => (p.id, p.order)), [
+      (c.id, 0),
+      (a.id, 1),
+      (b.id, 2),
+    ]);
+    await repo.update('p1', a.id, _input);
+    expect(
+      repo.stored('p1').firstWhere((p) => p.id == a.id).order,
+      1,
+      reason: 'an edit keeps the position',
+    );
+    await expectLater(repo.reorder('p1', ['nope']), throwsStateError);
   });
 }

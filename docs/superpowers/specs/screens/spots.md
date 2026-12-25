@@ -48,6 +48,8 @@ Dữ liệu dùng chung: `spotRankingProvider(areaCode)` (một tài liệu `spo
 
 ## S29.01 · Điểm chụp
 
+> S29.13 (be#64, spec 12-12) thêm vào màn này dải "Danh sách | Bản đồ" và chế độ bản đồ mật độ check-in; mục dưới đây mô tả dạng danh sách.
+
 - **Thông tin**: `/spots` · khách · thợ ảnh · studio · spec 10-08 · Chưa có.
 - **Mục đích**: tìm một nơi đang đẹp để chụp.
 - **Điểm vào → ra**: "Xem tất cả" ở S02.01 và S02.03 → S29.02.
@@ -89,11 +91,11 @@ Dữ liệu dùng chung: `spotRankingProvider(areaCode)` (một tài liệu `spo
 
 - **Thông tin**: `/me/spot-schedules/new`, `/me/spot-schedules/:id/edit` · thợ ảnh · studio · spec 10-08 · Chưa có.
 - **Mục đích**: mở các ngày nhận chụp ở một điểm.
-- **Bố cục**: Back · "Thêm lịch tại điểm" (sửa: "Sửa lịch tại điểm") · "{n} / 8"; ô "Điểm chụp" (mở sheet tìm theo tên; gợi ý điểm trong khu vực phục vụ, điểm hot trước); "Ngày": `SegmentedTabs` "Lặp lại" (ô chọn thứ T2–CN + "Từ ngày" / "Tới ngày") / "Chọn ngày" (lịch tháng, chọn nhiều); "Bắt đầu" / "Kết thúc"; "Gói đặt được" (chip chọn nhiều; gói dài hơn khung giờ mờ); thẻ xem trước "{n} ngày · {giờ}–{giờ}" + danh sách ngày, ngày trùng đỏ kèm lý do; nút chính "Mở lịch" (sửa: "Lưu thay đổi").
-- **Kiểm tra** (client và server): ngày trong 60 ngày tới, tối đa 40 ngày; khung 05:00–21:00, dài 1–12 giờ; tối đa 8 lịch `open`; ngày đã `booked` / `pending` / `off` → đỏ ("{ngày} đã có booking ở nơi khác", "{ngày} đang có booking chờ nhận", "{ngày} bạn đã đánh dấu nghỉ"), chạm ngày đỏ để bỏ; còn ngày đỏ thì "Mở lịch" tắt; server trả `day_conflict` kèm danh sách ngày.
+- **Bố cục**: Back · "Thêm lịch tại điểm" (sửa: "Sửa lịch tại điểm") · "{n} / 8"; ô "Điểm chụp" (mở sheet tìm theo tên; gợi ý điểm trong khu vực phục vụ, điểm hot trước); "Ngày": `SegmentedTabs` "Lặp lại" (ô chọn thứ T2–CN + "Từ ngày" / "Tới ngày") / "Chọn ngày" (lịch tháng, chọn nhiều); "Bắt đầu" / "Kết thúc"; "Gói đặt được" (chip chọn nhiều; gói dài hơn khung giờ mờ); công tắc "Chỉ nhận tại điểm này trong buổi" (be#175, mặc định bật, ẩn với studio, dòng dưới đổi theo bật/tắt); thẻ xem trước "{n} ngày · {giờ}–{giờ}" + danh sách ngày, ngày trùng đỏ kèm lý do; nút chính "Mở lịch" (sửa: "Lưu thay đổi").
+- **Kiểm tra** (client và server): ngày trong 60 ngày tới, tối đa 40 ngày; khung 05:00–21:00, dài 1–12 giờ; tối đa 8 lịch `open`; ngày đã `booked` / `pending` / `off` → đỏ ("{ngày} đã có booking ở nơi khác", "{ngày} đang có booking chờ nhận", "{ngày} bạn đã đánh dấu nghỉ"), chạm ngày đỏ để bỏ. Ngày đã có lịch của mình ở **điểm khác** thì vẫn chọn được (be#175); cùng điểm, lịch của studio, hoặc lịch app không biết → đỏ "{ngày} đã có lịch tại điểm."; còn ngày đỏ thì "Mở lịch" tắt; server trả `day_conflict` kèm danh sách ngày.
 - **Trạng thái**: ngày đã chọn rơi ngoài mùa của điểm → dòng nhắc "Điểm này đẹp nhất tháng {mùa}"; sửa và bỏ một ngày còn booking → chặn như S29.03.
-- **Dữ liệu**: `saveSpotSchedule({spotId, days, window, serviceIds})`; xem trước tính trên máy từ lịch của mình (`availability`).
-- **Chuỗi**: `s2904_title` "Thêm lịch tại điểm", `s2904_editTitle` "Sửa lịch tại điểm", `s2904_spot` "Điểm chụp", `s2904_days` "Ngày", `s2904_repeat` "Lặp lại", `s2904_pick` "Chọn ngày", `s2904_from` "Từ ngày", `s2904_to` "Tới ngày", `s2904_start` "Bắt đầu", `s2904_end` "Kết thúc", `s2904_services` "Gói đặt được", `s2904_preview` "{n} ngày · {start}–{end}", `s2904_conflictBooked` "{day} đã có booking ở nơi khác. Bỏ ngày này để mở lịch.", `s2904_offSeason` "Điểm này đẹp nhất tháng {season}", `s2904_open` "Mở lịch", `s2904_save` "Lưu thay đổi".
+- **Dữ liệu**: `saveSpotSchedule({spotId, days, window, serviceIds, fixedSpot})` (studio không gửi `fixedSpot`); xem trước tính trên máy từ lịch của mình (`availability`).
+- **Chuỗi**: `s2904_title` "Thêm lịch tại điểm", `s2904_editTitle` "Sửa lịch tại điểm", `s2904_spot` "Điểm chụp", `s2904_days` "Ngày", `s2904_repeat` "Lặp lại", `s2904_pick` "Chọn ngày", `s2904_from` "Từ ngày", `s2904_to` "Tới ngày", `s2904_start` "Bắt đầu", `s2904_end` "Kết thúc", `s2904_services` "Gói đặt được", `spotScheduleFixedSpot` "Chỉ nhận tại điểm này trong buổi", `spotScheduleFixedSpotOn` "Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi (sáng, chiều, tối).", `spotScheduleFixedSpotOff` "Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng ngày.", `s2904_preview` "{n} ngày · {start}–{end}", `s2904_conflictBooked` "{day} đã có booking ở nơi khác. Bỏ ngày này để mở lịch.", `s2904_offSeason` "Điểm này đẹp nhất tháng {season}", `s2904_open` "Mở lịch", `s2904_save` "Lưu thay đổi".
 - **Phân tích**: `spot_schedule_save{days, windowHours, conflicts}`.
 - **Chấp nhận**: không gửi được khi còn ngày đỏ; mở xong về S29.03 với toast "Đã mở lịch" và gợi ý thêm gói chia suất.
 
@@ -112,8 +114,40 @@ Dữ liệu dùng chung: `spotRankingProvider(areaCode)` (một tài liệu `spo
 - **Thông tin**: sheet trên S29.02 · khách · spec 10-08 · Chưa có.
 - **Mục đích**: chọn một suất và đi thẳng tới thanh toán.
 - **Bố cục**: dòng "{gói} · {thợ}"; tiêu đề "Chọn suất"; chip ngày (ngày của lịch còn suất); dòng "{Thứ}, {ngày} · còn {n} / {tổng} suất"; lưới suất 4 cột (giờ bắt đầu + giờ kết thúc; suất kín mờ với chữ "Đã kín", không chọn được); dòng "Tại {điểm} · {k} ảnh chỉnh · giao trong {d} ngày. Gói chia suất không kèm dịch vụ đi kèm."; nút chính "Tiếp tục · {giá}".
-- **Dữ liệu**: `spotSlotOffersProvider`, `spotDaysProvider(scheduleId, day)`.
+- **Dữ liệu**: `spotSlotOffersProvider`, `spotDaysProvider(scheduleId, day)`; chip ngày chỉ gồm các ngày của lịch từ hôm nay đến hôm nay + 14 (như S29.02), nên mở sheet đọc tối đa 15 tài liệu `spot_days`.
 - **Tương tác**: "Tiếp tục" → S04.03 (bỏ S04.01, S04.02, S04.06; dòng "Tại {điểm}"); booking lưu `spotId`, `source = spot_slot`, `slotOfferId`, qua `buildBookingDraft` + `assertOrderAllowed`. Hai khách cùng suất: người sau nhận `slot_taken` → SnackBar "Suất này vừa có người đặt. Chọn suất khác." và lưới tải lại.
 - **Chuỗi**: `s2906_title` "Chọn suất", `s2906_left` "{day} · còn {n} / {total} suất", `s2906_full` "Đã kín", `s2906_note` (dòng trên), `s2906_continue` "Tiếp tục · {price}", `s2906_taken` "Suất này vừa có người đặt. Chọn suất khác.".
 - **Phân tích**: `spot_slot_pick{offerId, day}`.
 - **Chấp nhận**: suất kín không chọn được và có chữ (không chỉ dựa vào độ mờ); trình đọc màn hình đọc "08:40 đến 09:10, còn trống".
+
+## Chỗ đứng chụp (S29.07–S29.11, #362)
+
+Spec: [`2026-12-01-viewpoints-field-collector-design.md`](../2026-12-01-viewpoints-field-collector-design.md) §9–§10. Bố cục, chữ và trạng thái của từng màn nằm ở chú thích mock (`docs/design/ui-mock.html`, khu S29); chuỗi, phân tích và tiêu chí chấp nhận chi tiết do plan của #362 viết.
+
+- **S29.02-viewpoints** · khối "Chỗ đứng chụp đẹp" trên S29.02: bản đồ thật nhỏ + thẻ cuộn ngang; chỉ chỗ đứng đã duyệt (`GET /v1/spots/{spotId}/viewpoints`). Bản đồ nhỏ vẽ ranh giới (màu primary, nền nhạt) và đường đi bộ (nét đứt) khi có (be#175). Có ranh giới hoặc đường đi nhưng chưa có chỗ đứng (**S29.02-shape**): tiêu đề `s2902_shapeTitle` "Bản đồ địa điểm", bản đồ nhỏ, hàng "Chỉ đường"; không có số đếm và thẻ. Không có gì: giữ bản đồ tĩnh cũ.
+- **S29.07** · Bản đồ chỗ đứng (`/spots/:spotId/map`): `maplibre_gl` sau port `MapEngine`; khu và chip lọc khu, ghim ghi độ cao hoặc tầng (S29.07-floors), gom cụm, sheet danh sách. be#175: mọi ranh giới của điểm nằm dưới vùng khu, đường đi bộ nét đứt; chip `s2907_paths` "Đường đi bộ" ẩn/hiện đường, nút `s2907_recenter` "Về toàn cảnh địa điểm" đưa khung nhìn về vừa ranh giới, đường và chỗ đứng. **S29.07-shape**: chưa có chỗ đứng thì vẫn mở được, sheet chỉ có dòng `s2907_empty`. Điểm có tầng: giữ ranh giới, ẩn vùng khu. Bản sao ngoại tuyến cũ không có `borders` coi như điểm chưa có ranh giới. Biến thể **S29.07-internal** cho vai trò `creator`/`admin`: ghim nháp, dải hàng đợi, nút "Thêm chỗ đứng".
+- **S29.08** · Chỗ đứng (sheet): ảnh, độ cao/tầng, hướng chụp, giờ và tháng đẹp, vé, lối đi; "Tìm thợ chụp ở đây". **S29.08-route**: đường đi bộ với mặt cắt độ cao (60 mẫu server đã tính).
+- **S29.09** · Thêm / sửa chỗ đứng (nội bộ, `creator`/`admin`): GPS ≤ 15 m (kém hơn thì cảnh báo), la bàn, 1–6 ảnh JPEG ≤ 12 MB, hàng đợi ngoại tuyến với `clientId`; S29.09-more là phần mô tả và gửi.
+- **S29.10** · Chỗ đứng của tôi (nội bộ): trạng thái và hàng đợi; tab "Chờ duyệt" chỉ `admin`.
+- **S29.11** · Duyệt chỗ đứng (chỉ `admin`): duyệt, từ chối kèm lý do 5–300 ký tự (S29.11-reject), sửa trước khi duyệt.
+
+
+## Check-in: dòng thời gian và bản đồ mật độ (S29.12–S29.13, be#64)
+
+Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-design.md) §5 (bố cục, trạng thái, chuỗi `s2912_*` / `s2913_*`, phân tích và tiêu chí chấp nhận). Mock: `docs/design/ui-mock.html`, khung `S29.12`, `S29.12-on`, `S29.12-map`, `S29.12-empty`, `S29.13`, `S29.13-pins`.
+
+- **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
+- **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa. Từ zoom 14 vẽ ranh giới và đường đi bộ của các điểm trong khung nhìn (`GET /v1/public/spots/shapes/14/{x}/{y}`, tối đa 9 ô quanh tâm, giữ 5 phút, tải sau cùng nhịp nghỉ 400 ms); trên lớp nhiệt, dưới ghim, không bắt chạm. Ô lỗi thì bỏ qua, không báo (be#175).
+
+## Người dùng ghi đường đi (S29.14–S29.16, #425)
+
+Spec: [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-design.md) §5, §8.5. Bố cục, chữ và trạng thái nằm ở chú thích mock (`docs/design/ui-mock.html`, đoạn "Người dùng ghi đường đi" trong khu S29); chuỗi `s2914_*`–`s2916_*`, phân tích và tiêu chí chấp nhận chi tiết do plan của #425 viết.
+
+- **S29.01-add** · nút nổi "Thêm điểm chụp" (nền trung tính) ở cả Danh sách và Bản đồ; ẩn khi `spotWalks.enabled` tắt; chưa có số điện thoại hợp lệ thì mở S04.05 trước.
+- **S29.02-walk** · thẻ "Nơi này chưa có …" + "Bổ sung bản đồ nơi này", chỉ khi `walkNeeded`; S29.07 có cùng nút trong sheet.
+- **S29.14** · Ghi điểm mới (`/spots/walk`): trước khi ghi; **-fill** điểm đã có còn thiếu dữ liệu; **-full** điểm đã đủ, không ghi được; **-on** đang ghi (thu nhỏ vẫn ghi, có thanh "Đang ghi" trên các tab); **-paused**; **-resume** sheet khi app bị tắt giữa chừng.
+- **S29.15** · Xem lại (`/spots/walk/review`), 2 bước: cắt đầu cuối → **-info** (ảnh bìa, tên, mô tả, khu vực, ô nơi công cộng); **-fill** thay bước 2 khi bổ sung điểm đã có; **-delete** sheet xoá.
+- **S29.16** · Đóng góp của tôi (`/me/spot-walks`): số lần giảm giá, danh sách trạng thái; **-feeoff** khi app chưa thu phí; **-empty**.
+- **S04.03-reward** · dòng "Giảm giá đóng góp điểm chụp" và tổng phải trả, số do server trả về.
+
+- **S29 viewpoints (#362)**: the strings and analytics events of S29.07–S29.11 live in the plan of #362 (in the GitHub issue); the Decision D17 copy (new strings not in the mock) is listed there for the owner.

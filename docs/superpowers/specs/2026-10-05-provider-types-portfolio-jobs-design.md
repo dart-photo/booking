@@ -68,7 +68,7 @@ approved ──(chủ hồ sơ sửa nội dung)──▶ pending      approved 
 
 - Điều kiện (đề xuất, câu hỏi mở 2): `providerType = individual` và **≥ 3 giải `approved`**. Server tự đặt `providerType = artist` và `artistSince`, gửi thông báo `artist_granted`. Không có đơn xin riêng.
 - Số giải đã duyệt tụt dưới ngưỡng (thu hồi, chủ hồ sơ xoá giải) → server đặt lại `individual`, gửi `artist_revoked`. Việc đăng "Chỉ Nhiếp ảnh gia" mà thợ ảnh đã báo giá trước đó vẫn giữ báo giá.
-- Hạng NAG đã gồm kiểm tra danh tính của S21.02: khi cấp hạng mà thợ ảnh chưa có tích xanh, S23.07 yêu cầu staff xác minh danh tính cùng lúc. Vì vậy tích vàng thay tích xanh.
+- Hạng NAG đã gồm kiểm tra danh tính của S21.02 (V1, `screens/staff-verification-awards.md` §0): `providerType` chỉ lên `artist` khi có đủ 3 giải đã duyệt **và** `verified`; studio không bao giờ đổi. Thợ chưa xác minh đủ 3 giải thì chờ: giải vẫn được duyệt và đếm, hạng tự cấp khi S21 duyệt xác minh (cho đến khi be#68 xong, việc cấp xảy ra ở lần chạy hằng ngày của job `staff.reconcileTiers` lúc 04:00; be#68 sẽ tính lại hạng ngay trong giao dịch duyệt xác minh), và S23.07 không xác minh danh tính hộ. Thu hồi xác minh thì mất hạng NAG, các giải vẫn giữ. Vì vậy tích vàng thay tích xanh.
 
 ### 2.4 Màn
 
@@ -198,6 +198,7 @@ Quote:   submitted ─(sửa)─▶ submitted   submitted ─(rút)─▶ withdr
 
 ### 5.3 Quy tắc
 
+- **Quy tắc chi tiết đã chốt**: xem kế hoạch thực hiện `docs/superpowers/plans/2026-10-07-s15-s16-job-posts.md` (Decisions 3–5, 9, 12: mock thắng text trên UI, thợ đề xuất ngày khi việc linh hoạt, khoảng cách theo geo/cityKey, khoá thanh toán 30 phút, báo giá không giữ chỗ nhưng kiểm tra trùng ngày).
 - **Ai thấy việc**: thợ ảnh đã hoàn tất hồ sơ, việc nằm trong khu vực phục vụ (`serviceArea` chứa quận của việc) và đúng `allowedProviders` (`all`, `artist`, `studio`). Việc "Chỉ Nhiếp ảnh gia" vẫn hiện mờ với `individual` kèm lối lên NAG (S25.01), không gửi được báo giá.
 - **Thông tin riêng tư**: việc chỉ lộ quận và khoảng ngày giờ; địa chỉ cụ thể nhập ở bước thanh toán (S04.03), chỉ người được chọn thấy. Người đăng chỉ hiện tên, avatar, số lần đã thuê, cờ SĐT đã xác minh. Không bao giờ có số điện thoại trong việc, báo giá hay lời nhắn: server lọc số điện thoại, email, link ngoài trong tiêu đề, mô tả, lời nhắn (trả `invalid_argument` kèm trường).
 - **Một báo giá cho mỗi (việc, thợ ảnh)**; sửa và rút được khi việc còn `open` và báo giá chưa được chọn. Không xem được giá của người khác; chỉ thấy số báo giá.

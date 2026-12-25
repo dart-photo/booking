@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -27,8 +27,12 @@ import 'package:photobooking/features/settings/role_mode_card.dart';
 import 'package:photobooking/features/settings/settings_screen.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
+import 'package:photobooking/data/studio/studio_providers.dart';
+import 'package:photobooking/data/organizer/organizer_providers.dart';
 
 import '../../support/fake_push.dart';
+import '../../support/studio_world.dart' show FakeStudioRepository;
+import '../../support/fake_organizer_repository.dart';
 
 /// Holds [setRole] until [hold] completes, to look at the screen mid-switch.
 class _HeldUsers extends FakeUserRepository {
@@ -98,6 +102,8 @@ Future<Widget> _app(
     retry: (_, _) => null,
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
+      studioRepositoryProvider.overrideWithValue(FakeStudioRepository()),
+      organizerRepositoryProvider.overrideWithValue(FakeOrganizerRepository()),
       userRepositoryProvider.overrideWithValue(users),
       photographerIntroRepositoryProvider.overrideWithValue(
         intro ?? FakePhotographerIntroRepository(),
@@ -122,14 +128,30 @@ Future<Widget> _app(
     child: MaterialApp.router(
       routerConfig: router,
       locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   );
 }
 
+/// Brings the lazily built mode card into the list (rows above it, e.g.
+/// "Xác minh & nhận đơn", can push it below the 800x600 test view).
+Future<void> _showModeCard(WidgetTester tester) => tester.scrollUntilVisible(
+  find.byKey(const Key('switch-role')),
+  200,
+  scrollable: find.byType(Scrollable).first,
+);
+/// A phone tall enough to build the whole photographer list (the account
+/// card has one more row than it had).
+void _tall(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 Future<void> _tapSwitch(WidgetTester tester) async {
   final sw = find.byKey(const Key('switch-role'));
+  await _showModeCard(tester);
   await tester.ensureVisible(sw);
   await tester.pumpAndSettle();
   await tester.tap(sw);
@@ -176,9 +198,11 @@ void main() {
   });
 
   testWidgets('a photographer is offered "Tôi cần đặt lịch"', (tester) async {
+    _tall(tester);
     final (auth, users) = await _signedIn(UserRole.photographer);
     await tester.pumpWidget(await _app(auth, users));
     await tester.pumpAndSettle();
+    await _showModeCard(tester);
     expect(find.text('Tôi cần đặt lịch'), findsOneWidget);
     expect(find.text('Chuyển qua chế độ đặt lịch'), findsOneWidget);
   });
@@ -220,6 +244,7 @@ void main() {
   });
 
   testWidgets('switching to customer goes back to /profile', (tester) async {
+    _tall(tester);
     final (auth, users) = await _signedIn(UserRole.photographer);
     final uid = auth.currentUser!.uid;
     await tester.pumpWidget(await _app(auth, users));
@@ -417,6 +442,7 @@ void main() {
 
     testWidgets("to customer: the SnackBar names Đặt lịch and goes to "
         '/profile', (tester) async {
+      _tall(tester);
       final lagging = _LaggingUsers();
       final (auth, users) = await _signedIn(
         UserRole.photographer,

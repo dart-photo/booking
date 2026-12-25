@@ -1,10 +1,12 @@
 // lib/core/widgets/booking_card.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 import 'package:photobooking/core/widgets/app_skeleton.dart';
 import 'package:photobooking/core/widgets/status_badge.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
+
+typedef BookingCardData = BookingSummary;
 
 @immutable
 class BookingSummary {
@@ -19,6 +21,7 @@ class BookingSummary {
     this.status,
     this.statusLabel,
     this.tag,
+    this.extraLine,
   });
 
   final String photographerName;
@@ -33,6 +36,9 @@ class BookingSummary {
 
   /// A pill under the title (S06.01 "Giao bởi {Studio}"); null draws none.
   final String? tag;
+
+  /// One more line under the place (S04.03 "Điểm đón: …"); normal size only.
+  final String? extraLine;
 }
 
 enum BookingCardSize { normal, compact }
@@ -156,6 +162,15 @@ class BookingCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 11.5, color: fgSec),
                       ),
+                      if (data.extraLine case final line?) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.5, color: fgSec),
+                        ),
+                      ],
                     ] else ...[
                       Text(
                         data.placeName,

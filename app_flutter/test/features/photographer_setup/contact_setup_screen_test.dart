@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +7,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/location/fake_area_catalog_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
 import 'package:photobooking/data/photographer/photographer_contact_repository.dart';
@@ -14,6 +15,7 @@ import 'package:photobooking/data/photographer/provider_providers.dart';
 import 'package:photobooking/data/photographer/provider_repository.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/photographer_setup/contact_setup_screen.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -74,6 +76,9 @@ Future<_H> _harness({
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
+        areaCatalogRepositoryProvider.overrideWithValue(
+          FakeAreaCatalogRepository(),
+        ),
         photographerContactRepositoryProvider.overrideWithValue(repo),
         providerRepositoryProvider.overrideWithValue(provider),
         publicProfileRepositoryProvider.overrideWithValue(profiles),
@@ -81,7 +86,7 @@ Future<_H> _harness({
       child: MaterialApp.router(
         routerConfig: router,
         locale: const Locale('vi'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     ),
@@ -112,6 +117,20 @@ Future<_H> _open(
 Future<void> _type(WidgetTester tester, String key, String text) async {
   await tester.enterText(find.byKey(Key(key)), text);
   await tester.pump();
+}
+
+/// Types [text] into an area field and taps the suggestion [code].
+Future<void> _pick(
+  WidgetTester tester,
+  String key,
+  String text,
+  String code,
+) async {
+  await tester.enterText(find.byKey(Key(key)), text);
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pump();
+  await tester.tap(find.byKey(Key('suggest-$code')));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -245,7 +264,7 @@ void main() {
   testWidgets('errors clear as the fields are fixed', (tester) async {
     await _open(tester);
     await _tap(tester, 'setup-finish');
-    await _type(tester, 'setup-city', 'Hà Nội');
+    await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
     expect(find.text('Nhập thành phố bạn nhận việc'), findsNothing);
     await _tap(tester, 'channel-call');
     expect(
@@ -260,14 +279,14 @@ void main() {
     'a complete form is saved in one go and the photographer lands on Công việc',
     (tester) async {
       final h = await _open(tester);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await _tap(tester, 'radius-30');
       await _type(tester, 'setup-phone', '0903123456');
       await _tap(tester, 'channel-zalo');
       await _tap(tester, 'setup-finish');
       expect(
         h.repo.areaOf(h.uid),
-        const ServiceArea(city: 'Hà Nội', radiusKm: 30),
+        const ServiceArea(city: 'Hà Nội', radiusKm: 30, areaCode: 'hn'),
       );
       expect(h.repo.channelsOf(h.uid), const ContactChannels(zalo: true));
       expect(
@@ -283,7 +302,7 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester);
-    await _type(tester, 'setup-city', 'Đà Nẵng');
+    await _pick(tester, 'setup-city', 'Đà Nẵng', 'dn');
     await _type(tester, 'setup-phone', '0903123456');
     await _tap(tester, 'channel-zalo');
     await _tap(tester, 'channel-whatsapp');
@@ -308,7 +327,7 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester);
-    await _type(tester, 'setup-city', 'Hà Nội');
+    await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
     await _type(tester, 'setup-phone', '0903123456');
     await _tap(tester, 'channel-whatsapp');
     await _tap(tester, 'setup-finish');
@@ -320,7 +339,7 @@ void main() {
     'a WhatsApp number without a country code is refused under its field',
     (tester) async {
       final h = await _open(tester);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await _type(tester, 'setup-phone', '0903123456');
       await _tap(tester, 'channel-whatsapp');
       await _type(tester, 'whatsapp-own', '4155552671');
@@ -337,7 +356,7 @@ void main() {
     '"Chỉ nhận tin nhắn trong app" is a valid choice and switches the other three off',
     (tester) async {
       final h = await _open(tester);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await _type(tester, 'setup-phone', '0903123456');
       await _tap(tester, 'channel-call');
       await _tap(tester, 'channel-inapp');
@@ -395,7 +414,7 @@ void main() {
     tester,
   ) async {
     final h = await _open(tester, failSave: true);
-    await _type(tester, 'setup-city', 'Hà Nội');
+    await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
     await _type(tester, 'setup-phone', '0903123456');
     await _tap(tester, 'channel-call');
     await _tap(tester, 'setup-finish');
@@ -491,11 +510,11 @@ void main() {
       final h = await _open(tester, type: ProviderType.studio, popOnDone: true);
       await tester.tap(find.text('settings'));
       await tester.pumpAndSettle();
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await fillContact(tester);
       await _type(tester, 'studio-line', '12 Tràng Tiền');
       await _type(tester, 'studio-district', 'Hoàn Kiếm');
-      await _type(tester, 'studio-city', 'Hà Nội');
+      await _pick(tester, 'studio-city', 'Hà Nội', 'hn');
       await _tap(tester, 'setup-finish');
       expect(h.repo.completed, {h.uid});
       expect(find.text('settings'), findsOneWidget);
@@ -543,7 +562,7 @@ void main() {
       final h = await _open(tester);
       expect(find.byKey(const Key('studio-line')), findsNothing);
       expect(find.text('Địa chỉ cơ sở'), findsNothing);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await fillContact(tester);
       await _tap(tester, 'setup-finish');
       expect(h.repo.completed, {h.uid});
@@ -553,7 +572,7 @@ void main() {
     testWidgets('studio needs an address to finish', (tester) async {
       final h = await _open(tester, type: ProviderType.studio);
       expect(find.text('Địa chỉ cơ sở'), findsOneWidget);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await fillContact(tester);
       await _tap(tester, 'setup-finish');
       expect(
@@ -568,17 +587,18 @@ void main() {
 
     testWidgets('a studio saves the address before finishing', (tester) async {
       final h = await _open(tester, type: ProviderType.studio);
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await fillContact(tester);
       await _type(tester, 'studio-line', ' 12 Tràng Tiền ');
       await _type(tester, 'studio-district', 'Hoàn Kiếm');
-      await _type(tester, 'studio-city', 'Hà Nội');
+      await _pick(tester, 'studio-city', 'Hà Nội', 'hn');
       await _tap(tester, 'setup-finish');
       final a = h.provider.address!;
       expect(
         (a.line, a.ward, a.district, a.city),
         ('12 Tràng Tiền', null, 'Hoàn Kiếm', 'Hà Nội'),
       );
+      expect(a.areaCode, 'hn');
       expect(h.repo.completed, {h.uid});
       expect(find.text('work'), findsOneWidget);
     });
@@ -586,11 +606,11 @@ void main() {
     testWidgets('a refused address keeps the form and says so', (tester) async {
       final h = await _open(tester, type: ProviderType.studio);
       h.provider.failWith = const ProviderError('not_eligible');
-      await _type(tester, 'setup-city', 'Hà Nội');
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
       await fillContact(tester);
       await _type(tester, 'studio-line', '12 Tràng Tiền');
       await _type(tester, 'studio-district', 'Hoàn Kiếm');
-      await _type(tester, 'studio-city', 'Hà Nội');
+      await _pick(tester, 'studio-city', 'Hà Nội', 'hn');
       await _tap(tester, 'setup-finish');
       expect(h.repo.completed, isEmpty);
       expect(find.textContaining('Không lưu được thiết lập'), findsOneWidget);
@@ -602,6 +622,65 @@ void main() {
       expect(find.byKey(const Key('studio-line')), findsNothing);
       expect(find.byKey(const Key('setup-finish')), findsNothing);
       expect(h.repo.completed, isEmpty);
+    });
+  });
+
+  group('city fields are picked from the catalogue (be#66)', () {
+    testWidgets('typed text that matches nothing disables "Hoàn tất"', (
+      tester,
+    ) async {
+      final h = await _open(tester);
+      await _type(tester, 'setup-phone', '0903123456');
+      await _tap(tester, 'channel-call');
+      await tester.enterText(find.byKey(const Key('setup-city')), 'xyz');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn một địa điểm trong danh sách'), findsOneWidget);
+      final finish = find.byKey(const Key('setup-finish'));
+      expect(tester.widget<AppButton>(finish).onPressed, isNull);
+      expect(h.repo.completed, isEmpty);
+
+      await _pick(tester, 'setup-city', 'can tho', 'can-tho');
+      expect(find.text('Chọn một địa điểm trong danh sách'), findsNothing);
+      expect(tester.widget<AppButton>(finish).onPressed, isNotNull);
+    });
+
+    testWidgets('the picked code is saved with its name as the city', (
+      tester,
+    ) async {
+      final h = await _open(tester);
+      await _pick(tester, 'setup-city', 'can tho', 'can-tho');
+      await _type(tester, 'setup-phone', '0903123456');
+      await _tap(tester, 'channel-call');
+      await _tap(tester, 'setup-finish');
+      final area = h.repo.areaOf(h.uid)!;
+      expect(area.areaCode, 'can-tho');
+      expect(area.city, 'Cần Thơ');
+    });
+
+    testWidgets('the studio city saves its area code too', (tester) async {
+      final h = await _open(tester, type: ProviderType.studio);
+      await _pick(tester, 'setup-city', 'Hà Nội', 'hn');
+      await _type(tester, 'setup-phone', '0903123456');
+      await _tap(tester, 'channel-call');
+      await _type(tester, 'studio-line', '12 Tràng Tiền');
+      await _type(tester, 'studio-district', 'Hoàn Kiếm');
+      await _pick(tester, 'studio-city', 'can tho', 'can-tho');
+      await _tap(tester, 'setup-finish');
+      expect(h.provider.address!.city, 'Cần Thơ');
+      expect(h.provider.address!.areaCode, 'can-tho');
+      expect(h.repo.areaOf(h.uid)!.areaCode, 'hn');
+    });
+
+    testWidgets('an unpicked studio city also blocks finishing', (
+      tester,
+    ) async {
+      await _open(tester, type: ProviderType.studio);
+      await tester.enterText(find.byKey(const Key('studio-city')), 'xyz');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      final finish = find.byKey(const Key('setup-finish'));
+      expect(tester.widget<AppButton>(finish).onPressed, isNull);
     });
   });
 }

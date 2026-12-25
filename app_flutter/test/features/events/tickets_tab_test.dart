@@ -1,21 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/booking/payments_mode.dart';
+import 'package:photobooking/data/disputes/dispute.dart';
+import 'package:photobooking/data/disputes/dispute_providers.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/events/event_providers.dart';
 import 'package:photobooking/data/events/event_registration.dart';
-import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/push/notification_permission.dart';
 import 'package:photobooking/data/push/push_providers.dart';
 import 'package:photobooking/features/notifications/notification_primer.dart';
 import 'package:photobooking/features/events/tickets_tab.dart';
 import 'package:photobooking/l10n/app_localizations_vi.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:photobooking/data/organizer/organizer.dart';
+import 'package:photobooking/data/organizer/organizer_providers.dart';
+import 'package:photobooking/data/passes/pass_providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/dispute_world.dart';
 import '../../support/event_world.dart';
+import '../../support/fake_organizer_repository.dart';
+import '../../support/fake_pass_repository.dart';
+import '../../support/organizer_world.dart' show entryDetailOf, makeEntryEvent;
+import '../../support/fake_pass_scanner.dart';
 import '../../support/fake_push.dart';
 
 EventRegistration _reg(
@@ -470,6 +481,95 @@ void main() {
     expect(find.byType(QrImageView), findsNothing);
   });
 
+  testWidgets('a paid past ticket inside its window shows "Báo vấn đề"; a '
+      'free one does not', (tester) async {
+    final w = DisputeWorld(now: eventNow);
+    await _open(
+      tester,
+      [
+        // Ended 3 hours ago.
+        _reg('paid', amount: 300000, startsIn: const Duration(hours: -5)),
+        _reg('free', startsIn: const Duration(hours: -5)),
+        // Ended 2 days ago: the window is over.
+        _reg('old', amount: 300000, startsIn: const Duration(days: -2)),
+      ],
+      extra: [
+        disputeRepositoryProvider.overrideWithValue(w.repo),
+      ],
+    );
+    expect(find.text('Báo vấn đề'), findsOneWidget);
+    final report = find.byKey(const Key('ticket-report-problem'));
+    expect(
+      find.ancestor(of: report, matching: find.byKey(const ValueKey('paid'))),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('"Báo vấn đề" appears when the event ends and goes 24 hours '
+      'later while the tab stays open', (tester) async {
+    var now = eventNow;
+    final w = DisputeWorld(now: eventNow);
+    // Ends one minute from now.
+    await _open(
+      tester,
+      [
+        _reg(
+          'paid',
+          amount: 300000,
+          startsIn: const Duration(hours: -2, minutes: 1),
+        ),
+      ],
+      clock: () => now,
+      extra: [disputeRepositoryProvider.overrideWithValue(w.repo)],
+    );
+    expect(find.byKey(const Key('ticket-report-problem')), findsNothing);
+
+    now = eventNow.add(const Duration(minutes: 2));
+    await tester.pump(ticketsTick);
+    await tester.pump();
+    expect(find.byKey(const Key('ticket-report-problem')), findsOneWidget);
+
+    now = eventNow.add(const Duration(hours: 24, minutes: 2));
+    await tester.pump(ticketsTick);
+    await tester.pump();
+    expect(find.byKey(const Key('ticket-report-problem')), findsNothing);
+  });
+
+  testWidgets('"Báo vấn đề" opens S18.01 for the ticket and a success pushes '
+      '/disputes/:id', (tester) async {
+    final w = DisputeWorld(now: eventNow);
+    final world = await _open(
+      tester,
+      [_reg('paid', amount: 300000, startsIn: const Duration(hours: -5))],
+      extra: [
+        disputeRepositoryProvider.overrideWithValue(w.repo),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('ticket-report-problem')));
+    await settle(tester);
+    expect(
+      find.text(
+        'Còn 21 giờ để báo vấn đề. Tiền vé được giữ tới khi có kết quả.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Sự kiện không diễn ra'));
+    await tester.enterText(
+      find.byKey(const Key('dispute-description')),
+      'Tới nơi không có ai tổ chức cả.',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('dispute-submit')));
+    await tester.tap(find.byKey(const Key('dispute-submit')));
+    await settle(tester);
+
+    final draft = w.repo.opened.single;
+    expect(draft.subjectType, DisputeSubjectType.ticket);
+    expect(draft.subjectId, 'paid');
+    expect(draft.eventId, 'ev1');
+    expect(world.router.state.uri.toString(), '/disputes/${draft.disputeId}');
+  });
+
   testWidgets('cancelled and refunded tickets are compact with their label', (
     tester,
   ) async {
@@ -530,7 +630,7 @@ void main() {
     );
   });
 
-  testWidgets('held ticket offers Thanh toán tiếp then Hết hạn', (
+  testWidgets('Thanh toán tiếp checks first, then opens S04.04 for the hold', (
     tester,
   ) async {
     final live = _reg(
@@ -554,17 +654,26 @@ void main() {
     await tester.tap(find.text('Thanh toán tiếp'));
     await settle(tester);
     expect(w.repo.paymentChecks, ['ev1/h']);
-    expect(find.text('Thanh toán thử'), findsOneWidget);
-    expect(find.text('500.000₫'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('ticket-pay-confirm')));
-    await settle(tester);
-    expect(w.repo.fakeConfirmed, ['pay-h']);
-    expect(
-      w.repo.registrations.firstWhere((r) => r.id == 'h').status,
-      RegistrationStatus.paid,
-    );
-    expect(find.text('ĐÃ ĐĂNG KÝ'), findsOneWidget);
+    expect(w.location, '/e/ev1/pay/h');
   });
+
+  testWidgets(
+    'Thanh toán tiếp on a hold the gateway already has does not open S04.04',
+    (tester) async {
+      final live = _reg(
+        'h',
+        status: RegistrationStatus.held,
+        amount: 500000,
+        holdExpiresAt: eventNow.add(const Duration(minutes: 6)),
+      );
+      final w = await _open(tester, [live], priceVnd: 250000);
+      w.repo.gatewayPaid.add('pay-h');
+      await tester.tap(find.text('Thanh toán tiếp'));
+      await settle(tester);
+      expect(w.repo.paymentChecks, ['ev1/h']);
+      expect(w.location, isNot('/e/ev1/pay/h'));
+    },
+  );
 
   testWidgets('a held ticket flips to Hết hạn when its hold runs out', (
     tester,
@@ -600,48 +709,7 @@ void main() {
     expect(find.text('Thanh toán tiếp'), findsNothing);
   });
 
-  testWidgets('a payment refused by the server says so in a SnackBar', (
-    tester,
-  ) async {
-    final w = await _open(tester, [
-      _reg(
-        'h',
-        status: RegistrationStatus.held,
-        amount: 250000,
-        holdExpiresAt: eventNow.add(const Duration(minutes: 6)),
-      ),
-    ], priceVnd: 250000);
-    await tester.tap(find.text('Thanh toán tiếp'));
-    await settle(tester);
-    w.repo
-      ..failWith = const EventError('fake_payments_disabled')
-      ..failOnce = true;
-    await tester.tap(find.byKey(const Key('ticket-pay-confirm')));
-    await settle(tester);
-    expect(find.text('Thanh toán thử'), findsNothing);
-    expect(
-      find.text('Thanh toán thử chỉ dùng được trên bản thử nghiệm.'),
-      findsOneWidget,
-    );
-    expect(
-      w.repo.registrations.single.status,
-      RegistrationStatus.held,
-      reason: 'nothing was paid',
-    );
 
-    // Any other failure: the generic message.
-    await tester.tap(find.text('Thanh toán tiếp'));
-    await settle(tester);
-    w.repo
-      ..failWith = const EventError('network')
-      ..failOnce = true;
-    await tester.tap(find.byKey(const Key('ticket-pay-confirm')));
-    await settle(tester);
-    expect(
-      find.text('Chưa thanh toán được. Kiểm tra mạng rồi thử lại.'),
-      findsOneWidget,
-    );
-  });
 
   testWidgets('a refunded ticket says Đang hoàn until its refund is done', (
     tester,
@@ -689,29 +757,27 @@ void main() {
     expect(find.text('ĐÃ HUỶ · ĐÃ HOÀN TIỀN'), findsOneWidget);
   });
 
-  testWidgets('Thanh toán tiếp with real payments opens the pay URL', (
-    tester,
-  ) async {
-    final w = await _open(
-      tester,
-      [
-        _reg(
-          'h',
-          status: RegistrationStatus.held,
-          amount: 250000,
-          holdExpiresAt: eventNow.add(const Duration(minutes: 6)),
-        ),
-      ],
-      priceVnd: 250000,
-      extra: [realPaymentsProvider.overrideWithValue(true)],
-    );
-    await tester.tap(find.text('Thanh toán tiếp'));
-    await settle(tester);
-    expect(w.launcher.opened.map((u) => u.toString()), ['https://pay.test/h']);
-    expect(find.text('Thanh toán thử'), findsNothing);
-    // No provider: the server keeps the method chosen on S11.03 (M3).
-    expect(w.repo.registerProviders, [null]);
-  });
+  testWidgets(
+    'Thanh toán tiếp with real payments opens S04.04 (Mở lại there)',
+    (tester) async {
+      final w = await _open(
+        tester,
+        [
+          _reg(
+            'h',
+            status: RegistrationStatus.held,
+            amount: 250000,
+            holdExpiresAt: eventNow.add(const Duration(minutes: 6)),
+          ),
+        ],
+        priceVnd: 250000,
+        extra: [realPaymentsProvider.overrideWithValue(true)],
+      );
+      await tester.tap(find.text('Thanh toán tiếp'));
+      await settle(tester);
+      expect(w.location, '/e/ev1/pay/h');
+    },
+  );
 
   testWidgets('free tickets say Huỷ vé without a percent', (tester) async {
     await _open(tester, [_reg('a')]);
@@ -774,6 +840,101 @@ void main() {
     await settle(tester);
     expect(w.repo.registrations.single.status, RegistrationStatus.refunded);
     expect(find.text('ĐÃ HOÀN TIỀN'), findsOneWidget);
+  });
+
+  testWidgets('a bank_qr ticket cancelled ≥ 48 h opens the sheet', (
+    tester,
+  ) async {
+    final w = EventsWorld(
+      events: [detailOf('ev1', priceVnd: 250000)],
+      registrations: [_reg('a', amount: 500000, quantity: 2)],
+    );
+    w.payments.pendingBySubject[const TicketRefund('ev1', 'a')] =
+        const PendingRefund(
+          refundId: 'r1',
+          amount: 500000,
+          payer: (
+            bankName: 'Vietcombank',
+            accountLast4: '6789',
+            holderName: 'NGUYEN THANH HA',
+          ),
+        );
+    await w.pump(
+      tester,
+      path: '/bookings',
+      size: const Size(390, 1400),
+      bookings: (_) => const Scaffold(body: EventTicketsTab()),
+    );
+    await tester.tap(find.text('Huỷ vé · hoàn 100%'));
+    await settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('app-sheet')),
+        matching: find.widgetWithText(AppButton, 'Huỷ vé'),
+      ),
+    );
+    await settle(tester);
+
+    expect(w.payments.pendingCalls, [const TicketRefund('ev1', 'a')]);
+    expect(find.text('Đã huỷ vé'), findsOneWidget);
+    expect(find.text('Tài khoản nhận hoàn'), findsOneWidget);
+    expect(find.text('Vietcombank •••• 6789'), findsOneWidget);
+  });
+
+  testWidgets('a wallet ticket cancel asks once and opens no sheet', (
+    tester,
+  ) async {
+    final w = await _open(tester, [
+      _reg('a', amount: 250000),
+    ], priceVnd: 250000);
+    await tester.tap(find.text('Huỷ vé · hoàn 100%'));
+    await settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('app-sheet')),
+        matching: find.widgetWithText(AppButton, 'Huỷ vé'),
+      ),
+    );
+    await settle(tester);
+    // The registration does not carry the method: the server says nothing
+    // waits for a wallet payment.
+    expect(w.payments.pendingCalls, [const TicketRefund('ev1', 'a')]);
+    expect(find.text('Tài khoản nhận hoàn'), findsNothing);
+  });
+
+  testWidgets('a no-refund ticket cancel never asks for a refund account', (
+    tester,
+  ) async {
+    final late = await _open(
+      tester,
+      [_reg('b', amount: 250000)],
+      priceVnd: 250000,
+      now: eventNow.add(const Duration(days: 2)),
+    );
+    await tester.tap(find.text('Huỷ vé · không hoàn tiền'));
+    await settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('app-sheet')),
+        matching: find.widgetWithText(AppButton, 'Huỷ vé'),
+      ),
+    );
+    await settle(tester);
+    expect(late.payments.pendingCalls, isEmpty);
+  });
+
+  testWidgets('a ticket whose refund waits for an account stays "Đang hoàn" '
+      '(S11.04-pending)', (tester) async {
+    await _open(tester, [
+      _reg(
+        'a',
+        amount: 250000,
+        status: RegistrationStatus.refunded,
+        refundPercent: 100,
+        refundStatus: TicketRefundStatus.awaitingAccount,
+      ),
+    ], priceVnd: 250000);
+    expect(find.text('ĐANG HOÀN'), findsOneWidget);
   });
 
   testWidgets('cancel within 48 hours warns there is no refund', (
@@ -892,5 +1053,267 @@ void main() {
     await settle(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('ĐÃ HUỶ · ĐANG HOÀN TIỀN'), findsOneWidget);
+  });
+
+  group('S11.04-entry (#223)', () {
+    EventRegistration entryReg(
+      String id, {
+      String day = '2026-10-13',
+      DateTime? checkedInAt,
+      bool refundDue = false,
+      String ticketCode = '',
+    }) {
+      final d = parseDayKey(day)!;
+      return EventRegistration(
+        id: id,
+        eventId: 'ent1',
+        userId: 'u1',
+        userName: 'Lan',
+        ticketCode: ticketCode,
+        quantity: 3,
+        amount: 190000,
+        status: RegistrationStatus.paid,
+        checkedInAt: checkedInAt,
+        refundDue: refundDue,
+        paymentId: 'pay-$id',
+        visitDay: day,
+        items: const [
+          EntryLine(ticketTypeId: 't1', name: 'Người lớn', price: 70000, qty: 2),
+          EntryLine(ticketTypeId: 't2', name: 'Trẻ em', price: 50000, qty: 1),
+        ],
+        event: EventTicketSnapshot(
+          title: 'Bãi đá sông Hồng',
+          type: EventType.entry,
+          startsAt: fromVnWallClock(d.add(const Duration(hours: 6))),
+          endsAt: fromVnWallClock(d.add(const Duration(hours: 22))),
+          locationName: 'Bãi đá sông Hồng',
+          lat: 21.07,
+          lng: 105.84,
+        ),
+        createdAt: eventNow,
+      );
+    }
+
+    late FakePassRepository passes;
+    late FakeScreenBrightness brightness;
+    late FakeOrganizerRepository organizers;
+    List<Override> extra() {
+      passes = FakePassRepository();
+      brightness = FakeScreenBrightness();
+      organizers = FakeOrganizerRepository(uid: 'u1', clock: () => eventNow);
+      return [
+        passRepositoryProvider.overrideWithValue(passes),
+        screenBrightnessProvider.overrideWithValue(brightness),
+        organizerRepositoryProvider.overrideWithValue(organizers),
+      ];
+    }
+
+    /// The tab over the entry event `ent1` (cutoff [cutoffHours]).
+    Future<void> openEntry(
+      WidgetTester tester,
+      List<EventRegistration> regs,
+      List<Override> ov, {
+      int cutoffHours = 48,
+    }) async {
+      final w = EventsWorld(
+        events: [
+          entryDetailOf(
+            makeEntryEvent(
+              startDay: '2026-10-01',
+            ).copyWith(refundCutoffHours: cutoffHours),
+          ),
+        ],
+        registrations: regs,
+      );
+      await w.pump(
+        tester,
+        path: '/bookings',
+        size: const Size(390, 1400),
+        extra: ov,
+        bookings: (_) => const Scaffold(body: EventTicketsTab()),
+      );
+    }
+
+    testWidgets('entry tickets: tag, visit day with hours, per-type counts, '
+        'the gate hint and no chat', (tester) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      await _open(tester, [entryReg('e1')], extra: ov);
+      expect(find.text('Vé vào cửa'), findsOneWidget);
+      expect(find.text('T3 13/10 · 06:00–22:00 · 3 vé'), findsOneWidget);
+      expect(find.text('2 Người lớn · 1 Trẻ em'), findsOneWidget);
+      expect(
+        find.text('Đưa mã cho nhân viên ở cổng. Dùng được cả nhóm, một lần.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('ticket-chat')), findsNothing);
+      expect(find.text('Huỷ vé · hoàn 100% (tới 00:00 CN 11/10)'), findsOneWidget);
+    });
+
+    testWidgets('the QR comes from private/pass, legacy codes as they are', (
+      tester,
+    ) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      await _open(tester, [
+        entryReg('e1'),
+        entryReg('e2', day: '2026-10-14', ticketCode: 'VE-AB2C-1014'),
+      ], extra: ov);
+      expect(find.text('VE-7K2Q-4R9X'), findsOneWidget);
+      expect(find.text('VE-AB2C-1014'), findsOneWidget);
+      expect(find.byType(QrImageView), findsNWidgets(2));
+    });
+
+    testWidgets('offline, the saved pass still draws', (tester) async {
+      final ov = extra();
+      passes.failWith = Exception('offline');
+      SharedPreferences.setMockInitialValues({'pass.e1': '7K2Q4R9X'});
+      final w = EventsWorld(
+        events: [detailOf('ev1')],
+        registrations: [entryReg('e1')],
+      );
+      w.prefs = await tester.runAsync(SharedPreferences.getInstance);
+      await w.pump(
+        tester,
+        path: '/bookings',
+        size: const Size(390, 1400),
+        extra: ov,
+        bookings: (_) => const Scaffold(body: EventTicketsTab()),
+      );
+      expect(find.text('VE-7K2Q-4R9X'), findsOneWidget);
+    });
+
+    testWidgets('full screen raises the brightness', (tester) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      await _open(tester, [entryReg('e1')], extra: ov);
+      await tester.tap(find.byKey(const Key('ticket-qr')));
+      await settle(tester);
+      expect(find.byKey(const Key('ticket-qr-full')), findsOneWidget);
+      expect(brightness.raised, isTrue);
+      await tester.tap(find.text('Đóng'));
+      await settle(tester);
+      expect(brightness.calls, ['raise', 'restore']);
+    });
+
+    testWidgets('checked in: "Đã vào 07:42"', (tester) async {
+      await _open(tester, [
+        entryReg('e1', checkedInAt: DateTime.utc(2026, 10, 13, 0, 42)),
+      ], extra: extra());
+      expect(find.text('ĐÃ VÀO 07:42'), findsOneWidget);
+    });
+
+    testWidgets('a closed day: "Ngày đóng cửa · đang hoàn 100%"', (
+      tester,
+    ) async {
+      final ov = extra();
+      organizers.putEntryDay(
+        const EntryDay(eventId: 'ent1', day: '2026-10-13', closed: true),
+      );
+      await _open(tester, [entryReg('e1', refundDue: true)], extra: ov);
+      expect(find.text('NGÀY ĐÓNG CỬA · ĐANG HOÀN 100%'), findsOneWidget);
+    });
+
+    testWidgets('another refund (event cancelled, organizer suspended): '
+        '"Đang hoàn 100%", not a closed day', (tester) async {
+      final ov = extra();
+      organizers.putEntryDay(
+        const EntryDay(eventId: 'ent1', day: '2026-10-13', sold: 3),
+      );
+      await _open(tester, [entryReg('e1', refundDue: true)], extra: ov);
+      expect(find.text('ĐANG HOÀN 100%'), findsOneWidget);
+      expect(find.textContaining('NGÀY ĐÓNG CỬA'), findsNothing);
+    });
+
+    testWidgets('the cutoff is the event\'s refundCutoffHours', (tester) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      // 24 h: 13/10 00:00 − 24 h = 12/10 00:00 (48 h would be 11/10).
+      await openEntry(tester, [entryReg('e1')], ov, cutoffHours: 24);
+      expect(
+        find.text('Huỷ vé · hoàn 100% (tới 00:00 T2 12/10)'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a long cutoff (96 h) is already past 3 days before', (
+      tester,
+    ) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      // 13/10 00:00 − 96 h = 09/10 00:00, before now (10/10 10:00).
+      await openEntry(tester, [entryReg('e1')], ov, cutoffHours: 96);
+      expect(find.text('Đã qua mốc huỷ'), findsOneWidget);
+    });
+
+    testWidgets('a past visit day is over even when the snapshot ends later', (
+      tester,
+    ) async {
+      final ov = extra();
+      final past = entryReg('e1', day: '2026-10-09');
+      final stale = EventRegistration(
+        id: past.id,
+        eventId: past.eventId,
+        userId: past.userId,
+        userName: past.userName,
+        ticketCode: '',
+        quantity: past.quantity,
+        amount: past.amount,
+        status: past.status,
+        paymentId: past.paymentId,
+        visitDay: past.visitDay,
+        items: past.items,
+        // The sale range end, weeks away.
+        event: EventTicketSnapshot(
+          title: past.event.title,
+          type: EventType.entry,
+          startsAt: past.event.startsAt,
+          endsAt: DateTime.utc(2026, 12, 31, 17),
+          locationName: past.event.locationName,
+        ),
+        createdAt: past.createdAt,
+      );
+      await _open(tester, [stale], extra: ov);
+      expect(find.byKey(const Key('ticket-compact')), findsOneWidget);
+      expect(find.byType(QrImageView), findsNothing);
+    });
+
+    testWidgets('past the cutoff: "Đã qua mốc huỷ", cancel off', (
+      tester,
+    ) async {
+      final ov = extra();
+      passes.setRegistrationPass('e1', '7K2Q4R9X');
+      await _open(tester, [entryReg('e1', day: '2026-10-11')], extra: ov);
+      final cancel = find.byKey(const Key('ticket-cancel'));
+      expect(
+        find.descendant(of: cancel, matching: find.text('Đã qua mốc huỷ')),
+        findsOneWidget,
+      );
+      expect(tester.widget<AppButton>(cancel).onPressed, isNull);
+    });
+
+    for (final b in Brightness.values) {
+      testWidgets('fits 320 dp at 1.3× text (${b.name})', (tester) async {
+        final ov = extra();
+        passes.setRegistrationPass('e1', '7K2Q4R9X');
+        final w = EventsWorld(
+          events: [detailOf('ev1')],
+          registrations: [entryReg('e1')],
+        );
+        await w.pump(
+          tester,
+          path: '/bookings',
+          size: const Size(320, 1600),
+          textScale: 1.3,
+          extra: ov,
+          bookings: (_) => Theme(
+            data: b == Brightness.dark ? buildDarkTheme() : buildLightTheme(),
+            child: const Scaffold(body: EventTicketsTab()),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('2 Người lớn · 1 Trẻ em'), findsOneWidget);
+      });
+    }
   });
 }

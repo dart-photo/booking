@@ -6,7 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/clock/clock.dart';
+import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/location/area.dart';
+import 'package:photobooking/data/location/area_catalog_repository.dart';
+import 'package:photobooking/data/location/http_area_catalog_repository.dart';
+import 'package:photobooking/data/location/http_place_repository.dart';
+import 'package:photobooking/data/location/place_repository.dart';
 import 'package:photobooking/data/location/geolocator_location_repository.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
@@ -19,6 +24,15 @@ final locationRepositoryProvider = Provider<LocationRepository>(
   ),
 );
 
+/// The area catalogue and place suggestions come from the API (be#66).
+final areaCatalogRepositoryProvider = Provider<AreaCatalogRepository>(
+  (ref) => HttpAreaCatalogRepository(ref.watch(apiClientProvider)),
+);
+
+final placeRepositoryProvider = Provider<PlaceRepository>(
+  (ref) => HttpPlaceRepository(ref.watch(apiClientProvider)),
+);
+
 final areaRepositoryProvider = Provider<AreaRepository>(
   (ref) => const BuiltInAreaRepository(),
 );
@@ -27,9 +41,9 @@ final areaRepositoryProvider = Provider<AreaRepository>(
 final areasProvider = FutureProvider<List<AreaOption>>((ref) async {
   try {
     final list = await ref.watch(areaRepositoryProvider).list();
-    return list.isEmpty ? builtInAreas : list;
+    return list.isEmpty ? configAreas : list;
   } catch (_) {
-    return builtInAreas;
+    return configAreas;
   }
 });
 

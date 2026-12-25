@@ -95,9 +95,13 @@ class AlbumCoverPick extends AlbumCoverChoice {
 /// Carries the server's error code (`conflict`, `limit_exceeded`,
 /// `invalid_argument`, `permission_denied`, `not_found`, ...).
 class AlbumError implements Exception {
-  const AlbumError(this.code);
+  const AlbumError(this.code, {this.field});
   final String code;
 
+  /// The input the server refused (`details.field`: `title`, `description`);
+  /// never user text.
+  final String? field;
+
   @override
-  String toString() => 'AlbumError($code)';
+  String toString() => 'AlbumError($code${field == null ? '' : ', $field'})';
 }

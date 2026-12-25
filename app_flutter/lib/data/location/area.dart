@@ -1,4 +1,5 @@
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/config/app_config.dart';
 
 /// A district or city the user can pick when location is off (S02.05).
 class AreaOption {
@@ -90,52 +91,39 @@ class BuiltInAreaRepository implements AreaRepository {
   const BuiltInAreaRepository();
 
   @override
-  Future<List<AreaOption>> list() async => builtInAreas;
+  Future<List<AreaOption>> list() async => configAreas;
 }
 
-/// Used when the `taxonomy/areas` list cannot be loaded (spec S02.05, "lỗi tải
-/// danh sách → dùng danh sách tích hợp sẵn").
-const List<AreaOption> builtInAreas = [
-  AreaOption(id: 'hcm-q1', name: 'Quận 1, TP.HCM', lat: 10.7769, lng: 106.7009),
-  AreaOption(id: 'hcm-q3', name: 'Quận 3, TP.HCM', lat: 10.7840, lng: 106.6842),
-  AreaOption(id: 'hcm-q7', name: 'Quận 7, TP.HCM', lat: 10.7340, lng: 106.7219),
-  AreaOption(
-    id: 'hcm-binh-thanh',
-    name: 'Bình Thạnh, TP.HCM',
-    lat: 10.8106,
-    lng: 106.7091,
+final _configAreas = ConfigDerived<List<AreaOption>>(
+  (c) => List.unmodifiable(
+    c.areas.map(
+      (a) => AreaOption(id: a.code, name: a.name, lat: a.lat, lng: a.lng),
+    ),
   ),
-  AreaOption(
-    id: 'hcm-thu-duc',
-    name: 'Thủ Đức, TP.HCM',
-    lat: 10.8494,
-    lng: 106.7537,
-  ),
-  AreaOption(
-    id: 'hn-hoan-kiem',
-    name: 'Hoàn Kiếm, Hà Nội',
-    lat: 21.0285,
-    lng: 105.8542,
-  ),
-  AreaOption(
-    id: 'hn-ba-dinh',
-    name: 'Ba Đình, Hà Nội',
-    lat: 21.0340,
-    lng: 105.8190,
-  ),
-  AreaOption(
-    id: 'hn-cau-giay',
-    name: 'Cầu Giấy, Hà Nội',
-    lat: 21.0333,
-    lng: 105.7940,
-  ),
-  AreaOption(
-    id: 'dn-hai-chau',
-    name: 'Hải Châu, Đà Nẵng',
-    lat: 16.0471,
-    lng: 108.2208,
-  ),
-  AreaOption(id: 'hue', name: 'Huế', lat: 16.4637, lng: 107.5909),
-  AreaOption(id: 'da-lat', name: 'Đà Lạt', lat: 11.9404, lng: 108.4583),
-  AreaOption(id: 'nha-trang', name: 'Nha Trang', lat: 12.2388, lng: 109.1967),
-];
+);
+
+/// The area rows of the API config (`GET /v1/config` `areas`, be#65): the
+/// active catalogue of booking-be#66 (provinces and areas), or the 12 legacy
+/// districts of an older server. Available synchronously; pickers that search
+/// use `AreaCatalogRepository`. May be empty; area pickers then show their
+/// empty state.
+List<AreaOption> get configAreas => _configAreas.value;
+
+/// The 12 area ids recruit posts are still validated against server-side
+/// (`RECRUIT_AREAS`, until be#54).
+final legacyRecruitAreaIds = <String>{
+  ...'hcm-q1 hcm-q3 hcm-q7 hcm-binh-thanh hcm-thu-duc'.split(' '),
+  ...'hn-hoan-kiem hn-ba-dinh hn-cau-giay dn-hai-chau'.split(' '),
+  ...'hue da-lat nha-trang'.split(' '),
+};
+
+final _legacyRecruitAreas = ConfigDerived<List<AreaOption>>(
+  (c) => List.unmodifiable([
+    for (final a in c.areas)
+      if (legacyRecruitAreaIds.contains(a.code))
+        AreaOption(id: a.code, name: a.name, lat: a.lat, lng: a.lng),
+  ]),
+);
+
+/// The config areas a recruit post may name: the 12 legacy ids only.
+List<AreaOption> get legacyRecruitAreas => _legacyRecruitAreas.value;

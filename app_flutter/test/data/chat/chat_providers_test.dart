@@ -23,6 +23,7 @@ class _CountingResolver implements MediaUrlResolver {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const path = 'chats/c1/u2/m1.jpg';
 
   ProviderContainer make({

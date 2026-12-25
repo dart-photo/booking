@@ -1,18 +1,19 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/theme/tokens.g.dart';
 
-/// Dark CTA: violet monochrome (60-30-10 accent), white text passes AA on both stops.
+/// Main action: brand orange (#FFAD33 → #FF9900) with forest-green text
+/// ([AppColors.ctaForeground], 6.6:1 on #FF9900); white on orange is only 2.1:1.
 const ctaGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
   colors: [AppColors.ctaStart, AppColors.ctaEnd],
 );
 
-/// On the light canvas the main action stays in one hue (violet 500 → 600),
-/// so it doesn't compete with the pastel aurora. Both ends keep white text >= 5.5:1.
+/// The light canvas uses the same orange gradient, so the main action looks
+/// the same in both themes.
 const ctaGradientLight = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
@@ -39,10 +40,9 @@ class CtaAvatarScope extends InheritedWidget {
 /// Fill behind a main action: the theme gradient, or the blurred avatar
 /// tinted with that gradient.
 ///
-/// The avatar is lifted into the 55-100% brightness range, then multiplied by
-/// the gradient. A multiply can only darken, so the result is never lighter
-/// than the gradient itself and white text keeps the gradient's contrast
-/// whatever the photo looks like. While the photo loads or fails, the
+/// The avatar is lifted into the 85-100% brightness range, then multiplied by
+/// the gradient. The darkest result is 85% of #FF9900 (#D98200), where the
+/// forest-green text still has 4.8:1, whatever the photo looks like. While the photo loads or fails, the
 /// gradient underneath shows.
 class CtaSurface extends StatelessWidget {
   const CtaSurface({
@@ -54,11 +54,11 @@ class CtaSurface extends StatelessWidget {
   final Widget child;
   final BorderRadius borderRadius;
 
-  // out = 0.55 + 0.45 * in, per channel.
+  // out = 0.85 + 0.15 * in, per channel.
   static const _lift = ColorFilter.matrix(<double>[
-    0.45, 0, 0, 0, 140.25, //
-    0, 0.45, 0, 0, 140.25,
-    0, 0, 0.45, 0, 140.25,
+    0.15, 0, 0, 0, 216.75, //
+    0, 0.15, 0, 0, 216.75,
+    0, 0, 0.15, 0, 216.75,
     0, 0, 0, 1, 0,
   ]);
 

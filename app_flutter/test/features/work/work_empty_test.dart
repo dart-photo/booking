@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -175,7 +175,12 @@ void main() {
 
     testWidgets('"Bắt đầu nhận đơn" is hidden while verifyStartReadyProvider '
         'is false', (tester) async {
-      await _pump(tester, photos: 8, intro: closed);
+      await _pump(
+        tester,
+        photos: 8,
+        intro: closed,
+        extraOverrides: [verifyStartReadyProvider.overrideWithValue(false)],
+      );
 
       expect(find.text('Bắt đầu nhận đơn'), findsNothing);
       expect(find.text('Mở nhận đơn để khách đặt được bạn'), findsOneWidget);

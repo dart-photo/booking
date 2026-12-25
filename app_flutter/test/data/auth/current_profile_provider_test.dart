@@ -2,14 +2,45 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/user/user_repository.dart';
 import 'package:photobooking/features/auth/auth_controller.dart';
+
+import '../http/mock_api.dart';
 
 Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
+  test('the real repository reads the profile before anything else made the '
+      'realtime channel (else the splash never ends)', () async {
+    final auth = FakeAuthRepository();
+    final u = await auth.registerWithEmail('a@b.vn', 'password1', 'Minh');
+    final me = {
+      'id': u.uid,
+      'displayName': 'Minh',
+      'role': 'customer',
+      'avatarUrl': null,
+    };
+    final mock = MockApi({
+      'PUT /v1/me': (_) => (200, me),
+      'GET /v1/users/${u.uid}': (_) => (200, me),
+    });
+    final c = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(auth),
+        apiClientProvider.overrideWithValue(mock.api()),
+        realtimeChannelProvider.overrideWithValue(FakeRealtimeChannel()),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(currentProfileProvider, (_, _) {});
+    await _settle();
+    expect(c.read(currentProfileProvider).value?.role, UserRole.customer);
+  });
+
   test('a users doc deleted mid-session is recreated without a role', () async {
     final auth = FakeAuthRepository();
     final users = FakeUserRepository();

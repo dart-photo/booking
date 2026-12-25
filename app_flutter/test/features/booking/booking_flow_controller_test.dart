@@ -1,14 +1,19 @@
 // test/features/booking/booking_flow_controller_test.dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/pricing/pricing_providers.dart';
 import 'package:photobooking/core/payments.dart';
+import 'package:photobooking/data/addons/addon_providers.dart';
 import 'package:photobooking/data/booking/booking_providers.dart';
+import 'package:photobooking/data/booking/booking_queue_config.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/content_repositories.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
+import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/availability_providers.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
@@ -17,7 +22,10 @@ import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 
+import '../../support/fake_addon_repository.dart';
 import '../../support/fake_booking_repository.dart';
+import '../../support/fake_price_rule_repository.dart';
+import '../../support/spot_booking_fixtures.dart';
 
 void main() {
   const photographerId = 'p1';
@@ -47,12 +55,14 @@ void main() {
     DateTime? now,
     FakeBookingRepository? bookings,
     PhotographerPoolCache? poolCache,
+    List<Override> extra = const [],
   }) {
     final effectiveNow = now ?? today;
     return ProviderContainer(
       overrides: [
         clockProvider.overrideWithValue(() => effectiveNow),
         calendarTodayProvider.overrideWithValue(effectiveNow),
+        priceRuleRepositoryProvider.overrideWithValue(FakePriceRuleRepository()),
         profilePackagesProvider(photographerId).overrideWithValue(
           AsyncData(packages ?? [package1, package2]),
         ),
@@ -63,6 +73,8 @@ void main() {
         photographerPoolCacheProvider.overrideWithValue(
           poolCache ?? FakePhotographerRepository(),
         ),
+        addonRepositoryProvider.overrideWithValue(FakeAddonRepository()),
+        ...extra,
       ],
     );
   }
@@ -197,7 +209,12 @@ void main() {
     addTearDown(container.dispose);
 
     const args = BookingFlowArgs(photographerId: photographerId);
+    addTearDown(
+      container.listen(bookingFlowControllerProvider(args), (_, _) {}).close,
+    );
     final ctrl = container.read(bookingFlowControllerProvider(args).notifier);
+    // The photographer's price series load before a day can be priced.
+    await pumpEventQueue();
 
     ctrl.selectService(package1);
     ctrl.selectDay('2026-10-05');
@@ -233,7 +250,12 @@ void main() {
     addTearDown(container.dispose);
 
     const args = BookingFlowArgs(photographerId: photographerId);
+    addTearDown(
+      container.listen(bookingFlowControllerProvider(args), (_, _) {}).close,
+    );
     final ctrl = container.read(bookingFlowControllerProvider(args).notifier);
+    // The photographer's price series load before a day can be priced.
+    await pumpEventQueue();
 
     ctrl.selectService(package1);
     ctrl.next();
@@ -309,7 +331,12 @@ void main() {
     addTearDown(container.dispose);
 
     const args = BookingFlowArgs(photographerId: photographerId);
+    addTearDown(
+      container.listen(bookingFlowControllerProvider(args), (_, _) {}).close,
+    );
     final ctrl = container.read(bookingFlowControllerProvider(args).notifier);
+    // The photographer's price series load before a day can be priced.
+    await pumpEventQueue();
 
     ctrl.selectService(package1);
     ctrl.next();
@@ -340,7 +367,11 @@ void main() {
     final sub = container.listen(bookingFlowControllerProvider(args), (_, _) {});
     addTearDown(sub.close);
 
+    addTearDown(
+      container.listen(bookingFlowControllerProvider(args), (_, _) {}).close,
+    );
     final ctrl = container.read(bookingFlowControllerProvider(args).notifier);
+    await pumpEventQueue();
     ctrl.selectService(package1);
     ctrl.next();
     ctrl.selectDay('2026-10-08');
@@ -360,14 +391,16 @@ void main() {
   group('payment', () {
     const args = BookingFlowArgs(photographerId: photographerId);
 
-    BookingFlowController readyToPay(
+    Future<BookingFlowController> readyToPay(
       ProviderContainer container,
       List<SubmitOutcome> outcomes,
-    ) {
+    ) async {
       final sub = container.listen(bookingFlowControllerProvider(args), (_, _) {});
       addTearDown(sub.close);
       final ctrl = container.read(bookingFlowControllerProvider(args).notifier);
       ctrl.outcomes.listen(outcomes.add);
+      // The photographer's price series load before a day can be priced.
+      await pumpEventQueue();
       ctrl.selectService(package1);
       ctrl.next();
       ctrl.selectDay('2026-10-05');
@@ -406,7 +439,7 @@ void main() {
       final container = makeContainer(bookings: repo);
       addTearDown(container.dispose);
       final outcomes = <SubmitOutcome>[];
-      final ctrl = readyToPay(container, outcomes);
+      final ctrl = await readyToPay(container, outcomes);
 
       ctrl.setMethod(PayMethod.momo);
       await ctrl.submit();
@@ -420,7 +453,7 @@ void main() {
       final container = makeContainer(bookings: repo);
       addTearDown(container.dispose);
       final outcomes = <SubmitOutcome>[];
-      final ctrl = readyToPay(container, outcomes);
+      final ctrl = await readyToPay(container, outcomes);
 
       await ctrl.submit();
       await Future<void>.delayed(Duration.zero);
@@ -440,7 +473,7 @@ void main() {
       final container = makeContainer(bookings: repo);
       addTearDown(container.dispose);
       final outcomes = <SubmitOutcome>[];
-      final ctrl = readyToPay(container, outcomes);
+      final ctrl = await readyToPay(container, outcomes);
 
       await ctrl.submit();
       await Future<void>.delayed(Duration.zero);
@@ -461,6 +494,7 @@ void main() {
         overrides: [
           clockProvider.overrideWithValue(() => today),
           calendarTodayProvider.overrideWithValue(today),
+          priceRuleRepositoryProvider.overrideWithValue(FakePriceRuleRepository()),
           profilePackagesProvider(photographerId).overrideWithValue(
             const AsyncData([package1, package2]),
           ),
@@ -483,7 +517,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       final readsBefore = profileReads;
       final outcomes = <SubmitOutcome>[];
-      final ctrl = readyToPay(container, outcomes);
+      final ctrl = await readyToPay(container, outcomes);
 
       await ctrl.submit();
       await Future<void>.delayed(Duration.zero);
@@ -504,7 +538,7 @@ void main() {
       final container = makeContainer(bookings: repo, poolCache: pool);
       addTearDown(container.dispose);
       final outcomes = <SubmitOutcome>[];
-      final ctrl = readyToPay(container, outcomes);
+      final ctrl = await readyToPay(container, outcomes);
 
       expect(pool.invalidateCalls, 0);
       await ctrl.submit();
@@ -513,6 +547,137 @@ void main() {
       final state = container.read(bookingFlowControllerProvider(args));
       expect(state.error, BookingErrorCode.notAcceptingOrders);
       expect(pool.invalidateCalls, 1);
+    });
+
+    group('#430 backups', () {
+      BackupCandidate cand(String id, {int price = 1500000}) => BackupCandidate(
+        photographer: PhotographerSummary(id: id, displayName: 'Thợ $id'),
+        serviceId: 'svc_$id',
+        serviceName: 'Gói $id',
+        price: price,
+      );
+
+      test('a third toggle is refused when maxBackups is 2; a second tap unpicks', () async {
+        final container = makeContainer();
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.toggleBackup(cand('b2'));
+        ctrl.toggleBackup(cand('b3'));
+        expect(
+          container.read(bookingFlowControllerProvider(args)).backups.map((c) => c.photographer.id),
+          ['b1', 'b2'],
+        );
+        ctrl.toggleBackup(cand('b1'));
+        expect(
+          container.read(bookingFlowControllerProvider(args)).backups.map((c) => c.photographer.id),
+          ['b2'],
+        );
+      });
+
+      test('maxBackups follows the bookingQueue config', () async {
+        final container = makeContainer(
+          extra: [
+            bookingQueueConfigProvider.overrideWithValue(
+              const BookingQueueConfig(
+                maxBackups: 1,
+                backupAcceptMinutes: 120,
+                nudgeMinutes: 15,
+                warnBeforeMinutes: 60,
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.toggleBackup(cand('b2'));
+        expect(container.read(bookingFlowControllerProvider(args)).backups, hasLength(1));
+      });
+
+      test('changing the day, the start or the place clears the chosen backups', () async {
+        final container = makeContainer();
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+        BookingFlowState read() => container.read(bookingFlowControllerProvider(args));
+
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.selectDay('2026-10-06');
+        expect(read().backups, isEmpty);
+
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.selectStart('10:00');
+        expect(read().backups, isEmpty);
+
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.setPlace('Studio B');
+        expect(read().backups, isEmpty);
+      });
+
+      test('backups are allowed only on a plain package booking', () {
+        const plain = BookingFlowState(step: BookingStep.review, serviceId: 's1');
+        expect(plain.backupsAllowed, isTrue);
+        expect(plain.copyWith(picks: {'a1': 1}).backupsAllowed, isFalse);
+        expect(plain.copyWith(pickupName: 'Nhà').backupsAllowed, isFalse);
+        final spot = SpotBookingContext(
+          schedule: spotBookingSchedule(),
+          spotName: 'Hồ',
+          lat: 1,
+          lng: 2,
+        );
+        expect(plain.copyWith(spot: spot).backupsAllowed, isFalse);
+      });
+
+      test('submit sends the chosen backups', () async {
+        final repo = FakeBookingRepository();
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+
+        ctrl.toggleBackup(cand('b1'));
+        ctrl.toggleBackup(cand('b2'));
+        await ctrl.submit();
+
+        expect(repo.createCalls.single.backups, const [
+          (photographerId: 'b1', serviceId: 'svc_b1'),
+          (photographerId: 'b2', serviceId: 'svc_b2'),
+        ]);
+      });
+
+      test('submit without backups sends none', () async {
+        final repo = FakeBookingRepository();
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+        await ctrl.submit();
+        expect(repo.createCalls.single.backups, isEmpty);
+      });
+
+      test('backup_unavailable clears backups and stays on review', () async {
+        final repo = FakeBookingRepository()
+          ..nextError = BookingErrorCode.backupUnavailable;
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+        ctrl.toggleBackup(cand('b1'));
+
+        await ctrl.submit();
+
+        final state = container.read(bookingFlowControllerProvider(args));
+        expect(state.error, BookingErrorCode.backupUnavailable);
+        expect(state.step, BookingStep.review);
+        expect(state.phase, SubmitPhase.idle);
+        expect(state.backups, isEmpty);
+        expect(state.bookingId, isNull);
+      });
+
+      test('the server code backup_unavailable maps to backupUnavailable', () {
+        expect(
+          bookingErrorOf(const BookingException('backup_unavailable')),
+          BookingErrorCode.backupUnavailable,
+        );
+      });
     });
   });
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:photobooking/core/theme/app_icons.dart';
@@ -38,7 +38,7 @@ ThemeData buildLightTheme() => _build(
   error: AppColors.error,
 );
 
-/// The app's look: glass controls on the dark aperture canvas.
+/// The app's look: glass controls on the dark forest canvas.
 ThemeData buildDarkTheme() => _build(
   brightness: Brightness.dark,
   primary: AppColorsDark.primary,

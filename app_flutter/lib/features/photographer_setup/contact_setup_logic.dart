@@ -20,6 +20,7 @@ enum ContactSetupError {
 class ContactSetupInput {
   const ContactSetupInput({
     this.city = '',
+    this.areaCode,
     this.radiusKm = defaultRadiusKm,
     this.phone = '',
     this.call = false,
@@ -32,6 +33,9 @@ class ContactSetupInput {
   });
 
   final String city;
+
+  /// Catalogue area of [city] (be#66); null for none picked.
+  final String? areaCode;
   final int radiusKm;
 
   /// Text of the main `PhoneField` (national form).
@@ -137,7 +141,7 @@ ContactSetupResult validateContactSetup(ContactSetupInput i) {
     return ContactSetupResult.invalid(errors);
   }
   return ContactSetupResult.valid(
-    area: ServiceArea(city: city, radiusKm: i.radiusKm),
+    area: ServiceArea(city: city, radiusKm: i.radiusKm, areaCode: i.areaCode),
     channels: ContactChannels(
       call: call,
       zalo: zalo,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -47,27 +47,6 @@ Future<void> _plus(WidgetTester tester, int times) async {
 /// A paid event: 250.000₫ a ticket.
 EventDetail _paid({int registered = 5}) =>
     detailOf('ev1', priceVnd: 250000, registered: registered);
-
-/// [r] as the server rewrites it.
-EventRegistration _as(EventRegistration r, RegistrationStatus status) =>
-    EventRegistration(
-      id: r.id,
-      eventId: r.eventId,
-      userId: r.userId,
-      userName: r.userName,
-      ticketCode: status == RegistrationStatus.paid ? 'VE-PAID-0001' : '',
-      quantity: r.quantity,
-      amount: r.amount,
-      status: status,
-      event: r.event,
-      createdAt: r.createdAt,
-      paymentId: r.paymentId,
-      holdExpiresAt: r.holdExpiresAt,
-      contactEligible: status == RegistrationStatus.paid,
-    );
-
-Finder _inSheet(Finder f) =>
-    find.descendant(of: find.byType(RegisterSheet), matching: f);
 
 String _quantity(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const Key('register-quantity'))).data!;
@@ -294,111 +273,48 @@ void main() {
       );
     });
 
-    testWidgets('the method maps onto the gateway codes', (tester) async {
+    testWidgets('the method maps onto the payment methods', (tester) async {
       final w = await _open(tester, event: _paid());
       await tester.tap(find.byKey(const Key('pay-method-momo')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('register-submit')));
       await settle(tester);
-      expect(w.repo.registerProviders.last, PaymentProviderCode.momo);
+      expect(w.repo.registerMethods.last, PayMethod.momo);
     });
 
-    testWidgets('Thanh toán starts the hold countdown', (tester) async {
-      final w = await _open(tester, event: _paid());
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      final r = w.repo.registrations.single;
-      expect(r.status, RegistrationStatus.held);
-      expect(r.amount, 250000);
-      // Default method "Chuyển khoản QR" goes through the VNPay gateway code.
-      expect(w.repo.registerProviders.single, PaymentProviderCode.vnpay);
-      expect(find.text('Giữ chỗ còn 10:00'), findsOneWidget);
-      // The quantity is fixed while the seats are held.
-      expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('register-plus')))
-            .onPressed,
-        isNull,
-      );
-      // Closing the fake sheet keeps the hold; the button reopens it.
-      expect(find.text('Thanh toán thử'), findsOneWidget);
-      await tester.tap(find.widgetWithText(AppButton, 'Huỷ'));
-      await settle(tester);
-      expect(find.text('Thanh toán thử'), findsNothing);
-      expect(find.text('Giữ chỗ còn 10:00'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      expect(find.text('Thanh toán thử'), findsOneWidget);
-      expect(w.repo.registrations, hasLength(1));
-    });
+    testWidgets(
+      'Thanh toán registers with the chosen method code, closes the sheet and opens /e/{id}/pay/{regId} with the instructions',
+      (tester) async {
+        final w = await _open(tester, event: _paid());
+        await tester.tap(find.byKey(const Key('register-submit')));
+        await settle(tester);
+        final r = w.repo.registrations.single;
+        expect(r.status, RegistrationStatus.held);
+        expect(r.amount, 250000);
+        expect(w.repo.registerMethods.single, PayMethod.bankQr);
+        expect(find.byType(RegisterSheet), findsNothing);
+        expect(w.location, '/e/ev1/pay/${r.id}');
+      },
+    );
 
-    testWidgets('fake mode confirms through the ticket payment sheet', (
+    testWidgets('a wallet with real payments opens payUrl then S04.04', (
       tester,
     ) async {
-      final w = await _open(tester, event: _paid());
+      final w = await _open(
+        tester,
+        event: _paid(),
+        extra: [realPaymentsProvider.overrideWithValue(true)],
+      );
+      await tester.tap(find.byKey(const Key('pay-method-momo')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      expect(find.text('Thanh toán thử'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('ticket-pay-confirm')));
       await settle(tester);
       final r = w.repo.registrations.single;
-      expect(w.repo.fakeConfirmed, [r.paymentId]);
-      expect(r.status, RegistrationStatus.paid);
-      expect(find.byType(RegisterSheet), findsNothing);
-    });
-
-    testWidgets('paid registration opens the tickets tab', (tester) async {
-      final w = await _open(
-        tester,
-        event: _paid(),
-        extra: [realPaymentsProvider.overrideWithValue(true)],
-      );
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      final held = w.repo.registrations.single;
-      // The gateway confirms: the registration stream turns the ticket paid.
-      w.repo.putRegistration(_as(held, RegistrationStatus.paid));
-      await settle(tester);
-      expect(find.byType(RegisterSheet), findsNothing);
-      expect(w.location, '/bookings?tab=events&highlight=${held.id}');
-      expect(find.text('Đã đăng ký'), findsOneWidget);
-    });
-
-    testWidgets('real mode opens payUrl', (tester) async {
-      final w = await _open(
-        tester,
-        event: _paid(),
-        extra: [realPaymentsProvider.overrideWithValue(true)],
-      );
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      final id = w.repo.registrations.single.id;
       expect(w.launcher.opened.map((u) => u.toString()), [
-        'https://pay.test/$id',
+        'https://pay.test/${r.id}',
       ]);
-      expect(find.text('Thanh toán thử'), findsNothing);
-      expect(find.text('Giữ chỗ còn 10:00'), findsOneWidget);
-    });
-
-    testWidgets('an expired hold says Chỗ giữ đã hết hạn', (tester) async {
-      final w = await _open(
-        tester,
-        event: _paid(),
-        extra: [realPaymentsProvider.overrideWithValue(true)],
-      );
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      final held = w.repo.registrations.single;
-      // The server releases the hold after 10 minutes.
-      w.repo.putRegistration(_as(held, RegistrationStatus.cancelled));
-      await settle(tester);
-      expect(find.text('Chỗ giữ đã hết hạn'), findsOneWidget);
-      expect(find.textContaining('Giữ chỗ còn'), findsNothing);
-      expect(_inSheet(find.text('Thanh toán 250.000₫')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('register-submit')));
-      await settle(tester);
-      expect(w.repo.registrations, hasLength(2));
-      expect(find.text('Chỗ giữ đã hết hạn'), findsNothing);
+      expect(find.byType(RegisterSheet), findsNothing);
+      expect(w.location, '/e/ev1/pay/${r.id}');
     });
 
     testWidgets('a gateway error can be retried', (tester) async {
@@ -442,5 +358,107 @@ void main() {
     await _open(tester, textScale: 1.3, size: const Size(320, 640));
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('register-submit')), findsOneWidget);
+  });
+
+  group('S11.03 venue variants', () {
+    testWidgets(
+      'the total is price × quantity: the venue fee is inside the price (Decision 16)',
+      (tester) async {
+        await _open(
+          tester,
+          event: detailOf(
+            'ev1',
+            priceVnd: 400000,
+            venue: const EventVenue(
+              kind: VenueKind.managedSpot,
+              spotId: 'bd',
+              termsVersion: organizerTermsVersion,
+            ),
+            venueConsent: HostConsent.accepted,
+            venueFeePerGuest: 50000,
+          ),
+        );
+        await _plus(tester, 1);
+        expect(find.text('Thanh toán 800.000₫'), findsOneWidget);
+        expect(find.text('gồm phí quản lý địa điểm 100.000₫'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(RegisterSheet),
+            matching: find.text('Đã gồm vé vào cửa'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('a paid place not included: the gate fee line', (tester) async {
+      await _open(
+        tester,
+        event: detailOf(
+          'ev1',
+          priceVnd: 250000,
+          venue: const EventVenue(
+            kind: VenueKind.paidPlace,
+            entryFeeIncluded: false,
+            entryFeeVnd: 20000,
+            termsVersion: organizerTermsVersion,
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(RegisterSheet),
+          matching: find.text('Chưa gồm vé vào cửa ≈ 20.000₫ · trả tại cổng'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('gồm phí quản lý'), findsNothing);
+      expect(find.text('Thanh toán 250.000₫'), findsOneWidget);
+    });
+
+    testWidgets('a free event at a paid place keeps the line', (tester) async {
+      await _open(
+        tester,
+        event: detailOf(
+          'ev1',
+          priceVnd: 0,
+          venue: const EventVenue(
+            kind: VenueKind.paidPlace,
+            entryFeeIncluded: false,
+            entryFeeVnd: 20000,
+            termsVersion: organizerTermsVersion,
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(RegisterSheet),
+          matching: find.text('Chưa gồm vé vào cửa ≈ 20.000₫ · trả tại cổng'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('fits 320 dp at 1.3× text with the venue lines', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        size: const Size(320, 700),
+        textScale: 1.3,
+        event: detailOf(
+          'ev1',
+          priceVnd: 400000,
+          venue: const EventVenue(
+            kind: VenueKind.managedSpot,
+            spotId: 'bd',
+            termsVersion: organizerTermsVersion,
+          ),
+          venueConsent: HostConsent.accepted,
+          venueFeePerGuest: 50000,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

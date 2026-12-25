@@ -62,12 +62,12 @@ void main() {
       expect(page1.items[0].bookingId, 'book_4'); // newest first
       expect(page1.items[1].bookingId, 'book_3');
       expect(page1.items[2].bookingId, 'book_2');
-      expect(page1.cursor, 'book_2');
+      expect(page1.next, 'book_2');
 
       // Second page with cursor
       final page2 = await repo.forPhotographer(
         'photog_target',
-        after: page1.cursor,
+        after: page1.next,
         limit: 3,
       );
       expect(page2.items.length, 2);

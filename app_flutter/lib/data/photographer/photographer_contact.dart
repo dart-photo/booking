@@ -122,27 +122,45 @@ class ContactNumbers {
   int get hashCode => Object.hash(phone, zaloPhone, whatsappPhone);
 }
 
-/// Where a photographer takes jobs: a city and a radius in km.
+/// Where a photographer takes jobs: a city and a radius in km. [areaCode] is
+/// the catalogue area the city was picked from (be#66); [city] stays its name.
 class ServiceArea {
-  const ServiceArea({required this.city, required this.radiusKm});
+  const ServiceArea({
+    required this.city,
+    required this.radiusKm,
+    this.areaCode,
+  });
 
   final String city;
   final int radiusKm;
+  final String? areaCode;
 
-  Map<String, dynamic> toMap() => {'city': city, 'radiusKm': radiusKm};
+  Map<String, dynamic> toMap() => {
+    'city': city,
+    'radiusKm': radiusKm,
+    'areaCode': ?areaCode,
+  };
 
   static ServiceArea? fromMap(Object? raw) {
     if (raw is! Map) return null;
     final city = raw['city'];
     final radius = raw['radiusKm'];
+    final code = raw['areaCode'];
     if (city is! String || radius is! num) return null;
-    return ServiceArea(city: city, radiusKm: radius.toInt());
+    return ServiceArea(
+      city: city,
+      radiusKm: radius.toInt(),
+      areaCode: code is String ? code : null,
+    );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is ServiceArea && other.city == city && other.radiusKm == radiusKm;
+      other is ServiceArea &&
+      other.city == city &&
+      other.radiusKm == radiusKm &&
+      other.areaCode == areaCode;
 
   @override
-  int get hashCode => Object.hash(city, radiusKm);
+  int get hashCode => Object.hash(city, radiusKm, areaCode);
 }

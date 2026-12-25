@@ -1,13 +1,10 @@
 // test/data/content/fake_post_repository_by_author_test.dart
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/content/content_repositories.dart';
 import 'package:photobooking/data/content/fake_content_repositories.dart';
-import 'package:photobooking/data/content/firestore_post_repository.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 
 import '../../support/content_fixtures.dart';
-import 'firestore_post_repository_test.dart' show seededDb;
 
 /// u1: w1 (newest), r1, w2, e1, e2, w3 (oldest); u2: x1, x2.
 List<PostSummary> _seed() => [
@@ -112,10 +109,6 @@ void _byAuthorTests(String name, Future<PostRepository> Function() create) {
 
 void main() {
   _byAuthorTests('fake', () async => FakePostRepository(_seed()));
-  _byAuthorTests('firestore', () async {
-    final FakeFirebaseFirestore db = await seededDb(_seed());
-    return FirestorePostRepository(db: db);
-  });
 
   test('the fake throws failWith from byAuthor and countByAuthor', () async {
     final repo = FakePostRepository(_seed())..failWith = StateError('offline');

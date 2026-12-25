@@ -1,9 +1,11 @@
 // lib/features/booking/steps/place_step.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
 
 class PlaceStep extends ConsumerStatefulWidget {
@@ -16,19 +18,64 @@ class PlaceStep extends ConsumerStatefulWidget {
 
 class _PlaceStepState extends ConsumerState<PlaceStep> {
   late final TextEditingController _controller;
+  late final TextEditingController _pickupController;
   bool _edited = false;
+  bool _pickupEdited = false;
+
+  /// Catalogue area of the photographer's area label: its hot places show
+  /// before the first keystroke (be#66).
+  String? _areaCode;
+
+  /// Bumped when a chip fills the field, so the field restarts on the new text.
+  int _fieldEpoch = 0;
 
   @override
   void initState() {
     super.initState();
-    final initial = ref.read(bookingFlowControllerProvider(widget.args)).placeName;
-    _controller = TextEditingController(text: initial);
+    final state = ref.read(bookingFlowControllerProvider(widget.args));
+    _controller = TextEditingController(text: state.placeName);
+    _pickupController = TextEditingController(text: state.pickupName);
+    _resolveArea();
+  }
+
+  Future<void> _resolveArea() async {
+    try {
+      final label = widget.args.area?.trim();
+      if (label == null || label.isEmpty) return;
+      final area = await ref.read(areaCatalogRepositoryProvider).resolve(label);
+      if (mounted && area != null) setState(() => _areaCode = area.id);
+    } on Object {
+      // Offline or unknown: the field simply starts without hot places.
+    }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _pickupController.dispose();
     super.dispose();
+  }
+
+  void _onPickupChanged(String value) {
+    if (!_pickupEdited) {
+      setState(() => _pickupEdited = true);
+    }
+    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPickup(value);
+  }
+
+  void _choosePickup(String text) {
+    _pickupController.text = text;
+    _pickupController.selection = TextSelection.collapsed(offset: text.length);
+    setState(() => _pickupEdited = true);
+    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPickup(text);
+  }
+
+  void _chooseSuggestion(String text) {
+    setState(() {
+      _edited = true;
+      _fieldEpoch++;
+    });
+    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(text);
   }
 
   void _onChanged(String value) {
@@ -36,13 +83,6 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
       setState(() => _edited = true);
     }
     ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(value);
-  }
-
-  void _chooseSuggestion(String text) {
-    _controller.text = text;
-    _controller.selection = TextSelection.collapsed(offset: text.length);
-    setState(() => _edited = true);
-    ref.read(bookingFlowControllerProvider(widget.args).notifier).setPlace(text);
   }
 
   @override
@@ -63,6 +103,19 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
     }
 
     final hasError = _edited && state.placeName.trim().length < kPlaceMinLength;
+    final pickupShort =
+        state.pickupName.trim().characters.length < kPlaceMinLength;
+    final String? pickupError;
+    if (state.error == BookingErrorCode.pickupRequired) {
+      pickupError = l10n.bookPickupRequired;
+    } else if (pickupShort && _pickupEdited) {
+      pickupError = l10n.bookPlaceTooShort;
+    } else {
+      pickupError = null;
+    }
+    final transport = state.transportAddon;
+    // From a spot the place is the spot itself (Decision 9).
+    final locked = state.spot != null;
 
     return ScreenCode(
       ScreenCodes.bookPlace,
@@ -93,18 +146,52 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppSpace.s2),
-                  TextField(
-                    controller: _controller,
-                    maxLength: kPlaceMaxLength,
-                    autofocus: true,
-                    onChanged: _onChanged,
-                    decoration: InputDecoration(
-                      hintText: l10n.bookPlaceHint,
-                      errorText: hasError ? l10n.bookPlaceTooShort : null,
-                      counterText: '',
+                  if (locked) ...[
+                    TextField(
+                      key: const Key('book-place-locked'),
+                      controller: _controller,
+                      readOnly: true,
+                      enabled: false,
+                      decoration: const InputDecoration(counterText: ''),
                     ),
-                  ),
-                  if (suggestions.isNotEmpty) ...[
+                    const SizedBox(height: AppSpace.s3),
+                    Row(
+                      key: const Key('book-place-locked-note'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppIcon(
+                          AppIcons.lock,
+                          size: AppSpace.s4,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpace.s2),
+                        Expanded(
+                          child: Text(
+                            l10n.bookSpotPlaceLocked,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else
+                    // Any address is a valid place (a home, a cafe), so typed
+                    // text stays valid; picks from the list are a shortcut.
+                    PlaceSuggestField(
+                      key: ValueKey('book-place-$_fieldEpoch'),
+                      fieldKey: const Key('book-place-field'),
+                      repository: ref.watch(placeRepositoryProvider),
+                      areaCode: _areaCode,
+                      label: l10n.bookPlaceHint,
+                      initialText: state.placeName,
+                      maxLength: kPlaceMaxLength,
+                      autofocus: _fieldEpoch == 0,
+                      allowFreeText: true,
+                      onText: _onChanged,
+                      onChanged: (_) {},
+                    ),
+                  if (suggestions.isNotEmpty && !locked) ...[
                     const SizedBox(height: AppSpace.s3),
                     Wrap(
                       spacing: AppSpace.s2,
@@ -112,11 +199,103 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
                       children: [
                         for (final s in suggestions)
                           AppChip(
+                            key: Key('book-place-chip-$s'),
                             label: s,
                             selected: state.placeName == s,
                             kind: AppChipKind.context,
                             onChanged: (_) => _chooseSuggestion(s),
                           ),
+                      ],
+                    ),
+                  ],
+                  if (hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.s1),
+                      child: Text(
+                        l10n.bookPlaceTooShort,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  if (transport != null) ...[
+                    const SizedBox(height: AppSpace.s4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              l10n.bookPickupTitle,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.s2),
+                        Flexible(
+                          child: Text(
+                            transport.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.s2),
+                    TextField(
+                      key: const Key('book-pickup-field'),
+                      controller: _pickupController,
+                      maxLength: kPlaceMaxLength,
+                      onChanged: _onPickupChanged,
+                      decoration: InputDecoration(
+                        labelText: l10n.bookPickupTitle,
+                        hintText: l10n.bookPickupHint,
+                        errorText: pickupError,
+                        counterText: '',
+                      ),
+                    ),
+                    if (suggestions.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s3),
+                      Wrap(
+                        spacing: AppSpace.s2,
+                        runSpacing: AppSpace.s2,
+                        children: [
+                          for (final s in suggestions)
+                            AppChip(
+                              key: Key('book-pickup-chip-$s'),
+                              label: s,
+                              selected: state.pickupName == s,
+                              kind: AppChipKind.context,
+                              onChanged: (_) => _choosePickup(s),
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: AppSpace.s3),
+                    // Mock `.lockn`: the pickup stays between the two parties.
+                    Row(
+                      key: const Key('book-pickup-private'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppIcon(
+                          AppIcons.lock,
+                          size: AppSpace.s4,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpace.s2),
+                        Expanded(
+                          child: Text(
+                            l10n.bookPickupPrivate,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -127,7 +306,7 @@ class _PlaceStepState extends ConsumerState<PlaceStep> {
           Padding(
             padding: const EdgeInsets.all(AppSpace.s4),
             child: AppButton.primary(
-              l10n.bookContinuePrice(formatMoney(state.priceVnd ?? 0)),
+              l10n.bookContinuePrice(formatMoney(state.totalVnd ?? 0)),
               onPressed: state.canContinue ? controller.next : null,
             ),
           ),

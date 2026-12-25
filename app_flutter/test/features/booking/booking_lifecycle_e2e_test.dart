@@ -1,8 +1,9 @@
 // The whole life of a booking across both apps: one repository shared by
 // the customer's and the photographer's worlds, pumped in turn.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
@@ -14,6 +15,7 @@ import 'package:photobooking/features/booking/my_bookings_screen.dart';
 import 'package:photobooking/features/work/work_screen.dart';
 
 import '../../support/booking_world.dart';
+import '../../support/calendar_finders.dart';
 
 /// Saturday 03/10 17:00 in Vietnam; the shoot is Monday 12/10 15:30–17:30.
 final _start = DateTime.utc(2026, 10, 3, 10);
@@ -47,6 +49,13 @@ class _ServerLikeRepository extends RecordingBookingRepository {
     required BookingPlace place,
     String? note,
     int? expectedPrice,
+    List<AddonPick> addons = const [],
+    BookingPlace? pickup,
+    int? expectedTotal,
+    String? spotScheduleId,
+    String? slotOfferId,
+    BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     final b = await super.createBooking(
       photographerId: photographerId,
@@ -56,6 +65,13 @@ class _ServerLikeRepository extends RecordingBookingRepository {
       place: place,
       note: note,
       expectedPrice: expectedPrice,
+      addons: addons,
+      pickup: pickup,
+      expectedTotal: expectedTotal,
+      spotScheduleId: spotScheduleId,
+      slotOfferId: slotOfferId,
+      entry: entry,
+      backups: backups,
     );
     final fixed = b.copyWith(
       serviceSnapshot: const BookingServiceSnapshot(
@@ -109,11 +125,13 @@ class _ServerLikeRepository extends RecordingBookingRepository {
     required String bookingId,
     required String action,
     String? reason,
+    bool keepTickets = false,
   }) async {
     final b = await super.transitionBooking(
       bookingId: bookingId,
       action: action,
       reason: reason,
+      keepTickets: keepTickets,
     );
     final fixed = b.copyWith(
       updatedAt: clock.now,
@@ -179,7 +197,7 @@ Future<String> _customerBooks(
   await tester.tap(find.text('Gói Chân Dung'));
   await _settle(tester);
   await _tapButton(tester, 'Tiếp tục · 1.500.000₫');
-  await tester.tap(find.bySemanticsLabel('12 tháng 10, rảnh'));
+  await tester.tap(dayByLabel('12 tháng 10, rảnh'));
   await _settle(tester);
   final slot = find.widgetWithText(AppChip, '15:30');
   await tester.ensureVisible(slot);
@@ -280,7 +298,7 @@ void main() {
       TimelineStepState.upcoming,
     ]);
 
-    // After the shoot the photographer completes it on S05.02.
+    // After the shoot the photographer marks shot on S05.02.
     clock.now = _endsAt.add(const Duration(minutes: 10));
     await pumpBookingDetail(
       tester,
@@ -290,13 +308,20 @@ void main() {
       path: '/b/$id',
     );
     await _settle(tester);
-    await _tapButton(tester, 'Hoàn thành');
+    await _tapButton(tester, 'Đã chụp xong');
     expect(repo.transitions.last, (
       bookingId: id,
-      action: 'complete',
+      action: 'mark_shot',
       reason: null,
     ));
-    expect(_badge(BookingStatus.completed), findsOneWidget);
+    expect(_badge(BookingStatus.shot), findsOneWidget);
+
+    // Simulate completion (e.g. after delivery & approval) so it lists under "Đã xong".
+    repo.seedBooking(
+      repo.bookings[id]!.copyWith(
+        status: BookingStatus.completed,
+      ),
+    );
 
     // Customer S05.01: "Đã xong" lists it.
     await pumpBookingsTab(tester, bookings: repo, clock: clock);

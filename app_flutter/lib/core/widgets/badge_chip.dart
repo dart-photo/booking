@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/l10n_ext.dart';
 import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
@@ -80,7 +80,7 @@ class BadgeChip extends StatelessWidget {
                   badgeIconOf(badge.code),
                   selected: true,
                   size: 10,
-                  color: Colors.white,
+                  color: AppColors.ctaForeground,
                 ),
               ),
             ),

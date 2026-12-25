@@ -2,13 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/content_providers.dart';
+import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/recommendation/availability_lookup.dart';
-import 'package:photobooking/data/recommendation/firestore_availability_lookup.dart';
+import 'package:photobooking/data/recommendation/http_availability_lookup.dart';
 import 'package:photobooking/data/recommendation/local_recommender.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 
 final availabilityLookupProvider = Provider<AvailabilityLookup>(
-  (ref) => FirestoreAvailabilityLookup(),
+  (ref) => HttpAvailabilityLookup(ref.watch(apiClientProvider)),
 );
 
 /// The on-device ranking. Kept separate so the remote wiring in step 3r can use

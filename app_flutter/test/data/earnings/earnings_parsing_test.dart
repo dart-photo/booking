@@ -1,8 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:photobooking/data/earnings/earnings.dart';
-import 'package:photobooking/data/earnings/firestore_earnings_repository.dart';
+import 'package:photobooking/data/earnings/earnings_wire.dart';
 
 void main() {
   test('a summary doc parses its three totals', () {
@@ -41,7 +40,7 @@ void main() {
       'lastPayout': {
         'id': 'p1',
         'status': 'failed',
-        'at': Timestamp.fromDate(at),
+        'at': at,
       },
     });
     expect(s.lastPayoutAt, at);
@@ -67,7 +66,7 @@ void main() {
       'amount': 800000,
       'state': 'disputed',
       'holdReason': 'dispute',
-      'paidOutAt': Timestamp.fromDate(paid),
+      'paidOutAt': paid,
     })!;
     expect(item.id, 'pay1');
     expect(item.state, EarningState.disputed);
@@ -94,7 +93,7 @@ void main() {
       'holderName': 'NGUYEN VAN AN',
       'accountNumber': '0123456789',
       'accountNumberEnc': 'v1:x',
-      'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 1)),
+      'updatedAt': DateTime.utc(2026, 10, 1),
     })!;
     expect(v.accountLast4, '3456');
     expect(v.toString().contains('0123456789'), isFalse);

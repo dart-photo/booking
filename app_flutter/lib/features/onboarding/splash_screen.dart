@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/core.dart';
 
@@ -10,7 +10,7 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenCode(
       ScreenCodes.splash,
-      child: AuroraBackground(
+      child: BrandBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(

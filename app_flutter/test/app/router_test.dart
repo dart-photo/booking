@@ -1,8 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/app/router.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/viewpoints/staff_access.dart';
+import 'package:photobooking/data/viewpoints/viewpoint.dart';
 
 void main() {
+  test('a malformed splash `from` goes home instead of throwing', () {
+    for (final from in ['::', 'http://[::1']) {
+      expect(
+        computeRedirect(
+          signedIn: true,
+          profileLoaded: true,
+          needsRole: false,
+          location: '/splash',
+          from: from,
+        ),
+        '/home',
+        reason: from,
+      );
+    }
+  });
   test('signed out users go to /login except on auth routes', () {
     expect(
       computeRedirect(
@@ -193,5 +210,53 @@ void main() {
     expect(photographerOnlyRedirect(UserRole.photographer), isNull);
     expect(photographerOnlyRedirect(UserRole.customer), '/home');
     expect(photographerOnlyRedirect(null), '/home');
+  });
+
+  test('/instant is for customers while Chụp ngay is on', () {
+    expect(
+      instantCustomerRedirect(enabled: true, role: UserRole.customer),
+      isNull,
+    );
+    expect(
+      instantCustomerRedirect(enabled: false, role: UserRole.customer),
+      '/home',
+    );
+    expect(
+      instantCustomerRedirect(enabled: true, role: UserRole.photographer),
+      '/home',
+    );
+    // Profile still loading: a cold-start deep link or push keeps its
+    // destination (the app-level redirect parks it on /splash meanwhile).
+    expect(instantCustomerRedirect(enabled: true), isNull);
+    expect(instantCustomerRedirect(enabled: false), '/home');
+  });
+
+  test('the viewpoint map is open while the slice is on', () {
+    expect(viewpointMapRedirect(enabled: true, spotId: 's1'), isNull);
+    expect(viewpointMapRedirect(enabled: false, spotId: 's1'), '/spots/s1');
+    expect(viewpointMapRedirect(enabled: false, spotId: 'a b'), '/spots/a%20b');
+  });
+
+  test('internal routes send a customer home', () {
+    for (final adminOnly in [false, true]) {
+      expect(
+        internalRedirect(const StaffAccess.none(), adminOnly: adminOnly),
+        '/home',
+      );
+    }
+    // Still loading: the router asks again when the role arrives.
+    expect(internalRedirect(null), isNull);
+  });
+
+  test('the review route sends a creator to /internal/viewpoints', () {
+    const creator = StaffAccess.staff(CollectorRole.creator);
+    expect(internalRedirect(creator, adminOnly: true), '/internal/viewpoints');
+    expect(
+      internalRedirect(
+        const StaffAccess.staff(CollectorRole.admin),
+        adminOnly: true,
+      ),
+      isNull,
+    );
   });
 }

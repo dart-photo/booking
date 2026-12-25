@@ -1,7 +1,7 @@
 // test/features/explore/explore_screen_test.dart
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
@@ -251,7 +251,7 @@ void main() {
         status: LocationPermissionStatus.granted,
         prefsValues: {
           LocationController.areaKey: jsonEncode(
-            builtInAreas.first.toSaved().toJson(),
+            configAreas.first.toSaved().toJson(),
           ),
         },
       );
@@ -448,7 +448,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Địa điểm'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('category-places-hcm-q1')), findsOneWidget);
+      expect(find.byKey(const Key('spot-tile-cau-dat')), findsOneWidget);
       await tester.tap(find.text('Phong cách'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('category-styles-film')), findsOneWidget);

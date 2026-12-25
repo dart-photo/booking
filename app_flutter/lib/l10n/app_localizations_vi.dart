@@ -10,7 +10,13 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'Cộng đồng nhiếp ảnh gia';
+  String get appName => 'DartNow';
+
+  @override
+  String get appTagline => 'Bắt, chụp ngay';
+
+  @override
+  String get appSlogan => 'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.';
 
   @override
   String get loadingLabel => 'Đang tải';
@@ -63,13 +69,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loginButton => 'Đăng nhập';
 
   @override
-  String get loginHeadlineLead => 'Bắt trọn';
+  String get loginHeadlineLead => 'DartNow';
 
   @override
-  String get loginHeadlineAccent => 'mọi khoảnh khắc';
+  String get loginHeadlineAccent => 'bắt, chụp ngay';
 
   @override
-  String get loginTagline => 'Tìm thợ ảnh hợp gu, đặt lịch chỉ vài chạm.';
+  String get loginTagline => 'Đặt nhanh, chụp ngay, trả ảnh cấp tốc.';
 
   @override
   String get loginWelcome => 'Chào bạn!';
@@ -106,6 +112,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get continueWithFacebook => 'Tiếp tục với Facebook';
+
+  @override
+  String get authContinueWithApple => 'Tiếp tục với Apple';
 
   @override
   String get haveAccountPrompt => 'Đã có tài khoản?';
@@ -154,6 +163,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authErrorUnknown => 'Đăng nhập không thành công. Thử lại sau.';
+
+  @override
+  String get errorGeneric => 'Có lỗi xảy ra. Thử lại sau nhé.';
 
   @override
   String get roleTitle => 'Bạn muốn làm gì?';
@@ -277,6 +289,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsStudioAddressEmpty => 'Chưa có địa chỉ';
+
+  @override
+  String get settingsAreaConfirm => 'Chọn lại khu vực hoạt động của bạn';
 
   @override
   String get settingsVerify => 'Xác minh & nhận đơn';
@@ -446,6 +461,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusUpcoming => 'Sắp tới';
 
   @override
+  String get statusShot => 'Chờ bàn giao';
+
+  @override
+  String get statusDelivered => 'Chờ duyệt ảnh';
+
+  @override
+  String get statusRevisionRequested => 'Cần chỉnh sửa';
+
+  @override
+  String get statusApproved => 'Đã đồng ý ảnh';
+
+  @override
   String get statusCompleted => 'Hoàn thành';
 
   @override
@@ -470,6 +497,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get freeTag => 'Không thu phí';
+
+  @override
+  String freeOrdersLeft(int count) {
+    return 'Còn $count đơn miễn phí';
+  }
 
   @override
   String get freeBannerBody => 'Đăng ký để giữ chỗ, không cần thanh toán';
@@ -701,30 +733,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setupPackagesLoadError => 'Không tải được danh sách gói.';
 
   @override
-  String get packageEditHeading => 'Sửa gói';
-
-  @override
   String get packageNameLabel => 'Tên gói';
 
   @override
   String get packageNameHint => 'Ví dụ: Chân dung 2 giờ';
 
   @override
-  String get packagePriceLabel => 'Giá (₫)';
-
-  @override
   String get packageDurationLabel => 'Thời lượng';
-
-  @override
-  String get packageDurationHint => 'Chọn';
 
   @override
   String durationHours(String hours) {
     return '$hours giờ';
   }
-
-  @override
-  String get packageEditedLabel => 'Số ảnh hậu kỳ';
 
   @override
   String get packageDeliveryLabel => 'Giao sau';
@@ -749,20 +769,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get packageAdd => 'Thêm gói này';
-
-  @override
-  String get packageSave => 'Lưu gói';
-
-  @override
-  String get packageCancelEdit => 'Huỷ sửa';
-
-  @override
-  String packageHideTooltip(String name) {
-    return 'Ẩn gói $name';
-  }
-
-  @override
   String get packageHideTitle => 'Ẩn gói này?';
 
   @override
@@ -783,15 +789,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get packageHidden => 'Đã ẩn gói.';
-
-  @override
-  String get packageNameLength => 'Nhập tên gói từ 2 đến 60 ký tự';
-
-  @override
-  String get packagePriceRequired => 'Nhập giá lớn hơn 0';
-
-  @override
-  String get packagePriceTooHigh => 'Giá tối đa 1.000.000.000₫';
 
   @override
   String get packageDurationRequired => 'Chọn thời lượng';
@@ -870,6 +867,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get areaPickerNoMatch => 'Không tìm thấy khu vực';
+
+  @override
+  String get suggestPickFromList => 'Chọn một địa điểm trong danh sách';
+
+  @override
+  String get suggestFailed => 'Không tải được gợi ý. Thử lại sau.';
+
+  @override
+  String get suggestNoMatch => 'Không có gợi ý phù hợp';
+
+  @override
+  String get placeRecentTag => 'Đã chọn gần đây';
 
   @override
   String get areaDeviceFailed =>
@@ -973,6 +982,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String reasonsSemantics(String reasons) {
     return 'Gợi ý vì: $reasons';
+  }
+
+  @override
+  String photographerResponds(int minutes) {
+    return 'Phản hồi ~$minutes phút';
   }
 
   @override
@@ -1232,11 +1246,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get skillsRemoveConfirm => 'Bỏ thể loại';
 
   @override
-  String calendarMonthTitle(String month, String year) {
-    return 'Tháng $month, $year';
-  }
-
-  @override
   String calendarMonthShort(String month) {
     return 'Tháng $month';
   }
@@ -1293,9 +1302,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayStateOff => 'Nghỉ';
 
   @override
-  String calendarDaySemantics(String day, String month, String state) {
-    return '$day tháng $month, $state';
-  }
+  String get calendarDayFull => 'Hết chỗ';
 
   @override
   String get calendarHasEvent => 'có sự kiện';
@@ -2024,6 +2031,40 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
 
   @override
+  String get bookBackupTitle => 'Thợ dự phòng (tuỳ chọn)';
+
+  @override
+  String bookBackupHint(int minutes) {
+    return 'Nếu thợ chính không nhận trong $minutes phút, đơn tự chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+  }
+
+  @override
+  String get bookBackupEmpty => 'Chưa có thợ dự phòng phù hợp cho ngày này.';
+
+  @override
+  String get bookBackupMore => 'Xem thêm';
+
+  @override
+  String get bookBackupUnavailable =>
+      'Một thợ dự phòng vừa kín lịch, vui lòng chọn lại.';
+
+  @override
+  String bookBackupResponse(int minutes) {
+    return 'Phản hồi ~$minutes phút';
+  }
+
+  @override
+  String get bookBackupPick => 'Chọn';
+
+  @override
+  String get bookBackupPicked => 'Đã chọn';
+
+  @override
+  String bookBackupPickLabel(String name) {
+    return 'Chọn $name làm thợ dự phòng';
+  }
+
+  @override
   String bookPay(String amount) {
     return 'Thanh toán $amount';
   }
@@ -2167,6 +2208,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa nhận được thanh toán nên yêu cầu đã huỷ. Nếu tiền đã bị trừ, ứng dụng tự hoàn lại.';
 
   @override
+  String get payTicketExpiredBody =>
+      'Chưa nhận được thanh toán nên chỗ giữ đã nhả. Nếu tiền đã bị trừ, ứng dụng tự hoàn lại.';
+
+  @override
+  String get payBackToEvent => 'Về sự kiện';
+
+  @override
   String get payRetry => 'Đặt lại';
 
   @override
@@ -2212,9 +2260,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get fakePayBody => 'Bản dùng thử: không có tiền thật nào được trừ.';
 
   @override
-  String get fakePayConfirm => 'Thanh toán thành công';
-
-  @override
   String get actionCancel => 'Huỷ';
 
   @override
@@ -2242,6 +2287,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timelineWaitingHint => 'Thường trong 1 giờ';
 
   @override
+  String get timelineWaitingForwarded =>
+      'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng';
+
+  @override
+  String detailWaitingSla(String time) {
+    return 'Thợ phản hồi trong $time';
+  }
+
+  @override
+  String detailWaitingBackups(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nếu không nhận, đơn tự chuyển cho $count thợ dự phòng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailForwarded =>
+      'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.';
+
+  @override
+  String get detailNoTakerTitle => 'Chưa có thợ nhận đơn';
+
+  @override
+  String get detailNoTakerBody =>
+      'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.';
+
+  @override
+  String get detailPostJob => 'Đăng việc mở';
+
+  @override
   String get timelineConfirmed => 'Đã xác nhận';
 
   @override
@@ -2257,6 +2335,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timelineShoot => 'Buổi chụp';
+
+  @override
+  String get timelineDelivery => 'Bàn giao & duyệt ảnh';
+
+  @override
+  String timelineDeliveryWaitCustomer(String name) {
+    return 'Chờ $name gửi ảnh mẫu';
+  }
+
+  @override
+  String get timelineDeliveryWaitProvider =>
+      'Chờ bạn nộp ảnh mẫu và link ảnh gốc';
+
+  @override
+  String timelineDeliveryReviewCustomer(int round) {
+    return 'Vòng $round · chờ bạn duyệt';
+  }
+
+  @override
+  String timelineDeliveryReviewProvider(int round) {
+    return 'Vòng $round · chờ khách duyệt';
+  }
+
+  @override
+  String timelineDeliveryRevisingCustomer(String name, int round) {
+    return '$name đang chỉnh sửa vòng $round';
+  }
+
+  @override
+  String timelineDeliveryRevisingProvider(int round) {
+    return 'Khách muốn chỉnh sửa vòng $round';
+  }
+
+  @override
+  String timelineDeliveryApproved(String when) {
+    return 'Đã đồng ý ảnh · $when';
+  }
+
+  @override
+  String get timelineCheck => 'Kiểm tra bộ ảnh gốc trong 48 giờ';
 
   @override
   String get timelineDone => 'Hoàn thành';
@@ -2343,6 +2461,64 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get detailComplete => 'Hoàn thành';
+
+  @override
+  String get detailMarkShot => 'Đã chụp xong';
+
+  @override
+  String get detailDeliver => 'Nộp bàn giao';
+
+  @override
+  String detailDeliverRound(int round) {
+    return 'Nộp vòng $round';
+  }
+
+  @override
+  String get detailViewDelivery => 'Xem bàn giao';
+
+  @override
+  String detailRevisionCard(int round) {
+    return 'Khách muốn chỉnh sửa vòng $round';
+  }
+
+  @override
+  String detailWaitingApproval(int round) {
+    return 'Đã gửi vòng $round · chờ khách duyệt';
+  }
+
+  @override
+  String get detailApprovedProvider =>
+      'Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra';
+
+  @override
+  String detailExtraRoundTitle(String name) {
+    return '$name xin thêm 1 vòng sửa';
+  }
+
+  @override
+  String detailExtraRoundUsed(int total) {
+    return 'Đã dùng hết $total lượt sửa miễn phí của gói.';
+  }
+
+  @override
+  String get detailExtraGrant => 'Cho thêm 1 vòng';
+
+  @override
+  String get detailExtraDecline => 'Không thêm';
+
+  @override
+  String get detailExtraDeclineTitle => 'Không thêm vòng sửa?';
+
+  @override
+  String detailExtraDeclineBody(String name) {
+    return '$name vẫn đồng ý ảnh được, hoặc mở khiếu nại.';
+  }
+
+  @override
+  String get detailExtraGranted => 'Đã cho thêm 1 vòng sửa';
+
+  @override
+  String get detailExtraDeclined => 'Đã báo khách là không thêm vòng';
 
   @override
   String get detailBookAgain => 'Đặt lại';
@@ -2551,6 +2727,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get workUpcoming => 'Buổi sắp tới';
+
+  @override
+  String get workToDeliver => 'Chờ bàn giao';
+
+  @override
+  String workToDeliverShot(String day) {
+    return '$day · đã chụp';
+  }
+
+  @override
+  String workToDeliverRevision(int round) {
+    return 'Vòng $round · khách muốn chỉnh sửa';
+  }
+
+  @override
+  String get workToDeliverExtra => 'Khách xin thêm 1 vòng';
 
   @override
   String get workNoRequests => 'Không có yêu cầu mới';
@@ -3507,6 +3699,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get s2501EligiblePending =>
+      'Đủ 3 giải và đã xác minh · hạng Nhiếp ảnh gia sẽ được cập nhật trong vòng 1 ngày';
+
+  @override
+  String get s2501EligibleVerify =>
+      'Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia';
+
+  @override
+  String get s2501VerifyNow => 'Xác minh ngay';
+
+  @override
   String get s2501IsArtistNoDate => 'Bạn là Nhiếp ảnh gia';
 
   @override
@@ -3838,6 +4041,34 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notifLoadMoreError => 'Chưa tải thêm được. Kéo xuống để thử lại.';
+
+  @override
+  String notifSpotNames(String name, int more) {
+    String _temp0 = intl.Intl.pluralLogic(
+      more,
+      locale: localeName,
+      other: '$name và $more điểm khác',
+      zero: '$name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifSpotInSeasonTitle(String spotNames) {
+    return '$spotNames vào mùa chụp đẹp';
+  }
+
+  @override
+  String get notifSpotInSeasonBody =>
+      'Điểm bạn đã lưu hoặc theo dõi vừa vào mùa. Xem điểm để lên kế hoạch.';
+
+  @override
+  String notifSpotWeekendTitle(int providers, String spotNames) {
+    return '$providers thợ nhận chụp tại $spotNames cuối tuần này';
+  }
+
+  @override
+  String get notifSpotWeekendBody => 'Xem lịch rảnh và đặt sớm để giữ chỗ.';
 
   @override
   String get settingsNotificationsBody => 'Push, giờ yên lặng, nhắc buổi chụp';
@@ -4488,7 +4719,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get registerMore => 'Thêm một vé';
 
   @override
-  String get ticketsTab => 'Vé sự kiện';
+  String get ticketsTab => 'Vé';
 
   @override
   String get bookingsTabShoots => 'Buổi chụp';
@@ -5000,9 +5231,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timelineReport => 'Báo cáo';
 
   @override
-  String get timelineReportSoon => 'Sắp có';
-
-  @override
   String get timelineHostSuffix => 'chủ sự kiện';
 
   @override
@@ -5170,11 +5398,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String registerHold(String time) {
-    return 'Giữ chỗ còn $time';
-  }
-
-  @override
   String get registerHoldExpired => 'Chỗ giữ đã hết hạn';
 
   @override
@@ -5201,9 +5424,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Vé không được hoàn tiền khi huỷ trong vòng 48 giờ.';
 
   @override
-  String get fakeTicketPayTitle => 'Thanh toán thử';
-
-  @override
   String get payMethodBankQr => 'Chuyển khoản QR';
 
   @override
@@ -5226,14 +5446,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ticketCancelledRefunding => 'Đã huỷ · đang hoàn tiền';
-
-  @override
-  String get ticketPayFailed =>
-      'Chưa thanh toán được. Kiểm tra mạng rồi thử lại.';
-
-  @override
-  String get ticketPayFakeDisabled =>
-      'Thanh toán thử chỉ dùng được trên bản thử nghiệm.';
 
   @override
   String eventRegisteredOf(int registered, int capacity) {
@@ -5263,6 +5475,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get createEventErrFaq => 'Nhập đủ cả câu hỏi và câu trả lời.';
+
+  @override
+  String get eventSpotLabel => 'Điểm chụp · bắt buộc';
+
+  @override
+  String get eventSpotPlaceholder => 'Chọn điểm chụp';
+
+  @override
+  String get eventSpotSheetTitle => 'Điểm chụp';
+
+  @override
+  String get eventSpotSheetHint =>
+      'Sự kiện gắn điểm hiện ở trang điểm chụp và được tính vào độ hot.';
+
+  @override
+  String get eventSpotSearch => 'Tìm điểm chụp';
+
+  @override
+  String get eventSpotClose => 'Đóng';
+
+  @override
+  String get eventSpotNone => 'Không thuộc điểm chụp nào';
+
+  @override
+  String get eventSpotNoneHint => 'Sự kiện không hiện ở trang điểm nào';
+
+  @override
+  String eventSpotPick(String name) {
+    return 'Chọn $name';
+  }
+
+  @override
+  String get eventSpotPickNone => 'Không gắn điểm';
+
+  @override
+  String get eventSpotNoMatch => 'Không có điểm chụp nào khớp.';
+
+  @override
+  String get eventSpotRequired =>
+      'Chọn một điểm chụp, hoặc “Không thuộc điểm chụp nào”';
+
+  @override
+  String get eventSpotFar =>
+      'Địa điểm nằm ngoài điểm chụp đã chọn. Sửa địa điểm hoặc chọn điểm khác.';
+
+  @override
+  String get eventSpotArchived =>
+      'Điểm chụp này không còn nhận lịch mới. Chọn điểm khác.';
+
+  @override
+  String get eventSpotGone => 'Không tìm thấy điểm chụp này. Chọn điểm khác.';
+
+  @override
+  String postSpotChip(String name) {
+    return 'Gắn với $name';
+  }
+
+  @override
+  String postSpotChipRemove(String name) {
+    return 'Bỏ gắn $name';
+  }
 
   @override
   String get bookNotAcceptingOrders => 'Nhiếp ảnh gia này chưa nhận đặt lịch.';
@@ -5378,4 +5651,9906 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get socialToggleFailed => 'Chưa lưu được. Thử lại.';
+
+  @override
+  String get verifyPhoneTitle => 'Xác minh số điện thoại';
+
+  @override
+  String get verifyPhoneHeading => 'Nhập số điện thoại của bạn';
+
+  @override
+  String get verifyPhoneBody =>
+      'Chúng tôi gửi mã 6 số qua SMS. Số này dùng để liên hệ khi có đơn, không hiện công khai.';
+
+  @override
+  String get verifyPhoneExample => 'Ví dụ: 0912 345 678.';
+
+  @override
+  String get verifyPhoneSend => 'Gửi mã';
+
+  @override
+  String get verifyCodeHeading => 'Nhập mã 6 số';
+
+  @override
+  String verifyCodeSentTo(String last4) {
+    return 'Đã gửi tới •••• $last4';
+  }
+
+  @override
+  String verifyCodeResendIn(String time) {
+    return 'Gửi lại mã sau $time';
+  }
+
+  @override
+  String get verifyCodeResend => 'Gửi lại mã';
+
+  @override
+  String get verifyCodeChangePhone => 'Đổi số điện thoại';
+
+  @override
+  String get verifyCodeConfirm => 'Xác nhận';
+
+  @override
+  String get verifyCodeWrong => 'Mã không đúng. Kiểm tra lại tin nhắn.';
+
+  @override
+  String get verifyCodeExpired => 'Mã đã hết hạn. Bấm Gửi lại mã.';
+
+  @override
+  String get verifyPhoneTooMany =>
+      'Bạn đã thử quá nhiều lần. Thử lại sau ít phút.';
+
+  @override
+  String get verifyPhoneInUse => 'Số này đã gắn với một tài khoản khác.';
+
+  @override
+  String get verifyPhoneInvalid =>
+      'Số điện thoại chưa đúng. Ví dụ: 0912 345 678.';
+
+  @override
+  String get verifyPhoneDone => 'Đã xác minh số điện thoại';
+
+  @override
+  String get verifyStartTitle => 'Bắt đầu nhận đơn';
+
+  @override
+  String verifyStepCounter(int n, int total) {
+    return '$n / $total';
+  }
+
+  @override
+  String get verifyStartIntro =>
+      'Làm từng bước, lưu lại tiến độ. Thoát giữa chừng thì lần sau làm tiếp từ bước đang dở.';
+
+  @override
+  String get verifyStepPhone => 'Số điện thoại';
+
+  @override
+  String get verifyStepPhoneTodo => 'Nhận mã 6 số qua SMS';
+
+  @override
+  String verifyStepPhoneDone(String last4) {
+    return 'Đã xác minh · •••• $last4';
+  }
+
+  @override
+  String verifyStepFee(String amount) {
+    return 'Phí xác minh $amount';
+  }
+
+  @override
+  String get verifyStepFeeTodoIndividual =>
+      'Studio 299.000₫ · trả bằng QR hoặc ví';
+
+  @override
+  String get verifyStepFeeTodoStudio =>
+      'Thợ ảnh cá nhân 99.000₫ · trả bằng QR hoặc ví';
+
+  @override
+  String verifyStepFeeDone(String amount) {
+    return 'Đã trả $amount';
+  }
+
+  @override
+  String get verifyFeeTitle => 'Phí xác minh';
+
+  @override
+  String get verifyFeeYouGet => 'Bạn nhận được';
+
+  @override
+  String get verifyFeeBenefitTick => 'Tích xanh cạnh tên trên hồ sơ';
+
+  @override
+  String get verifyFeeBenefitOrders => 'Nhận đơn đặt lịch và gửi báo giá';
+
+  @override
+  String get verifyFeeBenefitReview => 'Staff duyệt trong 24 giờ';
+
+  @override
+  String get verifyFeeKindIndividual => 'Thợ ảnh cá nhân · studio 299.000₫';
+
+  @override
+  String get verifyFeeKindStudio => 'Studio · thợ ảnh cá nhân 99.000₫';
+
+  @override
+  String get verifyFeeNoRefund =>
+      'Phí không hoàn vì chi phí kiểm tra đã phát sinh; bị từ chối được gửi lại miễn phí 1 lần.';
+
+  @override
+  String verifyFeePay(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get verifyFeePaid => 'Đã nhận phí xác minh';
+
+  @override
+  String get verifyFeeFailed => 'Chưa thanh toán được. Thử lại.';
+
+  @override
+  String get verifyStepIdentity => 'Xác minh danh tính';
+
+  @override
+  String get verifyStepIdentityTodo => 'VNeID hoặc quét chip CCCD';
+
+  @override
+  String get verifyStepIdentityDoneVneid => 'Đã khớp qua VNeID';
+
+  @override
+  String get verifyStepIdentityDoneNfc => 'Đã khớp qua chip CCCD';
+
+  @override
+  String get verifyStepRules => 'Đồng ý quy định nhận việc';
+
+  @override
+  String get verifyStepRulesTodo => '5 điều chính và một dấu tích';
+
+  @override
+  String get verifyStepRulesDone => 'Đã đồng ý';
+
+  @override
+  String get verifyStateDone => 'Xong';
+
+  @override
+  String get verifyStateNow => 'Đang làm';
+
+  @override
+  String get verifyStateTodo => 'Chưa làm';
+
+  @override
+  String get verifyStateFix => 'Cần sửa';
+
+  @override
+  String verifyStartNote(int total) {
+    return 'Xong $total bước thì bấm \"Gửi duyệt\". Staff duyệt trong 24 giờ; được duyệt là có tích xanh và nhận đơn ngay.';
+  }
+
+  @override
+  String get verifyContinue => 'Tiếp tục';
+
+  @override
+  String get verifySubmit => 'Gửi duyệt';
+
+  @override
+  String verifyAtToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String verifyAtTomorrow(String time) {
+    return '$time ngày mai';
+  }
+
+  @override
+  String verifyAtDate(String time, String date) {
+    return '$time ngày $date';
+  }
+
+  @override
+  String get verifyRulesTitle => 'Quy định nhận việc';
+
+  @override
+  String get verifyRulesIntro => 'Đọc 5 điều chính trước khi gửi duyệt.';
+
+  @override
+  String get verifyRule1 =>
+      'Khách trả 100% khi đặt; tiền được giữ và chuyển cho bạn theo 2 mốc: sau buổi chụp, và sau khi khách đồng ý ảnh + 48 giờ.';
+
+  @override
+  String get verifyRule2 =>
+      'Bàn giao hai lớp: gửi ảnh mẫu có watermark trước; link ảnh gốc chỉ mở khi khách đồng ý.';
+
+  @override
+  String get verifyRule3 =>
+      'Khách huỷ trước 48 giờ được hoàn 100%, 24–48 giờ hoàn 50%, dưới 24 giờ không hoàn; bạn huỷ thì khách được hoàn 100%.';
+
+  @override
+  String get verifyRule4 =>
+      'Thợ cá nhân: nền tảng khấu trừ và nộp thay thuế trên phần chi trả cho bạn.';
+
+  @override
+  String get verifyRule5 =>
+      'Họ tên, ngày sinh, số định danh được mã hoá; không lưu ảnh selfie; chỉ dùng để xác minh, chống trùng tài khoản và khấu trừ thuế.';
+
+  @override
+  String get verifyRulesAgree => 'Tôi đã đọc và đồng ý quy định nhận việc';
+
+  @override
+  String get verifyPendingHeading => 'Đang chờ duyệt · trong 24 giờ';
+
+  @override
+  String verifyPendingSent(String time, String deadline) {
+    return 'Gửi lúc $time · có kết quả trước $deadline';
+  }
+
+  @override
+  String get verifyTlFee => 'Đã trả phí xác minh';
+
+  @override
+  String verifyTlFeeBody(String when, String amount) {
+    return '$when · $amount';
+  }
+
+  @override
+  String get verifyTlIdentity => 'Đã xác minh danh tính';
+
+  @override
+  String verifyTlIdentityBody(String method, String name) {
+    return '$method · $name';
+  }
+
+  @override
+  String get verifyMethodVneid => 'VNeID';
+
+  @override
+  String get verifyMethodNfc => 'Chip CCCD';
+
+  @override
+  String get verifyTlSubmitted => 'Đã gửi duyệt';
+
+  @override
+  String verifyTlSubmittedBody(String when) {
+    return '$when · đã đồng ý quy định nhận việc';
+  }
+
+  @override
+  String get verifyTlReview => 'Staff duyệt';
+
+  @override
+  String get verifyTlReviewBody => 'Duyệt xong là có tích xanh và nhận đơn';
+
+  @override
+  String get verifyPendingNote =>
+      'Trong lúc chờ, bạn vẫn sửa portfolio, tạo gói và trò chuyện với khách.';
+
+  @override
+  String get verifyViewProfile => 'Xem hồ sơ';
+
+  @override
+  String get verifyRejectedTitle => 'Hồ sơ chưa được duyệt';
+
+  @override
+  String verifyRejectedReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get verifyReject_fake_avatar =>
+      'Ảnh đại diện không phải ảnh người thật. Đổi sang ảnh chân dung rõ mặt của bạn rồi gửi lại.';
+
+  @override
+  String get verifyReject_stolen_portfolio =>
+      'Portfolio có ảnh không phải của bạn. Gỡ những ảnh đó rồi gửi lại.';
+
+  @override
+  String get verifyReject_identity_mismatch =>
+      'Danh tính không khớp với tên trên hồ sơ. Xác minh lại danh tính rồi gửi lại.';
+
+  @override
+  String get verifyReject_duplicate_account =>
+      'Danh tính này đã gắn với một tài khoản nhận đơn khác. Liên hệ hỗ trợ nếu đây là nhầm lẫn.';
+
+  @override
+  String get verifyReject_underage => 'Bạn cần đủ 18 tuổi để nhận đơn.';
+
+  @override
+  String verifyFreeResubmitsLeft(int n) {
+    return 'Còn $n lần gửi lại miễn phí';
+  }
+
+  @override
+  String get verifyNoFreeResubmit =>
+      'Hết lượt gửi lại miễn phí · gửi lại cần trả phí xác minh mới';
+
+  @override
+  String get verifyFixAvatar => 'Ảnh đại diện';
+
+  @override
+  String get verifyFixAvatarBody => 'Cần ảnh chân dung thật, rõ mặt';
+
+  @override
+  String get verifyFixPortfolio => 'Portfolio';
+
+  @override
+  String get verifyFixPortfolioBody => 'Gỡ ảnh không phải của bạn';
+
+  @override
+  String get verifyFixIdentity => 'Danh tính';
+
+  @override
+  String get verifyRejectedNote =>
+      'Chỉ sửa mục bị từ chối; các bước đã xong được giữ nguyên. Gửi lại thì staff duyệt trong 24 giờ.';
+
+  @override
+  String get verifyResubmit => 'Sửa và gửi lại';
+
+  @override
+  String get verifyApprovedHeading => 'Bạn đã có thể nhận đơn';
+
+  @override
+  String verifyApprovedBody(String when) {
+    return 'Duyệt lúc $when. Tích xanh đã hiện cạnh tên bạn.';
+  }
+
+  @override
+  String get verifyRevokedHeading => 'Xác minh đã bị thu hồi';
+
+  @override
+  String get verifyRevokedBody =>
+      'Bạn tạm thời không nhận đơn. Liên hệ hỗ trợ để biết thêm.';
+
+  @override
+  String verifySupportLine(String email) {
+    return 'Hỗ trợ: $email';
+  }
+
+  @override
+  String get verifyIdTitle => 'Xác minh danh tính';
+
+  @override
+  String get verifyIdHeading => 'Xác minh bằng căn cước điện tử';
+
+  @override
+  String get verifyIdBody =>
+      'Không cần gõ hay chụp giấy tờ: mở app VNeID, đồng ý chia sẻ rồi nhập mã PIN VNeID.';
+
+  @override
+  String get verifyIdWeOnlyGet => 'Chúng tôi chỉ nhận';
+
+  @override
+  String get verifyIdFieldName => 'Họ tên';
+
+  @override
+  String get verifyIdFieldDob => 'Ngày sinh';
+
+  @override
+  String get verifyIdFieldNumber => 'Số định danh';
+
+  @override
+  String get verifyIdPrivacy =>
+      'Không lưu ảnh selfie. Dùng để khớp tên tài khoản nhận tiền và chống giả mạo; số định danh được mã hoá.';
+
+  @override
+  String get verifyIdConsent =>
+      'Bấm \"Xác minh bằng VNeID\" là bạn đồng ý chia sẻ ba thông tin trên.';
+
+  @override
+  String get verifyIdNfcLink => 'Không dùng được VNeID? Quét chip CCCD';
+
+  @override
+  String get verifyIdVneid => 'Xác minh bằng VNeID';
+
+  @override
+  String get verifyNfcTitle => 'Quét chip CCCD';
+
+  @override
+  String get verifyNfcStep1 => 'Bước 1/2 · Đọc chip';
+
+  @override
+  String get verifyNfcStep2 => 'Bước 2/2 · Selfie';
+
+  @override
+  String get verifyNfcHeading => 'Áp CCCD vào mặt sau điện thoại';
+
+  @override
+  String get verifyNfcBody =>
+      'Giữ yên thẻ ở giữa lưng máy tới khi máy rung. Tháo ốp lưng dày nếu đọc chậm.';
+
+  @override
+  String get verifyNfcNextTitle => 'Tiếp theo';
+
+  @override
+  String get verifyNfcNextBody => 'Chụp selfie để kiểm tra người thật';
+
+  @override
+  String get verifyNfcNote =>
+      'Máy cần có NFC. Ảnh selfie chỉ dùng để so với ảnh trong chip, không lưu.';
+
+  @override
+  String get verifyNfcStart => 'Bắt đầu quét';
+
+  @override
+  String get verifySelfieHeading => 'Chụp selfie 3–5 giây';
+
+  @override
+  String get verifySelfieBody =>
+      'Nhìn thẳng vào camera, quay đầu chậm sang trái rồi sang phải.';
+
+  @override
+  String get verifySelfieNote =>
+      'Ảnh selfie chỉ dùng để so với ảnh trong chip, không lưu.';
+
+  @override
+  String get verifySelfieStart => 'Bắt đầu chụp';
+
+  @override
+  String verifyIdPassed(String name) {
+    return 'Đã xác minh: $name';
+  }
+
+  @override
+  String get verifyIdUnderage => 'Bạn cần đủ 18 tuổi để nhận đơn.';
+
+  @override
+  String get verifyIdInUse =>
+      'Danh tính này đã gắn với một tài khoản nhận đơn khác. Liên hệ hỗ trợ nếu đây là nhầm lẫn.';
+
+  @override
+  String get verifyIdRateLimited =>
+      'Bạn đã thử 3 lần hôm nay. Thử lại vào ngày mai.';
+
+  @override
+  String get verifyIdFailed =>
+      'Chưa xác minh được. Thử lại hoặc dùng cách khác.';
+
+  @override
+  String get verifyIdFakeTitle => 'VNeID (giả lập)';
+
+  @override
+  String get verifyIdFakeBody =>
+      'Môi trường thử: không mở app VNeID thật. Bấm Đồng ý để nhận một danh tính thử.';
+
+  @override
+  String get verifyIdFakeAgree => 'Đồng ý chia sẻ';
+
+  @override
+  String get verifyBizTitle => 'Xác minh doanh nghiệp';
+
+  @override
+  String get verifyBizIntro =>
+      'Cần cho con dấu Studio, hơn 3 thành viên và tài khoản nhận tiền đứng tên công ty. Không cần để nhận đơn.';
+
+  @override
+  String get verifyBizTaxCode => 'Mã số thuế';
+
+  @override
+  String get verifyBizLookup => 'Tra cứu';
+
+  @override
+  String get verifyBizName => 'Tên';
+
+  @override
+  String get verifyBizAddress => 'Địa chỉ';
+
+  @override
+  String get verifyBizStatus => 'Tình trạng';
+
+  @override
+  String get verifyBizActive => 'Đang hoạt động';
+
+  @override
+  String get verifyBizInactive => 'Ngừng hoạt động';
+
+  @override
+  String get verifyBizDocTitle =>
+      'Người đại diện: cần ảnh giấy đăng ký kinh doanh';
+
+  @override
+  String get verifyBizDocBody =>
+      'Staff đối chiếu người đại diện với chủ studio đã xác minh';
+
+  @override
+  String get verifyBizHouseholdNote =>
+      'Hộ kinh doanh: mã số thuế là số định danh của chủ, tự khớp, không cần tải giấy.';
+
+  @override
+  String get verifyBizSubmit => 'Gửi duyệt';
+
+  @override
+  String get verifyBizPending => 'Đang chờ duyệt · trong 24 giờ';
+
+  @override
+  String get verifyBizApproved => 'Đã xác minh doanh nghiệp';
+
+  @override
+  String verifyBizRejected(String reason) {
+    return 'Chưa được duyệt: $reason';
+  }
+
+  @override
+  String get verifyBizReject_inactive =>
+      'Doanh nghiệp không ở tình trạng đang hoạt động.';
+
+  @override
+  String get verifyBizReject_representative_mismatch =>
+      'Mã số thuế không khớp với danh tính chủ studio.';
+
+  @override
+  String get verifyBizReject_doc_unreadable =>
+      'Ảnh giấy đăng ký không đọc được. Chụp lại rõ nét.';
+
+  @override
+  String get verifyBizNotFound => 'Không tìm thấy mã số thuế này.';
+
+  @override
+  String get verifyBizNeedsIdentity => 'Xác minh danh tính chủ studio trước.';
+
+  @override
+  String get verifyBizInvalid => 'Mã số thuế gồm 10 hoặc 12 chữ số.';
+
+  @override
+  String settingsVerifyStepsLeft(int n) {
+    return 'Còn $n bước';
+  }
+
+  @override
+  String get settingsVerifyPending => 'Đang chờ duyệt';
+
+  @override
+  String get settingsVerifyApproved => 'Đã xác minh';
+
+  @override
+  String get settingsVerifyRejected => 'Chưa được duyệt';
+
+  @override
+  String get settingsVerifyRevoked => 'Đã thu hồi';
+
+  @override
+  String get settingsBusiness => 'Xác minh doanh nghiệp';
+
+  @override
+  String get settingsBusinessTodo => 'Con dấu Studio, tới 30 thợ';
+
+  @override
+  String profileOwnerStepsLeft(int n) {
+    return 'Còn $n bước để nhận đơn';
+  }
+
+  @override
+  String get profileOwnerStepsBody =>
+      'Khách chưa đặt được bạn cho tới khi xác minh xong.';
+
+  @override
+  String get profileOwnerPending => 'Đang chờ duyệt · trong 24 giờ';
+
+  @override
+  String get profileOwnerPendingBody =>
+      'Hồ sơ vẫn hiện \"Chưa nhận đơn\" với khách tới khi được duyệt.';
+
+  @override
+  String get profileOwnerRejected => 'Hồ sơ chưa được duyệt';
+
+  @override
+  String get profileOwnerRejectedBody => 'Xem lý do và gửi lại.';
+
+  @override
+  String get profileOwnerContinue => 'Tiếp tục';
+
+  @override
+  String get profileOwnerView => 'Xem';
+
+  @override
+  String get settingsSupportSection => 'Hỗ trợ';
+
+  @override
+  String get settingsHelp => 'Trợ giúp';
+
+  @override
+  String get settingsHelpBody => 'Câu hỏi thường gặp, liên hệ hỗ trợ';
+
+  @override
+  String get helpTitle => 'Trợ giúp';
+
+  @override
+  String get helpMyDisputes => 'Khiếu nại của bạn';
+
+  @override
+  String helpDisputeRow(String code, String name) {
+    return 'Khiếu nại #$code · $name';
+  }
+
+  @override
+  String helpDisputeRowMeta(String status, String date) {
+    return '$status · $date';
+  }
+
+  @override
+  String get helpFaqTitle => 'Câu hỏi thường gặp';
+
+  @override
+  String get helpContactSupport => 'Liên hệ hỗ trợ';
+
+  @override
+  String helpEmailLine(String email) {
+    return 'Email hỗ trợ: $email';
+  }
+
+  @override
+  String get supportChatTitle => 'Hỗ trợ';
+
+  @override
+  String get supportChatNote =>
+      'Chỉ bạn và đội hỗ trợ xem được cuộc trò chuyện này. Đừng gửi mật khẩu hay mã OTP.';
+
+  @override
+  String get supportChatHint => 'Nhắn cho hỗ trợ…';
+
+  @override
+  String get supportChatEmpty =>
+      'Bạn cần giúp gì? Nhắn cho đội hỗ trợ, chúng tôi trả lời tại đây và báo cho bạn khi có tin mới.';
+
+  @override
+  String get supportSendFailed => 'Chưa gửi được tin nhắn. Thử lại.';
+
+  @override
+  String get supportRateLimited =>
+      'Bạn gửi hơi nhanh. Đợi vài phút rồi gửi tiếp.';
+
+  @override
+  String get helpTopicPayments => 'Thanh toán';
+
+  @override
+  String get helpTopicCancel => 'Huỷ & hoàn tiền';
+
+  @override
+  String get helpTopicDelivery => 'Bàn giao ảnh';
+
+  @override
+  String get helpTopicDisputes => 'Khiếu nại';
+
+  @override
+  String get helpTopicContact => 'Liên hệ';
+
+  @override
+  String get helpTopicReviews => 'Đánh giá';
+
+  @override
+  String get helpTopicProviders => 'Dành cho thợ ảnh';
+
+  @override
+  String get helpPayFullQ => 'Vì sao phải trả trước 100%?';
+
+  @override
+  String get helpPayFullA =>
+      'Tiền không đến tay thợ ngay. Ứng dụng giữ tiền và chỉ chuyển cho thợ theo 2 đợt: sau buổi chụp, và sau khi bạn đồng ý ảnh rồi kiểm tra bộ ảnh gốc trong 48 giờ. Có lỗi thì bạn được hoàn qua ứng dụng.';
+
+  @override
+  String get helpPayHeldQ => 'Tiền của tôi được giữ ở đâu?';
+
+  @override
+  String get helpPayHeldA =>
+      'Tiền do một tổ chức trung gian thanh toán được cấp phép giữ, không nằm trong tài khoản của ứng dụng, và chưa chuyển cho thợ cho tới khi đủ điều kiện.';
+
+  @override
+  String get helpPayQrQ => 'Chuyển khoản QR sai số tiền thì sao?';
+
+  @override
+  String get helpPayQrA =>
+      'Hãy chuyển đúng số tiền và nội dung trong 15 phút. Chuyển thiếu, thừa hoặc sau khi QR hết hạn sẽ được hoàn tự động về tài khoản đã chuyển.';
+
+  @override
+  String get helpCancelRefundQ => 'Huỷ buổi chụp được hoàn bao nhiêu?';
+
+  @override
+  String get helpCancelRefundA =>
+      'Huỷ trước giờ chụp từ 48 giờ trở lên: hoàn 100%. Từ 24 đến 48 giờ: hoàn 50%. Dưới 24 giờ: không hoàn. Tính trên toàn bộ số đã trả. Thợ huỷ thì bạn được hoàn 100%.';
+
+  @override
+  String get helpCancelWhereQ => 'Tiền hoàn về đâu?';
+
+  @override
+  String get helpCancelWhereA =>
+      'Trả bằng ví MoMo hoặc ZaloPay thì hoàn về ví. Chuyển khoản thì hoàn về tài khoản đã chuyển, hoặc tài khoản khác bạn khai.';
+
+  @override
+  String get helpCancelLateQ => 'Thợ giao ảnh trễ thì sao?';
+
+  @override
+  String get helpCancelLateA =>
+      'Quá số ngày đã hẹn, bạn được huỷ phần bàn giao và hoàn 100% đợt thanh toán thứ hai; thợ giữ đợt đầu.';
+
+  @override
+  String get helpDeliverySampleQ => 'Ảnh mẫu có watermark là gì?';
+
+  @override
+  String get helpDeliverySampleA =>
+      'Thợ gửi ảnh mẫu có watermark trước. Link bộ ảnh gốc bị che và chỉ mở khi bạn bấm \"Đồng ý ảnh\". Không phản hồi trong 3 ngày thì hệ thống tự đồng ý.';
+
+  @override
+  String get helpDeliveryEditQ => 'Muốn sửa ảnh thì làm sao?';
+
+  @override
+  String get helpDeliveryEditA =>
+      'Trao đổi màu sắc, chỉnh sửa ngay trên ảnh mẫu. Số vòng sửa miễn phí theo gói. Hết lượt thì bạn đồng ý, xin thêm một vòng, hoặc mở khiếu nại.';
+
+  @override
+  String get helpDisputeWhenQ => 'Khi nào tôi mở khiếu nại được?';
+
+  @override
+  String get helpDisputeWhenA =>
+      'Trong 24 giờ sau khi buổi chụp hoàn thành, hoặc trong 24 giờ sau khi sự kiện có vé trả tiền kết thúc. Với bộ ảnh gốc, bạn có 48 giờ kể từ khi đồng ý ảnh. Quá thời hạn thì nút \"Báo vấn đề\" không còn. Vé không thu phí không có khiếu nại vì không có tiền được giữ.';
+
+  @override
+  String get helpDisputeMoneyQ => 'Trong lúc khiếu nại, tiền ở đâu?';
+
+  @override
+  String get helpDisputeMoneyA =>
+      'Tiền tiếp tục được giữ, không chuyển cho thợ. Đội hỗ trợ xem bằng chứng của hai bên rồi quyết định: chuyển cho thợ, hoàn cho bạn, hoặc chia.';
+
+  @override
+  String get helpDisputeEvidenceQ => 'Ai xem được ảnh bằng chứng?';
+
+  @override
+  String get helpDisputeEvidenceA =>
+      'Chỉ bạn, người bị khiếu nại và đội hỗ trợ.';
+
+  @override
+  String get helpContactQ => 'Khi nào tôi gọi được cho thợ?';
+
+  @override
+  String get helpContactA =>
+      'Gọi, Zalo, WhatsApp chỉ mở sau khi bạn đã thanh toán. Trước đó bạn nhắn tin hỏi trong ứng dụng. Số điện thoại không hiện công khai.';
+
+  @override
+  String get helpReviewQ => 'Cà chua và gạch là gì?';
+
+  @override
+  String get helpReviewA =>
+      'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.';
+
+  @override
+  String get helpProviderStartQ => 'Làm sao để bắt đầu nhận đơn?';
+
+  @override
+  String get helpProviderStartA =>
+      'Xác minh số điện thoại, đóng phí xác minh (thợ ảnh 99.000₫, studio 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.';
+
+  @override
+  String get helpProviderPaidQ => 'Khi nào tôi nhận được tiền?';
+
+  @override
+  String get helpProviderPaidA =>
+      'Tiền về theo 2 đợt: sau buổi chụp, và sau khi khách đồng ý ảnh và hết 48 giờ kiểm tra. Chi tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu do nhân viên duyệt.';
+
+  @override
+  String get addonKindMakeup => 'Trang điểm';
+
+  @override
+  String get addonKindRetouch => 'Chỉnh ảnh';
+
+  @override
+  String get addonKindTransport => 'Đưa đón';
+
+  @override
+  String get addonKindOutfit => 'Trang phục';
+
+  @override
+  String get addonKindOther => 'Khác';
+
+  @override
+  String get addonOnce => 'Một lần';
+
+  @override
+  String get addonUnitPerPerson => 'Theo người';
+
+  @override
+  String get addonUnitPerItem => 'Theo số lượng';
+
+  @override
+  String get addonNounPerson => 'người';
+
+  @override
+  String get addonNounPhoto => 'ảnh';
+
+  @override
+  String get addonNounSet => 'bộ';
+
+  @override
+  String get addonNounTime => 'lần';
+
+  @override
+  String addonPriceOnce(String price) {
+    return '$price · một lần';
+  }
+
+  @override
+  String addonPricePer(String price, String noun) {
+    return '$price / $noun';
+  }
+
+  @override
+  String addonLineQty(String name, int qty, String noun) {
+    return '$name · $qty $noun';
+  }
+
+  @override
+  String addonSummaryItem(String name, int qty) {
+    return '$name ×$qty';
+  }
+
+  @override
+  String addonBlockMeta(int qty, String noun, String price) {
+    return '$qty $noun × $price';
+  }
+
+  @override
+  String addonsSummary(String list) {
+    return '+ $list';
+  }
+
+  @override
+  String get addonsTitle => 'Dịch vụ đi kèm';
+
+  @override
+  String addonsActiveCount(int n) {
+    return '$n/10 dịch vụ đang bật';
+  }
+
+  @override
+  String get addonsAppliesAll => 'Áp dụng: mọi gói';
+
+  @override
+  String addonsAppliesTo(String names) {
+    return 'Áp dụng: $names';
+  }
+
+  @override
+  String addonsToggle(String name) {
+    return 'Bật $name';
+  }
+
+  @override
+  String get addonsAdd => 'Thêm dịch vụ';
+
+  @override
+  String get addonsEmptyTitle => 'Chưa có dịch vụ đi kèm';
+
+  @override
+  String get addonsEmptyBody =>
+      'Thêm trang điểm, chỉnh ảnh hay xe đưa đón để khách chọn khi đặt lịch.';
+
+  @override
+  String get addonsLoadError => 'Không tải được dịch vụ đi kèm. Thử lại.';
+
+  @override
+  String get addonsLimitReached =>
+      'Bạn đã bật đủ 10 dịch vụ. Tắt bớt một dịch vụ để bật dịch vụ này.';
+
+  @override
+  String get addonsSaveFailed => 'Không lưu được. Thử lại';
+
+  @override
+  String get addonEditAddTitle => 'Thêm dịch vụ đi kèm';
+
+  @override
+  String get addonEditEditTitle => 'Sửa dịch vụ đi kèm';
+
+  @override
+  String get addonEditClose => 'Đóng';
+
+  @override
+  String get addonFieldKind => 'Loại';
+
+  @override
+  String get addonFieldName => 'Tên dịch vụ';
+
+  @override
+  String get addonFieldDescription => 'Mô tả · không bắt buộc';
+
+  @override
+  String get addonFieldUnit => 'Cách tính';
+
+  @override
+  String get addonFieldPriceOnce => 'Giá (₫)';
+
+  @override
+  String addonFieldPricePer(String noun) {
+    return 'Giá / $noun (₫)';
+  }
+
+  @override
+  String get addonFieldMax => 'Tối đa';
+
+  @override
+  String get addonFieldApplies => 'Áp dụng cho';
+
+  @override
+  String get addonAppliesAllChip => 'Mọi gói';
+
+  @override
+  String get addonAppliesPickChip => 'Chọn gói';
+
+  @override
+  String get addonPickPackagesTitle => 'Chọn gói áp dụng';
+
+  @override
+  String get addonPickPackagesDone => 'Xong';
+
+  @override
+  String get addonResponsibility =>
+      'Bạn chịu trách nhiệm với khách về dịch vụ này, kể cả khi thuê người ngoài.';
+
+  @override
+  String get addonSave => 'Lưu';
+
+  @override
+  String get addonDelete => 'Xoá dịch vụ';
+
+  @override
+  String get addonDeleteTitle => 'Xoá dịch vụ này?';
+
+  @override
+  String get addonDeleteBody => 'Booking đã đặt vẫn giữ dịch vụ này.';
+
+  @override
+  String get addonDeleteConfirm => 'Xoá';
+
+  @override
+  String get addonDeleteKeep => 'Giữ lại';
+
+  @override
+  String get addonSaved => 'Đã lưu dịch vụ';
+
+  @override
+  String get addonDeleted => 'Đã xoá dịch vụ';
+
+  @override
+  String get addonErrName => 'Tên 2–60 ký tự';
+
+  @override
+  String get addonErrDescription => 'Mô tả tối đa 200 ký tự';
+
+  @override
+  String get addonErrPrice => 'Giá từ 10.000₫ tới 50.000.000₫';
+
+  @override
+  String get addonErrMaxQty => 'Tối đa từ 1 tới 10';
+
+  @override
+  String get addonErrContact =>
+      'Bỏ số điện thoại, Zalo hoặc link ra khỏi nội dung';
+
+  @override
+  String get addonErrPackages => 'Chọn ít nhất một gói';
+
+  @override
+  String get settingsAddons => 'Dịch vụ đi kèm';
+
+  @override
+  String get profileEditAddons => 'Dịch vụ đi kèm';
+
+  @override
+  String get setupAddAddon => 'Thêm dịch vụ đi kèm';
+
+  @override
+  String get bookAddonsTitle => 'Thêm dịch vụ';
+
+  @override
+  String get bookAddonsOptional => 'Không bắt buộc';
+
+  @override
+  String bookAddonLess(String unit) {
+    return 'Bớt một $unit';
+  }
+
+  @override
+  String bookAddonMore(String unit) {
+    return 'Thêm một $unit';
+  }
+
+  @override
+  String bookAddonQty(String name, int qty, String unit) {
+    return '$name: $qty $unit';
+  }
+
+  @override
+  String bookAddonDropped(String names) {
+    return 'Đã bỏ $names vì không áp dụng cho gói này';
+  }
+
+  @override
+  String get bookAddonsChanged =>
+      'Dịch vụ đi kèm vừa thay đổi, kiểm tra lại trước khi thanh toán';
+
+  @override
+  String get bookPickupTitle => 'Điểm đón';
+
+  @override
+  String get bookPickupHint => 'Tên điểm đón (tối thiểu 3 ký tự)';
+
+  @override
+  String get bookPickupPrivate => 'Chỉ thợ chụp cho bạn thấy điểm đón.';
+
+  @override
+  String get bookPickupRequired => 'Nhập điểm đón cho xe đưa đón';
+
+  @override
+  String bookPickupLine(String name) {
+    return 'Điểm đón: $name';
+  }
+
+  @override
+  String get safetyMore => 'Thêm tuỳ chọn';
+
+  @override
+  String get safetyShareProfile => 'Chia sẻ hồ sơ';
+
+  @override
+  String get safetyLinkCopied => 'Đã sao chép liên kết hồ sơ';
+
+  @override
+  String get safetyReport => 'Báo cáo';
+
+  @override
+  String get safetyReportPost => 'Báo cáo bài viết';
+
+  @override
+  String get safetyReportMessage => 'Báo cáo tin nhắn';
+
+  @override
+  String get safetyReportEvent => 'Báo cáo sự kiện';
+
+  @override
+  String safetyReportUser(String name) {
+    return 'Báo cáo $name';
+  }
+
+  @override
+  String safetyBlock(String name) {
+    return 'Chặn $name';
+  }
+
+  @override
+  String safetyUnblock(String name) {
+    return 'Bỏ chặn $name';
+  }
+
+  @override
+  String reportTitleUser(String name) {
+    return 'Báo cáo $name';
+  }
+
+  @override
+  String get reportTitlePost => 'Báo cáo bài viết';
+
+  @override
+  String get reportTitleMessage => 'Báo cáo tin nhắn';
+
+  @override
+  String get reportTitleEvent => 'Báo cáo sự kiện';
+
+  @override
+  String get reportAnonymous => 'Người bị báo cáo không biết ai đã báo cáo.';
+
+  @override
+  String get reportReasonTitle => 'Vì sao bạn báo cáo?';
+
+  @override
+  String get reportReasonSpam => 'Spam hoặc quảng cáo';
+
+  @override
+  String get reportReasonScam => 'Lừa đảo, đòi chuyển tiền ngoài ứng dụng';
+
+  @override
+  String get reportReasonHarassment => 'Quấy rối hoặc xúc phạm';
+
+  @override
+  String get reportReasonInappropriate => 'Nội dung nhạy cảm, không phù hợp';
+
+  @override
+  String get reportReasonStolen => 'Ảnh lấy cắp, vi phạm bản quyền';
+
+  @override
+  String get reportReasonImpersonation => 'Giả mạo người khác';
+
+  @override
+  String get reportReasonOther => 'Lý do khác';
+
+  @override
+  String get reportTextLabel => 'Mô tả thêm (tuỳ chọn)';
+
+  @override
+  String get reportTextRequired => 'Lý do khác cần mô tả ít nhất 10 ký tự';
+
+  @override
+  String reportBlockAlso(String name) {
+    return 'Chặn $name';
+  }
+
+  @override
+  String get reportBlockAlsoBody =>
+      'Hai bên không thấy bài của nhau, không nhắn tin hay đặt lịch với nhau.';
+
+  @override
+  String get reportSubmit => 'Gửi báo cáo';
+
+  @override
+  String get reportSent => 'Đã gửi báo cáo. Cảm ơn bạn.';
+
+  @override
+  String reportSentBlocked(String name) {
+    return 'Đã gửi báo cáo và chặn $name.';
+  }
+
+  @override
+  String get reportDuplicate => 'Bạn đã báo cáo nội dung này rồi.';
+
+  @override
+  String get reportLimit =>
+      'Bạn đã gửi nhiều báo cáo hôm nay. Thử lại ngày mai.';
+
+  @override
+  String get reportFailed => 'Chưa gửi được. Thử lại.';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return 'Chặn $name?';
+  }
+
+  @override
+  String blockConfirmBody(String name) {
+    return 'Hai bên sẽ không thấy bài của nhau, không nhắn tin hay đặt lịch với nhau. Buổi chụp đã đặt vẫn giữ; cần trao đổi thì liên hệ hỗ trợ. $name không nhận thông báo.';
+  }
+
+  @override
+  String get blockConfirm => 'Chặn';
+
+  @override
+  String get blockKeep => 'Không chặn';
+
+  @override
+  String blockDone(String name) {
+    return 'Đã chặn $name';
+  }
+
+  @override
+  String get blockFailed => 'Chưa chặn được. Thử lại.';
+
+  @override
+  String get blockLimit =>
+      'Bạn đã chặn quá nhiều người. Bỏ chặn bớt rồi thử lại.';
+
+  @override
+  String unblockConfirmTitle(String name) {
+    return 'Bỏ chặn $name?';
+  }
+
+  @override
+  String get unblockConfirmBody =>
+      'Hai bên lại thấy bài của nhau, nhắn tin và đặt lịch được.';
+
+  @override
+  String get unblockConfirm => 'Bỏ chặn';
+
+  @override
+  String get unblockKeep => 'Giữ chặn';
+
+  @override
+  String unblockDone(String name) {
+    return 'Đã bỏ chặn $name';
+  }
+
+  @override
+  String get blockedTitle => 'Người đã chặn';
+
+  @override
+  String get blockedNote =>
+      'Người bạn chặn không thấy bài của bạn, không nhắn tin hay đặt lịch với bạn. Họ không nhận thông báo.';
+
+  @override
+  String blockedSince(String date) {
+    return 'Chặn $date';
+  }
+
+  @override
+  String get blockedUnblock => 'Bỏ chặn';
+
+  @override
+  String get blockedEmptyTitle => 'Bạn chưa chặn ai';
+
+  @override
+  String get blockedEmptyBody =>
+      'Chặn từ menu … trên hồ sơ, bài viết hoặc tin nhắn.';
+
+  @override
+  String get settingsBlocked => 'Người đã chặn';
+
+  @override
+  String get settingsBlockedBody => 'Xem và bỏ chặn';
+
+  @override
+  String profileBlockedByMeTitle(String name) {
+    return 'Bạn đã chặn $name';
+  }
+
+  @override
+  String get profileBlockedByMeBody =>
+      'Bỏ chặn để xem hồ sơ, nhắn tin và đặt lịch.';
+
+  @override
+  String get profileBlockedByThemTitle => 'Không xem được hồ sơ này';
+
+  @override
+  String get profileBlockedByThemBody => 'Hồ sơ này không hiển thị với bạn.';
+
+  @override
+  String get postHiddenTitle => 'Không xem được bài này';
+
+  @override
+  String get postHiddenBody => 'Bài này không hiển thị với bạn.';
+
+  @override
+  String chatBlockedByMe(String name) {
+    return 'Bạn đã chặn $name. Bỏ chặn để nhắn tin.';
+  }
+
+  @override
+  String get chatBlocked =>
+      'Không gửi được tin nhắn trong cuộc trò chuyện này.';
+
+  @override
+  String get chatMessageRemoved => 'Tin nhắn đã bị gỡ';
+
+  @override
+  String get bookingBlockedNote =>
+      'Hai bên đã chặn nhau. Cần trao đổi về buổi chụp, hãy liên hệ hỗ trợ.';
+
+  @override
+  String get eventErrBlocked => 'Bạn không đăng ký được sự kiện này.';
+
+  @override
+  String get chatErrBlocked => 'Không gửi được: hai bên đã chặn nhau.';
+
+  @override
+  String deliverySubmitTitle(int round) {
+    return 'Nộp bàn giao · vòng $round';
+  }
+
+  @override
+  String get deliverySamplesHint =>
+      '3–20 ảnh mẫu · tự đóng watermark khi tải lên';
+
+  @override
+  String get deliveryAddSample => 'Thêm ảnh mẫu';
+
+  @override
+  String get deliverySampleProcessing => 'Đang đóng watermark...';
+
+  @override
+  String get deliverySampleFailed => 'Lỗi';
+
+  @override
+  String get deliverySampleRetry => 'Thử lại';
+
+  @override
+  String get deliverySampleRemove => 'Bỏ ảnh này';
+
+  @override
+  String get deliveryLinkLabel => 'Link bộ ảnh gốc';
+
+  @override
+  String get deliveryLinkInvalid => 'Dán link http(s) hợp lệ';
+
+  @override
+  String get deliveryCountLabel => 'Số ảnh gốc';
+
+  @override
+  String get deliveryCountInvalid => 'Nhập số ảnh gốc';
+
+  @override
+  String get deliveryNoteLabel => 'Ghi chú · tuỳ chọn';
+
+  @override
+  String get deliveryLockNote => 'Khách chỉ thấy link sau khi đồng ý ảnh mẫu';
+
+  @override
+  String get deliverySubmit => 'Nộp bàn giao';
+
+  @override
+  String get deliveryNeedSamples => 'Cần ít nhất 3 ảnh mẫu';
+
+  @override
+  String get deliveryTooManySamples => 'Tối đa 20 ảnh mẫu';
+
+  @override
+  String get deliveryWaitProcessing => 'Đợi ảnh mẫu đóng watermark xong';
+
+  @override
+  String get deliveryCustomerNotes => 'Khách muốn chỉnh sửa';
+
+  @override
+  String deliveryCustomerNotesRound(int round) {
+    return 'Khách muốn chỉnh sửa vòng $round';
+  }
+
+  @override
+  String deliveryPhotoNoteCaption(int index, String note) {
+    return 'Ảnh $index: $note';
+  }
+
+  @override
+  String deliverySubmitted(int round) {
+    return 'Đã nộp vòng $round';
+  }
+
+  @override
+  String get deliveryNotReady =>
+      'Ảnh mẫu đang xử lý, đợi một chút rồi nộp lại.';
+
+  @override
+  String deliveryReviewTitle(int round) {
+    return 'Bàn giao · vòng $round';
+  }
+
+  @override
+  String get deliveryReviewApprovedTitle => 'Bàn giao · đã đồng ý';
+
+  @override
+  String get deliveryWaitingApprovalBadge => 'Chờ bạn duyệt';
+
+  @override
+  String deliverySenderInfo(String name, int count, String date) {
+    return '$name gửi $count ảnh mẫu · $date';
+  }
+
+  @override
+  String deliveryOriginalsCardTitle(int count) {
+    return 'Bộ ảnh gốc · $count ảnh';
+  }
+
+  @override
+  String get deliveryOriginalsLocked => 'Mở khi bạn đồng ý ảnh';
+
+  @override
+  String get deliveryOriginalsOpen => 'Mở bộ ảnh gốc';
+
+  @override
+  String deliveryOriginalsSubApproved(String name, String date) {
+    return '$name gửi $date';
+  }
+
+  @override
+  String deliveryRevisionsLeft(int used, int total) {
+    return 'Còn $used/$total lượt sửa miễn phí';
+  }
+
+  @override
+  String deliveryRevisionsExhausted(int total) {
+    return 'Hết lượt sửa miễn phí ($total/$total)';
+  }
+
+  @override
+  String deliveryAutoApproveHint(String time) {
+    return 'Tự đồng ý sau $time nếu bạn không phản hồi';
+  }
+
+  @override
+  String get deliveryRequestRevision => 'Yêu cầu chỉnh sửa';
+
+  @override
+  String get deliveryApprove => 'Đồng ý ảnh';
+
+  @override
+  String get deliveryAskExtraRound => 'Xin thêm 1 vòng';
+
+  @override
+  String deliveryExtraRoundPending(String name) {
+    return 'Đã xin thêm 1 vòng · chờ $name trả lời';
+  }
+
+  @override
+  String get deliveryApproveConfirmTitle => 'Đồng ý ảnh?';
+
+  @override
+  String get deliveryApproveConfirmBody =>
+      'Đồng ý thì link ảnh gốc mở ra; bạn có 48 giờ để kiểm tra.';
+
+  @override
+  String get deliveryApproveConfirmReview => 'Xem lại';
+
+  @override
+  String deliveryApprovedToast(String time) {
+    return 'Bạn đã đồng ý ảnh lúc $time. Link bộ ảnh gốc đã mở.';
+  }
+
+  @override
+  String get deliveryCheckCardTitle => 'Kiểm tra bộ ảnh gốc trong 48 giờ';
+
+  @override
+  String deliveryCheckCardHoursLeft(int hours) {
+    return 'còn $hours giờ';
+  }
+
+  @override
+  String get deliveryCheckCardHint =>
+      'Tải và kiểm tra chất lượng file gốc. Sau 48 giờ hệ thống tự động hoàn tất đơn.';
+
+  @override
+  String get deliveryCheckExpired => 'Đã hết thời gian kiểm tra';
+
+  @override
+  String get deliveryReportOriginals => 'Báo vấn đề với ảnh gốc';
+
+  @override
+  String get deliveryRateShoot => 'Đánh giá buổi chụp';
+
+  @override
+  String get deliveryViewReview => 'Xem đánh giá';
+
+  @override
+  String get deliverySamplesPurged => 'Ảnh mẫu đã xoá sau 90 ngày';
+
+  @override
+  String get deliveryNotFound => 'Không tìm thấy bàn giao';
+
+  @override
+  String get deliveryRevisionSheetTitle => 'Yêu cầu chỉnh sửa';
+
+  @override
+  String deliveryRevisionSheetSelectedCount(int count) {
+    return '$count ảnh';
+  }
+
+  @override
+  String get deliveryRevisionSheetHint =>
+      'Chạm ảnh để sửa ghi chú riêng của ảnh đó.';
+
+  @override
+  String get deliveryRevisionGeneralNote => 'Ghi chú chung';
+
+  @override
+  String deliveryRevisionRoundFree(int round, int total) {
+    return 'Vòng sửa $round/$total (miễn phí)';
+  }
+
+  @override
+  String get deliveryRevisionSend => 'Gửi yêu cầu';
+
+  @override
+  String get deliveryRevisionSendDisabled =>
+      'Chọn ảnh hoặc ghi chú điều cần sửa';
+
+  @override
+  String deliveryRevisionNoteForPhoto(int index) {
+    return 'Ghi chú cho ảnh $index';
+  }
+
+  @override
+  String get deliveryRevisionChipBrighter => 'Da sáng hơn';
+
+  @override
+  String get deliveryRevisionChipLessYellow => 'Bớt vàng';
+
+  @override
+  String get deliveryRevisionChipRemoveObject => 'Xoá vật thể';
+
+  @override
+  String get deliveryRevisionChipStraighten => 'Cân lại nghiêng';
+
+  @override
+  String get deliveryExtraRoundTitle => 'Xin thêm 1 vòng';
+
+  @override
+  String deliveryExtraRoundHint(String name) {
+    return 'Hết lượt sửa miễn phí. $name có thể cho thêm hoặc không.';
+  }
+
+  @override
+  String get deliveryExtraRoundSend => 'Gửi đề nghị';
+
+  @override
+  String get disputeErrNotEligible => 'Khoản này không còn mở khiếu nại được.';
+
+  @override
+  String get disputeErrDeadline => 'Đã quá thời hạn báo vấn đề.';
+
+  @override
+  String get disputeErrConflict => 'Đã có một khiếu nại đang mở cho khoản này.';
+
+  @override
+  String get disputeErrGeneric =>
+      'Chưa gửi được. Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get disputeSheetTitle => 'Báo vấn đề';
+
+  @override
+  String get disputeSheetTitleDelivery => 'Báo vấn đề với ảnh gốc';
+
+  @override
+  String disputeWindowLeft(int hours) {
+    return 'Còn $hours giờ để báo vấn đề. Tiền của buổi chụp được giữ tới khi có kết quả.';
+  }
+
+  @override
+  String disputeWindowLeftTicket(int hours) {
+    return 'Còn $hours giờ để báo vấn đề. Tiền vé được giữ tới khi có kết quả.';
+  }
+
+  @override
+  String disputeWindowLeftDelivery(int hours) {
+    return 'Còn $hours giờ để kiểm tra bộ ảnh gốc. Đợt thanh toán thứ hai được giữ tới khi có kết quả.';
+  }
+
+  @override
+  String get disputeReasonTitle => 'Vấn đề là gì?';
+
+  @override
+  String get disputeReasonNoShow => 'Thợ không đến';
+
+  @override
+  String get disputeReasonNotAsAgreed => 'Không đúng thoả thuận';
+
+  @override
+  String get disputeReasonPhotosMissing => 'Thiếu ảnh';
+
+  @override
+  String get disputeReasonNotAsSample => 'Khác ảnh mẫu';
+
+  @override
+  String get disputeReasonLinkBroken => 'Link hỏng';
+
+  @override
+  String get disputeReasonEventNotHeld => 'Sự kiện không diễn ra';
+
+  @override
+  String get disputeReasonNotAsDescribed => 'Khác mô tả';
+
+  @override
+  String get disputeReasonOther => 'Lý do khác';
+
+  @override
+  String get disputeDescriptionLabel => 'Mô tả';
+
+  @override
+  String get disputeDescriptionHint =>
+      'Chuyện gì đã xảy ra? Càng cụ thể, hỗ trợ xử lý càng nhanh.';
+
+  @override
+  String get disputeDescriptionTooShort => 'Viết ít nhất 10 ký tự';
+
+  @override
+  String disputeEvidenceTitle(int count) {
+    return 'Ảnh bằng chứng · $count/5';
+  }
+
+  @override
+  String get disputeEvidenceAdd => 'Thêm ảnh';
+
+  @override
+  String get disputeEvidenceRemove => 'Bỏ ảnh';
+
+  @override
+  String get disputeEvidenceNote =>
+      'Ảnh chỉ bạn, người bị khiếu nại và đội hỗ trợ xem được.';
+
+  @override
+  String get disputeEvidenceFailed =>
+      'Một ảnh chưa tải lên được. Chạm để thử lại.';
+
+  @override
+  String get disputeSubmit => 'Gửi khiếu nại';
+
+  @override
+  String get disputeSent =>
+      'Đã gửi khiếu nại. Tiền được giữ tới khi có kết quả.';
+
+  @override
+  String get disputeDiscardTitle => 'Bỏ nội dung đang viết?';
+
+  @override
+  String get disputeDiscardConfirm => 'Bỏ';
+
+  @override
+  String get disputeDiscardKeep => 'Viết tiếp';
+
+  @override
+  String get disputeSheetClose => 'Đóng';
+
+  @override
+  String disputeReportProblem(int hours) {
+    return 'Báo vấn đề · còn $hours giờ';
+  }
+
+  @override
+  String get ticketReportProblem => 'Báo vấn đề';
+
+  @override
+  String get disputeBannerOpen => 'Đang khiếu nại';
+
+  @override
+  String get disputeBannerOpenBody => 'Tiền được giữ tới khi có kết quả.';
+
+  @override
+  String get disputeBannerResolved => 'Khiếu nại đã có kết quả';
+
+  @override
+  String get disputeBannerView => 'Xem khiếu nại';
+
+  @override
+  String disputeTitle(String code) {
+    return 'Khiếu nại #$code';
+  }
+
+  @override
+  String get disputeStatusOpen => 'Đang xem xét';
+
+  @override
+  String get disputeStatusResolved => 'Đã xử lý';
+
+  @override
+  String get disputeHeld => 'Tiền đang giữ';
+
+  @override
+  String get disputeHeldNote => 'Tạm dừng chuyển cho tới khi có kết quả';
+
+  @override
+  String get disputeOpenedAt => 'Gửi lúc';
+
+  @override
+  String get disputeStepSent => 'Đã gửi khiếu nại';
+
+  @override
+  String disputeStepSentBody(int count) {
+    return 'Mô tả và $count ảnh bằng chứng';
+  }
+
+  @override
+  String get disputeStepReview => 'Hỗ trợ đang xem xét';
+
+  @override
+  String get disputeStepReviewBody =>
+      'Hai bên trao đổi và gửi thêm bằng chứng ở mục Trao đổi';
+
+  @override
+  String get disputeStepOutcome => 'Kết quả';
+
+  @override
+  String get disputeStepOutcomeBody =>
+      'Chuyển cho người nhận, hoàn cho bạn, hoặc chia';
+
+  @override
+  String get disputeDetailsTitle => 'Mô tả & ảnh';
+
+  @override
+  String get disputeThreadTitle => 'Trao đổi';
+
+  @override
+  String get disputeThreadHint => 'Nhắn cho hỗ trợ…';
+
+  @override
+  String get disputeThreadClosed =>
+      'Khiếu nại đã đóng. Cần thêm hỗ trợ? Liên hệ ở mục Trợ giúp.';
+
+  @override
+  String get disputeSenderSupport => 'Hỗ trợ';
+
+  @override
+  String disputeSenderProvider(String name) {
+    return '$name · nhiếp ảnh gia';
+  }
+
+  @override
+  String disputeSenderHost(String name) {
+    return '$name · chủ sự kiện';
+  }
+
+  @override
+  String disputeSenderCustomer(String name) {
+    return '$name · khách';
+  }
+
+  @override
+  String disputeResolvedToast(String when) {
+    return 'Đã có kết quả · $when';
+  }
+
+  @override
+  String get disputeOutcome => 'Kết quả';
+
+  @override
+  String disputeOutcomeRelease(String name) {
+    return 'Chuyển tiền cho $name';
+  }
+
+  @override
+  String get disputeOutcomeRefund => 'Hoàn 100%';
+
+  @override
+  String disputeOutcomeSplit(int percent) {
+    return 'Chia: hoàn $percent%';
+  }
+
+  @override
+  String get disputeRefundToYou => 'Hoàn cho bạn';
+
+  @override
+  String get disputeRefundToCustomer => 'Hoàn cho khách';
+
+  @override
+  String disputeReleaseTo(String name) {
+    return 'Chuyển cho $name';
+  }
+
+  @override
+  String get disputeReleaseToYou => 'Chuyển cho bạn';
+
+  @override
+  String get disputeRefundWhere => 'Về tài khoản hoặc ví đã thanh toán';
+
+  @override
+  String disputeStaffNote(String note) {
+    return 'Ghi chú của hỗ trợ: $note';
+  }
+
+  @override
+  String get disputePlatformName => 'ứng dụng';
+
+  @override
+  String get disputeNotFound => 'Không tìm thấy khiếu nại';
+
+  @override
+  String get disputeNotFoundBody =>
+      'Khiếu nại này không tồn tại hoặc bạn không có quyền xem.';
+
+  @override
+  String disputeEvidencePhoto(int index) {
+    return 'Ảnh bằng chứng $index';
+  }
+
+  @override
+  String get settingsPaymentsData => 'Thanh toán và dữ liệu';
+
+  @override
+  String get settingsPaymentHistory => 'Lịch sử thanh toán';
+
+  @override
+  String get settingsPaymentHistoryBody => 'Khoản đã trả, đang giữ, đang hoàn';
+
+  @override
+  String get paymentsTitle => 'Lịch sử thanh toán';
+
+  @override
+  String get paymentsHeld => 'Đang giữ';
+
+  @override
+  String get paymentsRefunding => 'Đang hoàn';
+
+  @override
+  String get paymentsHeldNote =>
+      'Tiền bạn trả được trung gian thanh toán giữ, chỉ chuyển cho thợ theo 2 mốc.';
+
+  @override
+  String get paymentsItems => 'Các khoản';
+
+  @override
+  String get paymentsMore => 'Xem thêm';
+
+  @override
+  String get paymentsEmptyTitle => 'Chưa có khoản thanh toán nào';
+
+  @override
+  String get paymentsEmptyBody =>
+      'Khi bạn đặt lịch hay mua vé, các khoản sẽ hiện ở đây.';
+
+  @override
+  String get paymentsLoadError => 'Không tải được lịch sử thanh toán';
+
+  @override
+  String get payStatusHeld => 'Đang giữ';
+
+  @override
+  String get payStatusDisputed => 'Đang khiếu nại';
+
+  @override
+  String get payStatusReleasedBooking => 'Đã chuyển cho thợ';
+
+  @override
+  String get payStatusReleasedTicket => 'Đã chuyển cho chủ sự kiện';
+
+  @override
+  String get payStatusReleasedPlatform => 'Đã thanh toán';
+
+  @override
+  String get payStatusRefunding => 'Đang hoàn';
+
+  @override
+  String get payStatusNeedsAccount => 'Cần tài khoản';
+
+  @override
+  String get payStatusRefunded => 'Đã hoàn';
+
+  @override
+  String get payStatusPartlyRefunded => 'Đã hoàn một phần';
+
+  @override
+  String payMetaToday(String time) {
+    return 'Hôm nay $time';
+  }
+
+  @override
+  String get payMetaSearching => 'đang tìm thợ';
+
+  @override
+  String get payMetaCancelled => 'đã huỷ';
+
+  @override
+  String payTitleBooking(String photographer, String service) {
+    return '$photographer · $service';
+  }
+
+  @override
+  String payTitleTicket(String title, int n) {
+    return '$title · $n vé';
+  }
+
+  @override
+  String payTitleInstant(String area) {
+    return 'Chụp ngay · $area';
+  }
+
+  @override
+  String get payDetailPaid => 'Đã trả';
+
+  @override
+  String payDetailRefundTo(String destination) {
+    return 'Hoàn về $destination';
+  }
+
+  @override
+  String get payDetailRefund => 'Hoàn tiền';
+
+  @override
+  String payDetailWallet(String wallet) {
+    return 'ví $wallet';
+  }
+
+  @override
+  String get payDetailRefundPending => 'đang xử lý';
+
+  @override
+  String get payDetailRefundDone => 'đã về';
+
+  @override
+  String get payDetailWillGetBack => 'Sẽ nhận lại';
+
+  @override
+  String get payDetailOpenBooking => 'Xem buổi chụp';
+
+  @override
+  String get payDetailOpenTicket => 'Xem vé';
+
+  @override
+  String get payDetailOpenInstant => 'Xem yêu cầu Chụp ngay';
+
+  @override
+  String get settingsPrivacy => 'Quyền riêng tư & dữ liệu';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Ẩn hồ sơ, tải bản sao dữ liệu, xoá tài khoản';
+
+  @override
+  String get settingsPrivacyBodyCustomer =>
+      'Tải bản sao dữ liệu, xoá tài khoản';
+
+  @override
+  String get deleteAccountTitle => 'Xoá tài khoản';
+
+  @override
+  String get deleteBlockedTitle => 'Chưa xoá được tài khoản';
+
+  @override
+  String get deleteBlockedBody => 'Xong các việc dưới đây rồi quay lại.';
+
+  @override
+  String deleteBlockBooking(int count) {
+    return '$count buổi chụp chưa xong';
+  }
+
+  @override
+  String deleteBlockJob(int count) {
+    return '$count buổi chụp khách đã đặt';
+  }
+
+  @override
+  String deleteBlockJobPost(int count) {
+    return '$count tin tìm thợ đang mở';
+  }
+
+  @override
+  String get deleteBlockJobPostBody => 'Đóng tin hoặc chọn thợ trước.';
+
+  @override
+  String deleteBlockQuote(int count) {
+    return '$count báo giá đang chờ khách';
+  }
+
+  @override
+  String get deleteBlockQuoteBody => 'Rút báo giá hoặc đợi khách chọn.';
+
+  @override
+  String deleteBlockInstant(int count) {
+    return '$count yêu cầu Chụp ngay chưa xong';
+  }
+
+  @override
+  String deleteBlockStudio(int count) {
+    return '$count quan hệ studio đang hoạt động';
+  }
+
+  @override
+  String get deleteBlockStudioBody => 'Rời studio hoặc gỡ thành viên trước.';
+
+  @override
+  String deleteBlockCollab(int count) {
+    return '$count cộng tác đang mở';
+  }
+
+  @override
+  String get deleteBlockCollabBody =>
+      'Kết thúc cộng tác và xong các việc được giao.';
+
+  @override
+  String deleteBlockTicket(int count) {
+    return '$count vé sự kiện chưa diễn ra';
+  }
+
+  @override
+  String deleteBlockEvent(int count) {
+    return '$count sự kiện bạn tổ chức còn mở';
+  }
+
+  @override
+  String deleteBlockDispute(int count) {
+    return '$count khiếu nại đang mở';
+  }
+
+  @override
+  String deleteBlockHeld(String amount) {
+    return '$amount đang được giữ';
+  }
+
+  @override
+  String get deleteBlockHeldBody => 'Đợi tiền được chuyển xong rồi xoá.';
+
+  @override
+  String deleteBlockRefund(String amount) {
+    return '$amount đang hoàn';
+  }
+
+  @override
+  String get deleteBlockRefundBody => 'Đợi tiền hoàn về tài khoản của bạn.';
+
+  @override
+  String deleteBlockEarnings(String amount) {
+    return '$amount chờ chi trả';
+  }
+
+  @override
+  String get deleteBlockEarningsBody =>
+      'Thêm tài khoản nhận tiền hoặc đợi lần chi tới.';
+
+  @override
+  String get deleteConsequencesTitle => 'Khi xoá tài khoản';
+
+  @override
+  String get deleteConsequence1 =>
+      'Tài khoản bị khoá ngay; hồ sơ không còn hiện với người khác.';
+
+  @override
+  String get deleteConsequence2 =>
+      'Tin nhắn bạn đã gửi vẫn còn ở phía người nhận, tên hiện là \"Người dùng đã xoá\".';
+
+  @override
+  String get deleteConsequence3 =>
+      'Đánh giá bạn đã viết được giữ, không kèm tên.';
+
+  @override
+  String get deleteConsequence4 =>
+      'Lịch sử giao dịch được giữ ẩn danh theo quy định kế toán.';
+
+  @override
+  String get deleteConsequence5 =>
+      'Trong 30 ngày, đăng nhập lại để khôi phục. Sau 30 ngày, hồ sơ, ảnh đại diện, số điện thoại và bài đăng bị xoá hẳn, không khôi phục được.';
+
+  @override
+  String get deleteExportHint => 'Muốn giữ dữ liệu? Tải bản sao trước khi xoá.';
+
+  @override
+  String get deleteExportHintLink => 'Tải bản sao dữ liệu';
+
+  @override
+  String get deleteAction => 'Xoá tài khoản';
+
+  @override
+  String get deleteConfirmTitle => 'Xoá tài khoản?';
+
+  @override
+  String get deleteConfirmBody =>
+      'Tài khoản bị khoá ngay và xoá hẳn sau 30 ngày. Trong 30 ngày, đăng nhập lại để khôi phục. Bạn có thể cần đăng nhập lại để xác nhận.';
+
+  @override
+  String get deleteConfirmKeep => 'Giữ tài khoản';
+
+  @override
+  String deleteAccountDone(String date) {
+    return 'Tài khoản đã khoá, sẽ xoá hẳn vào $date.';
+  }
+
+  @override
+  String get deleteAccountFailed => 'Chưa xoá được, thử lại sau.';
+
+  @override
+  String get privacyTitle => 'Quyền riêng tư & dữ liệu';
+
+  @override
+  String get privacyProfile => 'Hồ sơ';
+
+  @override
+  String get privacyHide => 'Ẩn hồ sơ khỏi gợi ý và tìm kiếm';
+
+  @override
+  String get privacyHideBody =>
+      'Hồ sơ không hiện trong Tìm thợ và gợi ý. Khách cũ vẫn mở được hồ sơ và đặt lại; bài đăng vẫn hiện như thường.';
+
+  @override
+  String get privacyData => 'Dữ liệu của bạn';
+
+  @override
+  String get privacyExport => 'Tải bản sao dữ liệu';
+
+  @override
+  String get privacyExportBody =>
+      'Hồ sơ, đặt lịch, vé, thanh toán, bài đăng, đánh giá và tin nhắn bạn đã gửi, trong một tệp JSON.';
+
+  @override
+  String get privacyExportCreate => 'Tạo bản sao';
+
+  @override
+  String get privacyExportCreating => 'Đang tạo bản sao…';
+
+  @override
+  String privacyExportReady(String time, String date) {
+    return 'Bản sao tạo lúc $time · tải được tới $date';
+  }
+
+  @override
+  String get privacyExportDownload => 'Tải xuống';
+
+  @override
+  String get privacyExportCooldown => 'Mỗi 24 giờ tạo được một bản sao.';
+
+  @override
+  String get privacyExportLimit => 'Bạn vừa tạo bản sao, thử lại sau 24 giờ.';
+
+  @override
+  String get privacyExportFailed => 'Chưa tạo được bản sao, thử lại sau.';
+
+  @override
+  String get privacyDelete => 'Xoá tài khoản';
+
+  @override
+  String get restoreAccountTitle => 'Tài khoản đang chờ xoá';
+
+  @override
+  String restoreAccountBody(String date) {
+    return 'Tài khoản của bạn sẽ bị xoá hẳn vào $date. Khôi phục để dùng tiếp như cũ: hồ sơ, lịch sử và tin nhắn vẫn còn nguyên.';
+  }
+
+  @override
+  String get restoreAccountAction => 'Khôi phục tài khoản';
+
+  @override
+  String get restoreAccountContinue => 'Tiếp tục xoá';
+
+  @override
+  String restoreAccountContinueNote(String date) {
+    return 'Bạn sẽ được đăng xuất; tài khoản vẫn bị xoá vào $date.';
+  }
+
+  @override
+  String get restoreAccountExport => 'Tải bản sao dữ liệu';
+
+  @override
+  String get restoreAccountDone => 'Đã khôi phục tài khoản.';
+
+  @override
+  String get restoreAccountExpired =>
+      'Đã quá 30 ngày, tài khoản không khôi phục được nữa.';
+
+  @override
+  String get restoreAccountFailed => 'Chưa khôi phục được, thử lại sau.';
+
+  @override
+  String get privacyExportPending =>
+      'Tài khoản đang chờ xoá, không tạo bản sao mới được.';
+
+  @override
+  String get studioMembersTitle => 'Thành viên';
+
+  @override
+  String get studioMembersRulesA11y => 'Quy định thành viên';
+
+  @override
+  String studioMembersQuota(int n, int max, int k) {
+    return '$n/$max thợ · còn $k thao tác hôm nay';
+  }
+
+  @override
+  String studioMemberAssigned(int m) {
+    return '$m việc đang giao';
+  }
+
+  @override
+  String get studioMemberNoWork => 'chưa có việc';
+
+  @override
+  String studioMemberOptions(String name) {
+    return 'Tuỳ chọn cho $name';
+  }
+
+  @override
+  String get studioPendingTitle => 'Đang chờ';
+
+  @override
+  String studioPendingCount(int n) {
+    return '$n · tối đa 5 lời mời';
+  }
+
+  @override
+  String studioInviteSentDays(int n) {
+    return 'Lời mời đã gửi · Hết hạn sau $n ngày';
+  }
+
+  @override
+  String get studioInviteSentToday => 'Lời mời đã gửi · Hết hạn trong hôm nay';
+
+  @override
+  String studioJoinRequestedAgo(String ago) {
+    return 'Xin gia nhập · $ago';
+  }
+
+  @override
+  String get studioAgoNow => 'vừa xong';
+
+  @override
+  String studioAgoMinutes(int n) {
+    return '$n phút trước';
+  }
+
+  @override
+  String studioAgoHours(int n) {
+    return '$n giờ trước';
+  }
+
+  @override
+  String studioAgoDays(int n) {
+    return '$n ngày trước';
+  }
+
+  @override
+  String get studioCancelInvite => 'Huỷ';
+
+  @override
+  String get studioDecline => 'Từ chối';
+
+  @override
+  String get studioApprove => 'Duyệt';
+
+  @override
+  String get studioInviteAction => 'Mời thợ';
+
+  @override
+  String get studioMembersEmpty => 'Chưa có thành viên';
+
+  @override
+  String get studioMembersEmptyBody =>
+      'Mời thợ ảnh bạn tin tưởng; họ nhận lời là vào studio.';
+
+  @override
+  String get studioRemoveMember => 'Bỏ khỏi studio';
+
+  @override
+  String studioRemoveTitle(String name) {
+    return 'Bỏ $name khỏi studio?';
+  }
+
+  @override
+  String studioRemoveBody(String name) {
+    return '$name sẽ không nhận việc của studio nữa và 7 ngày sau mới vào được studio khác.';
+  }
+
+  @override
+  String get studioRemoveKeep => 'Giữ lại';
+
+  @override
+  String studioBusyTitle(int n) {
+    return 'Còn $n buổi chụp được giao';
+  }
+
+  @override
+  String get studioRemoveBusyBody =>
+      'Giao các buổi này cho người khác hoặc chờ chụp xong rồi bỏ.';
+
+  @override
+  String get studioSheetClose => 'Đóng';
+
+  @override
+  String get studioFullUnverified =>
+      'Đã đủ 3 thợ. Xác minh doanh nghiệp để nhận tới 30 thợ.';
+
+  @override
+  String get studioFullVerifyAction => 'Xác minh doanh nghiệp';
+
+  @override
+  String get studioQuotaOut => 'Hết thao tác hôm nay. Thử lại ngày mai.';
+
+  @override
+  String get studioRulesTitle => 'Quy định thành viên';
+
+  @override
+  String get studioRule1 =>
+      'Vào studio cần hai bên đồng ý: studio mời và thợ nhận, hoặc thợ xin và studio duyệt.';
+
+  @override
+  String get studioRule2 => 'Lời mời hết hạn sau 7 ngày, tối đa 5 lời mời chờ.';
+
+  @override
+  String get studioRule3 =>
+      'Mỗi thợ ở tối đa một studio. Rời hoặc bị bỏ thì 7 ngày sau mới vào được studio khác.';
+
+  @override
+  String get studioRule4 =>
+      'Tối đa 3 thợ khi studio chưa xác minh doanh nghiệp, 30 khi đã xác minh; tối đa 5 thao tác thành viên mỗi ngày.';
+
+  @override
+  String get studioRule5 =>
+      'Không bỏ được thành viên còn buổi chụp được giao chưa xong.';
+
+  @override
+  String get studioInviteTitle => 'Mời thợ';
+
+  @override
+  String get studioInviteSearch => 'Tìm thợ theo tên';
+
+  @override
+  String get studioInviteRowAction => 'Mời';
+
+  @override
+  String studioInviteInStudio(String studio) {
+    return 'Đang ở $studio';
+  }
+
+  @override
+  String studioInviteCooldown(String date) {
+    return 'Mời được từ $date';
+  }
+
+  @override
+  String get studioInviteInvited => 'Đã mời';
+
+  @override
+  String get studioInviteMember => 'Đã là thành viên';
+
+  @override
+  String get studioInviteFootnote =>
+      'Lời mời hết hạn sau 7 ngày · tối đa 5 lời mời chờ';
+
+  @override
+  String get studioInviteFullPending => 'Đã có 5 lời mời chờ';
+
+  @override
+  String studioInviteFullMembers(int max) {
+    return 'Studio đã đủ $max thợ';
+  }
+
+  @override
+  String get studioInviteNoResults => 'Không tìm thấy thợ tên này';
+
+  @override
+  String studioInviteDone(String name) {
+    return 'Đã gửi lời mời tới $name';
+  }
+
+  @override
+  String get myStudioTitle => 'Studio của tôi';
+
+  @override
+  String myStudioSince(String month, int m) {
+    return 'Thành viên từ $month · $m việc được giao';
+  }
+
+  @override
+  String myStudioSinceOnly(String month) {
+    return 'Thành viên từ $month';
+  }
+
+  @override
+  String get myStudioView => 'Xem studio';
+
+  @override
+  String get myStudioJobs => 'Việc studio giao';
+
+  @override
+  String get myStudioAssignedBadge => 'Đã giao';
+
+  @override
+  String get myStudioLeave => 'Rời studio';
+
+  @override
+  String get myStudioInvites => 'Lời mời';
+
+  @override
+  String get myStudioAccept => 'Nhận';
+
+  @override
+  String get myStudioDecline => 'Từ chối';
+
+  @override
+  String myStudioInviteBlocked(String studio) {
+    return 'Bạn đang ở $studio';
+  }
+
+  @override
+  String myStudioInviteExpires(int n) {
+    return 'Hết hạn sau $n ngày';
+  }
+
+  @override
+  String get myStudioInviteExpiresToday => 'Hết hạn trong hôm nay';
+
+  @override
+  String get myStudioCooldownNote =>
+      'Rời hoặc bị bỏ khỏi studio thì 7 ngày sau mới vào được studio khác.';
+
+  @override
+  String get myStudioNone => 'Bạn chưa ở studio nào';
+
+  @override
+  String get myStudioNoneBody =>
+      'Studio mời bạn, hoặc bạn xin gia nhập từ hồ sơ studio.';
+
+  @override
+  String myStudioRequestPending(String studio) {
+    return 'Đã xin gia nhập $studio · chờ duyệt';
+  }
+
+  @override
+  String myStudioRequestSent(String ago, int n) {
+    return 'Gửi $ago · hết hạn sau $n ngày';
+  }
+
+  @override
+  String myStudioRequestSentToday(String ago) {
+    return 'Gửi $ago · hết hạn trong hôm nay';
+  }
+
+  @override
+  String get myStudioRequestCancel => 'Huỷ';
+
+  @override
+  String myStudioLeaveTitle(String studio) {
+    return 'Rời $studio?';
+  }
+
+  @override
+  String myStudioLeaveBody(String studio) {
+    return '7 ngày sau bạn mới vào được studio khác, kể cả $studio.';
+  }
+
+  @override
+  String get myStudioLeaveKeep => 'Ở lại';
+
+  @override
+  String get myStudioLeaveBusyBody =>
+      'Chụp xong hoặc nhờ studio giao người khác rồi rời.';
+
+  @override
+  String settingsStudioMembersQuota(int n, int max) {
+    return '$n/$max thợ';
+  }
+
+  @override
+  String get settingsMyStudioNone => 'Chưa ở studio nào';
+
+  @override
+  String get studioErr_membership_conflict => 'Thợ này đang ở một studio khác.';
+
+  @override
+  String get studioErr_cooldown => 'Chưa đủ 7 ngày kể từ lần rời studio.';
+
+  @override
+  String get studioErr_member_busy => 'Còn buổi chụp được giao chưa xong.';
+
+  @override
+  String get studioErr_studio_full =>
+      'Studio đã đủ số thợ hoặc đủ 5 lời mời chờ.';
+
+  @override
+  String get studioErr_rate_limited =>
+      'Hết thao tác hôm nay. Thử lại ngày mai.';
+
+  @override
+  String get studioErr_not_accepting_orders =>
+      'Thợ này chưa xác minh nên chưa giao việc được.';
+
+  @override
+  String get studioErr_day_taken => 'Thợ này đã bận ngày này.';
+
+  @override
+  String get studioErr_conflict => 'Yêu cầu đã được xử lý trước đó.';
+
+  @override
+  String get studioErr_generic => 'Chưa thực hiện được. Thử lại.';
+
+  @override
+  String get profileMembersTile => 'thành viên';
+
+  @override
+  String get profileYearsTile => 'hoạt động';
+
+  @override
+  String get profileMembersTitle => 'Thành viên';
+
+  @override
+  String profileMembersA11y(String studio) {
+    return 'Thành viên $studio';
+  }
+
+  @override
+  String profileMoreMembersA11y(int n) {
+    return 'và $n thành viên khác';
+  }
+
+  @override
+  String get profileJoinStudio => 'Xin gia nhập';
+
+  @override
+  String get profileJoinRequested => 'Đã xin gia nhập';
+
+  @override
+  String profileJoinSent(String studio) {
+    return 'Đã gửi yêu cầu tới $studio';
+  }
+
+  @override
+  String profileJoinCooldown(String date) {
+    return 'Bạn vào được studio từ $date';
+  }
+
+  @override
+  String profileMemberOf(String studio) {
+    return 'Thành viên của $studio';
+  }
+
+  @override
+  String get workAssignAction => 'Giao thợ';
+
+  @override
+  String workAssignedTo(String name) {
+    return 'Thợ: $name';
+  }
+
+  @override
+  String get workAssignOverdue => 'Quá hạn giao thợ';
+
+  @override
+  String workAssignDeadline(String deadline) {
+    return 'Hạn giao thợ: $deadline';
+  }
+
+  @override
+  String workChangeRequested(String time) {
+    return 'Khách xin đổi thợ · trả lời trước $time';
+  }
+
+  @override
+  String get workChangeDecline => 'Từ chối đổi';
+
+  @override
+  String get changeDeclineTitle => 'Từ chối đổi thợ?';
+
+  @override
+  String get changeDeclineReason => 'Lý do (bắt buộc)';
+
+  @override
+  String get changeDeclineBody =>
+      'Khách sẽ thấy lý do và được huỷ, hoàn 100% nếu không muốn giữ thợ hiện tại.';
+
+  @override
+  String get changeDeclineConfirm => 'Từ chối đổi';
+
+  @override
+  String get changeDeclineKeep => 'Quay lại';
+
+  @override
+  String get workReturnJob => 'Trả việc';
+
+  @override
+  String get returnJobTitle => 'Trả lại buổi chụp này?';
+
+  @override
+  String returnJobBody(String studio) {
+    return '$studio được báo để giao người khác. Bạn vẫn là thợ của buổi này tới khi studio giao lại.';
+  }
+
+  @override
+  String get returnJobReason => 'Lý do (tuỳ chọn)';
+
+  @override
+  String get returnJobConfirm => 'Trả việc';
+
+  @override
+  String get returnJobKeep => 'Giữ việc';
+
+  @override
+  String get workReturned => 'Đã trả việc · chờ studio giao lại';
+
+  @override
+  String workAssigneeReturned(String name) {
+    return '$name đã trả việc';
+  }
+
+  @override
+  String get workAssigneeReturnedNoName => 'Thợ đã trả việc';
+
+  @override
+  String get assignTitle => 'Giao thợ';
+
+  @override
+  String assignSummary(String service, String day, String start, String end) {
+    return '$service · $day · $start–$end';
+  }
+
+  @override
+  String assignDeadline(String deadline, String left) {
+    return 'Hạn giao thợ: $deadline (còn $left)';
+  }
+
+  @override
+  String assignDeadlinePassed(String deadline) {
+    return 'Đã quá hạn giao thợ ($deadline)';
+  }
+
+  @override
+  String assignLeftDays(int n) {
+    return '$n ngày';
+  }
+
+  @override
+  String assignLeftHours(int n) {
+    return '$n giờ';
+  }
+
+  @override
+  String get assignFree => 'Rảnh';
+
+  @override
+  String assignBusy(String start, String end) {
+    return 'Bận $start–$end';
+  }
+
+  @override
+  String get assignBusyAllDay => 'Bận cả ngày';
+
+  @override
+  String get assignUnverified => 'Chưa xác minh';
+
+  @override
+  String get assignCurrent => 'Đang giao';
+
+  @override
+  String assignNote(String name) {
+    return 'Khách được báo ngay; $name vào nhóm chat của buổi chụp.';
+  }
+
+  @override
+  String get assignLateWarning =>
+      'Còn dưới 24 giờ: đổi thợ lúc này thì khách được huỷ và hoàn 100%.';
+
+  @override
+  String assignAction(String name) {
+    return 'Giao cho $name';
+  }
+
+  @override
+  String get assignNoMembers => 'Studio chưa có thành viên nào để giao.';
+
+  @override
+  String get assignPickerA11y => 'Chọn thợ chụp';
+
+  @override
+  String get changeTitle => 'Xin đổi thợ chụp';
+
+  @override
+  String get changeCurrent => 'Thợ hiện tại';
+
+  @override
+  String get changeReasonLabel => 'Lý do (tuỳ chọn)';
+
+  @override
+  String get changeNoteRespond => 'Studio trả lời trong 6 giờ.';
+
+  @override
+  String get changeNoteRefund =>
+      'Nếu studio từ chối hoặc không trả lời, bạn được huỷ và hoàn 100%.';
+
+  @override
+  String get changeOnce => 'Bạn chỉ xin đổi được 1 lần.';
+
+  @override
+  String get changeSend => 'Gửi yêu cầu đổi';
+
+  @override
+  String get changeSent => 'Đã gửi yêu cầu đổi thợ';
+
+  @override
+  String get assigneeSection => 'Thợ chụp cho bạn';
+
+  @override
+  String assigneeAssignedOn(String date) {
+    return 'Giao $date';
+  }
+
+  @override
+  String assigneeWaiting(String deadline) {
+    return 'Studio sẽ báo thợ chụp trước $deadline';
+  }
+
+  @override
+  String assigneeMeta(int shoots, String studio) {
+    return '$shoots buổi · thợ của $studio';
+  }
+
+  @override
+  String get assigneeViewProfile => 'Xem hồ sơ';
+
+  @override
+  String get assigneeChange => 'Xin đổi thợ (1 lần)';
+
+  @override
+  String get assigneeChangePending => 'Đã xin đổi · chờ studio';
+
+  @override
+  String get assigneeOverdueLabel => 'Quá hạn';
+
+  @override
+  String assigneeOverdueTitle(String deadline) {
+    return 'Studio chưa báo thợ chụp đúng hạn (trước $deadline)';
+  }
+
+  @override
+  String get assigneeOverdueBody =>
+      'Bạn có thể chờ thêm hoặc huỷ và được hoàn 100%.';
+
+  @override
+  String get assigneeCancelFull => 'Huỷ và hoàn 100%';
+
+  @override
+  String assigneeReminded(String studio, String first, String second) {
+    return 'Đã nhắc $studio lúc $first và $second.';
+  }
+
+  @override
+  String get assigneeChangeDeclinedTitle => 'Studio không đổi thợ chụp';
+
+  @override
+  String assigneeChangeDeclinedBody(String reason) {
+    return 'Lý do: $reason. Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.';
+  }
+
+  @override
+  String get assigneeChangeExpiredTitle =>
+      'Studio chưa trả lời yêu cầu đổi thợ';
+
+  @override
+  String get assigneeChangeExpiredBody =>
+      'Bạn giữ thợ hiện tại hoặc huỷ và được hoàn 100%.';
+
+  @override
+  String get assigneeLateReassignTitle =>
+      'Studio đã đổi thợ khi còn dưới 24 giờ';
+
+  @override
+  String get assigneeLateReassignBody => 'Bạn có thể huỷ và được hoàn 100%.';
+
+  @override
+  String get timelineAssigned => 'Đã giao thợ chụp';
+
+  @override
+  String timelineAssignedBody(String name) {
+    return '$name đã vào nhóm chat của buổi chụp';
+  }
+
+  @override
+  String get timelineAwaitAssign => 'Chờ studio giao thợ chụp';
+
+  @override
+  String timelineAwaitAssignBody(String deadline) {
+    return 'Quá hạn từ $deadline';
+  }
+
+  @override
+  String get detailMessageStudio => 'Nhắn studio';
+
+  @override
+  String get cancelStudioFaultTitle => 'Huỷ và hoàn 100%?';
+
+  @override
+  String get cancelStudioFaultLine => 'Hoàn 100% số đã trả';
+
+  @override
+  String get cancelStudioFaultBody =>
+      'Studio chưa giữ đúng cam kết về thợ chụp nên bạn được hoàn toàn bộ số đã trả.';
+
+  @override
+  String get cancelStudioFaultConfirm => 'Huỷ và hoàn 100%';
+
+  @override
+  String get cancelStudioFaultKeep => 'Giữ lịch';
+
+  @override
+  String reviewCardAssignee(String day, String name) {
+    return '$day · thợ $name';
+  }
+
+  @override
+  String reviewBlockAssignee(String name) {
+    return 'Thợ $name';
+  }
+
+  @override
+  String get reviewBlockAssigneeNote => 'Tính cho hồ sơ thợ';
+
+  @override
+  String get reviewBlockStudioNote => 'Tính cho studio';
+
+  @override
+  String get reviewNoteForAssignee => 'Nhận xét cho thợ';
+
+  @override
+  String get reviewNoteForStudio => 'Nhận xét cho studio';
+
+  @override
+  String get reviewSubmitTwo => 'Gửi 2 đánh giá';
+
+  @override
+  String get reviewMissingAssignee => 'Còn thiếu đánh giá cho thợ';
+
+  @override
+  String get reviewMissingStudio => 'Còn thiếu đánh giá cho studio';
+
+  @override
+  String get reviewStudioReason_late_assignment => 'Báo thợ trễ';
+
+  @override
+  String get reviewStudioReason_slow_response => 'Tư vấn chậm';
+
+  @override
+  String get reviewStudioReason_price_changed => 'Đổi giá';
+
+  @override
+  String get reviewStudioReason_poor_assignment => 'Giao thợ không hợp';
+
+  @override
+  String get reviewStudioReason_other => 'Khác';
+
+  @override
+  String reviewA11yTomatoFor(String who, int n) {
+    return 'Ném cà chua cho $who, $n trên 10';
+  }
+
+  @override
+  String reviewA11yBrickFor(String who, int n) {
+    return 'Ném gạch cho $who, $n trên 10';
+  }
+
+  @override
+  String reviewShotBy(String name) {
+    return 'Chụp bởi $name';
+  }
+
+  @override
+  String reviewViaStudio(String studio) {
+    return 'Qua $studio';
+  }
+
+  @override
+  String get reviewWhoAssignee => 'thợ';
+
+  @override
+  String get reviewWhoStudio => 'studio';
+
+  @override
+  String reviewGroupAssigneeA11y(String name) {
+    return 'Đánh giá thợ $name';
+  }
+
+  @override
+  String reviewGroupStudioA11y(String studio) {
+    return 'Đánh giá $studio';
+  }
+
+  @override
+  String get reviewNoAssigneeTitle => 'Chưa đánh giá được';
+
+  @override
+  String get reviewNoAssigneeBody => 'Studio chưa giao thợ chụp cho buổi này.';
+
+  @override
+  String get homeHotSpotsTitle => 'Điểm chụp đang hot';
+
+  @override
+  String get homeHotSpots => 'Điểm chụp đang hot';
+
+  @override
+  String get homeHotSpotsSeeAll => 'Xem tất cả';
+
+  @override
+  String homeSpotProvidersWeek(int count) {
+    return '$count thợ nhận chụp tuần này';
+  }
+
+  @override
+  String spotProvidersThisWeek(int count) {
+    return '$count thợ nhận chụp tuần này';
+  }
+
+  @override
+  String get exploreNearbySpotsTitle => 'Điểm chụp gần bạn';
+
+  @override
+  String get exploreSpotsNearby => 'Điểm chụp gần bạn';
+
+  @override
+  String get exploreSpotSectionTitle => 'Điểm chụp';
+
+  @override
+  String get spotsTitle => 'Điểm chụp';
+
+  @override
+  String get spotsFilterArea => 'Khu vực';
+
+  @override
+  String get spotsFilterAllAreas => 'Mọi khu vực';
+
+  @override
+  String get spotsFilterInSeason => 'Đang vào mùa';
+
+  @override
+  String get spotsFilterWeekend => 'Cuối tuần này có thợ';
+
+  @override
+  String spotsInSeasonCount(int count) {
+    return '$count điểm đang vào mùa';
+  }
+
+  @override
+  String get spotsEmpty => 'Chưa có điểm chụp nào ở khu vực này';
+
+  @override
+  String get spotsLoadError => 'Không tải được điểm chụp.';
+
+  @override
+  String get spotInSeason => 'Đang vào mùa';
+
+  @override
+  String spotInSeasonUntil(int month) {
+    return 'Đang vào mùa · tới cuối tháng $month';
+  }
+
+  @override
+  String spotSeasonEnding(int month) {
+    return 'Đang vào mùa · tới cuối tháng $month';
+  }
+
+  @override
+  String spotSeasonRange(int from, int to) {
+    return 'Mùa đẹp: tháng $from–$to';
+  }
+
+  @override
+  String spotSeasonList(String months) {
+    return 'Mùa đẹp: tháng $months';
+  }
+
+  @override
+  String spotSeasonBest(String range) {
+    return 'Mùa đẹp: $range';
+  }
+
+  @override
+  String get spotSeasonAllYear => 'Đẹp quanh năm';
+
+  @override
+  String spotPhotoAlt(String name) {
+    return 'Ảnh chụp tại $name';
+  }
+
+  @override
+  String get spotArchivedBand => 'Điểm này không còn nhận lịch mới';
+
+  @override
+  String get spotArchivedNotice => 'Điểm này không còn nhận lịch mới';
+
+  @override
+  String spotsCardStats(int providers, int events) {
+    return '$providers thợ · $events sự kiện sắp tới';
+  }
+
+  @override
+  String spotCardStats(int providers, int events) {
+    return '$providers thợ · $events sự kiện sắp tới';
+  }
+
+  @override
+  String spotAvailableLabel(String day, String start, String end) {
+    return 'Có mặt $day · $start–$end';
+  }
+
+  @override
+  String spotProviderAvailable(String day, String start, String end) {
+    return 'Có mặt $day · $start–$end';
+  }
+
+  @override
+  String get spotShare => 'Chia sẻ';
+
+  @override
+  String get spotLinkCopied => 'Đã sao chép liên kết điểm chụp';
+
+  @override
+  String get spotCopiedLink => 'Đã sao chép liên kết điểm chụp';
+
+  @override
+  String get spotTipsTitle => 'Mẹo chụp';
+
+  @override
+  String get spotDirections => 'Chỉ đường';
+
+  @override
+  String get spotProvidersTitle => 'Thợ nhận chụp ở đây';
+
+  @override
+  String get spotToday => 'Hôm nay';
+
+  @override
+  String get spotDayToday => 'Hôm nay';
+
+  @override
+  String get spotPickDate => 'Chọn ngày';
+
+  @override
+  String get spotDayPick => 'Chọn ngày';
+
+  @override
+  String get spotBook => 'Đặt';
+
+  @override
+  String get spotProfile => 'Hồ sơ';
+
+  @override
+  String get spotOffersTitle => 'Gói chụp tại điểm';
+
+  @override
+  String spotOfferLine(String name, String price, int count, String day) {
+    return '$name · $price · còn $count suất $day';
+  }
+
+  @override
+  String spotOfferFull(String name, String price, String day) {
+    return '$name · $price · hết suất $day';
+  }
+
+  @override
+  String get spotPickSlot => 'Chọn suất';
+
+  @override
+  String get spotEventsTitle => 'Sự kiện ở đây';
+
+  @override
+  String get spotPhotosTitle => 'Ảnh chụp ở đây';
+
+  @override
+  String spotPhotosCount(int count) {
+    return '$count bài';
+  }
+
+  @override
+  String get spotNoProviderDay =>
+      'Chưa có thợ nhận chụp ngày này · Xem ngày khác';
+
+  @override
+  String get spotEmptyDayTitle => 'Chưa có thợ nhận chụp ngày này';
+
+  @override
+  String get spotEmptyDayAction => 'Xem ngày khác';
+
+  @override
+  String get spotProviderHint =>
+      'Bạn là thợ ảnh? Thêm lịch chụp ở điểm này trong Công việc.';
+
+  @override
+  String get spotNotFound => 'Không tìm thấy điểm chụp.';
+
+  @override
+  String spotPriceFrom(String price) {
+    return 'từ $price';
+  }
+
+  @override
+  String spotFreeSlotsCount(int count, String day) {
+    return 'Còn $count suất $day';
+  }
+
+  @override
+  String get spotSlotsFull => 'Hết suất';
+
+  @override
+  String get spotSeeMore => 'Xem thêm';
+
+  @override
+  String get slotPickTitle => 'Chọn suất';
+
+  @override
+  String get slotTaken => 'Đã kín';
+
+  @override
+  String slotContinue(String price) {
+    return 'Tiếp tục · $price';
+  }
+
+  @override
+  String get slotTakenError => 'Suất này vừa có người đặt. Chọn suất khác.';
+
+  @override
+  String slotPickDayLine(String day, int free, int total) {
+    return '$day · còn $free / $total suất';
+  }
+
+  @override
+  String slotPickOfferMeta(String spot, int edited, int days) {
+    return 'Tại $spot · $edited ảnh chỉnh · giao trong $days ngày. Gói chia suất không kèm dịch vụ đi kèm.';
+  }
+
+  @override
+  String get slotPickDays => 'Ngày chụp';
+
+  @override
+  String get slotPickTimes => 'Giờ bắt đầu';
+
+  @override
+  String bookAtSpot(String spot) {
+    return 'Tại $spot';
+  }
+
+  @override
+  String get bookSpotPlaceLocked => 'Địa điểm là điểm chụp, không đổi được.';
+
+  @override
+  String bookSpotScheduleLine(String days, String start, String end) {
+    return 'Lịch tại điểm · $days · $start–$end';
+  }
+
+  @override
+  String bookSpotEndsAt(
+    String start,
+    String end,
+    String from,
+    String to,
+    String name,
+  ) {
+    return '$start–$end · chỉ giờ còn trống trong khung $from–$to của $name';
+  }
+
+  @override
+  String get bookSpotDaysOnly => 'Chỉ ngày có lịch tại điểm';
+
+  @override
+  String get bookOutsideSchedule =>
+      'Lịch tại điểm vừa thay đổi. Chọn lại ngày giờ.';
+
+  @override
+  String get bookSlotTaken => 'Giờ này vừa có người đặt. Chọn giờ khác.';
+
+  @override
+  String get bookSpotArchived => 'Điểm này không còn nhận lịch mới.';
+
+  @override
+  String get spotSchedulesTitle => 'Lịch tại điểm';
+
+  @override
+  String spotSchedulesOpenCount(int count) {
+    return '$count / 8 lịch đang mở';
+  }
+
+  @override
+  String get spotSchedulesAdd => 'Thêm lịch tại điểm';
+
+  @override
+  String get spotSchedulesVerify => 'Xác minh để mở lịch';
+
+  @override
+  String get spotSchedulesEmptyTitle => 'Chưa có lịch tại điểm';
+
+  @override
+  String get spotSchedulesEmptyBody =>
+      'Chọn một điểm chụp đang hot và mở lịch cuối tuần để khách đặt.';
+
+  @override
+  String get spotSchedulesRule =>
+      'Ngày tại điểm chỉ nhận booking ở điểm đó, nhiều booking không chồng giờ. Ngày đó bạn không nhận booking ở nơi khác.';
+
+  @override
+  String spotScheduleDaysRange(String weekdays, String from, String to) {
+    return '$weekdays · $from–$to';
+  }
+
+  @override
+  String spotScheduleDays(int count, String start, String end) {
+    return '$count ngày · $start–$end';
+  }
+
+  @override
+  String spotScheduleSummary(String days, String packages) {
+    return '$days · $packages';
+  }
+
+  @override
+  String spotSchedulePackagesCount(int count) {
+    return '$count gói';
+  }
+
+  @override
+  String get spotSchedulePackagesAll => 'mọi gói';
+
+  @override
+  String spotScheduleDayCount(String day, int count) {
+    return '$day · $count booking';
+  }
+
+  @override
+  String spotScheduleMoreDays(int count) {
+    return '+$count ngày';
+  }
+
+  @override
+  String get spotScheduleDayCountsLabel => 'Booking theo ngày';
+
+  @override
+  String get spotScheduleNoBookings => 'Chưa có booking';
+
+  @override
+  String get spotScheduleNoOffers => 'Chưa có gói chia suất';
+
+  @override
+  String get spotScheduleNoBookingsNoOffers =>
+      'Chưa có booking · chưa có gói chia suất';
+
+  @override
+  String spotScheduleOfferMeta(String price, int count) {
+    return '$price · $count suất/ngày';
+  }
+
+  @override
+  String get spotScheduleEdit => 'Sửa';
+
+  @override
+  String get spotScheduleOffersAction => 'Gói chia suất';
+
+  @override
+  String get spotScheduleCancel => 'Huỷ lịch';
+
+  @override
+  String spotScheduleCancelTitle(String spot) {
+    return 'Huỷ lịch tại $spot?';
+  }
+
+  @override
+  String get spotScheduleCancelBody =>
+      'Khách sẽ không đặt được các ngày còn lại của lịch này.';
+
+  @override
+  String get spotScheduleCancelConfirm => 'Huỷ lịch';
+
+  @override
+  String get spotScheduleCancelKeep => 'Giữ lại';
+
+  @override
+  String spotScheduleHasBookings(int count, String day) {
+    return 'Còn $count booking ngày $day. Liên hệ khách hoặc huỷ từng booking (khách được hoàn 100%).';
+  }
+
+  @override
+  String get spotScheduleCancelled => 'Đã huỷ lịch tại điểm';
+
+  @override
+  String get spotScheduleCancelFailed => 'Không huỷ được lịch. Thử lại.';
+
+  @override
+  String get spotScheduleNewTitle => 'Thêm lịch tại điểm';
+
+  @override
+  String get spotScheduleEditTitle => 'Sửa lịch tại điểm';
+
+  @override
+  String spotScheduleLimitCount(int count) {
+    return '$count / 8';
+  }
+
+  @override
+  String get spotScheduleSpot => 'Điểm chụp';
+
+  @override
+  String get spotScheduleSpotPick => 'Chọn điểm chụp';
+
+  @override
+  String get spotScheduleSearch => 'Tìm theo tên điểm';
+
+  @override
+  String get spotScheduleSpotNone => 'Không có điểm nào khớp';
+
+  @override
+  String get spotScheduleSpotRequired => 'Chọn một điểm chụp';
+
+  @override
+  String get spotScheduleMember => 'Thợ chụp';
+
+  @override
+  String get spotScheduleMemberRequired => 'Chọn thợ chụp ở điểm này';
+
+  @override
+  String get spotScheduleNoMembers => 'Studio chưa có thợ để giao lịch.';
+
+  @override
+  String get spotScheduleMemberNotAccepting =>
+      'Thợ này chưa được duyệt nhận đơn. Chọn thợ khác.';
+
+  @override
+  String get spotScheduleDaysLabel => 'Ngày';
+
+  @override
+  String get spotScheduleRepeat => 'Lặp lại';
+
+  @override
+  String get spotSchedulePickDays => 'Chọn ngày';
+
+  @override
+  String get spotScheduleWeekdays => 'Thứ trong tuần';
+
+  @override
+  String get spotScheduleFrom => 'Từ ngày';
+
+  @override
+  String get spotScheduleTo => 'Tới ngày';
+
+  @override
+  String get spotScheduleStart => 'Bắt đầu';
+
+  @override
+  String get spotScheduleEnd => 'Kết thúc';
+
+  @override
+  String get spotSchedulePackages => 'Gói đặt được';
+
+  @override
+  String get spotScheduleAllPackages => 'Mọi gói đang bật';
+
+  @override
+  String get spotScheduleFixedSpot => 'Chỉ nhận tại điểm này trong buổi';
+
+  @override
+  String get spotScheduleFixedSpotOn =>
+      'Khi đã có khách ở đây, các điểm khác không nhận khách trong cùng buổi (sáng, chiều, tối).';
+
+  @override
+  String get spotScheduleFixedSpotOff =>
+      'Giữa hai điểm luôn có thời gian di chuyển, ít nhất 45 phút. Điểm quá xa (trên 4 km ở TP.HCM, Hà Nội, Đà Nẵng) không nhận khách trong cùng ngày.';
+
+  @override
+  String spotScheduleConflictBooked(String day) {
+    return '$day đã có booking ở nơi khác.';
+  }
+
+  @override
+  String spotScheduleConflictPending(String day) {
+    return '$day đang có booking chờ nhận.';
+  }
+
+  @override
+  String spotScheduleConflictOff(String day) {
+    return '$day bạn đã đánh dấu nghỉ.';
+  }
+
+  @override
+  String spotScheduleConflictSpot(String day) {
+    return '$day đã có lịch tại điểm.';
+  }
+
+  @override
+  String spotScheduleConflictFull(String day) {
+    return '$day studio hết chỗ.';
+  }
+
+  @override
+  String get spotScheduleConflictHint => 'Bỏ ngày này để mở lịch.';
+
+  @override
+  String spotScheduleRemoveDay(String day) {
+    return '$day trùng lịch, chạm để bỏ';
+  }
+
+  @override
+  String spotScheduleOffSeason(String months) {
+    return 'Điểm này đẹp nhất tháng $months';
+  }
+
+  @override
+  String get spotScheduleOpen => 'Mở lịch';
+
+  @override
+  String get spotScheduleSave => 'Lưu thay đổi';
+
+  @override
+  String get spotScheduleSaved => 'Đã mở lịch tại điểm';
+
+  @override
+  String get spotScheduleUpdated => 'Đã lưu lịch tại điểm';
+
+  @override
+  String get spotScheduleLimit =>
+      'Bạn đã có 8 lịch tại điểm đang mở. Huỷ bớt một lịch để mở lịch mới.';
+
+  @override
+  String get spotScheduleNoDays => 'Chọn ít nhất một ngày';
+
+  @override
+  String get spotScheduleTooMany =>
+      'Tối đa 40 ngày mỗi lịch, trong 60 ngày tới';
+
+  @override
+  String get spotScheduleWindowInvalid =>
+      'Khung giờ từ 05:00 tới 21:00, dài 1–12 giờ';
+
+  @override
+  String get spotScheduleNotAccepting =>
+      'Bạn cần được duyệt nhận đơn trước khi mở lịch tại điểm.';
+
+  @override
+  String get spotScheduleError => 'Không lưu được. Thử lại.';
+
+  @override
+  String get spotScheduleNoPackages =>
+      'Bật ít nhất một gói chụp trước khi mở lịch tại điểm.';
+
+  @override
+  String get slotOfferTitle => 'Gói chia suất';
+
+  @override
+  String get slotOfferDismiss => 'Đóng';
+
+  @override
+  String slotOfferScheduleLine(
+    String spot,
+    String weekdays,
+    String start,
+    String end,
+  ) {
+    return '$spot · $weekdays · $start–$end';
+  }
+
+  @override
+  String get slotOfferName => 'Tên gói';
+
+  @override
+  String get slotOfferPrice => 'Giá mỗi suất';
+
+  @override
+  String get slotOfferDelivery => 'Giao ảnh trong';
+
+  @override
+  String get slotOfferDeliveryUnit => 'ngày';
+
+  @override
+  String get slotOfferPhotos => 'Số ảnh';
+
+  @override
+  String get slotOfferEdited => 'Số ảnh chỉnh';
+
+  @override
+  String get slotOfferMinutes => 'Thời lượng suất';
+
+  @override
+  String get slotOfferMinutesRange => '15–90 phút';
+
+  @override
+  String get slotOfferGap => 'Nghỉ giữa suất';
+
+  @override
+  String get slotOfferGapRange => '0–30 phút';
+
+  @override
+  String slotOfferMinutesValue(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String get slotOfferLess => 'Bớt';
+
+  @override
+  String get slotOfferMore => 'Thêm';
+
+  @override
+  String slotOfferPreview(int count, String times) {
+    return '$count suất/ngày: $times';
+  }
+
+  @override
+  String get slotOfferNote =>
+      'Gói chia suất không kèm dịch vụ đi kèm. Tối đa 2 gói mỗi lịch.';
+
+  @override
+  String get slotOfferSave => 'Lưu';
+
+  @override
+  String get slotOfferClose => 'Đóng gói';
+
+  @override
+  String slotOfferCloseTitle(String name) {
+    return 'Đóng gói $name?';
+  }
+
+  @override
+  String get slotOfferCloseBody => 'Khách đã đặt vẫn giữ suất của mình.';
+
+  @override
+  String get slotOfferKeep => 'Giữ lại';
+
+  @override
+  String get slotOfferLimit => 'Mỗi lịch tối đa 2 gói chia suất';
+
+  @override
+  String get slotOfferErrorName => 'Tên 3–60 ký tự';
+
+  @override
+  String get slotOfferErrorPrice => 'Giá từ 10.000₫ tới 100.000.000₫';
+
+  @override
+  String get slotOfferErrorFit => 'Khung giờ không đủ cho một suất';
+
+  @override
+  String get slotOfferErrorContact =>
+      'Bỏ số điện thoại, Zalo hoặc link ra khỏi tên gói';
+
+  @override
+  String get slotOfferErrorPhotos => 'Số ảnh từ 1 tới 500';
+
+  @override
+  String get slotOfferErrorEdited => 'Số ảnh chỉnh không quá số ảnh';
+
+  @override
+  String get slotOfferErrorDelivery => 'Giao ảnh trong 1–30 ngày';
+
+  @override
+  String get slotOfferSaved => 'Đã lưu gói chia suất';
+
+  @override
+  String get slotOfferClosed => 'Đã đóng gói chia suất';
+
+  @override
+  String get workSpotSchedules => 'Lịch tại điểm';
+
+  @override
+  String get workSpotSchedulesSub => 'Nhận chụp ở điểm đang hot';
+
+  @override
+  String get spotSchedulePackagesInvalid =>
+      'Có gói không dùng được trong khung giờ này. Chọn lại gói.';
+
+  @override
+  String get spotScheduleAddOffer => 'Thêm gói chia suất';
+
+  @override
+  String spotNameCity(String name, String city) {
+    return '$name · $city';
+  }
+
+  @override
+  String spotCitySeason(String city, String season) {
+    return '$city · $season';
+  }
+
+  @override
+  String spotScheduleConflictDay(String day) {
+    return '$day ×';
+  }
+
+  @override
+  String workSpotSchedulesOpen(int count) {
+    return 'Lịch tại điểm · $count đang mở';
+  }
+
+  @override
+  String get instantTitle => 'Chụp ngay';
+
+  @override
+  String get instantGenrePortrait => 'Chân dung';
+
+  @override
+  String get instantGenreCouple => 'Cặp đôi';
+
+  @override
+  String get instantGenreFamily => 'Gia đình';
+
+  @override
+  String get instantGenreEvent => 'Sự kiện nhỏ';
+
+  @override
+  String get instantGenreProduct => 'Sản phẩm';
+
+  @override
+  String instantDurationMinutes(int n) {
+    return '$n phút';
+  }
+
+  @override
+  String instantDurationHours(int n) {
+    return '$n giờ';
+  }
+
+  @override
+  String instantPackageLabel(String duration, int photos) {
+    return '$duration · $photos ảnh';
+  }
+
+  @override
+  String get instantStatusAssigned => 'Đã nhận';
+
+  @override
+  String get instantStatusEnRoute => 'Đang đến';
+
+  @override
+  String get instantStatusArrived => 'Đã đến';
+
+  @override
+  String get instantStatusInProgress => 'Đang chụp';
+
+  @override
+  String get instantStatusFinished => 'Chờ khách xác nhận';
+
+  @override
+  String get instantErrorGeneric => 'Chưa thực hiện được. Thử lại nhé.';
+
+  @override
+  String get instantErrorNetwork => 'Mất kết nối. Thử lại nhé.';
+
+  @override
+  String get instantSubtitle => 'Nhiếp ảnh gia tới trong 30–90 phút';
+
+  @override
+  String get instantCardBody =>
+      'Nhiếp ảnh gia tới chỗ bạn trong khoảng 30–90 phút';
+
+  @override
+  String get instantCardResumeTitle => 'Yêu cầu chụp ngay đang mở';
+
+  @override
+  String get instantCardResumeBody => 'Chạm để xem tiếp';
+
+  @override
+  String get instantFindButton => 'Chụp ngay · tới trong 30–90 phút';
+
+  @override
+  String instantMeetPointPin(String name) {
+    return 'Điểm hẹn · $name';
+  }
+
+  @override
+  String get instantMeetPointSelf => 'Vị trí của bạn';
+
+  @override
+  String get instantMeetPointLabel => 'Tên điểm hẹn';
+
+  @override
+  String get instantMeetPointHint =>
+      'Ví dụ: Cổng Trương Định, Công viên Tao Đàn';
+
+  @override
+  String get instantMeetPointRequired =>
+      'Nhập tên điểm hẹn để nhiếp ảnh gia dễ tìm.';
+
+  @override
+  String instantPhotosCount(int n) {
+    return '$n ảnh';
+  }
+
+  @override
+  String get instantNoteLabel => 'Ghi chú cho nhiếp ảnh gia';
+
+  @override
+  String get instantNoteHint => 'Mình mặc áo dài trắng, chụp ở hồ…';
+
+  @override
+  String get instantEscrowNote =>
+      'Xem 5 người phù hợp miễn phí. Chỉ trả khi gửi lời mời; tiền được giữ an toàn và hoàn 100% nếu bạn huỷ khi chưa có người nhận.';
+
+  @override
+  String get instantSeeMatches => 'Xem nhiếp ảnh gia phù hợp';
+
+  @override
+  String get instantLocationTitle => 'Bật vị trí để Chụp ngay';
+
+  @override
+  String get instantLocationBody =>
+      'Nhiếp ảnh gia cần biết bạn đang ở đâu để tới đúng chỗ.';
+
+  @override
+  String get instantLocationAllow => 'Cho phép vị trí';
+
+  @override
+  String get instantBookNormally => 'Đặt lịch thường';
+
+  @override
+  String get instantOutsideArea =>
+      'Chụp ngay chưa có ở khu vực này. Bạn có thể đặt lịch thường.';
+
+  @override
+  String get instantDisabled => 'Chụp ngay đang tạm dừng.';
+
+  @override
+  String get instantHasActive => 'Bạn đang có một yêu cầu chụp ngay.';
+
+  @override
+  String get chooseTitle => 'Chọn người bạn thích';
+
+  @override
+  String chooseSubtitle(String genre, String duration, String amount) {
+    return '$genre · $duration · $amount';
+  }
+
+  @override
+  String chooseCounter(int index, int total) {
+    return '$index / $total';
+  }
+
+  @override
+  String get chooseStamp => 'CHỌN';
+
+  @override
+  String chooseEta(int minutes) {
+    return 'đến khoảng $minutes phút';
+  }
+
+  @override
+  String get chooseLike => 'Chọn người này';
+
+  @override
+  String get chooseSkip => 'Bỏ qua';
+
+  @override
+  String get chooseUndo => 'Hoàn tác';
+
+  @override
+  String choosePicked(int n) {
+    return 'Đã chọn $n người';
+  }
+
+  @override
+  String get chooseDone => 'Xong';
+
+  @override
+  String get chooseSummaryTitle => 'Những người bạn đã chọn';
+
+  @override
+  String get chooseUnpick => 'Bỏ chọn';
+
+  @override
+  String chooseUnpickA11y(String name) {
+    return 'Bỏ chọn $name';
+  }
+
+  @override
+  String chooseUnavailable(String name) {
+    return '$name vừa nhận việc khác';
+  }
+
+  @override
+  String get chooseInvite => 'Gửi lời mời';
+
+  @override
+  String choosePayAndInvite(String amount) {
+    return 'Thanh toán $amount và gửi lời mời';
+  }
+
+  @override
+  String get choosePayContinue => 'Thanh toán tiếp';
+
+  @override
+  String get chooseMore => 'Xem 5 người khác';
+
+  @override
+  String get chooseEscrow =>
+      'Tiền được giữ an toàn và hoàn 100% nếu không có người nhận.';
+
+  @override
+  String get chooseRoundEnded => 'Chưa ai nhận. Chọn thêm người nhé.';
+
+  @override
+  String get chooseEmptyTitle => 'Hiện chưa có nhiếp ảnh gia sẵn sàng gần bạn';
+
+  @override
+  String get chooseEmptyBody =>
+      'Bạn chưa phải trả gì. Thử lại sau ít phút hoặc đặt lịch thường.';
+
+  @override
+  String get chooseEmptyRetry => 'Thử lại';
+
+  @override
+  String choosePriceChanged(String amount) {
+    return 'Giá vừa đổi thành $amount. Kiểm tra lại trước khi thanh toán.';
+  }
+
+  @override
+  String get doneHome => 'Về trang chủ';
+
+  @override
+  String get instantNotFoundTitle => 'Không tìm thấy yêu cầu';
+
+  @override
+  String get instantNotFoundBody =>
+      'Yêu cầu này không còn hoặc không thuộc tài khoản của bạn.';
+
+  @override
+  String get trackingCancel => 'Huỷ';
+
+  @override
+  String get trackingSelf => 'Bạn';
+
+  @override
+  String trackingPin(String name, int minutes) {
+    return '$name · $minutes phút';
+  }
+
+  @override
+  String trackingEta(int minutes) {
+    return 'đến trong khoảng $minutes phút';
+  }
+
+  @override
+  String trackingEtaBold(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String trackingNote(String name) {
+    return 'Đối chiếu ảnh đại diện khi gặp. Vị trí của $name chỉ hiện trong lúc đang đến.';
+  }
+
+  @override
+  String get trackingMessage => 'Nhắn tin';
+
+  @override
+  String trackingCancelFree(String time) {
+    return 'Huỷ (miễn phí thêm $time)';
+  }
+
+  @override
+  String get trackingCancelLate => 'Huỷ (hoàn 100%)';
+
+  @override
+  String get trackingStale => 'Đang chờ cập nhật vị trí';
+
+  @override
+  String trackingLate(String name) {
+    return '$name đến trễ. Bạn có thể huỷ và được hoàn 100%.';
+  }
+
+  @override
+  String trackingLateUnpaid(String name) {
+    return '$name đến trễ. Bạn có thể huỷ yêu cầu.';
+  }
+
+  @override
+  String get meetOpen => 'Tìm nhau trên bản đồ 3D';
+
+  @override
+  String get meetPoint => 'Điểm hẹn';
+
+  @override
+  String get meetFrame => 'Về chỗ hai người';
+
+  @override
+  String meetOtherWaiting(String name) {
+    return '$name chưa chia sẻ vị trí';
+  }
+
+  @override
+  String meetOtherShares(String name) {
+    return '$name đang chia sẻ vị trí';
+  }
+
+  @override
+  String get meetNeedYou =>
+      'Chia sẻ vị trí của bạn để biết hai người cách nhau bao xa.';
+
+  @override
+  String meetDistance(String name, String distance) {
+    return '$name cách bạn $distance';
+  }
+
+  @override
+  String meetAbove(String name, int metres) {
+    return '$name ở phía trên bạn $metres m.';
+  }
+
+  @override
+  String meetBelow(String name, int metres) {
+    return '$name ở phía dưới bạn $metres m.';
+  }
+
+  @override
+  String get meetStale => 'Đang chờ cập nhật vị trí';
+
+  @override
+  String get meetTogether => 'Hai người đang ở cạnh nhau';
+
+  @override
+  String get meetTogetherHint => 'Nhìn quanh và đối chiếu ảnh đại diện.';
+
+  @override
+  String get meetFloor => 'Bạn đang ở tầng nào?';
+
+  @override
+  String meetPrivacy(String name) {
+    return 'Chỉ $name thấy vị trí của bạn, và chỉ khi bạn mở màn này. Dừng là xoá ngay.';
+  }
+
+  @override
+  String get meetLocationNeeded =>
+      'Cho phép dùng vị trí để hai người thấy nhau.';
+
+  @override
+  String get meetPreciseNeeded =>
+      'Bật vị trí chính xác cho ứng dụng. Vị trí gần đúng có thể lệch vài km nên không chia sẻ được.';
+
+  @override
+  String meetRemoving(String name) {
+    return 'Đang xoá vị trí của bạn. Tới khi xoá xong, $name vẫn có thể thấy.';
+  }
+
+  @override
+  String get meetShare => 'Chia sẻ vị trí của tôi';
+
+  @override
+  String get meetStop => 'Dừng chia sẻ';
+
+  @override
+  String get meetSettings => 'Mở Cài đặt';
+
+  @override
+  String get trackingArrived => 'Đã đến điểm hẹn';
+
+  @override
+  String trackingArrivedBody(String name, String place) {
+    return '$name đang chờ bạn ở $place.';
+  }
+
+  @override
+  String get shootingTitle => 'Đang chụp';
+
+  @override
+  String shootingCard(String name, String genre, String duration) {
+    return '$name · $genre $duration';
+  }
+
+  @override
+  String shootingMeta(String time, String place) {
+    return 'Bắt đầu $time · $place';
+  }
+
+  @override
+  String shootingStepDeliver(int photos) {
+    return 'Hoàn thành và giao $photos ảnh trong 48 giờ';
+  }
+
+  @override
+  String shootingNote(String name) {
+    return 'Khi $name bấm Hoàn thành, bạn xác nhận ở đây. Không xác nhận thì tự hoàn thành sau 2 giờ; có vấn đề thì báo trong 24 giờ.';
+  }
+
+  @override
+  String get shootingConfirm => 'Xác nhận hoàn thành';
+
+  @override
+  String get shootingFinishedTitle => 'Chờ bạn xác nhận';
+
+  @override
+  String shootingFinishedBody(String name, String time) {
+    return '$name đã hoàn thành buổi chụp. Tự hoàn thành sau $time nếu bạn không xác nhận.';
+  }
+
+  @override
+  String get doneTitle => 'Buổi chụp đã hoàn thành';
+
+  @override
+  String doneBody(String name, int photos) {
+    return '$name sẽ giao $photos ảnh trong 48 giờ.';
+  }
+
+  @override
+  String get cancelInstantTitle => 'Huỷ chụp ngay?';
+
+  @override
+  String get cancelRowFree =>
+      'Đang chọn, đang chờ trả lời, chưa tìm được, hoặc 2 phút đầu sau khi có người nhận';
+
+  @override
+  String get cancelRowEnRoute => 'Nhiếp ảnh gia đang đến';
+
+  @override
+  String get cancelRowArrived => 'Đã đến, bạn không có mặt sau 15 phút';
+
+  @override
+  String cancelRowNow(String row) {
+    return '$row (bây giờ)';
+  }
+
+  @override
+  String cancelOutcome(int percent) {
+    return 'Hoàn $percent%';
+  }
+
+  @override
+  String cancelInstantRefundFee(String refund, String fee, String name) {
+    return 'Bạn sẽ được hoàn $refund; $fee là phí đi lại trả cho $name.';
+  }
+
+  @override
+  String cancelInstantRefundAll(String refund) {
+    return 'Bạn sẽ được hoàn $refund.';
+  }
+
+  @override
+  String cancelInstantLate(String name) {
+    return '$name đến trễ hơn 15 phút nên bạn được hoàn đủ.';
+  }
+
+  @override
+  String get cancelInstantUnpaid =>
+      'Bạn chưa thanh toán nên không có khoản tiền nào.';
+
+  @override
+  String cancelInstantConfirm(String refund) {
+    return 'Huỷ và hoàn $refund';
+  }
+
+  @override
+  String get cancelInstantConfirmUnpaid => 'Huỷ yêu cầu';
+
+  @override
+  String get cancelInstantKeep => 'Giữ yêu cầu';
+
+  @override
+  String get cancelInstantQuoteChanged =>
+      'Số tiền hoàn vừa đổi, xem lại trước khi huỷ.';
+
+  @override
+  String get cancelledTitle => 'Đã huỷ yêu cầu';
+
+  @override
+  String cancelledRefund(String amount, String method) {
+    return 'Hoàn $amount về $method. Tiền thường về trong vài phút.';
+  }
+
+  @override
+  String get cancelledNoMoney => 'Không có khoản tiền nào.';
+
+  @override
+  String get abandonedTitle => 'Yêu cầu đã hết hạn';
+
+  @override
+  String get abandonedBody =>
+      'Bạn chưa gửi lời mời trong 30 phút nên yêu cầu đã đóng.';
+
+  @override
+  String get noShowTitle => 'Nhiếp ảnh gia báo bạn không có mặt';
+
+  @override
+  String noShowBody(String amount, int percent) {
+    return 'Bạn được hoàn $amount ($percent%).';
+  }
+
+  @override
+  String get closedNewRequest => 'Tạo yêu cầu mới';
+
+  @override
+  String get refundToBankQr => 'tài khoản đã chuyển';
+
+  @override
+  String get refundToMomo => 'MoMo';
+
+  @override
+  String get refundToZaloPay => 'ZaloPay';
+
+  @override
+  String get waitingTitle => 'Đang chờ trả lời';
+
+  @override
+  String waitingSent(int n) {
+    return 'Đã gửi lời mời cho $n người';
+  }
+
+  @override
+  String waitingBody(String time) {
+    return 'Ai nhận trước sẽ tới chỗ bạn. Mỗi lời mời còn $time.';
+  }
+
+  @override
+  String waitingRowEta(int minutes) {
+    return 'khoảng $minutes phút';
+  }
+
+  @override
+  String get waitingViewing => 'Đang xem';
+
+  @override
+  String get waitingDeclined => 'Đã từ chối';
+
+  @override
+  String get waitingExpired => 'Hết hạn';
+
+  @override
+  String get waitingNotCounted => 'Không tính';
+
+  @override
+  String get waitingRowUnavailable => 'vừa nhận việc khác';
+
+  @override
+  String waitingRowSemantics(String name) {
+    return '$name đang xem lời mời';
+  }
+
+  @override
+  String get waitingNote =>
+      'Chưa ai nhận thì bạn chọn tiếp trong 5 người khác, không trả thêm. Tiền vẫn được giữ cho tới khi có người nhận hoặc bạn huỷ.';
+
+  @override
+  String get waitingNoteUnpaid =>
+      'Chưa ai nhận thì bạn chọn tiếp trong 5 người khác.';
+
+  @override
+  String get waitingCancel => 'Huỷ yêu cầu';
+
+  @override
+  String get noMatchTitle => 'Chưa tìm được nhiếp ảnh gia';
+
+  @override
+  String noMatchBody(int invited, int rounds) {
+    return 'Bạn đã mời $invited người trong $rounds lượt; gần bạn lúc này ít người đang sẵn sàng.';
+  }
+
+  @override
+  String noMatchHeld(String amount, String method) {
+    return '$amount vẫn được giữ an toàn cho yêu cầu này. Huỷ yêu cầu thì hoàn đủ về $method.';
+  }
+
+  @override
+  String get noMatchBookNormally => 'Đặt lịch thường với người bạn chọn';
+
+  @override
+  String noMatchCancel(String amount) {
+    return 'Huỷ yêu cầu và hoàn $amount';
+  }
+
+  @override
+  String get noMatchMore => 'Chọn thêm người';
+
+  @override
+  String get liveShutterTitle => 'Live Shutter';
+
+  @override
+  String get liveShutterBody =>
+      'Nhận lời mời ở gần bạn. Vị trí được dùng khi bật.';
+
+  @override
+  String get liveShutterCardOn => 'Đang bật · nhận lời mời ở gần bạn';
+
+  @override
+  String get liveShutterCardOff => 'Đang tắt · bật để nhận việc chụp ngay';
+
+  @override
+  String liveShutterJobTitle(String name) {
+    return 'Việc chụp ngay · $name';
+  }
+
+  @override
+  String liveShutterJobMeta(String service, String place) {
+    return '$service · $place';
+  }
+
+  @override
+  String get helpReadyTitle => 'Sẵn sàng hỗ trợ';
+
+  @override
+  String get helpReadyBody => 'Được ưu tiên mời cả việc gấp, xa hơn một chút.';
+
+  @override
+  String get borderOnlyTitle => 'Chỉ nhận trong điểm đang đứng';
+
+  @override
+  String get borderOnlyBody => 'Chỉ nhận khách hẹn gặp trong cùng điểm chụp.';
+
+  @override
+  String borderOnlyAt(String spot) {
+    return 'Bạn đang ở $spot';
+  }
+
+  @override
+  String get borderOnlyNoSpot =>
+      'Bạn đang không ở trong điểm chụp nào nên sẽ không nhận được lời mời.';
+
+  @override
+  String get priceListTitle => 'Bảng giá gói';
+
+  @override
+  String priceListAccepted(int version) {
+    return 'Bản $version · đã đồng ý';
+  }
+
+  @override
+  String priceListNotAccepted(int version) {
+    return 'Bản $version · chưa đồng ý';
+  }
+
+  @override
+  String get priceListCustomerPays => 'Khách trả';
+
+  @override
+  String get priceListYouGet => 'Bạn nhận';
+
+  @override
+  String get priceListTermsNote =>
+      'Giá do nền tảng đặt, giống nhau cho mọi nhiếp ảnh gia trong một lượt gợi ý. Đồng ý để bật Live Shutter.';
+
+  @override
+  String get priceListAccept => 'Đồng ý bảng giá';
+
+  @override
+  String get liveShutterNote =>
+      'Không mở app trong 30 phút thì tạm ngừng nhận lời mời; mở lại app là nhận tiếp. Huỷ sau khi nhận làm giảm điểm tin cậy.';
+
+  @override
+  String get liveShutterOffToday => 'Tắt khi xong việc hôm nay';
+
+  @override
+  String get liveShutterLockedTitle => 'Chưa bật được Live Shutter';
+
+  @override
+  String get liveShutterReasonNotAccepting =>
+      'Hoàn tất xác minh và hồ sơ để nhận đơn';
+
+  @override
+  String get liveShutterReasonPhone => 'Thêm số điện thoại';
+
+  @override
+  String get liveShutterReasonPriceList => 'Đồng ý bảng giá gói';
+
+  @override
+  String get liveShutterReasonOutside =>
+      'Bạn đang ở ngoài khu vực có Chụp ngay';
+
+  @override
+  String get liveShutterReasonLocation =>
+      'Cho phép dùng vị trí để nhận lời mời ở gần';
+
+  @override
+  String get liveShutterAddPhone => 'Thêm số';
+
+  @override
+  String get liveShutterOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get offerTitle => 'Lời mời chụp ngay';
+
+  @override
+  String offerPendingCount(int n) {
+    return '$n lời mời đang chờ';
+  }
+
+  @override
+  String offerYouGet(String genre, String duration, int photos) {
+    return 'Bạn nhận · $genre $duration · $photos ảnh';
+  }
+
+  @override
+  String offerDistance(String distance, int minutes) {
+    return '$distance · khoảng $minutes phút · địa chỉ hiện khi bạn nhận';
+  }
+
+  @override
+  String offerChosenAmong(String n) {
+    return 'Khách đã chọn bạn trong $n người. Ai nhận trước sẽ được việc.';
+  }
+
+  @override
+  String offerNote(String note) {
+    return '\"$note\"';
+  }
+
+  @override
+  String get offerDecline => 'Từ chối';
+
+  @override
+  String get offerAccept => 'Nhận việc';
+
+  @override
+  String get offerAlreadyAssigned => 'Khách đã chọn được người khác';
+
+  @override
+  String get offerExpired => 'Lời mời đã hết hạn';
+
+  @override
+  String get offerNotAccepting => 'Bạn chưa nhận đơn được lúc này';
+
+  @override
+  String matchTitle(String name) {
+    return 'Đã match với $name';
+  }
+
+  @override
+  String matchBodyPhotographer(String name, String place) {
+    return '$name đang chờ ở $place. Tiếp tục để xem đường đi.';
+  }
+
+  @override
+  String matchBodyCustomer(String name, String place, int minutes) {
+    return '$name đã nhận lời mời của bạn và đang chuẩn bị tới $place, khoảng $minutes phút.';
+  }
+
+  @override
+  String matchBodyCustomerNoEta(String name, String place) {
+    return '$name đã nhận lời mời của bạn và đang chuẩn bị tới $place.';
+  }
+
+  @override
+  String get matchContinue => 'Tiếp tục';
+
+  @override
+  String get jobTitleEnRoute => 'Đang đến';
+
+  @override
+  String get jobTitleArrived => 'Đã đến';
+
+  @override
+  String get jobTitleShooting => 'Đang chụp';
+
+  @override
+  String get jobTitleFinished => 'Chờ khách xác nhận';
+
+  @override
+  String get jobTitleCompleted => 'Đã hoàn thành';
+
+  @override
+  String jobSubtitle(String name, String genre, String duration) {
+    return '$name · $genre $duration';
+  }
+
+  @override
+  String get jobDirections => 'Chỉ đường';
+
+  @override
+  String jobDistanceLine(String area, String km) {
+    return '$area · $km km';
+  }
+
+  @override
+  String jobMeetPointLine(String area) {
+    return '$area · điểm hẹn';
+  }
+
+  @override
+  String jobStepAccepted(String time) {
+    return 'Đã nhận · $time';
+  }
+
+  @override
+  String get jobStepArriveHint => 'Đã đến (bật khi còn cách 200 m)';
+
+  @override
+  String jobStepArrived(String time) {
+    return 'Đã đến · $time';
+  }
+
+  @override
+  String get jobStepShoot => 'Bắt đầu chụp · Hoàn thành';
+
+  @override
+  String get jobLocationNote =>
+      'Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.';
+
+  @override
+  String get jobLocationNeeded =>
+      'Cho phép dùng vị trí để chia sẻ đường đi với khách.';
+
+  @override
+  String get jobLocationAllow => 'Cho phép';
+
+  @override
+  String get jobArrive => 'Đã đến';
+
+  @override
+  String jobArriveFar(String distance) {
+    return 'Còn cách $distance. Tới gần hơn để bấm Đã đến.';
+  }
+
+  @override
+  String instantDistanceMetres(int metres) {
+    return '$metres m';
+  }
+
+  @override
+  String get jobArriveForceTitle => 'GPS chưa chính xác';
+
+  @override
+  String jobArriveForceBody(int meters) {
+    return 'Vị trí đang lệch khoảng $meters m. Xác nhận bạn đã tới điểm hẹn?';
+  }
+
+  @override
+  String get jobArriveForceConfirm => 'Xác nhận đã đến';
+
+  @override
+  String get jobArriveForceKeep => 'Chờ GPS';
+
+  @override
+  String get jobStart => 'Bắt đầu chụp';
+
+  @override
+  String get jobFinish => 'Hoàn thành';
+
+  @override
+  String get jobShootLeft => 'còn lại';
+
+  @override
+  String get jobShootNote =>
+      'Hết giờ gói hoặc bấm Hoàn thành, khách sẽ xác nhận.';
+
+  @override
+  String jobStartedLine(String time, String place) {
+    return 'Bắt đầu $time · $place';
+  }
+
+  @override
+  String jobFinishedLine(String time, String place) {
+    return 'Hoàn thành $time · $place';
+  }
+
+  @override
+  String get jobWaitingBadge => 'Chờ khách';
+
+  @override
+  String get jobFinishedNote =>
+      'Khách xác nhận hoặc tự hoàn thành sau 2 giờ. Tiền chuyển cho bạn 24 giờ sau khi hoàn thành.';
+
+  @override
+  String get jobBackToWork => 'Về Công việc';
+
+  @override
+  String get jobNoShow => 'Khách không có mặt';
+
+  @override
+  String jobNoShowIn(String time) {
+    return 'Khách không có mặt (sau $time)';
+  }
+
+  @override
+  String get jobNoShowTitle => 'Báo khách không có mặt?';
+
+  @override
+  String jobNoShowBody(String amount) {
+    return 'Khách được hoàn 50%, bạn nhận $amount.';
+  }
+
+  @override
+  String get jobNoShowConfirm => 'Báo khách không có mặt';
+
+  @override
+  String get jobNoShowKeep => 'Chờ thêm';
+
+  @override
+  String get jobCancel => 'Huỷ việc';
+
+  @override
+  String get jobCancelledTitle => 'Khách đã huỷ yêu cầu';
+
+  @override
+  String jobCancelledFee(String amount) {
+    return 'Bạn nhận $amount phí đi lại.';
+  }
+
+  @override
+  String get jobCancelledNoFee => 'Không cần tới điểm hẹn nữa.';
+
+  @override
+  String get providerCancelTitle => 'Huỷ việc chụp ngay?';
+
+  @override
+  String get providerCancelBody =>
+      'Khách được hoàn 100%. Huỷ sau khi nhận làm giảm điểm tin cậy của bạn.';
+
+  @override
+  String get providerCancelConfirm => 'Huỷ việc';
+
+  @override
+  String get providerCancelKeep => 'Giữ việc';
+
+  @override
+  String get mapRecenter => 'Về vị trí của tôi';
+
+  @override
+  String get mapPinYou => 'Bạn';
+
+  @override
+  String mapSemantics(String pins) {
+    return 'Bản đồ: $pins';
+  }
+
+  @override
+  String get jobStatusOpen => 'Đang nhận báo giá';
+
+  @override
+  String get jobStatusAwarded => 'Đã chọn thợ';
+
+  @override
+  String get jobStatusClosed => 'Đã đóng';
+
+  @override
+  String get jobStatusExpired => 'Hết hạn';
+
+  @override
+  String get quoteStatusPending => 'đang chờ khách';
+
+  @override
+  String get quoteStatusAccepted => 'được chọn';
+
+  @override
+  String get quoteStatusNotSelected => 'không được chọn';
+
+  @override
+  String get quoteStatusDeclined => 'khách đã từ chối';
+
+  @override
+  String get quoteStatusWithdrawn => 'đã rút';
+
+  @override
+  String jobLeftDays(int n) {
+    return 'còn $n ngày';
+  }
+
+  @override
+  String jobLeftHours(int n) {
+    return 'còn $n giờ';
+  }
+
+  @override
+  String jobBudgetRange(String min, String max) {
+    return '$min–$max';
+  }
+
+  @override
+  String get jobOpenBudget => 'Để thợ báo giá';
+
+  @override
+  String jobDurationHours(int n) {
+    return '$n giờ';
+  }
+
+  @override
+  String get jobSpecialtyOther => 'Khác';
+
+  @override
+  String get jobErrGeneric => 'Có lỗi xảy ra. Thử lại sau.';
+
+  @override
+  String get jobErrNetwork => 'Mất kết nối. Thử lại khi có mạng.';
+
+  @override
+  String get jobErrNotAccepting =>
+      'Hồ sơ của bạn chưa nhận đơn nên chưa gửi được báo giá.';
+
+  @override
+  String get jobErrPhone => 'Thêm số điện thoại để tiếp tục.';
+
+  @override
+  String fitPill(int n) {
+    return 'Hợp $n%';
+  }
+
+  @override
+  String get quoteInBudget => 'trong ngân sách';
+
+  @override
+  String quoteInBudgetRange(String range) {
+    return 'trong ngân sách $range';
+  }
+
+  @override
+  String quoteOverBudget(String amount) {
+    return 'vượt $amount';
+  }
+
+  @override
+  String get quoteInvited => 'Được mời';
+
+  @override
+  String quoteFree(String date) {
+    return 'Rảnh $date';
+  }
+
+  @override
+  String get quoteView => 'Xem';
+
+  @override
+  String get quoteBookmark => 'Lưu báo giá';
+
+  @override
+  String get quoteUnbookmark => 'Bỏ lưu báo giá';
+
+  @override
+  String get quoteWithdrawnTag => 'Đã rút';
+
+  @override
+  String quoteEditedChip(int n) {
+    return '$n ảnh chỉnh';
+  }
+
+  @override
+  String quoteDaysChip(int n) {
+    return 'giao $n ngày';
+  }
+
+  @override
+  String quoteRevisionsChip(int n) {
+    return 'sửa $n lần';
+  }
+
+  @override
+  String quoteTrustSessions(int n) {
+    return '$n buổi';
+  }
+
+  @override
+  String quoteTrustAwards(int n) {
+    return '$n giải';
+  }
+
+  @override
+  String get jobYouInvited => 'Bạn được mời';
+
+  @override
+  String get jobArtistOnly => 'Chỉ Nhiếp ảnh gia';
+
+  @override
+  String jobArtistLock(int k) {
+    return 'Chỉ NAG báo giá được · bạn còn $k giải đã duyệt nữa';
+  }
+
+  @override
+  String jobCardMeta(int n, int m) {
+    return '$n báo giá · còn $m ngày';
+  }
+
+  @override
+  String jobQuotes(int n) {
+    return '$n báo giá';
+  }
+
+  @override
+  String jobQuotesNew(int n) {
+    return '$n mới';
+  }
+
+  @override
+  String get jobOpenBooking => 'Mở buổi chụp →';
+
+  @override
+  String jobExpiredNoPick(int n) {
+    return 'Hết hạn · $n báo giá · chưa chọn ai';
+  }
+
+  @override
+  String get jobRepost => 'Đăng lại';
+
+  @override
+  String jobDistance(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get jobPostTitle => 'Đăng việc';
+
+  @override
+  String jobPostStep(int n) {
+    return '$n / 2';
+  }
+
+  @override
+  String get jobPostWhat => 'Bạn cần chụp gì?';
+
+  @override
+  String get jobPostName => 'Tiêu đề · bắt buộc';
+
+  @override
+  String jobPostNameCount(int n) {
+    return '$n / 60';
+  }
+
+  @override
+  String get jobPostDesc => 'Mô tả';
+
+  @override
+  String get jobPostRefs => 'Ảnh tham khảo · tuỳ chọn · tối đa 5';
+
+  @override
+  String get jobPostAddRef => 'Thêm ảnh tham khảo';
+
+  @override
+  String get jobPostPrivacy =>
+      'Đừng ghi số điện thoại hay địa chỉ cụ thể. Thợ ảnh chỉ thấy quận cho tới khi bạn chọn người.';
+
+  @override
+  String get jobPostNext => 'Tiếp tục';
+
+  @override
+  String get jobPostFixed => 'Ngày cố định';
+
+  @override
+  String get jobPostFlexible => 'Linh hoạt';
+
+  @override
+  String get jobPostWhen => 'Khi nào';
+
+  @override
+  String get jobPostWhenEmpty => 'Chọn ngày giờ';
+
+  @override
+  String jobPostWhenFixedValue(String day, String range, String duration) {
+    return '$day · $range · $duration';
+  }
+
+  @override
+  String jobPostWhenFlexValue(String from, String to, String duration) {
+    return '$from–$to · $duration';
+  }
+
+  @override
+  String get jobPostFlexFrom => 'Từ ngày';
+
+  @override
+  String get jobPostFlexTo => 'Đến ngày';
+
+  @override
+  String get jobPostDuration => 'Thời lượng';
+
+  @override
+  String get jobPostStart => 'Bắt đầu';
+
+  @override
+  String get jobPostEnd => 'Kết thúc';
+
+  @override
+  String get jobPostArea => 'Khu vực';
+
+  @override
+  String get jobPostAreaEmpty => 'Chọn quận, thành phố';
+
+  @override
+  String get jobPostAreaSub => 'Địa chỉ cụ thể chỉ gửi cho người được chọn';
+
+  @override
+  String get jobPostBudgetFrom => 'Ngân sách từ';
+
+  @override
+  String get jobPostBudgetTo => 'Đến';
+
+  @override
+  String get jobPostBudgetOpen => 'Để thợ ảnh báo giá';
+
+  @override
+  String get jobPostWants => 'Bàn giao mong muốn';
+
+  @override
+  String jobPostWantsValue(int n, int days) {
+    return '≥ $n ảnh chỉnh · trong $days ngày';
+  }
+
+  @override
+  String get jobPostWantsEdited => 'Số ảnh chỉnh tối thiểu';
+
+  @override
+  String get jobPostWantsDays => 'Giao trong (ngày)';
+
+  @override
+  String get jobPostWantsAny => 'Không yêu cầu';
+
+  @override
+  String get jobPostWho => 'Ai được báo giá';
+
+  @override
+  String get jobPostWhoAll => 'Tất cả';
+
+  @override
+  String get jobPostWhoArtist => 'Chỉ Nhiếp ảnh gia';
+
+  @override
+  String get jobPostWhoStudio => 'Chỉ Studio';
+
+  @override
+  String get jobPostDeadline => 'Nhận báo giá trong';
+
+  @override
+  String jobPostDeadlineValue(int n, String date) {
+    return '$n ngày · tới $date';
+  }
+
+  @override
+  String get jobPostSubmit => 'Đăng việc';
+
+  @override
+  String get jobPostSave => 'Lưu thay đổi';
+
+  @override
+  String jobPostPosted(int n) {
+    return 'Đã đăng · đang gợi ý cho $n thợ ảnh phù hợp';
+  }
+
+  @override
+  String get jobPostPostedNone =>
+      'Đã đăng · thợ ảnh trong khu vực sẽ thấy việc của bạn';
+
+  @override
+  String get jobPostSavedToast => 'Đã lưu thay đổi';
+
+  @override
+  String get jobPostSaveDraftTitle => 'Lưu nháp?';
+
+  @override
+  String get jobPostSaveDraftBody =>
+      'Lần sau mở Đăng việc, bạn tiếp tục từ chỗ này.';
+
+  @override
+  String get jobPostSaveDraft => 'Lưu nháp';
+
+  @override
+  String get jobPostDiscard => 'Bỏ nháp';
+
+  @override
+  String get jobPostLimit =>
+      'Bạn đang có 3 việc mở. Đóng bớt một việc để đăng tiếp.';
+
+  @override
+  String get jobErrTitle => 'Tiêu đề cần 10–60 ký tự';
+
+  @override
+  String get jobErrContactTitle => 'Bỏ số điện thoại hoặc link khỏi tiêu đề';
+
+  @override
+  String get jobErrContactDesc => 'Bỏ số điện thoại hoặc link khỏi mô tả';
+
+  @override
+  String get jobErrDescLength => 'Mô tả tối đa 1000 ký tự';
+
+  @override
+  String get jobErrSchedule => 'Ngày chụp phải sau hạn nhận báo giá';
+
+  @override
+  String get jobErrEndAfterStart => 'Giờ kết thúc phải sau giờ bắt đầu';
+
+  @override
+  String get jobErrFlexRange => 'Khoảng ngày tối đa 30 ngày';
+
+  @override
+  String get jobErrBudget => 'Ngân sách “đến” phải từ “từ” trở lên';
+
+  @override
+  String get jobErrArea => 'Chọn khu vực';
+
+  @override
+  String get jobErrRefUpload => 'Chưa tải được ảnh. Thử lại.';
+
+  @override
+  String get jobsTab => 'Việc đăng';
+
+  @override
+  String get jobNewPost => 'Đăng việc mới';
+
+  @override
+  String get jobEmptyTitle =>
+      'Chưa tìm được thợ ưng ý? Đăng việc để thợ ảnh báo giá cho bạn';
+
+  @override
+  String get jobEmptyAction => 'Đăng việc';
+
+  @override
+  String jobPostedOn(String date, int n) {
+    return 'Đăng $date · còn $n ngày nhận báo giá';
+  }
+
+  @override
+  String get jobStatQuotes => 'Báo giá';
+
+  @override
+  String get jobViews => 'Lượt xem';
+
+  @override
+  String get jobInvitedCount => 'Đã mời';
+
+  @override
+  String get jobLatest => 'Báo giá mới';
+
+  @override
+  String get jobSeeAll => 'Xem tất cả';
+
+  @override
+  String get jobInvite => 'Mời thợ ảnh báo giá';
+
+  @override
+  String jobCompare(int n) {
+    return 'So sánh $n báo giá';
+  }
+
+  @override
+  String get jobCompareNone => 'Chưa có báo giá';
+
+  @override
+  String get jobMenuEdit => 'Sửa';
+
+  @override
+  String get jobExtend => 'Gia hạn 7 ngày';
+
+  @override
+  String get jobClose => 'Đóng việc';
+
+  @override
+  String get jobCloseTitle => 'Đóng việc này?';
+
+  @override
+  String jobCloseBody(int n) {
+    return '$n thợ ảnh đã báo giá sẽ được báo là việc đã đóng.';
+  }
+
+  @override
+  String get jobClosedToast => 'Đã đóng việc';
+
+  @override
+  String jobExtendedToast(String date) {
+    return 'Đã gia hạn tới $date';
+  }
+
+  @override
+  String get jobExtendNotEligible => 'Việc này không gia hạn thêm được';
+
+  @override
+  String get jobInCheckout => 'Bạn đang thanh toán một báo giá của việc này.';
+
+  @override
+  String get jobInviteTitle => 'Mời thợ ảnh báo giá';
+
+  @override
+  String jobInviteLeft(int n) {
+    return 'Còn mời được $n người';
+  }
+
+  @override
+  String jobInviteSend(int n) {
+    return 'Gửi lời mời ($n)';
+  }
+
+  @override
+  String get jobInvitedTag => 'Đã mời';
+
+  @override
+  String jobInvitedToast(int n) {
+    return 'Đã mời $n thợ ảnh';
+  }
+
+  @override
+  String get jobInviteEmpty => 'Chưa có thợ ảnh phù hợp trong khu vực';
+
+  @override
+  String get jobInviteFull => 'Việc này đã mời đủ 5 người';
+
+  @override
+  String get findPostJob => 'Không tìm thấy? Đăng việc để thợ ảnh báo giá';
+
+  @override
+  String quotesTitle(int n) {
+    return '$n báo giá';
+  }
+
+  @override
+  String get quotesSortFit => 'Phù hợp nhất';
+
+  @override
+  String get quotesSortPrice => 'Giá thấp';
+
+  @override
+  String get quotesSortRating => 'Đánh giá';
+
+  @override
+  String get quotesSaved => 'Đã lưu';
+
+  @override
+  String get quotesEmptyTitle => 'Đang chờ báo giá đầu tiên';
+
+  @override
+  String get quotesSavedEmpty => 'Bạn chưa lưu báo giá nào';
+
+  @override
+  String quoteCounter(int i, int n) {
+    return 'Báo giá $i / $n';
+  }
+
+  @override
+  String get quoteProfile => 'Hồ sơ';
+
+  @override
+  String get quoteM1 => 'Sau buổi chụp';
+
+  @override
+  String get quoteM1Sub => 'thả cho thợ ảnh';
+
+  @override
+  String get quoteM2 => 'Khi bạn đồng ý ảnh + 48 giờ kiểm tra';
+
+  @override
+  String quoteM2Sub(int days) {
+    return 'hoặc tự đồng ý sau $days ngày';
+  }
+
+  @override
+  String get quoteTileEdited => 'ảnh chỉnh';
+
+  @override
+  String get quoteTileRaw => 'ảnh gốc';
+
+  @override
+  String get quoteTileDays => 'ngày giao';
+
+  @override
+  String get quoteTileRevisions => 'lần sửa';
+
+  @override
+  String quoteAlbum(String name) {
+    return 'Album · $name';
+  }
+
+  @override
+  String quoteAlbumSub(int n) {
+    return '$n ảnh · đính kèm báo giá';
+  }
+
+  @override
+  String quoteEscrow(String amount) {
+    return 'Bạn trả $amount ngay, app giữ toàn bộ và chỉ chuyển cho thợ ảnh theo từng mốc.';
+  }
+
+  @override
+  String quoteChoose(String amount) {
+    return 'Chọn và thanh toán $amount';
+  }
+
+  @override
+  String get quoteAsk => 'Nhắn tin hỏi thêm';
+
+  @override
+  String get quoteDecline => 'Từ chối báo giá';
+
+  @override
+  String get quoteDeclineTitle => 'Từ chối báo giá này?';
+
+  @override
+  String get quoteDeclineReason => 'Lý do · tuỳ chọn';
+
+  @override
+  String get quoteDeclineConfirm => 'Từ chối';
+
+  @override
+  String get quoteDeclinedToast => 'Đã từ chối báo giá';
+
+  @override
+  String get quoteUnavailableWithdrawn => 'Thợ ảnh đã rút báo giá này';
+
+  @override
+  String get quoteUnavailableClosed => 'Việc không còn nhận báo giá';
+
+  @override
+  String get quoteDayTaken => 'Thợ ảnh này đã kín lịch ngày đó';
+
+  @override
+  String get quoteNotAccepting => 'Thợ ảnh này tạm thời chưa nhận đơn';
+
+  @override
+  String get quotePayTitle => 'Xem lại';
+
+  @override
+  String get quotePayAddress => 'Địa chỉ cụ thể · bắt buộc';
+
+  @override
+  String get quotePayAddressHint => 'Số nhà, đường, phường';
+
+  @override
+  String get quotePayAddressNote => 'Chỉ thợ ảnh bạn chọn thấy địa chỉ này.';
+
+  @override
+  String get quotePayNote => 'Ghi chú · tuỳ chọn';
+
+  @override
+  String quotePayLine(String name) {
+    return 'Báo giá của $name';
+  }
+
+  @override
+  String get quotePayTotal => 'Thanh toán 100%';
+
+  @override
+  String get quotePayPolicy =>
+      'Tiền được giữ tới khi bạn nhận ảnh, chuyển cho thợ theo 2 mốc. Huỷ trước 48 giờ hoàn 100% số đã trả.';
+
+  @override
+  String quotePayButton(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get quotePayErrAddress => 'Nhập địa chỉ cụ thể (3–120 ký tự)';
+
+  @override
+  String get workTabToday => 'Hôm nay';
+
+  @override
+  String workTabJobs(int n) {
+    return 'Việc đang tuyển · $n';
+  }
+
+  @override
+  String get workTabQuotes => 'Báo giá của tôi';
+
+  @override
+  String get workJobsTitle => 'Việc đang tuyển';
+
+  @override
+  String get workQuotesTitle => 'Báo giá của tôi';
+
+  @override
+  String get openJobsFit => 'Hợp với bạn';
+
+  @override
+  String get openJobsNear => 'Gần tôi';
+
+  @override
+  String get openJobsBudget => 'Ngân sách';
+
+  @override
+  String get openJobsNeedSetupTitle => 'Hoàn tất hồ sơ để thấy việc đang tuyển';
+
+  @override
+  String get openJobsNeedSetupAction => 'Hoàn tất hồ sơ';
+
+  @override
+  String get openJobsNeedVerifyTitle => 'Xác minh để nhận việc đang tuyển';
+
+  @override
+  String get openJobsNeedVerifyBody =>
+      'Bạn vẫn đăng portfolio, tạo gói và trò chuyện. Việc đang tuyển và báo giá chỉ mở sau khi bạn xác minh: số điện thoại, phí xác minh, danh tính và quy định nhận việc.';
+
+  @override
+  String get openJobsNeedVerifyAction => 'Bắt đầu nhận đơn';
+
+  @override
+  String get openJobsEmpty =>
+      'Chưa có việc hợp với bạn. Thêm thể loại hoặc mở rộng khu vực.';
+
+  @override
+  String get openJobsEmptyAction => 'Sửa thể loại';
+
+  @override
+  String get myQuotesPending => 'Đang chờ';
+
+  @override
+  String get myQuotesChosen => 'Được chọn';
+
+  @override
+  String get myQuotesNotChosen => 'Không được chọn';
+
+  @override
+  String get myQuotesWithdrawn => 'Đã rút';
+
+  @override
+  String get myQuotesAuto => 'Tự rút · bạn đã kín lịch ngày này';
+
+  @override
+  String get myQuotesEmpty => 'Bạn chưa gửi báo giá nào';
+
+  @override
+  String jobHirer(int n) {
+    return 'Đã thuê $n lần';
+  }
+
+  @override
+  String get jobPhoneOk => 'SĐT đã xác minh';
+
+  @override
+  String get jobFree => 'Bạn rảnh ngày này';
+
+  @override
+  String get jobBusy => 'Bạn đã có lịch';
+
+  @override
+  String get jobPending => 'Bạn có yêu cầu đang chờ';
+
+  @override
+  String jobAreaLine(String area, String km) {
+    return '$area · cách bạn $km km';
+  }
+
+  @override
+  String get jobAreaSub => 'Địa chỉ cụ thể gửi khi bạn được chọn';
+
+  @override
+  String jobBudgetLine(String range) {
+    return 'Ngân sách $range';
+  }
+
+  @override
+  String jobWantsLine(int n, int days) {
+    return 'Bàn giao ≥ $n ảnh chỉnh · trong $days ngày';
+  }
+
+  @override
+  String jobCompetition(int n, int m) {
+    return '$n thợ ảnh đã báo giá · còn $m ngày';
+  }
+
+  @override
+  String get jobAsk => 'Hỏi khách';
+
+  @override
+  String get jobQuote => 'Gửi báo giá';
+
+  @override
+  String get jobEditQuote => 'Sửa báo giá';
+
+  @override
+  String get jobWithdraw => 'Rút báo giá';
+
+  @override
+  String get jobWithdrawTitle => 'Rút báo giá?';
+
+  @override
+  String get jobWithdrawBody =>
+      'Khách sẽ không thấy báo giá này nữa. Bạn có thể gửi lại khi việc còn mở.';
+
+  @override
+  String get jobWithdrawnToast => 'Đã rút báo giá';
+
+  @override
+  String jobMine(String amount, String status) {
+    return 'Báo giá của bạn · $amount · $status';
+  }
+
+  @override
+  String get jobChosen => 'Khách đã chọn bạn';
+
+  @override
+  String get jobOpenShoot => 'Mở buổi chụp';
+
+  @override
+  String get jobClosedNotice => 'Việc đã đóng';
+
+  @override
+  String get jobDayBusy => 'Ngày này bạn đã có lịch';
+
+  @override
+  String get jobArtistLockButton => 'Chỉ Nhiếp ảnh gia báo giá được';
+
+  @override
+  String get jobNotFound => 'Không tìm thấy việc này';
+
+  @override
+  String get quoteSheetTitle => 'Gửi báo giá';
+
+  @override
+  String quoteSheetBudget(String range) {
+    return 'Ngân sách khách $range';
+  }
+
+  @override
+  String get quoteBasedOn => 'Dựa trên gói · tuỳ chọn';
+
+  @override
+  String get quoteBasedOnNone => 'Không dựa trên gói';
+
+  @override
+  String get quoteProposal => 'Ngày chụp đề xuất · bắt buộc';
+
+  @override
+  String quoteProposalHint(String from, String to) {
+    return 'Trong khoảng $from–$to';
+  }
+
+  @override
+  String get quotePrice => 'Giá báo · bắt buộc';
+
+  @override
+  String quoteMilestones(String a, String b) {
+    return 'Mốc 1 sau buổi chụp $a · Mốc 2 khi khách duyệt ảnh $b';
+  }
+
+  @override
+  String get quoteEditedField => 'Ảnh chỉnh';
+
+  @override
+  String get quoteDeliveryField => 'Giao trong';
+
+  @override
+  String quoteDeliveryValue(int n) {
+    return '$n ngày';
+  }
+
+  @override
+  String get quoteRevisionsField => 'Sửa';
+
+  @override
+  String quoteRevisionsValue(int n) {
+    return '$n lần';
+  }
+
+  @override
+  String get quoteMessage => 'Lời nhắn · bắt buộc';
+
+  @override
+  String quoteMessageCount(int n) {
+    return '$n / 500';
+  }
+
+  @override
+  String get quoteAlbumField => 'Album đính kèm · tuỳ chọn';
+
+  @override
+  String quoteAlbumValue(String name, int n) {
+    return '$name · $n ảnh';
+  }
+
+  @override
+  String get quoteAlbumNone => 'Không đính kèm';
+
+  @override
+  String get quoteNote =>
+      'Khách chọn và trả tiền thì buổi chụp được xác nhận luôn. Sửa hoặc rút báo giá được tới lúc đó.';
+
+  @override
+  String get quoteSend => 'Gửi báo giá';
+
+  @override
+  String get quoteSaveEdit => 'Lưu báo giá';
+
+  @override
+  String get quoteSentToast => 'Đã gửi báo giá';
+
+  @override
+  String get quoteSavedToast => 'Đã lưu báo giá';
+
+  @override
+  String get quoteDiscardTitle => 'Bỏ báo giá?';
+
+  @override
+  String get quoteDiscard => 'Bỏ';
+
+  @override
+  String get quoteKeep => 'Tiếp tục sửa';
+
+  @override
+  String get quoteErrPrice => 'Nhập giá lớn hơn 0';
+
+  @override
+  String get quoteErrMessage => 'Lời nhắn cần 20–500 ký tự';
+
+  @override
+  String get quoteErrContact => 'Bỏ số điện thoại hoặc link khỏi lời nhắn';
+
+  @override
+  String get quoteErrLimit =>
+      'Bạn đang có 20 báo giá chờ khách. Rút bớt để gửi thêm.';
+
+  @override
+  String get quoteErrDayTaken => 'Ngày này bạn đã có lịch';
+
+  @override
+  String get quoteErrNotEligible => 'Bạn chưa đủ điều kiện báo giá việc này';
+
+  @override
+  String get quoteErrClosed => 'Việc đã đóng, không gửi được báo giá';
+
+  @override
+  String get quoteErrInCheckout =>
+      'Khách đang thanh toán báo giá này, chưa sửa hay rút được.';
+
+  @override
+  String get quoteErrProposal => 'Chọn ngày trong khoảng của khách';
+
+  @override
+  String get chatKindCollab => 'Cộng tác';
+
+  @override
+  String get recruitErrorGeneric => 'Chưa thực hiện được. Thử lại sau.';
+
+  @override
+  String get recruitErrorRateLimited =>
+      'Bạn đã dùng hết lượt hôm nay. Thử lại ngày mai.';
+
+  @override
+  String get recruitErrorApplyLimit =>
+      'Bạn đang có 10 ứng tuyển chờ trả lời. Chờ studio trả lời hoặc rút bớt.';
+
+  @override
+  String get recruitErrorPostLimit => 'Studio đã có 3 tin mở.';
+
+  @override
+  String get recruitErrorClosed => 'Tin đã đóng hoặc hết hạn.';
+
+  @override
+  String get recruitErrorDuplicate => 'Bạn đã ứng tuyển tin này.';
+
+  @override
+  String get collabErrorFull => 'Đã đủ số cộng tác cho phép.';
+
+  @override
+  String get collabErrorCooldown => 'Chưa mời lại được, chờ đủ 3 ngày.';
+
+  @override
+  String get collabErrorBusy => 'Còn việc được giao chưa xong.';
+
+  @override
+  String get collabErrorConflict =>
+      'Thợ này đang là thành viên của studio bạn.';
+
+  @override
+  String get collabErrorDayTaken => 'Bạn đã có lịch trong ngày này.';
+
+  @override
+  String get collabPayDue => 'Cần trả';
+
+  @override
+  String get collabPayDisputed => 'Chưa nhận';
+
+  @override
+  String get collabPayReported => 'Đã báo trả';
+
+  @override
+  String get collabPayReceived => 'Đã nhận';
+
+  @override
+  String get collabMethodBank => 'Chuyển khoản';
+
+  @override
+  String get collabMethodCash => 'Tiền mặt';
+
+  @override
+  String get collabMethodOther => 'Khác';
+
+  @override
+  String get collabCsvHeader =>
+      'Ngày chụp,Dịch vụ,Cộng tác viên,Thù lao,Trạng thái,Ngày trả,Cách trả';
+
+  @override
+  String get recruitTab => 'Tuyển thợ';
+
+  @override
+  String get recruitTitle => 'Tuyển thợ';
+
+  @override
+  String get recruitStudioPostsTooltip => 'Tin tuyển của studio';
+
+  @override
+  String get recruitFilterArea => 'Khu vực';
+
+  @override
+  String get recruitFilterSpecialty => 'Thể loại';
+
+  @override
+  String get recruitFilterAll => 'Tất cả';
+
+  @override
+  String get recruitKindCollaborator => 'Cộng tác theo việc';
+
+  @override
+  String get recruitKindMember => 'Vào studio';
+
+  @override
+  String get recruitMatch => 'Hợp với bạn';
+
+  @override
+  String recruitFeePerShoot(String amount) {
+    return '$amount/buổi';
+  }
+
+  @override
+  String get recruitFeeNegotiable => 'Thoả thuận';
+
+  @override
+  String get recruitFrequencyOccasional => 'Vài buổi/tháng';
+
+  @override
+  String get recruitFrequencyWeekly => 'Hằng tuần';
+
+  @override
+  String get recruitFrequencySeasonal => 'Theo mùa';
+
+  @override
+  String get recruitFrequencyOccasionalLong => 'Vài buổi mỗi tháng';
+
+  @override
+  String get recruitFrequencyWeeklyLong => 'Hằng tuần';
+
+  @override
+  String get recruitFrequencySeasonalLong => 'Theo mùa (cưới, Tết…)';
+
+  @override
+  String recruitCardFooter(String frequency, String ago) {
+    return '$frequency · $ago';
+  }
+
+  @override
+  String get recruitAgoYesterday => 'hôm qua';
+
+  @override
+  String recruitAgoWeeks(int n) {
+    return '$n tuần trước';
+  }
+
+  @override
+  String get recruitOnlyProvidersNote => 'Chỉ thợ ảnh và studio thấy mục này.';
+
+  @override
+  String get recruitEmpty => 'Chưa có tin tuyển nào hợp bộ lọc.';
+
+  @override
+  String get recruitLoadMore => 'Xem thêm';
+
+  @override
+  String get recruitSpecialtiesLabel => 'Thể loại';
+
+  @override
+  String get recruitAreasLabel => 'Khu vực làm việc';
+
+  @override
+  String get recruitFrequencyLabel => 'Tần suất';
+
+  @override
+  String get recruitFeeLabel =>
+      'Thù lao tham khảo · studio trả trực tiếp cho bạn, ngoài ứng dụng';
+
+  @override
+  String get recruitRequirements => 'Yêu cầu';
+
+  @override
+  String recruitStats(int count, int days) {
+    return '$count người đã ứng tuyển · còn $days ngày';
+  }
+
+  @override
+  String recruitStudioShoots(int n) {
+    return '$n buổi chụp';
+  }
+
+  @override
+  String get recruitViewStudio => 'Xem studio';
+
+  @override
+  String get recruitApply => 'Ứng tuyển';
+
+  @override
+  String get recruitVerifyToApply => 'Xác minh để ứng tuyển';
+
+  @override
+  String get recruitVerifyNote =>
+      'Bạn cần xác minh danh tính trước khi ứng tuyển.';
+
+  @override
+  String get recruitApplied => 'Đã ứng tuyển · chờ studio';
+
+  @override
+  String get recruitWithdraw => 'Rút ứng tuyển';
+
+  @override
+  String get recruitWithdrawConfirmTitle => 'Rút ứng tuyển?';
+
+  @override
+  String get recruitWithdrawConfirmBody =>
+      'Mỗi tin chỉ ứng tuyển một lần, rút rồi không gửi lại được.';
+
+  @override
+  String get recruitWithdrawKeep => 'Giữ lại';
+
+  @override
+  String recruitAlreadyMember(String studio) {
+    return 'Bạn đang là thành viên của $studio.';
+  }
+
+  @override
+  String get recruitStudioViewerNote =>
+      'Studio xem được tin nhưng không ứng tuyển.';
+
+  @override
+  String get recruitClosedNote => 'Tin đã đóng hoặc hết hạn.';
+
+  @override
+  String get recruitResultAccepted => 'Studio đã nhận bạn';
+
+  @override
+  String get recruitResultDeclined => 'Studio chưa nhận ứng tuyển này';
+
+  @override
+  String get recruitApplyTitle => 'Ứng tuyển';
+
+  @override
+  String recruitApplySubtitle(String title, String studio) {
+    return '$title · $studio';
+  }
+
+  @override
+  String get recruitSheetClose => 'Đóng';
+
+  @override
+  String get recruitMessageLabel => 'Lời nhắn cho studio';
+
+  @override
+  String get recruitMessageHint =>
+      'Giới thiệu ngắn về kinh nghiệm và thiết bị của bạn';
+
+  @override
+  String get recruitSamplesLabel => 'Ảnh tiêu biểu';
+
+  @override
+  String get recruitSamplesHint => 'Chọn tối đa 3 bài từ portfolio';
+
+  @override
+  String recruitSamplesCount(int n) {
+    return '$n/3';
+  }
+
+  @override
+  String get recruitSamplesEmpty => 'Chưa có bài nào trong portfolio.';
+
+  @override
+  String get collabTermsTitle => 'Điều khoản cộng tác';
+
+  @override
+  String get collabTerm1 =>
+      'Hợp đồng dịch vụ theo từng buổi chụp: bạn tự quyết cách làm, không có giờ làm cố định, không độc quyền.';
+
+  @override
+  String get collabTerm2 =>
+      'Thù lao do hai bên thoả thuận từng việc. Studio trả trực tiếp cho bạn ngoài ứng dụng; ứng dụng không bảo lãnh khoản này.';
+
+  @override
+  String get collabTerm3 =>
+      'Bạn không chào trực tiếp khách mà studio giao cho bạn trong 6 tháng.';
+
+  @override
+  String get collabTermsAgree => 'Tôi đồng ý điều khoản cộng tác';
+
+  @override
+  String get recruitNoContactNote =>
+      'Không ghi số điện thoại, Zalo hay link trong lời nhắn.';
+
+  @override
+  String recruitMemberNote(String studio) {
+    return 'Được nhận thì bạn vào $studio như thành viên (mỗi thợ ở một studio).';
+  }
+
+  @override
+  String get recruitSend => 'Gửi ứng tuyển';
+
+  @override
+  String get recruitSentToast => 'Đã gửi ứng tuyển';
+
+  @override
+  String get recruitContactError =>
+      'Bỏ số điện thoại, Zalo hoặc link ra khỏi nội dung';
+
+  @override
+  String get recruitMessageInvalid => 'Lời nhắn tối đa 400 ký tự.';
+
+  @override
+  String get recruitSamplesInvalid =>
+      'Chỉ chọn tối đa 3 bài trong portfolio của bạn.';
+
+  @override
+  String get recruitNewTitle => 'Đăng tin tuyển';
+
+  @override
+  String get recruitEditTitle => 'Sửa tin tuyển';
+
+  @override
+  String recruitOpenSlots(int left) {
+    return 'Còn $left/3 tin mở';
+  }
+
+  @override
+  String get recruitKindLabel => 'Loại tin';
+
+  @override
+  String get recruitKindCollaboratorHint =>
+      'Thợ làm từng buổi, không vào studio';
+
+  @override
+  String get recruitKindMemberLabel => 'Thành viên studio';
+
+  @override
+  String get recruitKindMemberHint => 'Thợ vào studio của bạn';
+
+  @override
+  String get recruitTitleLabel => 'Tiêu đề';
+
+  @override
+  String get recruitSpecialtiesPick => 'Thể loại (tối đa 4)';
+
+  @override
+  String get recruitAreasPick => 'Khu vực (tối đa 5)';
+
+  @override
+  String get recruitFeePick => 'Thù lao tham khảo';
+
+  @override
+  String get recruitFeeKindPerShoot => 'Theo buổi';
+
+  @override
+  String get recruitFeeKindNegotiable => 'Thoả thuận';
+
+  @override
+  String get recruitFeeAmountHint => 'Số tiền mỗi buổi';
+
+  @override
+  String get recruitFeeAmountSuffix => '₫ / buổi';
+
+  @override
+  String get recruitRequirementsHint => 'Thiết bị, kinh nghiệm, cách làm việc';
+
+  @override
+  String get recruitFormNote =>
+      'Không ghi số điện thoại, Zalo hay link. Tin hiện 30 ngày, chỉ thợ ảnh và studio thấy.';
+
+  @override
+  String get recruitPublish => 'Đăng tin';
+
+  @override
+  String get recruitSave => 'Lưu thay đổi';
+
+  @override
+  String get recruitPostedToast => 'Đã đăng tin';
+
+  @override
+  String get recruitSavedToast => 'Đã lưu thay đổi';
+
+  @override
+  String get recruitTitleError => 'Tiêu đề 8–80 ký tự';
+
+  @override
+  String get recruitSpecialtiesError => 'Chọn 1–4 thể loại';
+
+  @override
+  String get recruitAreasError => 'Chọn 1–5 khu vực';
+
+  @override
+  String get recruitFeeError => 'Nhập số tiền mỗi buổi';
+
+  @override
+  String get recruitRequirementsError => 'Yêu cầu tối đa 600 ký tự';
+
+  @override
+  String get recruitVerifyToPostNote =>
+      'Studio cần xác minh trước khi đăng tin.';
+
+  @override
+  String get recruitStudioTitle => 'Tin tuyển của studio';
+
+  @override
+  String recruitStudioMeta(int open, int left) {
+    return '$open/3 tin mở · còn $left lượt đăng/đóng hôm nay';
+  }
+
+  @override
+  String get recruitStatusOpen => 'Đang mở';
+
+  @override
+  String get recruitStatusClosed => 'Đã đóng';
+
+  @override
+  String get recruitStatusExpired => 'Hết hạn';
+
+  @override
+  String recruitPostMeta(int count, int days) {
+    return '$count ứng viên · còn $days ngày';
+  }
+
+  @override
+  String recruitPostMetaEnded(int count) {
+    return '$count ứng viên';
+  }
+
+  @override
+  String get recruitEdit => 'Sửa';
+
+  @override
+  String get recruitRenew => 'Gia hạn 30 ngày';
+
+  @override
+  String recruitRenewedToast(String date) {
+    return 'Đã gia hạn tới $date';
+  }
+
+  @override
+  String get recruitClose => 'Đóng tin';
+
+  @override
+  String get recruitCloseConfirmTitle => 'Đóng tin này?';
+
+  @override
+  String get recruitCloseConfirmBody =>
+      'Ứng viên đang chờ được báo là chưa được nhận.';
+
+  @override
+  String get recruitCloseKeep => 'Giữ tin';
+
+  @override
+  String recruitApplicantsHeader(String title) {
+    return 'Ứng viên · $title';
+  }
+
+  @override
+  String recruitApplicantsPending(int n) {
+    return '$n chờ trả lời';
+  }
+
+  @override
+  String get recruitAccept => 'Nhận';
+
+  @override
+  String get recruitDecline => 'Từ chối';
+
+  @override
+  String recruitAcceptedToast(String name) {
+    return 'Đã nhận $name';
+  }
+
+  @override
+  String recruitDeclineConfirmTitle(String name) {
+    return 'Từ chối $name?';
+  }
+
+  @override
+  String recruitDeclineConfirmBody(String name) {
+    return '$name được báo là studio chưa nhận ứng tuyển này.';
+  }
+
+  @override
+  String get recruitDeclineKeep => 'Quay lại';
+
+  @override
+  String get recruitNewPost => 'Đăng tin mới';
+
+  @override
+  String get recruitFull => 'Đã đủ 3 tin mở';
+
+  @override
+  String get recruitVerifyToPost => 'Xác minh để đăng tin';
+
+  @override
+  String recruitBlocked(String date) {
+    return 'Bạn tạm không đăng tin và mời cộng tác viên tới $date vì chưa trả thù lao cho cộng tác viên.';
+  }
+
+  @override
+  String get recruitNoApplicants => 'Chưa có ai ứng tuyển.';
+
+  @override
+  String get recruitNoPosts =>
+      'Chưa có tin tuyển. Đăng tin để thợ ảnh khu vực của bạn thấy.';
+
+  @override
+  String recruitAcceptConflict(String name) {
+    return '$name đang ở studio khác hoặc đang cộng tác với studio bạn.';
+  }
+
+  @override
+  String recruitAcceptCooldown(String name) {
+    return '$name mới rời studio, chưa vào được studio mới.';
+  }
+
+  @override
+  String get recruitAcceptStudioFull => 'Studio đã đủ thành viên.';
+
+  @override
+  String get recruitAcceptCollabFull => 'Đã đủ số cộng tác viên.';
+
+  @override
+  String recruitAcceptNotAccepting(String name) {
+    return '$name hiện chưa nhận đơn được.';
+  }
+
+  @override
+  String profileRecruiting(int n) {
+    return 'Đang tuyển · $n tin';
+  }
+
+  @override
+  String get collabTitle => 'Cộng tác';
+
+  @override
+  String collabStudioMeta(int active, int max, int left) {
+    return '$active/$max cộng tác viên · còn $left thao tác hôm nay';
+  }
+
+  @override
+  String collabRowMeta(int jobs, String fee) {
+    return '$jobs việc đang giao · gợi ý $fee/buổi';
+  }
+
+  @override
+  String collabRowMetaNoFee(int jobs) {
+    return '$jobs việc đang giao';
+  }
+
+  @override
+  String collabRowOptions(String name) {
+    return 'Tuỳ chọn cho $name';
+  }
+
+  @override
+  String get collabMenuMessage => 'Nhắn tin';
+
+  @override
+  String get collabMenuFee => 'Sửa thù lao gợi ý';
+
+  @override
+  String get collabMenuEnd => 'Kết thúc cộng tác';
+
+  @override
+  String collabEndConfirmTitle(String name) {
+    return 'Kết thúc cộng tác với $name?';
+  }
+
+  @override
+  String get collabEndConfirmBody => 'Mời lại được sau 3 ngày.';
+
+  @override
+  String collabEndBusy(int n) {
+    return 'Còn $n việc được giao chưa xong.';
+  }
+
+  @override
+  String get collabKeep => 'Quay lại';
+
+  @override
+  String get collabPayDueHeader => 'Thù lao cần trả';
+
+  @override
+  String get collabMarkPaid => 'Đã trả';
+
+  @override
+  String get collabPendingHeader => 'Đang chờ';
+
+  @override
+  String collabInviteSent(int days) {
+    return 'Lời mời đã gửi · hết hạn sau $days ngày';
+  }
+
+  @override
+  String get collabCancelInvite => 'Huỷ';
+
+  @override
+  String get collabTaxNote =>
+      'Khoản từ 5.000.000đ/lần có thể phải khấu trừ thuế TNCN 10%; hãy hỏi kế toán.';
+
+  @override
+  String get collabTaxDismiss => 'Ẩn lưu ý thuế';
+
+  @override
+  String collabExportCsv(int month) {
+    return 'Sao chép bảng kê tháng $month (CSV)';
+  }
+
+  @override
+  String collabExportDone(int month) {
+    return 'Đã sao chép bảng kê tháng $month. Dán vào bảng tính để xem.';
+  }
+
+  @override
+  String collabExportEmpty(int month) {
+    return 'Tháng $month chưa có khoản thù lao nào.';
+  }
+
+  @override
+  String get collabInvite => 'Mời cộng tác viên';
+
+  @override
+  String get collabStudioEmpty =>
+      'Chưa có cộng tác viên. Mời thợ hoặc đăng tin tuyển ở Tin tuyển.';
+
+  @override
+  String get collabPaidSheetTitle => 'Đã trả thù lao';
+
+  @override
+  String get collabPaidDate => 'Ngày trả';
+
+  @override
+  String get collabPaidToday => 'Hôm nay';
+
+  @override
+  String get collabPaidYesterday => 'Hôm qua';
+
+  @override
+  String get collabPaidOtherDay => 'Ngày khác';
+
+  @override
+  String get collabPaidMethod => 'Cách trả';
+
+  @override
+  String get collabPaidConfirm => 'Xác nhận đã trả';
+
+  @override
+  String get collabFeeSheetTitle => 'Thù lao gợi ý';
+
+  @override
+  String collabFeeHint(String name) {
+    return 'Gợi ý sẵn khi giao việc cho $name';
+  }
+
+  @override
+  String get collabFeeInvalid =>
+      'Từ 1.000₫ tới 100.000.000₫, bội số của 1.000₫';
+
+  @override
+  String get collabFeeSave => 'Lưu';
+
+  @override
+  String get collabFeeSaved => 'Đã lưu thù lao gợi ý';
+
+  @override
+  String get collabInviteSearch => 'Tìm thợ theo tên';
+
+  @override
+  String get collabInviteRowMember => 'Thành viên của studio bạn';
+
+  @override
+  String get collabInviteRowMemberInvited => 'Đã mời làm thành viên';
+
+  @override
+  String get collabInviteRowActive => 'Đang cộng tác';
+
+  @override
+  String get collabInviteRowUnverified => 'Chưa xác minh';
+
+  @override
+  String collabInviteRowCooldown(String date) {
+    return 'Mời lại được từ $date';
+  }
+
+  @override
+  String get collabInviteFooter =>
+      'Lời mời hết hạn sau 7 ngày · tối đa 5 lời mời chờ';
+
+  @override
+  String get collabInviteAction => 'Mời';
+
+  @override
+  String get collabOffersHeader => 'Việc chờ nhận';
+
+  @override
+  String collabOfferLeft(String time) {
+    return 'Còn $time';
+  }
+
+  @override
+  String collabLeftHoursMinutes(int h, int m) {
+    return '$h giờ $m phút';
+  }
+
+  @override
+  String get collabStudiosHeader => 'Studio cộng tác';
+
+  @override
+  String collabStudiosCount(int n) {
+    return '$n / tối đa 5';
+  }
+
+  @override
+  String collabStudioRowMeta(String month, int jobs) {
+    return 'Từ $month · $jobs việc đang giao';
+  }
+
+  @override
+  String get collabInvitesHeader => 'Lời mời';
+
+  @override
+  String collabInviteRowMeta(int days) {
+    return 'Mời cộng tác · hết hạn sau $days ngày';
+  }
+
+  @override
+  String get collabAcceptInvite => 'Xem & nhận';
+
+  @override
+  String get collabDeclineInvite => 'Từ chối';
+
+  @override
+  String collabAcceptSheetTitle(String studio) {
+    return 'Cộng tác với $studio';
+  }
+
+  @override
+  String get collabAcceptSheetConfirm => 'Nhận lời cộng tác';
+
+  @override
+  String collabAcceptedToast(String studio) {
+    return 'Đã nhận lời cộng tác với $studio';
+  }
+
+  @override
+  String collabInviteDeclinedToast(String studio) {
+    return 'Đã từ chối lời mời của $studio';
+  }
+
+  @override
+  String get collabPayHeader => 'Thù lao';
+
+  @override
+  String collabPayReportedMeta(String date, String method) {
+    return 'Studio báo đã trả $date ($method)';
+  }
+
+  @override
+  String get collabConfirmReceived => 'Đã nhận';
+
+  @override
+  String get collabReportNotReceived => 'Chưa nhận';
+
+  @override
+  String get collabNotReceivedConfirmTitle => 'Báo chưa nhận thù lao?';
+
+  @override
+  String get collabNotReceivedConfirmBody =>
+      'Studio và bộ phận hỗ trợ được báo. Ứng dụng không bảo lãnh khoản này.';
+
+  @override
+  String get collabEmpty =>
+      'Chưa có studio cộng tác. Xem tin ở Công việc → Tuyển thợ.';
+
+  @override
+  String get collabOfferTitle => 'Nhận việc cộng tác';
+
+  @override
+  String get collabOfferStudioNote =>
+      'Studio chịu trách nhiệm với khách và lo bàn giao ảnh';
+
+  @override
+  String get collabOfferFeeNote =>
+      'Thù lao · studio trả trực tiếp cho bạn sau buổi chụp';
+
+  @override
+  String collabOfferDeadline(String time, String left) {
+    return 'Trả lời trước $time (còn $left)';
+  }
+
+  @override
+  String collabOfferTimeToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String get collabOfferDeadlineNote => 'Không trả lời coi như từ chối';
+
+  @override
+  String get collabOfferLockNote =>
+      'Nhận việc thì khung giờ này bị khoá trên lịch của bạn và bạn vào hội thoại với khách.';
+
+  @override
+  String get collabOfferAccept => 'Nhận việc';
+
+  @override
+  String get collabOfferDecline => 'Từ chối';
+
+  @override
+  String get collabOfferAcceptedToast => 'Đã nhận việc';
+
+  @override
+  String get collabOfferDeclinedToast => 'Đã từ chối, studio được báo';
+
+  @override
+  String get collabOfferExpired => 'Việc này đã hết hạn trả lời';
+
+  @override
+  String get collabOfferGone => 'Việc này không còn chờ bạn nhận.';
+
+  @override
+  String get assignGroupMembers => 'Thành viên';
+
+  @override
+  String get assignGroupCollaborators => 'Cộng tác viên';
+
+  @override
+  String get assignFeeLabel => 'Thù lao';
+
+  @override
+  String get assignFeeRequired => 'Nhập thù lao cho cộng tác viên';
+
+  @override
+  String get assignCollabErrDeadline =>
+      'Không còn đủ thời gian để cộng tác viên nhận. Giao cho thành viên.';
+
+  @override
+  String get assignCollabErrBlocked =>
+      'Không giao việc được: hai bên đã chặn nhau.';
+
+  @override
+  String assignCollabErrEnded(String name) {
+    return 'Cộng tác với $name đã kết thúc.';
+  }
+
+  @override
+  String assignCollabNote(String name) {
+    return '$name có 6 giờ để nhận việc; khách chỉ thấy thợ khi $name đã nhận.';
+  }
+
+  @override
+  String assignSendTo(String name) {
+    return 'Gửi việc cho $name';
+  }
+
+  @override
+  String assignOfferPending(String name, String left) {
+    return 'Chờ $name nhận · còn $left';
+  }
+
+  @override
+  String assignOfferDeclined(String name, String deadline) {
+    return '$name đã từ chối. Giao người khác trước $deadline.';
+  }
+
+  @override
+  String assigneeCollabLabel(String studio) {
+    return 'Cộng tác với $studio';
+  }
+
+  @override
+  String workCollabLabel(String studio) {
+    return 'Cộng tác · $studio';
+  }
+
+  @override
+  String get settingsCollab => 'Cộng tác';
+
+  @override
+  String settingsCollabProviderMeta(int studios, int offers) {
+    return '$studios studio · $offers việc chờ nhận';
+  }
+
+  @override
+  String settingsCollabStudioMeta(int n) {
+    return '$n cộng tác viên';
+  }
+
+  @override
+  String get settingsRecruit => 'Tin tuyển';
+
+  @override
+  String settingsRecruitMeta(int n) {
+    return '$n/3 tin mở';
+  }
+
+  @override
+  String get collabOfferAcceptedState => 'Bạn đã nhận việc này.';
+
+  @override
+  String get collabDeclineConfirmTitle => 'Từ chối việc này?';
+
+  @override
+  String get collabDeclineConfirmBody =>
+      'Từ chối không bị tính là vi phạm. Studio được báo để giao người khác.';
+
+  @override
+  String get refundAccountTitle => 'Tài khoản nhận hoàn';
+
+  @override
+  String get refundAccountYouGet => 'Bạn được hoàn';
+
+  @override
+  String get refundAccountToPayer => 'Tiền hoàn về tài khoản đã chuyển:';
+
+  @override
+  String get refundAccountConfirm => 'Hoàn về tài khoản này';
+
+  @override
+  String get refundAccountOther => 'Dùng tài khoản khác';
+
+  @override
+  String get refundAccountWalletNote =>
+      'Ví MoMo/ZaloPay: hoàn về ví, không cần chọn.';
+
+  @override
+  String get refundAccountAutoNote =>
+      'Không chọn thì sau 24 giờ tiền tự hoàn về tài khoản đã chuyển.';
+
+  @override
+  String get refundAccountNoPayer =>
+      'Chưa có thông tin tài khoản đã chuyển. Nhập tài khoản để nhận tiền hoàn.';
+
+  @override
+  String get refundAccountBank => 'Ngân hàng';
+
+  @override
+  String get refundAccountNumber => 'Số tài khoản';
+
+  @override
+  String get refundAccountLookup => 'Tra tên chủ tài khoản';
+
+  @override
+  String get refundAccountLookupNote =>
+      'Tên chủ tài khoản do ngân hàng trả về, bạn không cần gõ.';
+
+  @override
+  String get refundAccountEncrypted =>
+      'Số tài khoản được mã hoá, chỉ hiện 4 số cuối.';
+
+  @override
+  String get refundAccountNotFound =>
+      'Không tìm thấy tài khoản này. Kiểm tra lại ngân hàng và số tài khoản.';
+
+  @override
+  String get refundAccountUnsupported =>
+      'Ngân hàng này chưa tra được tên chủ tài khoản. Chọn ngân hàng khác hoặc hoàn về tài khoản đã chuyển.';
+
+  @override
+  String get refundAccountLookupLimit =>
+      'Bạn đã tra quá nhiều lần hôm nay. Thử lại vào ngày mai.';
+
+  @override
+  String get refundAccountLookupError => 'Không tra được tên. Thử lại.';
+
+  @override
+  String get refundAccountLookupStale =>
+      'Tài khoản vừa thay đổi. Tra tên lại rồi xác nhận.';
+
+  @override
+  String get refundAccountBackToPayer => 'Hoàn về tài khoản đã chuyển';
+
+  @override
+  String refundAccountWentTo(String destination) {
+    return 'Tiền hoàn đã được gửi về $destination trước khi bạn chọn.';
+  }
+
+  @override
+  String get refundAccountSent => 'Đã gửi yêu cầu hoàn tiền';
+
+  @override
+  String get refundAccountAlreadySent =>
+      'Tiền hoàn đã được gửi đi trước khi bạn chọn. Xem nơi nhận ở Lịch sử thanh toán.';
+
+  @override
+  String get refundAccountFailed => 'Chưa gửi được, thử lại sau.';
+
+  @override
+  String get refundAccountLoadError =>
+      'Chưa mở được tài khoản nhận hoàn, thử lại sau.';
+
+  @override
+  String get refundAccountClose => 'Đóng';
+
+  @override
+  String get payChooseRefundAccount => 'Chọn tài khoản nhận hoàn';
+
+  @override
+  String detailRefundAccountTitle(String amount) {
+    return 'Bạn được hoàn $amount';
+  }
+
+  @override
+  String get detailRefundAccountBody => 'Chọn tài khoản để nhận tiền hoàn.';
+
+  @override
+  String get statusShooting => 'Đang chụp';
+
+  @override
+  String get eventTypeEntry => 'Vé vào cửa';
+
+  @override
+  String get s3001_title => 'Tổ chức sự kiện';
+
+  @override
+  String get s3001_headline => 'Bán vé và quản lý địa điểm';
+
+  @override
+  String get s3001_intro =>
+      'Dành cho địa điểm, câu lạc bộ, ban tổ chức. Thợ ảnh vẫn tạo sự kiện bằng tài khoản thợ như cũ.';
+
+  @override
+  String get s3001_avatar => 'Ảnh đại diện';
+
+  @override
+  String get s3001_name => 'Tên tổ chức';
+
+  @override
+  String get s3001_bio => 'Giới thiệu';
+
+  @override
+  String get s3001_phoneVerified => 'Số điện thoại đã xác minh';
+
+  @override
+  String s3001_phoneMasked(String head, String tail) {
+    return '$head ••• $tail';
+  }
+
+  @override
+  String get s3001_phoneUnverified => 'Chưa xác minh số điện thoại';
+
+  @override
+  String get s3001_businessNote =>
+      'Bán vé có thu phí: cần xác minh doanh nghiệp';
+
+  @override
+  String get s3001_businessSub =>
+      'Mã số thuế, tài khoản nhận tiền đứng tên doanh nghiệp · làm sau cũng được';
+
+  @override
+  String get s3001_submit => 'Gửi yêu cầu';
+
+  @override
+  String get s3001_verifyPhone => 'Xác minh số điện thoại';
+
+  @override
+  String get s3001_suspended =>
+      'Tài khoản tổ chức đang bị tạm khoá · Liên hệ hỗ trợ';
+
+  @override
+  String get s3001_nameLength => 'Tên 3–60 ký tự';
+
+  @override
+  String get s3001_bioLength => 'Tối đa 300 ký tự';
+
+  @override
+  String get s3002_title => 'Nhận quản lý điểm';
+
+  @override
+  String get s3002_search => 'Tìm điểm chụp';
+
+  @override
+  String get s3002_managed => 'đã có chủ quản lý';
+
+  @override
+  String get s3002_unmanaged => 'chưa có chủ quản lý';
+
+  @override
+  String s3002_spotMeta(String city, String state) {
+    return '$city · $state';
+  }
+
+  @override
+  String get s3002_proof => 'Minh chứng là ban quản lý';
+
+  @override
+  String get s3002_addFile =>
+      '+ Thêm tệp (hợp đồng thuê, quyết định giao quản lý)';
+
+  @override
+  String get s3002_filePrivate => 'chỉ bạn và staff xem';
+
+  @override
+  String s3002_fileMeta(String size) {
+    return '$size · chỉ bạn và staff xem';
+  }
+
+  @override
+  String get s3002_removeFile => 'Bỏ tệp';
+
+  @override
+  String get s3002_review =>
+      'Staff duyệt trong 2 ngày làm việc. Được duyệt, bạn sửa được giá vé, giờ mở cửa, thợ tại điểm và đồng ý cho sự kiện của người khác ở đây.';
+
+  @override
+  String get s3002_propose =>
+      'Không thấy địa điểm của bạn? Gửi đề xuất điểm mới';
+
+  @override
+  String get s3002_proposeTitle => 'Đề xuất điểm mới';
+
+  @override
+  String get s3002_proposeName => 'Tên địa điểm';
+
+  @override
+  String get s3002_proposeAddress => 'Địa chỉ';
+
+  @override
+  String get s3002_proposeSend => 'Dùng đề xuất này';
+
+  @override
+  String s3002_proposal(String name) {
+    return 'Đề xuất: $name';
+  }
+
+  @override
+  String get s3002_proposeRequired => 'Nhập tên và địa chỉ';
+
+  @override
+  String get s3002_pickSpot => 'Chọn điểm bạn quản lý';
+
+  @override
+  String get s3002_pending => 'Đang chờ staff duyệt';
+
+  @override
+  String s3002_rejected(String reason) {
+    return 'Bị từ chối: $reason';
+  }
+
+  @override
+  String get s3002_rejectedPlain => 'Bị từ chối';
+
+  @override
+  String get s3002_resend => 'Gửi lại';
+
+  @override
+  String get s3002_submit => 'Gửi yêu cầu';
+
+  @override
+  String get s3002_needFile => 'Thêm ít nhất một tệp';
+
+  @override
+  String get s3002_maxFiles => 'Tối đa 3 tệp';
+
+  @override
+  String get s3002_managedError =>
+      'Điểm này đã có chủ quản lý. Liên hệ hỗ trợ nếu bạn là ban quản lý.';
+
+  @override
+  String get s3002_limit =>
+      'Bạn đã có một yêu cầu đang chờ duyệt cho điểm này.';
+
+  @override
+  String get s3002_sent => 'Đã gửi yêu cầu';
+
+  @override
+  String get s3003_tabEntry => 'Vào cửa';
+
+  @override
+  String s3003_tabResidents(int n) {
+    return 'Thợ tại điểm · $n';
+  }
+
+  @override
+  String get s3003_tabInfo => 'Thông tin';
+
+  @override
+  String get s3003_viewSpot => 'Xem trang điểm';
+
+  @override
+  String get s3003_onSale => 'Đang bán';
+
+  @override
+  String s3003_range(String from, String to, String open, String close) {
+    return '$from–$to · $open–$close';
+  }
+
+  @override
+  String s3003_capacity(int n) {
+    return '$n khách/ngày';
+  }
+
+  @override
+  String s3003_typeLine(String name, String price) {
+    return '$name · $price';
+  }
+
+  @override
+  String s3003_moreTypes(int n) {
+    return '+$n loại';
+  }
+
+  @override
+  String get s3003_noTickets =>
+      'Chưa bán vé qua app · Khách đang thấy giá tham khảo';
+
+  @override
+  String s3003_kpiToday(int sold, int entered, int held) {
+    return 'Hôm nay: bán $sold · vào $entered · giữ $held';
+  }
+
+  @override
+  String get s3003_gateStaff => 'Nhân viên soát vé';
+
+  @override
+  String get s3003_scan => 'Quét mã';
+
+  @override
+  String get s3003_pendingEvents => 'Sự kiện ở đây chờ bạn đồng ý';
+
+  @override
+  String get s3003_payout => 'Tài khoản nhận tiền';
+
+  @override
+  String get s3003_payoutBody => 'Đứng tên doanh nghiệp đã xác minh';
+
+  @override
+  String get s3003_addResident => 'Thêm thợ';
+
+  @override
+  String get s3003_residentsEmpty =>
+      'Thêm thợ chụp thường xuyên ở đây để khách biết họ được miễn vé';
+
+  @override
+  String get s3003_residentBoth => 'Miễn vé thợ và khách';
+
+  @override
+  String get s3003_residentProviderOnly => 'Miễn vé thợ';
+
+  @override
+  String get s3003_residentGuestsOnly => 'Miễn vé khách của thợ';
+
+  @override
+  String get s3003_residentNone => 'Không miễn vé';
+
+  @override
+  String s3003_residentMax(int n) {
+    return 'tối đa $n khách';
+  }
+
+  @override
+  String s3003_residentUntil(String date) {
+    return 'tới $date';
+  }
+
+  @override
+  String get s3003_residentNoEnd => 'không hết hạn';
+
+  @override
+  String get s3003_residentExpired => 'đã hết hạn';
+
+  @override
+  String get s3003_residentAddTitle => 'Thêm thợ tại điểm';
+
+  @override
+  String get s3003_residentEditTitle => 'Sửa thợ tại điểm';
+
+  @override
+  String get s3003_residentSearch => 'Tên, @username hoặc link hồ sơ';
+
+  @override
+  String get s3003_residentAccepting => 'đang nhận đơn';
+
+  @override
+  String get s3003_residentNoMatch => 'Không tìm thấy thợ đang nhận đơn';
+
+  @override
+  String get s3003_waiveProvider => 'Miễn vé cho thợ';
+
+  @override
+  String get s3003_waiveProviderSub => 'Thợ vào không cần vé';
+
+  @override
+  String get s3003_waiveGuests => 'Miễn vé cho khách của thợ';
+
+  @override
+  String s3003_maxGuests(int n) {
+    return 'Tối đa $n khách mỗi buổi';
+  }
+
+  @override
+  String get s3003_maxGuestsField => 'Số khách tối đa mỗi buổi';
+
+  @override
+  String get s3003_maxGuestsHint => 'Để trống = không giới hạn';
+
+  @override
+  String get s3003_maxGuestsInvalid => 'Số nguyên lớn hơn 0';
+
+  @override
+  String get s3003_validUntil => 'Hiệu lực tới';
+
+  @override
+  String get s3003_noEnd => 'Không hết hạn';
+
+  @override
+  String get s3003_offApp =>
+      'Thoả thuận giữa bạn và thợ (phí, hợp đồng) nằm ngoài app. Khách thấy nhãn \"Thợ tại điểm · miễn vé\".';
+
+  @override
+  String get s3003_addConfirm => 'Thêm';
+
+  @override
+  String get s3003_saveResident => 'Lưu';
+
+  @override
+  String get s3003_removeResidentLink => 'Gỡ khỏi danh sách';
+
+  @override
+  String get s3003_removeResident => 'Gỡ thợ';
+
+  @override
+  String s3003_removeResidentTitle(String name) {
+    return 'Gỡ $name khỏi thợ tại điểm?';
+  }
+
+  @override
+  String get s3003_residentLimit => 'Tối đa 50 thợ tại điểm';
+
+  @override
+  String get s3003_notAccepting => 'Thợ này đang không nhận đơn';
+
+  @override
+  String get s3003_description => 'Mô tả';
+
+  @override
+  String get s3003_tips => 'Mẹo chụp (mỗi dòng một mẹo)';
+
+  @override
+  String get s3003_cover => 'Ảnh bìa';
+
+  @override
+  String get s3003_changeCover => 'Đổi ảnh bìa';
+
+  @override
+  String s3003_coverPicked(String name) {
+    return 'Ảnh mới: $name';
+  }
+
+  @override
+  String get s3003_openHours => 'Giờ mở cửa';
+
+  @override
+  String get s3003_refPrices => 'Giá tham khảo';
+
+  @override
+  String get s3003_ticketed => 'Thu phí vào cửa';
+
+  @override
+  String get s3003_feeLabel => 'Nhãn';
+
+  @override
+  String get s3003_feeAmount => 'Giá (₫)';
+
+  @override
+  String get s3003_addFee => '+ Thêm giá';
+
+  @override
+  String get s3003_removeFee => 'Bỏ dòng giá';
+
+  @override
+  String get s3003_feesMax => 'Tối đa 6 dòng giá';
+
+  @override
+  String get s3003_feeInvalid => 'Nhập nhãn và giá lớn hơn 0';
+
+  @override
+  String get s3003_feeNote => 'Ghi chú';
+
+  @override
+  String get s3003_noteLength => 'Tối đa 120 ký tự';
+
+  @override
+  String get s3003_staffOnly => 'Tên, toạ độ, bán kính và mùa chỉ staff sửa.';
+
+  @override
+  String get s3003_create => 'Tạo vé vào cửa';
+
+  @override
+  String get s3003_edit => 'Sửa vé vào cửa';
+
+  @override
+  String get s3003_verifyBusiness => 'Xác minh doanh nghiệp để bán vé';
+
+  @override
+  String get s3003_save => 'Lưu';
+
+  @override
+  String get s3003_saved => 'Đã lưu';
+
+  @override
+  String get s3004_title => 'Vé vào cửa';
+
+  @override
+  String get s3004_name => 'Tên';
+
+  @override
+  String get s3004_from => 'Từ ngày';
+
+  @override
+  String get s3004_to => 'Tới ngày';
+
+  @override
+  String get s3004_open => 'Mở';
+
+  @override
+  String get s3004_close => 'Đóng';
+
+  @override
+  String get s3004_capacity => 'Tối đa/ngày';
+
+  @override
+  String get s3004_capacityHint => 'Để trống = không giới hạn';
+
+  @override
+  String get s3004_capacityInvalid => 'Số nguyên lớn hơn 0';
+
+  @override
+  String get s3004_closedWeekdays => 'Nghỉ trong tuần';
+
+  @override
+  String get s3004_closedDays => 'Ngày nghỉ lẻ';
+
+  @override
+  String get s3004_addClosedDay => '+ Thêm ngày nghỉ';
+
+  @override
+  String get s3004_closedDaysMax => 'Tối đa 30 ngày nghỉ lẻ';
+
+  @override
+  String s3004_types(int n) {
+    return 'Loại vé · $n / 6';
+  }
+
+  @override
+  String get s3004_addType => '+ Thêm loại';
+
+  @override
+  String get s3004_typesMax => 'Tối đa 6 loại vé';
+
+  @override
+  String get s3004_typesEmpty => 'Thêm ít nhất một loại vé';
+
+  @override
+  String get s3004_typeSheetAdd => 'Thêm loại vé';
+
+  @override
+  String get s3004_typeSheetEdit => 'Sửa loại vé';
+
+  @override
+  String get s3004_typeName => 'Tên loại vé';
+
+  @override
+  String get s3004_typePrice => 'Giá (₫)';
+
+  @override
+  String get s3004_typeSave => 'Xong';
+
+  @override
+  String get s3004_hideType => 'Ẩn loại vé';
+
+  @override
+  String get s3004_showType => 'Hiện lại loại vé';
+
+  @override
+  String get s3004_hidden => 'đang ẩn';
+
+  @override
+  String get s3004_deleteType => 'Xoá loại vé';
+
+  @override
+  String get s3004_note =>
+      'Khung giờ chỉ là tên loại vé, app không kiểm giờ vào.';
+
+  @override
+  String get s3004_refundNote =>
+      'Khách huỷ trước 48 giờ hoàn 100%. Tiền vé chuyển cho bạn sau ngày tham quan 1 ngày + 48 giờ.';
+
+  @override
+  String get s3004_submit => 'Mở bán';
+
+  @override
+  String get s3004_saveChanges => 'Lưu thay đổi';
+
+  @override
+  String get s3004_published => 'Đã mở bán';
+
+  @override
+  String get s3004_saved => 'Đã lưu thay đổi';
+
+  @override
+  String get s3004_rangeTooLong => 'Tối đa 180 ngày';
+
+  @override
+  String get s3004_startPast => 'Ngày bắt đầu không ở quá khứ';
+
+  @override
+  String get s3004_endBeforeStart => 'Ngày kết thúc không trước ngày bắt đầu';
+
+  @override
+  String get s3004_timeFormat => 'Giờ dạng 06:00';
+
+  @override
+  String get s3004_hoursInvalid => 'Giờ đóng cửa phải sau giờ mở cửa';
+
+  @override
+  String get s3004_typeNameLength => 'Tên 3–40 ký tự';
+
+  @override
+  String get s3004_typePriceInvalid => 'Giá là số nguyên lớn hơn 0';
+
+  @override
+  String s3004_capacityBelowSold(String day, int n) {
+    return 'Ngày $day đã bán $n vé, không giảm dưới số đó';
+  }
+
+  @override
+  String get s3004_businessRequired =>
+      'Cần xác minh doanh nghiệp và tài khoản nhận tiền để bán vé';
+
+  @override
+  String get s3004_notManager => 'Bạn không còn quản lý điểm này';
+
+  @override
+  String get s3006_title => 'Nhân viên soát vé';
+
+  @override
+  String s3006_count(int n) {
+    return '$n / 10';
+  }
+
+  @override
+  String get s3006_invite => 'Mời nhân viên';
+
+  @override
+  String get s3006_target => 'Số điện thoại hoặc @username';
+
+  @override
+  String get s3006_targetRequired => 'Nhập số điện thoại';
+
+  @override
+  String get s3006_inviteSend => 'Gửi lời mời';
+
+  @override
+  String get s3006_inviteSent => 'Đã gửi lời mời';
+
+  @override
+  String get s3006_scope =>
+      'Nhân viên chỉ mở được màn quét mã và số người đã vào hôm nay. Không thấy doanh thu, số điện thoại khách, không sửa được gì.';
+
+  @override
+  String get s3006_empty => 'Chưa có nhân viên soát vé';
+
+  @override
+  String get s3006_active => 'Đang làm';
+
+  @override
+  String get s3006_invited => 'Đã mời';
+
+  @override
+  String s3006_scansToday(int n) {
+    return '$n mã hôm nay';
+  }
+
+  @override
+  String s3006_invitedAgo(int n) {
+    return 'mời $n giờ trước';
+  }
+
+  @override
+  String get s3006_remove => 'Gỡ';
+
+  @override
+  String s3006_removeTitle(String name) {
+    return 'Gỡ $name khỏi nhân viên soát vé?';
+  }
+
+  @override
+  String get s3006_removed => 'Đã gỡ nhân viên';
+
+  @override
+  String get s3006_limit => 'Tối đa 10 nhân viên';
+
+  @override
+  String get s3006_notFound => 'Không tìm thấy tài khoản';
+
+  @override
+  String s3006_inviteTitle(String org) {
+    return '$org mời bạn soát vé';
+  }
+
+  @override
+  String get s3006_accept => 'Nhận';
+
+  @override
+  String get s3006_decline => 'Từ chối';
+
+  @override
+  String get s3006_accepted => 'Bạn đã nhận soát vé';
+
+  @override
+  String get s3006_declined => 'Đã từ chối lời mời';
+
+  @override
+  String get s3006_expired => 'Lời mời đã hết hạn';
+
+  @override
+  String s1203_range(String from, String to, int n) {
+    return '$from–$to · $n loại vé';
+  }
+
+  @override
+  String get s1203_today => 'Hôm nay';
+
+  @override
+  String get s1203_pickDay => 'Chọn ngày';
+
+  @override
+  String s1203_dayKpi(int sold, int cap, int entered, String amount) {
+    return 'Đã bán $sold/$cap · đã vào $entered · doanh thu $amount';
+  }
+
+  @override
+  String s1203_dayKpiNoCap(int sold, int entered, String amount) {
+    return 'Đã bán $sold · đã vào $entered · doanh thu $amount';
+  }
+
+  @override
+  String get s1203_byType => 'Theo loại vé';
+
+  @override
+  String s1203_typeRow(int n, String amount) {
+    return '$n · $amount';
+  }
+
+  @override
+  String get s1203_noSales => 'Chưa bán vé nào ngày này';
+
+  @override
+  String get s1203_closeDay => 'Đóng ngày này';
+
+  @override
+  String s1203_closeDayTitle(String day) {
+    return 'Đóng ngày $day?';
+  }
+
+  @override
+  String s1203_closeDayBody(int n, String amount) {
+    return '$n vé · hoàn $amount cho khách. Khách nhận thông báo ngay.';
+  }
+
+  @override
+  String get s1203_closeDayConfirm => 'Đóng ngày';
+
+  @override
+  String s1203_closeDone(String day) {
+    return 'Đã đóng ngày $day';
+  }
+
+  @override
+  String get s1203_closed => 'Ngày này đã đóng · vé đã bán được hoàn 100%';
+
+  @override
+  String get s1203_edit => 'Sửa';
+
+  @override
+  String get s1203_scan => 'Quét mã';
+
+  @override
+  String get s0902_organizer => 'Tổ chức sự kiện / quản lý địa điểm';
+
+  @override
+  String get s0902_mySpots => 'Địa điểm của tôi';
+
+  @override
+  String s0902_gate(String spot) {
+    return 'Soát vé · $spot';
+  }
+
+  @override
+  String get s30_keep => 'Giữ lại';
+
+  @override
+  String get s30_error => 'Chưa gửi được, thử lại.';
+
+  @override
+  String get s30_network => 'Chưa kết nối được, thử lại.';
+
+  @override
+  String get s30_close => 'Đóng';
+
+  @override
+  String get s2104_organizerIntro =>
+      'Cần để bán vé có thu phí và nhận tiền vé vào tài khoản đứng tên doanh nghiệp.';
+
+  @override
+  String get s3005_title => 'Vé vào cửa';
+
+  @override
+  String get s3005_pickDay => 'Chọn ngày';
+
+  @override
+  String get s3005_soldOut => 'Hết vé';
+
+  @override
+  String s3005_dayChipSoldOut(String day) {
+    return '$day · Hết vé';
+  }
+
+  @override
+  String s3005_total(int n, String day) {
+    return '$n vé · $day';
+  }
+
+  @override
+  String get s3005_oneQr => 'Một mã QR cho cả nhóm, đưa ở cổng.';
+
+  @override
+  String s3005_refund(String cutoff) {
+    return 'Huỷ trước 48 giờ (trước $cutoff) hoàn 100%, sau đó không hoàn.';
+  }
+
+  @override
+  String s3005_pay(String amount) {
+    return 'Thanh toán $amount';
+  }
+
+  @override
+  String get s3005_soldOutError => 'Ngày này vừa hết vé. Chọn ngày khác.';
+
+  @override
+  String get s3005_dayClosed => 'Ngày này đóng cửa.';
+
+  @override
+  String get s3005_limit => 'Tối đa 10 vé mỗi đơn';
+
+  @override
+  String s3005_bought(int n) {
+    return 'Đã mua $n vé';
+  }
+
+  @override
+  String s3005_spotMeta(String hours, String org) {
+    return 'Mở cửa $hours · $org';
+  }
+
+  @override
+  String get s3005_noSale => 'Điểm này chưa bán vé qua app';
+
+  @override
+  String get s3005_noDays => 'Chưa có ngày mở bán trong 14 ngày tới';
+
+  @override
+  String get s3005_conflict => 'Bạn đã có vé chờ thanh toán ngày này';
+
+  @override
+  String s3005_less(String type) {
+    return 'Bớt một vé $type';
+  }
+
+  @override
+  String s3005_more(String type) {
+    return 'Thêm một vé $type';
+  }
+
+  @override
+  String get s3007_hint => 'Đưa mã QR vào khung';
+
+  @override
+  String get s3007_manual => 'Nhập mã 8 ký tự';
+
+  @override
+  String s3007_today(int entered, int sold) {
+    return 'Hôm nay: $entered / $sold khách đã vào';
+  }
+
+  @override
+  String s3007_entered(int n) {
+    return 'Đã vào · $n người';
+  }
+
+  @override
+  String s3007_shooting(String name) {
+    return 'Đang chụp · $name';
+  }
+
+  @override
+  String s3007_gate(int n) {
+    return 'Vào cổng · $n người';
+  }
+
+  @override
+  String s3007_wrongDay(String day) {
+    return 'Vé ngày $day';
+  }
+
+  @override
+  String get s3007_wrongDayNote =>
+      'Khách đổi ngày bằng cách huỷ vé (trước 48 giờ) và mua lại. Không cho vào bằng vé này hôm nay.';
+
+  @override
+  String s3007_already(String time) {
+    return 'Đã vào lúc $time';
+  }
+
+  @override
+  String s3007_tooEarly(String time) {
+    return 'Mở quét từ $time';
+  }
+
+  @override
+  String get s3007_refunded => 'Vé đã hoàn';
+
+  @override
+  String get s3007_notYours =>
+      'Mã này không thuộc sự kiện hoặc buổi chụp của bạn';
+
+  @override
+  String get s3007_notFound => 'Không tìm thấy mã';
+
+  @override
+  String get s3007_next => 'Quét tiếp';
+
+  @override
+  String get s3007_backToShoot => 'Về buổi chụp';
+
+  @override
+  String get s3007_limitExceeded =>
+      'Bạn đã quét sai quá nhiều lần. Thử lại sau ít phút.';
+
+  @override
+  String get s3007_offline => 'Chưa quét được, kiểm tra kết nối';
+
+  @override
+  String get s3007_failed => 'Chưa quét được, thử lại';
+
+  @override
+  String get s3007_retry => 'Thử lại';
+
+  @override
+  String get s3007_torch => 'Đèn pin';
+
+  @override
+  String get s3007_openSettings => 'Mở cài đặt';
+
+  @override
+  String get s3007_title => 'Quét mã';
+
+  @override
+  String s3007_gateTitle(String spot) {
+    return 'Soát vé · $spot';
+  }
+
+  @override
+  String get s3007_cameraTitle => 'Cho phép dùng camera để quét mã';
+
+  @override
+  String get s3007_cameraBody => 'Mã được đọc ngay trên máy, không lưu ảnh.';
+
+  @override
+  String get s3007_cameraOff => 'Camera không dùng được. Nhập mã 8 ký tự.';
+
+  @override
+  String get s3007_manualHint => 'VE-XXXX-XXXX';
+
+  @override
+  String get s3007_manualSubmit => 'Kiểm tra';
+
+  @override
+  String get s3007_manualInvalid => 'Mã gồm 8 ký tự chữ và số';
+
+  @override
+  String get s3007_ticketBought =>
+      'Khách đã mua vé vào cửa cho bạn qua app. Nhân viên cổng quét cùng mã này.';
+
+  @override
+  String get s3007_ticketWaived => 'Bạn được miễn vé (thợ tại điểm).';
+
+  @override
+  String get s3007_ticketOnSite => 'Khách tự mua vé tại cổng.';
+
+  @override
+  String get s2902_entry => 'Vào cửa';
+
+  @override
+  String get s2902_buy => 'Mua vé';
+
+  @override
+  String s2902_soldBy(String org) {
+    return 'Bán bởi $org';
+  }
+
+  @override
+  String s2902_refPrice(String date) {
+    return 'Giá tham khảo · cập nhật $date';
+  }
+
+  @override
+  String get s2902_resident => 'Thợ tại điểm · miễn vé';
+
+  @override
+  String get s2902_residentProvider => 'Thợ tại điểm · miễn vé thợ';
+
+  @override
+  String s2902_needTickets(String amount) {
+    return 'Cần vé cho bạn và thợ ≈ $amount';
+  }
+
+  @override
+  String s2902_typePrice(String name, String price) {
+    return '$name · $price';
+  }
+
+  @override
+  String s2904_entryNote(String amount) {
+    return 'Điểm này thu vé ≈ $amount/người. Bạn chưa thuộc thợ tại điểm, khách sẽ mua vé cho bạn.';
+  }
+
+  @override
+  String s0403_entryCard(String day) {
+    return 'Vé vào cửa · $day';
+  }
+
+  @override
+  String get s0403_entrySwitch => 'Mua vé vào cửa cùng booking';
+
+  @override
+  String s0403_entryCustomer(String type) {
+    return '$type · bạn';
+  }
+
+  @override
+  String get s0403_entryProvider => 'Vé cho thợ';
+
+  @override
+  String s0403_entryProviderName(String name) {
+    return 'Vé cho thợ ($name)';
+  }
+
+  @override
+  String get s0403_entryWaivedProvider => 'Thợ tại điểm · miễn vé';
+
+  @override
+  String get s0403_entryWaivedAll => 'Bạn và thợ được miễn vé';
+
+  @override
+  String s0403_entryOff(String amount) {
+    return 'Tự mua vé tại cổng ≈ $amount';
+  }
+
+  @override
+  String s0403_entryLine(int n) {
+    return 'Vé vào cửa × $n';
+  }
+
+  @override
+  String get s0403_twoPayees =>
+      'Tiền buổi chụp chuyển cho thợ, tiền vé chuyển cho địa điểm.';
+
+  @override
+  String get s0403_onSite => 'Chi phí tại chỗ (không qua app)';
+
+  @override
+  String s0403_onSiteTickets(String amount) {
+    return 'Vé vào cửa ≈ $amount × 2 (bạn và thợ)';
+  }
+
+  @override
+  String get s0403_soldOutDay =>
+      'Ngày này vừa hết vé vào cửa. Tắt vé hoặc chọn ngày khác.';
+
+  @override
+  String get s0403_dayClosed => 'Điểm đóng cửa ngày này. Chọn ngày khác.';
+
+  @override
+  String get s0502_passTitle => 'Mã gặp thợ';
+
+  @override
+  String get s0502_passHint => 'Thợ quét mã này khi gặp bạn';
+
+  @override
+  String s0502_passShow(String name) {
+    return 'Đưa mã cho $name khi gặp';
+  }
+
+  @override
+  String s0502_passShowGate(String name) {
+    return 'Đưa mã cho $name khi gặp, và cho nhân viên ở cổng.';
+  }
+
+  @override
+  String s0502_passTickets(int n) {
+    return 'Kèm $n vé vào cửa';
+  }
+
+  @override
+  String s0502_passWhen(String day, String time, String place) {
+    return '$day · $time · $place';
+  }
+
+  @override
+  String get s0502_passOpen => 'Mở mã toàn màn hình';
+
+  @override
+  String get s0502_entryIncluded => 'Đã gồm vé vào cửa cho bạn và thợ';
+
+  @override
+  String s0502_entryOnSite(String amount) {
+    return 'Tự mua tại cổng ≈ $amount';
+  }
+
+  @override
+  String get s0502_askTitle => 'Buổi chụp có diễn ra không?';
+
+  @override
+  String s0502_askBody(String name, String day) {
+    return '$name chưa quét mã của bạn hôm $day. Cho chúng tôi biết để giữ đúng tiền của bạn.';
+  }
+
+  @override
+  String get s0502_askYes => 'Có, đã chụp';
+
+  @override
+  String get s0502_askYesSub => 'Thợ quên quét mã';
+
+  @override
+  String get s0502_askNo => 'Không diễn ra';
+
+  @override
+  String get s0502_askNoSub => 'Mở khiếu nại, tiền vẫn được giữ';
+
+  @override
+  String get s0502_askTimeout =>
+      'Không trả lời trong 48 giờ thì coi như đã chụp.';
+
+  @override
+  String get s0502_askSend => 'Gửi';
+
+  @override
+  String get s0502_askOpen => 'Trả lời: buổi chụp có diễn ra không?';
+
+  @override
+  String get s0502_askThanks => 'Đã ghi nhận, cảm ơn bạn';
+
+  @override
+  String get timelineShooting => 'Đang chụp';
+
+  @override
+  String get s0503_keepTickets => 'Giữ vé vào cửa';
+
+  @override
+  String s0503_keepTicketsSub(String day) {
+    return 'Vé vẫn dùng được ngày $day';
+  }
+
+  @override
+  String get s0601_scan => 'Quét mã khách';
+
+  @override
+  String s0601_scanOpensAt(String time) {
+    return 'Mở lúc $time';
+  }
+
+  @override
+  String get s0601_ticketBought => 'khách đã mua vé cho bạn';
+
+  @override
+  String get s0601_ticketWaived => 'bạn được miễn vé';
+
+  @override
+  String s0601_ticketOnSite(String amount) {
+    return 'khách tự mua vé tại cổng ≈ $amount';
+  }
+
+  @override
+  String get s0601_shooting => 'Đang chụp';
+
+  @override
+  String get s0601_markShot => 'Đã chụp xong';
+
+  @override
+  String get s1104_entry => 'Vé vào cửa';
+
+  @override
+  String s1104_entryDay(String day, String hours) {
+    return 'Ngày tham quan $day · $hours';
+  }
+
+  @override
+  String s1104_checkedIn(String time) {
+    return 'Đã vào $time';
+  }
+
+  @override
+  String get s1104_dayClosed => 'Ngày đóng cửa · đang hoàn 100%';
+
+  @override
+  String get s1104_pastCutoff => 'Đã qua mốc huỷ';
+
+  @override
+  String get s1104_gateHint =>
+      'Đưa mã cho nhân viên ở cổng. Dùng được cả nhóm, một lần.';
+
+  @override
+  String s1104_cancelUntil(String cutoff) {
+    return 'Huỷ vé · hoàn 100% (tới $cutoff)';
+  }
+
+  @override
+  String get s1104_refunding => 'Đang hoàn 100%';
+
+  @override
+  String get s1201_venue => 'Địa điểm · bắt buộc';
+
+  @override
+  String get s1201_venueManaged => 'Điểm có chủ quản lý';
+
+  @override
+  String get s1201_venueManagedHint => 'Cần chủ điểm đồng ý';
+
+  @override
+  String get s1201_venuePaid => 'Nơi có thu phí vào cửa';
+
+  @override
+  String get s1201_venuePaidHint => 'Khu du lịch, công viên';
+
+  @override
+  String get s1201_venuePublic => 'Nơi công cộng';
+
+  @override
+  String get s1201_venuePublicHint => 'Không thu phí';
+
+  @override
+  String get s1201_placeName => 'Tên nơi tổ chức';
+
+  @override
+  String get s1201_feeIncluded => 'Đã gồm phí vào cửa';
+
+  @override
+  String get s1201_feeNotIncluded => 'Chưa gồm';
+
+  @override
+  String get s1201_feeAmount => 'Giá tham khảo (₫)';
+
+  @override
+  String get s1201_commitment =>
+      'Tôi tự chịu trách nhiệm xin phép theo quy định địa phương';
+
+  @override
+  String get s1201_terms => 'Tôi đồng ý điều khoản tổ chức sự kiện.';
+
+  @override
+  String get s1201_venueRequired => 'Chọn loại địa điểm';
+
+  @override
+  String get s1201_feeRequired => 'Chọn đã gồm hay chưa gồm phí vào cửa';
+
+  @override
+  String get s1201_amountRequired => 'Nhập giá vé vào cửa tham khảo';
+
+  @override
+  String get s1201_commitmentRequired => 'Tick cam kết để đăng ở nơi công cộng';
+
+  @override
+  String get s1201_termsRequired => 'Đồng ý điều khoản để đăng';
+
+  @override
+  String get s1201_managedSpotRequired => 'Chọn một điểm có chủ quản lý';
+
+  @override
+  String get s1201_spotNotManaged =>
+      'Điểm này chưa có chủ quản lý. Chọn loại địa điểm khác.';
+
+  @override
+  String get s1201_spotManaged =>
+      'Điểm này có chủ quản lý: chọn “Điểm có chủ quản lý”.';
+
+  @override
+  String get s1201_consentNote =>
+      'Chủ điểm cần đồng ý trong 72 giờ. Sự kiện ở trạng thái nháp tới lúc đó.';
+
+  @override
+  String get s1102_feeIncluded => 'Đã gồm vé vào cửa';
+
+  @override
+  String s1102_feeNotIncluded(String amount) {
+    return 'Chưa gồm vé vào cửa ≈ $amount · trả tại cổng';
+  }
+
+  @override
+  String s1102_venueFee(String amount) {
+    return 'gồm phí quản lý địa điểm $amount';
+  }
+
+  @override
+  String s1102_priceWithVenueFee(String price, String fee) {
+    return '$price · $fee';
+  }
+
+  @override
+  String s1102_consentTitle(String spot) {
+    return 'Tổ chức tại $spot?';
+  }
+
+  @override
+  String s1102_consentMeta(String host, String when, int n, String price) {
+    return '$host · $when · tối đa $n khách · $price';
+  }
+
+  @override
+  String s1102_pricePerTicket(String price) {
+    return '$price/vé';
+  }
+
+  @override
+  String get s1102_consentFee => 'Phí quản lý mỗi khách';
+
+  @override
+  String get s1102_consentBody =>
+      'Phí nằm trong giá vé của khách và gồm cả vào cổng: nhân viên của bạn quét vé sự kiện ở cổng. Tiền chuyển cho bạn sau khi sự kiện kết thúc.';
+
+  @override
+  String s1102_consentLeft(String left) {
+    return 'Còn $left để trả lời.';
+  }
+
+  @override
+  String get s1102_consentFeeLocked =>
+      'Xác minh doanh nghiệp để thu phí quản lý';
+
+  @override
+  String get s1102_consentFeeFree => 'Sự kiện miễn phí: không thu phí quản lý';
+
+  @override
+  String s1102_consentFeeTooHigh(String price) {
+    return 'Phí phải thấp hơn giá vé $price';
+  }
+
+  @override
+  String get s1102_consentExpired => 'Đã quá hạn trả lời. Sự kiện đã bị huỷ.';
+
+  @override
+  String get s1102_consentAccept => 'Đồng ý';
+
+  @override
+  String get s1102_consentDecline => 'Từ chối';
+
+  @override
+  String get s1102_consentDeclineTitle => 'Từ chối sự kiện này?';
+
+  @override
+  String get s1102_consentDeclineBody =>
+      'Chủ sự kiện nhận thông báo và sự kiện nháp bị huỷ.';
+
+  @override
+  String get s1102_consentAccepted => 'Đã đồng ý';
+
+  @override
+  String get s1102_consentDeclinedDone => 'Đã từ chối';
+
+  @override
+  String get s1102_consentRespond => 'Trả lời yêu cầu';
+
+  @override
+  String get s1102_consentPending => 'Chờ địa điểm đồng ý';
+
+  @override
+  String s1203_venueStatus(String status, String amount) {
+    return 'Địa điểm: $status · phí quản lý $amount';
+  }
+
+  @override
+  String s1203_venueStatusNoFee(String status) {
+    return 'Địa điểm: $status';
+  }
+
+  @override
+  String s1203_venueConsent(String state) {
+    String _temp0 = intl.Intl.selectLogic(state, {
+      'pending': 'chờ đồng ý',
+      'accepted': 'đã đồng ý',
+      'declined': 'đã từ chối',
+      'expired': 'hết hạn trả lời',
+      'other': 'chưa hỏi',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String s3003_pendingMeta(String host, int n, String left) {
+    return '$host · $n khách · hết hạn sau $left';
+  }
+
+  @override
+  String detailDeliveryDue(String date) {
+    return 'Hạn bàn giao $date';
+  }
+
+  @override
+  String detailDeliveryOverdue(String date, int n) {
+    return 'Hạn bàn giao $date · đã quá $n ngày';
+  }
+
+  @override
+  String get lateDeliverySection => 'Bàn giao ảnh';
+
+  @override
+  String get lateDeliveryOverdueLabel => 'Quá hạn';
+
+  @override
+  String lateDeliveryTitle(String name, String date) {
+    return '$name chưa bàn giao đúng hạn (trước $date)';
+  }
+
+  @override
+  String get lateDeliveryBody =>
+      'Bạn có thể chờ thêm hoặc huỷ phần bàn giao và nhận lại mốc 2.';
+
+  @override
+  String get lateDeliveryCancel => 'Huỷ phần bàn giao';
+
+  @override
+  String get lateCancelTitle => 'Huỷ phần bàn giao?';
+
+  @override
+  String get lateCancelRefundRow => 'Hoàn mốc 2 cho bạn';
+
+  @override
+  String lateCancelKeepRow(String name) {
+    return '$name giữ mốc 1 (buổi chụp)';
+  }
+
+  @override
+  String lateCancelNote(String name) {
+    return 'Buổi chụp được tính là hoàn thành, bạn sẽ không nhận ảnh. Nếu $name bàn giao sau khi huỷ thì không còn qua app.';
+  }
+
+  @override
+  String get lateCancelWait => 'Chờ thêm';
+
+  @override
+  String get lateCancelConfirm => 'Huỷ phần bàn giao';
+
+  @override
+  String lateCancelDoneToast(String amount) {
+    return 'Đã huỷ phần bàn giao · hoàn $amount';
+  }
+
+  @override
+  String get lateCancelNotLate => 'Chưa quá hạn bàn giao.';
+
+  @override
+  String get lateCancelDisputed => 'Booking đang khiếu nại, không huỷ được.';
+
+  @override
+  String lateCancelAlreadyDelivered(String name) {
+    return '$name vừa nộp bàn giao. Xem bàn giao trước khi quyết định.';
+  }
+
+  @override
+  String detailLateCancelledProvider(String date) {
+    return 'Khách đã huỷ phần bàn giao vì quá hạn (hạn $date). Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.';
+  }
+
+  @override
+  String timelineLateCancelled(String amount) {
+    return 'Đã huỷ phần bàn giao · hoàn $amount';
+  }
+
+  @override
+  String earningsMilestoneRefundedSuffix(int n) {
+    return ' · mốc $n đã hoàn cho khách';
+  }
+
+  @override
+  String get s0808_title => 'Gói dịch vụ';
+
+  @override
+  String get s0808_add => 'Thêm gói';
+
+  @override
+  String get s0808_empty => 'Thêm gói đầu tiên để khách đặt được bạn';
+
+  @override
+  String get s0808_lastOff =>
+      'Khách sẽ không đặt được bạn cho tới khi bật lại một gói';
+
+  @override
+  String get s0808_lastOffTitle => 'Tắt gói cuối cùng?';
+
+  @override
+  String get s0808_lastOffConfirm => 'Tắt gói';
+
+  @override
+  String get s0808_lastOffKeep => 'Giữ bật';
+
+  @override
+  String s0808_toggle(String name) {
+    return 'Bật gói $name';
+  }
+
+  @override
+  String get s0808_loadError => 'Không tải được gói dịch vụ';
+
+  @override
+  String get s0808_saveFailed => 'Chưa lưu được, thử lại nhé';
+
+  @override
+  String get s0808_workRow => 'Gói và bảng giá';
+
+  @override
+  String get s0808_addonsLink => 'Gói dịch vụ';
+
+  @override
+  String get s0808_sort => 'Sắp xếp';
+
+  @override
+  String get s0808_sortTitle => 'Sắp xếp gói';
+
+  @override
+  String get s0808_done => 'Xong';
+
+  @override
+  String get s0808_sortHint =>
+      'Kéo, hoặc dùng nút Lên / Xuống. Thứ tự này hiện ở hồ sơ và khi khách chọn gói.';
+
+  @override
+  String get s0808_dragHandle => 'Kéo để sắp xếp';
+
+  @override
+  String get s0808_moveUp => 'Chuyển lên';
+
+  @override
+  String get s0808_moveDown => 'Chuyển xuống';
+
+  @override
+  String get s0808_hiddenChip => 'Đang ẩn';
+
+  @override
+  String s0808_photosEdited(int count) {
+    return '$count ảnh chỉnh';
+  }
+
+  @override
+  String get s0808_dayPricing => 'Giá theo ngày';
+
+  @override
+  String s0808_dayPricingSummary(String names, int n) {
+    return '$names · $n chuỗi';
+  }
+
+  @override
+  String s0808_activeHint(int n) {
+    return '$n gói đang bật · giá dưới là giá ngày thường';
+  }
+
+  @override
+  String s0808_ruleLine(String name, String price) {
+    return '$name $price';
+  }
+
+  @override
+  String get s0810_save => 'Lưu';
+
+  @override
+  String get s0810_close => 'Đóng';
+
+  @override
+  String get s0810_errorPast => 'Chỉ chọn từ hôm nay trở đi';
+
+  @override
+  String get s0810_deleteBody => 'Booking đã đặt giữ giá cũ.';
+
+  @override
+  String get s0810_deleteConfirm => 'Xoá';
+
+  @override
+  String get s0810_deleteKeep => 'Giữ lại';
+
+  @override
+  String get s0810_title => 'Giá theo ngày';
+
+  @override
+  String get s0810_listTitle => 'Chuỗi giá';
+
+  @override
+  String get s0810_listTooltip => 'Danh sách chuỗi';
+
+  @override
+  String get s0810_calendarTooltip => 'Lịch';
+
+  @override
+  String s0810_packageChip(String name, String price) {
+    return '$name · $price';
+  }
+
+  @override
+  String get s0810_seriesCard => 'Chuỗi của gói';
+
+  @override
+  String get s0810_legendRule => 'chuỗi';
+
+  @override
+  String get s0810_legendException => 'ngoại lệ';
+
+  @override
+  String get s0810_legendBase => 'mờ = giá thường';
+
+  @override
+  String get s0810_add => 'Đặt giá';
+
+  @override
+  String get s0810_sheetTitle => 'Đặt giá';
+
+  @override
+  String get s0810_templates => 'Mẫu nhanh';
+
+  @override
+  String s0810_priceFor(String name) {
+    return 'Giá · $name';
+  }
+
+  @override
+  String get s0810_from => 'Từ';
+
+  @override
+  String get s0810_to => 'Tới';
+
+  @override
+  String get s0810_repeat => 'Lặp lại';
+
+  @override
+  String get s0810_cycle => 'Chu kỳ';
+
+  @override
+  String get s0810_weekly => 'Hằng tuần';
+
+  @override
+  String get s0810_yearly => 'Hằng năm';
+
+  @override
+  String get s0810_lunar => 'Theo âm lịch';
+
+  @override
+  String s0810_solarLine(String from, String to) {
+    return '$from – $to mỗi năm';
+  }
+
+  @override
+  String s0810_solarLineOne(String day) {
+    return '$day mỗi năm';
+  }
+
+  @override
+  String s0810_lunarLine(String from, String to, String next) {
+    return '$from – $to âm lịch mỗi năm · năm sau là $next';
+  }
+
+  @override
+  String s0810_lunarLineOne(String day, String next) {
+    return '$day âm lịch mỗi năm · năm sau là $next';
+  }
+
+  @override
+  String s0810_leapNote(String m) {
+    return 'Tháng $m năm nay nhuận, chuỗi lặp theo tháng $m chính';
+  }
+
+  @override
+  String get s0810_name => 'Tên (tuỳ chọn)';
+
+  @override
+  String get s0810_applyTo => 'Áp cho';
+
+  @override
+  String s0810_applyOne(String name) {
+    return 'Chỉ gói $name';
+  }
+
+  @override
+  String get s0810_applyAll => 'Mọi gói, cùng tỉ lệ';
+
+  @override
+  String get s0810_delete => 'Xoá chuỗi';
+
+  @override
+  String get s0810_deleteTitle => 'Xoá chuỗi này?';
+
+  @override
+  String s0810_dayTitle(String weekday, String day, String month) {
+    return '$weekday $day/$month';
+  }
+
+  @override
+  String get s0810_dayPrice => 'Giá ngày này';
+
+  @override
+  String get s0810_applyScope => 'Áp dụng cho';
+
+  @override
+  String get s0810_scopeDay => 'Chỉ ngày này';
+
+  @override
+  String get s0810_scopeFollowing => 'Ngày này và các ngày sau trong chuỗi';
+
+  @override
+  String s0810_scopeAll(String name) {
+    return 'Cả chuỗi $name';
+  }
+
+  @override
+  String get s0810_removeDay => 'Bỏ ngày này khỏi chuỗi';
+
+  @override
+  String get s0810_endFrom => 'Kết thúc chuỗi từ ngày này';
+
+  @override
+  String s0810_overridden(String loser, String price, String winner) {
+    return '$loser $price bị $winner thay';
+  }
+
+  @override
+  String s0810_ruleWeekly(String days) {
+    return 'Hằng tuần · $days';
+  }
+
+  @override
+  String s0810_ruleYearly(String from, String to) {
+    return 'Hằng năm · $from – $to';
+  }
+
+  @override
+  String s0810_ruleYearlyDay(String day) {
+    return 'Hằng năm · $day';
+  }
+
+  @override
+  String s0810_ruleYearlyLunar(String from, String to) {
+    return 'Hằng năm · $from – $to (âm lịch)';
+  }
+
+  @override
+  String s0810_ruleYearlyLunarDay(String day) {
+    return 'Hằng năm · $day (âm lịch)';
+  }
+
+  @override
+  String s0810_ruleOnce(String from, String to) {
+    return 'Một lần · $from – $to';
+  }
+
+  @override
+  String s0810_ruleOnceDay(String day) {
+    return 'Một lần · $day';
+  }
+
+  @override
+  String s0810_lunarMonthTwelve(String day) {
+    return '$day Chạp';
+  }
+
+  @override
+  String s0810_lunarMonthOne(String day) {
+    return '$day Giêng';
+  }
+
+  @override
+  String s0810_exceptions(int n) {
+    return '$n ngoại lệ';
+  }
+
+  @override
+  String s0810_exceptionsDetail(int n, String detail) {
+    return '$n ngoại lệ ($detail)';
+  }
+
+  @override
+  String s0810_exceptionPrice(String day, String price) {
+    return '$day: $price';
+  }
+
+  @override
+  String s0810_exceptionSkip(String day) {
+    return '$day: bỏ';
+  }
+
+  @override
+  String s0810_nextOccurrence(String range) {
+    return 'lần tới $range';
+  }
+
+  @override
+  String get s0810_unnamed => 'Giá riêng';
+
+  @override
+  String s0810_groupTitle(String name, String price) {
+    return '$name · giá thường $price';
+  }
+
+  @override
+  String s0810_noRules(String price) {
+    return 'Chưa có chuỗi · mọi ngày $price';
+  }
+
+  @override
+  String get s0810_noneSummary => 'Cuối tuần và ngày lễ lấy bằng giá thường';
+
+  @override
+  String get s0810_noPackages => 'Thêm gói trước ở Gói dịch vụ';
+
+  @override
+  String get s0810_noPackagesAction => 'Thêm gói';
+
+  @override
+  String get s0810_errorPrice => 'Giá phải lớn hơn 0';
+
+  @override
+  String get s0810_errorPriceHigh => 'Giá tối đa 1.000.000.000₫';
+
+  @override
+  String get s0810_errorTooLong => 'Khoảng tối đa 92 ngày';
+
+  @override
+  String get s0810_errorTooFar => 'Chỉ chọn trong 2 năm tới';
+
+  @override
+  String get s0810_errorWeekdays => 'Chọn ít nhất một thứ';
+
+  @override
+  String get s0810_errorLimit => 'Gói này đã có 30 chuỗi';
+
+  @override
+  String get s0810_errorExceptionLimit => 'Chuỗi này đã có 50 ngoại lệ';
+
+  @override
+  String get s0810_errorLeapDay => 'Ngày 29/2 không lặp hằng năm được';
+
+  @override
+  String get s0810_saved => 'Đã lưu giá';
+
+  @override
+  String get s0810_deleted => 'Đã xoá chuỗi';
+
+  @override
+  String get s0810_loadError => 'Không tải được giá theo ngày';
+
+  @override
+  String get s0810_clearException => 'Về giá chuỗi';
+
+  @override
+  String s0810_clearExceptionOf(String name) {
+    return 'Về giá chuỗi $name';
+  }
+
+  @override
+  String get s0810_exceptionSpoken => 'ngoại lệ';
+
+  @override
+  String get s0810_dayRemoved => 'Đã bỏ ngày khỏi chuỗi';
+
+  @override
+  String get s0810_seriesEnded => 'Đã kết thúc chuỗi';
+
+  @override
+  String get s0810_errorNameContact =>
+      'Tên không được chứa số điện thoại hay đường link';
+
+  @override
+  String get s0810_removeDayTitle => 'Bỏ ngày này khỏi chuỗi?';
+
+  @override
+  String get s0810_removeDayConfirm => 'Bỏ ngày';
+
+  @override
+  String get s0810_endFromTitle => 'Kết thúc chuỗi từ ngày này?';
+
+  @override
+  String get s0810_endFromConfirm => 'Kết thúc';
+
+  @override
+  String s0810_endedCount(int n) {
+    return 'Đã kết thúc · $n';
+  }
+
+  @override
+  String get s0809_titleNew => 'Thêm gói';
+
+  @override
+  String get s0809_titleEdit => 'Sửa gói';
+
+  @override
+  String get s0809_edited => 'Số ảnh chỉnh';
+
+  @override
+  String get s0809_save => 'Lưu gói';
+
+  @override
+  String get s0809_hide => 'Ẩn gói';
+
+  @override
+  String get s0809_price => 'Giá ngày thường';
+
+  @override
+  String get s0809_rulesLink => 'Giá theo ngày';
+
+  @override
+  String get s0809_noRules =>
+      'Cuối tuần, ngày lễ: đặt ở Giá theo ngày sau khi lưu';
+
+  @override
+  String get s0809_keepsOld => 'Booking đã đặt giữ giá cũ.';
+
+  @override
+  String get s0809_discardTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get s0809_discardBody => 'Những gì bạn vừa nhập sẽ mất.';
+
+  @override
+  String get s0809_discardConfirm => 'Bỏ';
+
+  @override
+  String get s0809_discardKeep => 'Tiếp tục sửa';
+
+  @override
+  String get setupPriceNote =>
+      'Cuối tuần, ngày lễ: đặt ở Giá theo ngày sau khi xong hồ sơ.';
+
+  @override
+  String get s0809_nameLength => 'Tên 2–60 ký tự';
+
+  @override
+  String get s0809_priceRequired => 'Giá phải lớn hơn 0';
+
+  @override
+  String get s0809_priceTooHigh => 'Giá tối đa 1.000.000.000₫';
+
+  @override
+  String get s0809_saveFailed => 'Chưa lưu được gói, thử lại nhé';
+
+  @override
+  String get s0809_loadError => 'Không tải được gói';
+
+  @override
+  String s0401_priceRange(String min, String max) {
+    return '$min–$max';
+  }
+
+  @override
+  String s0401_weekendSub(String amount) {
+    return 'cuối tuần $amount';
+  }
+
+  @override
+  String get s0401_perDaySub => 'giá theo ngày';
+
+  @override
+  String s0401_continueFrom(String amount) {
+    return 'Tiếp tục · từ $amount';
+  }
+
+  @override
+  String s0402_weekdayPrice(String amount) {
+    return 'Ngày thường $amount';
+  }
+
+  @override
+  String get s0402_pricesFailed =>
+      'Chưa tải được giá theo ngày để tính giá ngày này.';
+
+  @override
+  String s0403_packageDay(String name, String day) {
+    return 'Gói $name · $day';
+  }
+
+  @override
+  String get s0403_dayPriceNote =>
+      'Giá theo ngày chụp bạn chọn. Đổi lịch sau này vẫn giữ giá đã trả.';
+
+  @override
+  String s0402_rulePrice(String name, String amount) {
+    return '$name $amount';
+  }
+
+  @override
+  String s0402_dayLine(String day, String name, String amount) {
+    return '$day · $name · $amount';
+  }
+
+  @override
+  String s0403_dayReasonRule(String name) {
+    return '($name)';
+  }
+
+  @override
+  String get s0403_dayReasonUnnamed => '(giá theo ngày)';
+
+  @override
+  String get s0301_baseRow => 'Giá thường';
+
+  @override
+  String s0301_byDay(String range) {
+    return '$range · theo ngày';
+  }
+
+  @override
+  String s0301_priceSheetTitle(String name) {
+    return 'Bảng giá · $name';
+  }
+
+  @override
+  String get s0301_priceSheetNote =>
+      'Giá đúng của ngày bạn chọn hiện ở bước chọn lịch. Chưa gồm dịch vụ đi kèm.';
+
+  @override
+  String appCalendar_monthTitle(String month, String year) {
+    return 'Tháng $month / $year';
+  }
+
+  @override
+  String appCalendar_dayLabel(String weekday, String day, String month) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      'mon': 'Thứ Hai',
+      'tue': 'Thứ Ba',
+      'wed': 'Thứ Tư',
+      'thu': 'Thứ Năm',
+      'fri': 'Thứ Sáu',
+      'sat': 'Thứ Bảy',
+      'other': 'Chủ Nhật',
+    });
+    return '$_temp0 $day tháng $month';
+  }
+
+  @override
+  String appCalendar_lunarDay(String day, String month) {
+    return '$day tháng $month âm lịch';
+  }
+
+  @override
+  String appCalendar_lunarEarly(String day) {
+    return 'mùng $day';
+  }
+
+  @override
+  String appCalendar_lunarLeapMonth(String month) {
+    return '$month nhuận';
+  }
+
+  @override
+  String get appCalendar_choose => 'Chọn';
+
+  @override
+  String s0401_partnerBy(String name) {
+    return 'Thực hiện bởi $name';
+  }
+
+  @override
+  String s0401_partnerByRated(String name, int pct) {
+    return 'Thực hiện bởi $name · 🍅 $pct%';
+  }
+
+  @override
+  String get s0502_sharesTitle => 'Chia tiền theo bên';
+
+  @override
+  String get s0502_sharePhotographer => 'Thợ chụp / Studio';
+
+  @override
+  String get s0502_shareYou => 'Phần của bạn';
+
+  @override
+  String get s0502_sharePartnerFallback => 'Đối tác';
+
+  @override
+  String get s0502_shareActive => 'Đang hiệu lực';
+
+  @override
+  String get s0502_shareCancelled => 'Đã huỷ · hoàn tiền';
+
+  @override
+  String get s0502_cancelPartnerLine => 'Huỷ dịch vụ đối tác';
+
+  @override
+  String s0502_cancelPartnerTitle(String name) {
+    return 'Huỷ dịch vụ của $name?';
+  }
+
+  @override
+  String get s0502_cancelPartnerBody =>
+      'Các dòng dịch vụ của đối tác này trên buổi chụp sẽ được huỷ và hoàn tiền theo chính sách. Phần của thợ chụp vẫn giữ nguyên.';
+
+  @override
+  String get s0502_cancelPartnerConfirm => 'Xác nhận huỷ';
+
+  @override
+  String s0502_cancelPartnerDone(String amount) {
+    return 'Đã huỷ dịch vụ đối tác · hoàn $amount';
+  }
+
+  @override
+  String get s0502_cancelPartnerDoneNoRefund => 'Đã huỷ dịch vụ đối tác';
+
+  @override
+  String get s0811_title => 'Hồ sơ đối tác';
+
+  @override
+  String get s0811_kindLabel => 'Loại dịch vụ đối tác';
+
+  @override
+  String get s0811_headlineLabel => 'Giới thiệu ngắn';
+
+  @override
+  String get s0811_headlineHint => 'VD: Trang điểm cô dâu, tiệc nhẹ tại TP.HCM';
+
+  @override
+  String get s0811_verifiedBanner => 'Đã xác minh · Đang nhận đơn';
+
+  @override
+  String get s0811_unverifiedBanner =>
+      'Chưa nhận đơn · Hoàn tất xác minh để dịch vụ hiện với khách';
+
+  @override
+  String get s0811_verifyAction => 'Xác minh ngay';
+
+  @override
+  String get s0811_suspendedBanner => 'Tài khoản đối tác đang bị tạm ngưng';
+
+  @override
+  String get s0811_myAddons => 'Dịch vụ của tôi';
+
+  @override
+  String get s0811_myEarnings => 'Thu nhập & tài khoản nhận tiền';
+
+  @override
+  String get s0811_invitesTitle => 'Lời mời liên kết';
+
+  @override
+  String get s0811_activeLinksTitle => 'Đang liên kết';
+
+  @override
+  String get s0811_acceptInvite => 'Chấp nhận';
+
+  @override
+  String get s0811_declineInvite => 'Từ chối';
+
+  @override
+  String get s0811_endLink => 'Ngừng liên kết';
+
+  @override
+  String s0811_endLinkTitle(String name) {
+    return 'Ngừng liên kết với $name?';
+  }
+
+  @override
+  String get s0811_endLinkBody =>
+      'Các buổi chụp đã đặt trước đó vẫn giữ nguyên phần dịch vụ của bạn.';
+
+  @override
+  String get s0811_saveProfile => 'Lưu hồ sơ';
+
+  @override
+  String get s0811_savedToast => 'Đã lưu hồ sơ đối tác';
+
+  @override
+  String get s0811_linkAcceptedToast => 'Đã chấp nhận lời mời liên kết';
+
+  @override
+  String get s0811_linkDeclinedToast => 'Đã từ chối lời mời liên kết';
+
+  @override
+  String get s0811_linkEndedToast => 'Đã ngừng liên kết';
+
+  @override
+  String get s0811_noLinks => 'Chưa có liên kết nào';
+
+  @override
+  String get s0812_title => 'Đối tác liên kết';
+
+  @override
+  String get s0812_intro =>
+      'Dịch vụ đang bật của đối tác đã xác minh sẽ hiện cho khách khi đặt gói hoặc nhận báo giá của bạn.';
+
+  @override
+  String get s0812_statusActive => 'Đang liên kết';
+
+  @override
+  String get s0812_statusInvited => 'Đã mời · chờ trả lời';
+
+  @override
+  String get s0812_emptyTitle => 'Chưa liên kết đối tác nào';
+
+  @override
+  String get s0812_emptyBody =>
+      'Mời chuyên viên trang điểm, nhà xe hoặc bên trang phục có tài khoản riêng để khách chọn kèm gói chụp.';
+
+  @override
+  String get s0812_inviteAction => 'Mời đối tác';
+
+  @override
+  String get s0812_inviteSheetTitle => 'Mời đối tác liên kết';
+
+  @override
+  String get s0812_partnerIdLabel => 'Mã đối tác (ID)';
+
+  @override
+  String get s0812_partnerIdHint => 'Nhập ID tài khoản đối tác';
+
+  @override
+  String get s0812_sendInvite => 'Gửi lời mời';
+
+  @override
+  String get s0812_inviteSentToast => 'Đã gửi lời mời liên kết';
+
+  @override
+  String get s0812_revokeInvite => 'Thu hồi lời mời';
+
+  @override
+  String s0812_endLinkTitle(String name) {
+    return 'Ngừng liên kết với $name?';
+  }
+
+  @override
+  String get s0812_endLinkBody =>
+      'Dịch vụ của đối tác này sẽ không còn hiện khi khách đặt mới với bạn.';
+
+  @override
+  String get s0812_errorGeneric => 'Thao tác chưa thành công, thử lại sau.';
+
+  @override
+  String get settingsPartnerProfile => 'Hồ sơ đối tác dịch vụ';
+
+  @override
+  String get settingsPartnerProfileBody =>
+      'Trang điểm, xe đưa đón, trang phục đi kèm';
+
+  @override
+  String get settingsPartnerLinks => 'Đối tác dịch vụ liên kết';
+
+  @override
+  String get settingsPartnerLinksBody =>
+      'Mời và quản lý đối tác bán kèm gói chụp';
+
+  @override
+  String get s2913_list => 'Danh sách';
+
+  @override
+  String get s2913_map => 'Bản đồ';
+
+  @override
+  String get s2913_days30 => '30 ngày';
+
+  @override
+  String get s2913_days90 => '90 ngày';
+
+  @override
+  String get s2913_days365 => '1 năm';
+
+  @override
+  String get s2913_inSeason => 'Đúng mùa';
+
+  @override
+  String get s2913_legendLow => 'Ít';
+
+  @override
+  String get s2913_legendHigh => 'Nhiều';
+
+  @override
+  String get s2913_openSpot => 'Xem điểm';
+
+  @override
+  String get s2913_none =>
+      'Chưa có ai chụp ở khu vực này trong khoảng thời gian đã chọn';
+
+  @override
+  String get s2913_error => 'Không tải được bản đồ mật độ';
+
+  @override
+  String get s2913_attr => '© OpenFreeMap © OpenMapTiles © OpenStreetMap';
+
+  @override
+  String get s2913_myLocation => 'Vị trí của tôi';
+
+  @override
+  String get s2913_offline =>
+      'Không tải được nền bản đồ. Số lần chụp hiện dạng danh sách.';
+
+  @override
+  String s2913_spotCount(int n, String range) {
+    return '$n lần chụp trong $range';
+  }
+
+  @override
+  String get s2912_title => 'Dòng thời gian';
+
+  @override
+  String get s2912_list => 'Danh sách';
+
+  @override
+  String get s2912_map => 'Bản đồ';
+
+  @override
+  String get s2912_visibility => 'Cho người khác xem dòng thời gian';
+
+  @override
+  String get s2912_visibilityOff =>
+      'Chỉ mình bạn xem. Các điểm bạn chụp vẫn được tính ẩn danh vào bản đồ mật độ.';
+
+  @override
+  String get s2912_visibilityOn =>
+      'Người khác xem được các điểm và ngày bạn đã chụp.';
+
+  @override
+  String get s2912_inSeason => 'Đúng mùa';
+
+  @override
+  String get s2912_handover => 'Buổi chụp có thợ';
+
+  @override
+  String s2912_monthCount(int n) {
+    return '$n lần';
+  }
+
+  @override
+  String get s2912_empty =>
+      'Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu.';
+
+  @override
+  String get s2912_emptyCta => 'Đăng bài';
+
+  @override
+  String get s2912_private => 'Dòng thời gian này không công khai.';
+
+  @override
+  String s2912_mapCap(int n) {
+    return 'Hiện $n lần chụp gần nhất';
+  }
+
+  @override
+  String get s2912_saveFailed => 'Chưa lưu được. Thử lại sau.';
+
+  @override
+  String get s2912_entry => 'Dòng thời gian chụp';
+
+  @override
+  String s2912_entryLatest(String spot, String date) {
+    return 'Gần nhất: $spot · $date';
+  }
+
+  @override
+  String get s2912_emptyOther => 'Chưa có điểm chụp nào.';
+
+  @override
+  String get s2912_error => 'Không tải được dòng thời gian';
+
+  @override
+  String s2912_dateCity(String date, String city) {
+    return '$date · $city';
+  }
+
+  @override
+  String s2912_mapSummary(int n, int spots) {
+    return '$n lần chụp · $spots điểm';
+  }
+
+  @override
+  String s2912_visits(int n, String date) {
+    return '$n lần · gần nhất $date';
+  }
+
+  @override
+  String s2912_pinCount(int n) {
+    return '×$n';
+  }
+
+  @override
+  String get s2912_mapLabel =>
+      'Bản đồ các điểm đã chụp, nối theo thứ tự thời gian';
+
+  @override
+  String s2912_pinLabel(int order, String spot, int n) {
+    return '$order. $spot, $n lần';
+  }
+
+  @override
+  String get s2912_emptyCustomer => 'Mỗi buổi chụp đã nhận ảnh sẽ hiện ở đây.';
+
+  @override
+  String get s2912_findPhotographer => 'Tìm thợ ảnh';
+
+  @override
+  String get mapCreditShort => '© OpenStreetMap';
+
+  @override
+  String get mapCreditBase => '© OpenStreetMap · OpenFreeMap';
+
+  @override
+  String get mapCreditTerrain =>
+      '© OpenStreetMap · OpenFreeMap · độ cao Terrarium';
+
+  @override
+  String get mapCreditFull =>
+      'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap';
+
+  @override
+  String get s2902_vpTitle => 'Chỗ đứng chụp đẹp';
+
+  @override
+  String get s2902_shapeTitle => 'Bản đồ địa điểm';
+
+  @override
+  String get s2902_shapeMapLabel => 'Mở bản đồ địa điểm';
+
+  @override
+  String s2902_vpCount(int n) {
+    return '$n chỗ';
+  }
+
+  @override
+  String get s2902_vpOpenMap => 'Xem bản đồ';
+
+  @override
+  String get s2902_vpMapLabel => 'Mở bản đồ chỗ đứng';
+
+  @override
+  String s2902_vpCardOutdoor(String elevation, String time) {
+    return '$elevation · $time';
+  }
+
+  @override
+  String s2902_vpCardFloor(String floor, String time) {
+    return '$floor · $time';
+  }
+
+  @override
+  String get vpBestTime_sunrise => 'Bình minh';
+
+  @override
+  String get vpBestTime_morning => 'Sáng';
+
+  @override
+  String get vpBestTime_noon => 'Trưa';
+
+  @override
+  String get vpBestTime_afternoon => 'Chiều';
+
+  @override
+  String get vpBestTime_sunset => 'Hoàng hôn';
+
+  @override
+  String get vpBestTime_night => 'Tối';
+
+  @override
+  String get vpHeading_n => 'Bắc';
+
+  @override
+  String get vpHeading_ne => 'Đông bắc';
+
+  @override
+  String get vpHeading_e => 'Đông';
+
+  @override
+  String get vpHeading_se => 'Đông nam';
+
+  @override
+  String get vpHeading_s => 'Nam';
+
+  @override
+  String get vpHeading_sw => 'Tây nam';
+
+  @override
+  String get vpHeading_w => 'Tây';
+
+  @override
+  String get vpHeading_nw => 'Tây bắc';
+
+  @override
+  String vpMonths(String list) {
+    return 'Tháng $list';
+  }
+
+  @override
+  String s2907_count(int n) {
+    return '· $n chỗ đứng';
+  }
+
+  @override
+  String s2907_floorTitle(String floor) {
+    return '· $floor';
+  }
+
+  @override
+  String get s2907_all => 'Tất cả';
+
+  @override
+  String s2907_sheetCount(int n) {
+    return '$n chỗ đứng';
+  }
+
+  @override
+  String s2907_range(String min, String max) {
+    return '$min–$max m';
+  }
+
+  @override
+  String s2907_floorCount(String floor, int n) {
+    return '$floor · $n chỗ đứng';
+  }
+
+  @override
+  String s2907_buildingCount(int n) {
+    return '$n chỗ ở cả toà';
+  }
+
+  @override
+  String get s2907_sortHighest => 'Cao nhất';
+
+  @override
+  String get s2907_sortNear => 'Gần tôi';
+
+  @override
+  String get s2907_sortNow => 'Đẹp lúc này';
+
+  @override
+  String get s2907_offline => 'Đang ngoại tuyến';
+
+  @override
+  String get s2907_tilt => 'Xem 3D';
+
+  @override
+  String get s2907_paths => 'Đường đi bộ';
+
+  @override
+  String get s2907_recenter => 'Về toàn cảnh địa điểm';
+
+  @override
+  String get s2907_noFloor => 'Không thuộc tầng nào';
+
+  @override
+  String get s2907_empty => 'Điểm này chưa có chỗ đứng nào';
+
+  @override
+  String get s2907_rail => 'Chọn tầng';
+
+  @override
+  String get s2907_zoneFilter => 'Lọc theo khu';
+
+  @override
+  String get s2907_myLocation => 'Vị trí của tôi';
+
+  @override
+  String get s2908_elevation => 'Độ cao';
+
+  @override
+  String get s2908_heading => 'Hướng chụp';
+
+  @override
+  String get s2908_bestTime => 'Giờ đẹp';
+
+  @override
+  String get s2908_floor => 'Tầng';
+
+  @override
+  String get s2908_ticket => 'Cần vé vào cổng';
+
+  @override
+  String get s2908_path => 'Đường đi';
+
+  @override
+  String get s2908_findProviders => 'Tìm thợ chụp ở đây';
+
+  @override
+  String s2908_morePhotos(int n) {
+    return '+$n';
+  }
+
+  @override
+  String s2908_photoCount(int i, int n) {
+    return 'Ảnh $i/$n';
+  }
+
+  @override
+  String get s2908_share => 'Chia sẻ chỗ đứng';
+
+  @override
+  String get s2908_routeTitle => 'Đường đi tới chỗ đứng';
+
+  @override
+  String get s2908_distance => 'Quãng đường';
+
+  @override
+  String get s2908_ascent => 'Lên dốc';
+
+  @override
+  String get s2908_walk => 'Đi bộ';
+
+  @override
+  String s2908_walkMinutes(int n) {
+    return '≈ $n phút';
+  }
+
+  @override
+  String s2908_highest(String m) {
+    return 'cao nhất $m';
+  }
+
+  @override
+  String s2908_start(String name, String m) {
+    return '$name · $m';
+  }
+
+  @override
+  String get s2908_openMaps => 'Mở trong app bản đồ';
+
+  @override
+  String s2908_profileLabel(String start, String max, String end) {
+    return 'Mặt cắt độ cao: từ $start lên cao nhất $max, tới $end';
+  }
+
+  @override
+  String get s2908_noPath => 'Chưa có đường đi tới chỗ đứng này';
+
+  @override
+  String get s2907_internal => 'Nội bộ';
+
+  @override
+  String s2907_internalCount(int approved, int drafts) {
+    return '· $approved đã duyệt · $drafts nháp';
+  }
+
+  @override
+  String s2907_draftPin(String name) {
+    return 'Nháp · $name';
+  }
+
+  @override
+  String get s2907_pendingPin => 'Chờ duyệt';
+
+  @override
+  String s2907_queueTitle(int n) {
+    return '$n chỗ đứng chờ mạng';
+  }
+
+  @override
+  String get s2907_queueSub => 'Tự gửi khi có mạng';
+
+  @override
+  String get s2907_queueView => 'Xem';
+
+  @override
+  String get s2907_add => 'Thêm chỗ đứng';
+
+  @override
+  String get s2902_vpAdd => '+ Thêm';
+
+  @override
+  String get profileInternalViewpoints => 'Công cụ nội bộ · Chỗ đứng chụp';
+
+  @override
+  String get profileInternalSub => 'Thu thập và duyệt chỗ đứng';
+
+  @override
+  String get profileInternalNeedsTotp => 'Xác thực hai bước để mở';
+
+  @override
+  String get profileInternalEnrolTotp =>
+      'Bật xác thực hai bước trên trang quản trị để mở';
+
+  @override
+  String get profileInternalRevoked => 'Tài khoản không còn quyền gửi';
+
+  @override
+  String get totpTitle => 'Xác thực hai bước';
+
+  @override
+  String get totpBody => 'Nhập mã 6 số trong ứng dụng xác thực.';
+
+  @override
+  String get totpConfirm => 'Xác nhận';
+
+  @override
+  String get totpWrong => 'Mã không đúng';
+
+  @override
+  String get s2907_myList => 'Chỗ đứng của tôi';
+
+  @override
+  String get s2909_title => 'Thêm chỗ đứng';
+
+  @override
+  String get s2909_editTitle => 'Sửa chỗ đứng';
+
+  @override
+  String get s2909_pickSpot => 'Chọn điểm chụp';
+
+  @override
+  String get s2909_searchSpot => 'Tìm điểm chụp';
+
+  @override
+  String s2909_gpsGood(int n) {
+    return 'GPS ±$n m';
+  }
+
+  @override
+  String s2909_gpsWeak(int n) {
+    return 'GPS ±$n m · kéo bản đồ để đặt đúng chỗ';
+  }
+
+  @override
+  String s2909_inRange(String spot) {
+    return 'Trong phạm vi $spot';
+  }
+
+  @override
+  String s2909_outRange(String spot) {
+    return 'Ngoài phạm vi $spot';
+  }
+
+  @override
+  String s2909_zone(String zone) {
+    return 'Khu: $zone';
+  }
+
+  @override
+  String s2909_floor(String floor) {
+    return 'Tầng: $floor';
+  }
+
+  @override
+  String s2909_elev(String m) {
+    return '≈ $m';
+  }
+
+  @override
+  String s2909_heading(int deg, String dir) {
+    return 'Hướng $deg° · $dir';
+  }
+
+  @override
+  String s2909_existing(int m) {
+    return 'Đã có · $m m';
+  }
+
+  @override
+  String s2909_duplicate(int m, String name) {
+    return 'Có chỗ đứng đã duyệt cách $m m: $name. Thêm nếu đây là góc khác.';
+  }
+
+  @override
+  String get s2909_photos => 'Ảnh';
+
+  @override
+  String s2909_photoCount(int n) {
+    return '$n/6';
+  }
+
+  @override
+  String get s2909_addPhoto => 'Chụp thêm';
+
+  @override
+  String get s2909_camera => 'Chụp ảnh';
+
+  @override
+  String get s2909_gallery => 'Chọn từ thư viện';
+
+  @override
+  String s2909_exifAsk(int m) {
+    return 'Ảnh này chụp cách ghim $m m. Vẫn dùng ảnh này?';
+  }
+
+  @override
+  String get s2909_exifKeep => 'Vẫn dùng';
+
+  @override
+  String get s2909_exifDrop => 'Bỏ ảnh';
+
+  @override
+  String get s2909_photoFailed => 'Không dùng được ảnh này. Chọn ảnh khác.';
+
+  @override
+  String get s2909_name => 'Tên chỗ đứng';
+
+  @override
+  String get s2909_description => 'Mô tả';
+
+  @override
+  String get s2909_bestTimes => 'Giờ đẹp';
+
+  @override
+  String get s2909_months => 'Tháng đẹp';
+
+  @override
+  String get s2909_monthsHint => '· bỏ trống là cả năm';
+
+  @override
+  String get s2909_ticket => 'Cần vé vào cổng';
+
+  @override
+  String get s2909_access => 'Lối đi · không bắt buộc';
+
+  @override
+  String get s2909_accessHint => 'VD: đi qua cổng hầm rượu Debay';
+
+  @override
+  String get s2909_privacy =>
+      'Tránh chụp rõ mặt người khác. Khách chỉ thấy sau khi admin duyệt.';
+
+  @override
+  String get s2909_saveDraft => 'Lưu nháp';
+
+  @override
+  String get s2909_submit => 'Gửi duyệt';
+
+  @override
+  String get s2909_sent => 'Đã gửi duyệt';
+
+  @override
+  String get s2909_queued => 'Đã lưu, sẽ gửi khi có mạng';
+
+  @override
+  String get s2909_draftSaved => 'Đã lưu nháp';
+
+  @override
+  String get s2909_savedLocal => 'Đã lưu nháp trên máy, chưa gửi';
+
+  @override
+  String get s2909_updated => 'Đã lưu thay đổi';
+
+  @override
+  String get s2909_reducedAccuracy =>
+      'Máy chỉ cho vị trí gần đúng. Bật “Vị trí chính xác” cho DartBooking trong Cài đặt, hoặc kéo bản đồ để đặt đúng chỗ đứng.';
+
+  @override
+  String get s2909_locked =>
+      'Chỗ đứng này đang được gửi. Đợi gửi xong rồi sửa.';
+
+  @override
+  String get s2909_loadFailed => 'Không mở được điểm chụp này';
+
+  @override
+  String get s2909_back => 'Quay lại';
+
+  @override
+  String get s2909_removePhoto => 'Bỏ ảnh này';
+
+  @override
+  String get s2909_errName => 'Tên từ 2 đến 80 ký tự.';
+
+  @override
+  String get s2909_errDescription => 'Mô tả tối đa 500 ký tự.';
+
+  @override
+  String get s2909_errAccess => 'Lối đi tối đa 200 ký tự.';
+
+  @override
+  String get s2909_errContact =>
+      'Không ghi số điện thoại, email, link hay Zalo.';
+
+  @override
+  String get s2909_errPhotos => 'Cần ít nhất 1 ảnh.';
+
+  @override
+  String get s2909_errMaxPhotos => 'Tối đa 6 ảnh.';
+
+  @override
+  String get s2909_errFloor => 'Tầng không thuộc điểm này.';
+
+  @override
+  String get s2909_errZone => 'Khu không thuộc điểm này.';
+
+  @override
+  String get s2910_title => 'Chỗ đứng chụp';
+
+  @override
+  String get s2910_mine => 'Của tôi';
+
+  @override
+  String s2910_pending(int n) {
+    return 'Chờ duyệt · $n';
+  }
+
+  @override
+  String get s2910_pendingTab => 'Chờ duyệt';
+
+  @override
+  String get s2910_reviewEmpty => 'Không còn chỗ đứng chờ duyệt.';
+
+  @override
+  String get s2910_ownBlocked => 'Của bạn, cần admin khác duyệt';
+
+  @override
+  String s2910_queueTitle(int n) {
+    return '$n chỗ đứng chờ mạng';
+  }
+
+  @override
+  String get s2910_queueSub => 'Giữ app mở để gửi; ảnh đã nằm trên máy.';
+
+  @override
+  String get s2910_retry => 'Gửi lại';
+
+  @override
+  String s2910_stepPhotos(int i, int n) {
+    return 'ảnh $i/$n đã tải';
+  }
+
+  @override
+  String get s2910_stepCreate => 'đang tạo';
+
+  @override
+  String get s2910_stepSubmit => 'đang gửi';
+
+  @override
+  String s2910_sentAt(String time) {
+    return 'gửi $time';
+  }
+
+  @override
+  String s2910_approvedAt(String date) {
+    return 'duyệt $date';
+  }
+
+  @override
+  String get s2910_yesterday => 'hôm qua';
+
+  @override
+  String get s2910_waitingPhotos => 'Đang chờ xử lý ảnh';
+
+  @override
+  String get s2910_statusQueued => 'Chờ mạng';
+
+  @override
+  String get s2910_statusDraft => 'Nháp';
+
+  @override
+  String get s2910_statusSubmitted => 'Chờ duyệt';
+
+  @override
+  String get s2910_statusRejected => 'Bị từ chối';
+
+  @override
+  String get s2910_statusApproved => 'Đã duyệt';
+
+  @override
+  String get s2910_statusArchived => 'Đã gỡ';
+
+  @override
+  String get s2910_statusNeedsFix => 'Cần sửa';
+
+  @override
+  String get s2910_fixResubmit => 'Sửa và gửi lại';
+
+  @override
+  String get s2910_fix => 'Sửa';
+
+  @override
+  String get s2910_pausedAuth => 'Cần đăng nhập lại để gửi';
+
+  @override
+  String get s2910_pausedMfa => 'Cần xác thực hai bước';
+
+  @override
+  String get s2910_forbidden => 'Tài khoản không còn quyền gửi';
+
+  @override
+  String get s2910_delete => 'Xoá khỏi máy';
+
+  @override
+  String get s2910_deleteConfirm => 'Bản này chưa được gửi. Xoá khỏi máy?';
+
+  @override
+  String get s2910_deleteConfirmServer =>
+      'Bản nháp đã có trên máy chủ và vẫn còn ở đó. Xoá khỏi máy?';
+
+  @override
+  String get s2910_keep => 'Giữ lại';
+
+  @override
+  String get s2910_menu => 'Tuỳ chọn';
+
+  @override
+  String get s2910_errConflict => 'Chỗ đứng đã được sửa ở nơi khác.';
+
+  @override
+  String get s2910_errGone => 'Chỗ đứng này không còn sửa được.';
+
+  @override
+  String get s2910_errGeneric => 'Máy chủ không nhận nội dung này.';
+
+  @override
+  String get s2911_title => 'Duyệt chỗ đứng';
+
+  @override
+  String s2911_counter(int i, int n) {
+    return '$i/$n';
+  }
+
+  @override
+  String s2911_sender(String name, String role, String time, String spot) {
+    return '$name · $role · gửi $time · $spot';
+  }
+
+  @override
+  String get s2911_roleCreator => 'Creator';
+
+  @override
+  String get s2911_roleAdmin => 'Admin';
+
+  @override
+  String s2911_gps(int n) {
+    return 'GPS ±$n m';
+  }
+
+  @override
+  String get s2911_inRange => 'Trong phạm vi';
+
+  @override
+  String get s2911_outRange => 'Ngoài phạm vi';
+
+  @override
+  String s2911_zone(String zone) {
+    return 'Khu: $zone';
+  }
+
+  @override
+  String s2911_floor(String floor) {
+    return 'Tầng: $floor';
+  }
+
+  @override
+  String s2911_photoCount(int n) {
+    return '$n ảnh';
+  }
+
+  @override
+  String get s2911_noElevation => 'Chưa có độ cao';
+
+  @override
+  String s2911_duplicate(String name, int n) {
+    return 'Cách chỗ đứng đã duyệt \"$name\" $n m, có thể trùng.';
+  }
+
+  @override
+  String get s2911_reject => 'Từ chối';
+
+  @override
+  String get s2911_approve => 'Duyệt';
+
+  @override
+  String get s2911_editFirst => 'Sửa trước khi duyệt';
+
+  @override
+  String get s2911_processing => 'Ảnh đang xử lý';
+
+  @override
+  String get s2911_approved => 'Đã duyệt';
+
+  @override
+  String get s2911_rejected => 'Đã từ chối';
+
+  @override
+  String get s2911_needsOtherAdmin => 'Cần admin khác duyệt';
+
+  @override
+  String get s2911_decidedElsewhere => 'Admin khác đã xử lý bản này';
+
+  @override
+  String get s2911_next => 'Tiếp';
+
+  @override
+  String s2911_rejectTitle(String name) {
+    return 'Từ chối \"$name\"?';
+  }
+
+  @override
+  String s2911_rejectBody(String name) {
+    return '$name sẽ thấy lý do và có thể sửa rồi gửi lại.';
+  }
+
+  @override
+  String get s2911_reasonBlur => 'Ảnh mờ hoặc ngược sáng';
+
+  @override
+  String get s2911_reasonPlace => 'Sai vị trí';
+
+  @override
+  String get s2911_reasonDuplicate => 'Trùng chỗ đã có';
+
+  @override
+  String get s2911_reasonFace => 'Lộ mặt người lạ';
+
+  @override
+  String get s2911_reasonText => 'Thiếu mô tả';
+
+  @override
+  String get s2911_reasonLabel => 'Lý do · 5–300 ký tự';
+
+  @override
+  String s2911_reasonCount(int n) {
+    return '$n/300';
+  }
+
+  @override
+  String get s2911_cancel => 'Huỷ';
+
+  @override
+  String get s2911_done => 'Không còn chỗ đứng chờ duyệt';
+
+  @override
+  String get s2911_photoClose => 'Đóng ảnh';
+
+  @override
+  String get s2911_photoPending => 'Ảnh chưa sẵn sàng';
+
+  @override
+  String chatGroupTag(int count) {
+    return 'Nhóm · $count';
+  }
+
+  @override
+  String get chatGroupTagPlain => 'Nhóm';
+
+  @override
+  String chatGroupPeople(int count) {
+    return '$count người';
+  }
+
+  @override
+  String chatGroupPreview(String name, String text) {
+    return '$name: $text';
+  }
+
+  @override
+  String chatGroupMembersTitle(int count) {
+    return 'Thành viên · $count';
+  }
+
+  @override
+  String get chatGroupYou => 'Bạn';
+
+  @override
+  String get chatGroupRoleOwner => 'Chủ studio';
+
+  @override
+  String get chatGroupRoleStudio => 'Thành viên studio';
+
+  @override
+  String get chatGroupRoleCustomer => 'Khách';
+
+  @override
+  String get chatGroupSideStudio => 'Studio';
+
+  @override
+  String chatGroupSender(String name, String tag) {
+    return '$name · $tag';
+  }
+
+  @override
+  String get chatGroupLeave => 'Rời nhóm';
+
+  @override
+  String get chatGroupLeaveTitle => 'Rời nhóm?';
+
+  @override
+  String get chatGroupLeaveBody =>
+      'Bạn sẽ không đọc hay gửi tin trong nhóm này nữa. Studio có thể thêm bạn lại, khi đó bạn chỉ thấy tin từ lúc vào lại.';
+
+  @override
+  String get chatGroupStay => 'Ở lại';
+
+  @override
+  String get chatGroupClosed => 'Nhóm đã đóng, chỉ để đọc.';
+
+  @override
+  String get chatGroupContactLocked =>
+      'Số điện thoại, email và link chưa gửi được trong nhóm. Liên hệ mở sau khi bạn thanh toán.';
+
+  @override
+  String get chatErrContactLocked =>
+      'Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get chatGroupRemoved => 'Bạn không còn trong nhóm này';
+
+  @override
+  String chatGroupSysCreated(String actor, String title) {
+    return '$actor đã tạo nhóm «$title»';
+  }
+
+  @override
+  String chatGroupSysJoined(String name) {
+    return '$name đã vào nhóm';
+  }
+
+  @override
+  String get chatGroupSysJoinedYou => 'Bạn đã vào nhóm';
+
+  @override
+  String chatGroupSysLeft(String name) {
+    return '$name đã rời nhóm';
+  }
+
+  @override
+  String chatGroupSysRemoved(String name) {
+    return '$name đã bị xoá khỏi nhóm';
+  }
+
+  @override
+  String get chatGroupSysRemovedYou => 'Bạn đã bị xoá khỏi nhóm';
+
+  @override
+  String chatGroupSysRenamed(String actor, String title) {
+    return '$actor đã đổi tên nhóm thành «$title»';
+  }
+
+  @override
+  String get chatGroupMemberFallback => 'Thành viên';
+
+  @override
+  String get chatGroupSysClosed => 'Nhóm đã đóng';
+
+  @override
+  String get chatGroupMembersError => 'Chưa tải được danh sách thành viên';
+
+  @override
+  String get configErrorTitle => 'Chưa tải được dữ liệu ứng dụng';
+
+  @override
+  String get configErrorBody =>
+      'Lần mở đầu tiên cần kết nối mạng để tải danh sách ngân hàng, khu vực và danh mục. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get configErrorRetry => 'Thử lại';
+
+  @override
+  String get normalisationTitle => 'Chuẩn hoá dữ liệu';
+
+  @override
+  String get normalisationBack => 'Quay lại';
+
+  @override
+  String get normalisationGateActive =>
+      'Bạn đã dùng hết đơn miễn phí. Hoàn tất các mục dưới đây để tiếp tục nhận đơn.';
+
+  @override
+  String get normalisationAllDone =>
+      'Dữ liệu của bạn đã chuẩn hoá. Bạn không bị giới hạn đơn.';
+
+  @override
+  String get normalisationIntro =>
+      'Hoàn tất các mục dưới đây trước khi hết đơn miễn phí để không bị gián đoạn.';
+
+  @override
+  String get normalisationItemsTitle => 'Cần hoàn tất';
+
+  @override
+  String get normalisationItemPhone => 'Xác minh số điện thoại';
+
+  @override
+  String get normalisationItemPayout => 'Tài khoản nhận tiền';
+
+  @override
+  String get normalisationItemOther => 'Thông tin bổ sung';
+
+  @override
+  String get normalisationMet => 'Đã hoàn tất';
+
+  @override
+  String get normalisationUnmet => 'Chưa hoàn tất';
+
+  @override
+  String get normalisationViaStaff => 'Đã chuẩn hoá bởi nhân viên';
+
+  @override
+  String get normalisationActionPhone => 'Xác minh số điện thoại';
+
+  @override
+  String get normalisationActionPayout => 'Thêm tài khoản nhận tiền';
+
+  @override
+  String get normalisationProposalsTitle => 'Nhân viên đã nhập giúp bạn';
+
+  @override
+  String get normalisationProposalPayout =>
+      'Tài khoản nhận tiền do nhân viên nhập';
+
+  @override
+  String get normalisationProposalOther => 'Thông tin do nhân viên nhập';
+
+  @override
+  String get normalisationProposalReview => 'Xem và xác nhận';
+
+  @override
+  String get normalisationLoadError => 'Chưa tải được danh sách. Thử lại.';
+
+  @override
+  String get normalisationConfirmTitle =>
+      'Xác nhận thông tin nhân viên đã nhập';
+
+  @override
+  String get normalisationConfirmNote =>
+      'Chỉ xác nhận nếu đây đúng là tài khoản của bạn. Số tài khoản được che, chỉ hiện 4 số cuối.';
+
+  @override
+  String get normalisationBank => 'Ngân hàng';
+
+  @override
+  String get normalisationAccountNumber => 'Số tài khoản';
+
+  @override
+  String get normalisationHolder => 'Chủ tài khoản';
+
+  @override
+  String get normalisationPayoutDelay =>
+      'Tài khoản mới có hiệu lực sau 72 giờ, như mọi lần đổi tài khoản nhận tiền.';
+
+  @override
+  String get normalisationConfirmAction => 'Xác nhận';
+
+  @override
+  String get normalisationRejectAction => 'Không đúng, từ chối';
+
+  @override
+  String get normalisationClose => 'Đóng';
+
+  @override
+  String get normalisationConfirmed => 'Đã xác nhận.';
+
+  @override
+  String get normalisationRejected =>
+      'Đã từ chối. Tài khoản của bạn không thay đổi.';
+
+  @override
+  String get normalisationErrorExpired =>
+      'Đề xuất này đã hết hạn hoặc đã được trả lời.';
+
+  @override
+  String get normalisationErrorNotFound => 'Không tìm thấy đề xuất này.';
+
+  @override
+  String get normalisationErrorConflict =>
+      'Đang có khoản chi chưa xong, thử lại sau.';
+
+  @override
+  String get normalisationErrorGeneric => 'Chưa gửi được. Thử lại.';
+
+  @override
+  String get normalisationRequired =>
+      'Bạn đã dùng hết đơn miễn phí. Chuẩn hoá dữ liệu để tiếp tục.';
+
+  @override
+  String get normalisationRequiredAction => 'Chuẩn hoá';
+
+  @override
+  String get uploadContactInfoTitle => 'Ảnh có thông tin liên hệ';
+
+  @override
+  String get uploadContactInfoBody =>
+      'Số điện thoại, Zalo, link, mã QR không được đăng. Liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get uploadContactInfoSnack =>
+      'Ảnh có thông tin liên hệ (số điện thoại, Zalo, link, mã QR). Liên hệ chỉ mở sau khi thanh toán.';
+
+  @override
+  String get uploadRulesLink => 'Xem quy định';
+
+  @override
+  String uploadSuspendedTitle(String until) {
+    return 'Bạn tạm không tải được ảnh tới $until';
+  }
+
+  @override
+  String get uploadSuspendedReason => 'Do vi phạm quy định thông tin liên hệ.';
+
+  @override
+  String get uploadSuspendedDetails => 'Xem chi tiết';
+
+  @override
+  String uploadUntilToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String get uploadBlockedTile => 'Gỡ ảnh bị chặn';
+
+  @override
+  String get settingsViolations => 'Vi phạm của tôi';
+
+  @override
+  String settingsViolationsUploadLocked(String until) {
+    return 'Khoá tải ảnh tới $until';
+  }
+
+  @override
+  String settingsViolationsOrdersPaused(String until) {
+    return 'Tạm dừng nhận đơn tới $until';
+  }
+
+  @override
+  String get settingsViolationsBody => 'Lý do và khiếu nại';
+
+  @override
+  String get violationsTitle => 'Vi phạm của tôi';
+
+  @override
+  String violationsUploadLocked(String until) {
+    return 'Bạn tạm không tải được ảnh tới $until';
+  }
+
+  @override
+  String get violationsUploadLockedBody =>
+      'Chat và booking vẫn dùng bình thường.';
+
+  @override
+  String violationsOrdersPaused(String date) {
+    return 'Bạn tạm không nhận đơn mới tới $date';
+  }
+
+  @override
+  String get violationsOrdersPausedBody => 'Booking đã nhận vẫn chạy.';
+
+  @override
+  String get violationsRuleIntro =>
+      'Ảnh có số điện thoại, Zalo, link hoặc mã QR bị chặn khi liên hệ chưa mở. Vi phạm tính trong 90 ngày;';
+
+  @override
+  String get violationsNextWarning => 'lần tới sẽ là cảnh cáo chính thức.';
+
+  @override
+  String get violationsNextUploadLock => 'lần tới sẽ khoá tải ảnh 24 giờ.';
+
+  @override
+  String get violationsNextOrdersPause =>
+      'lần tới sẽ tạm dừng nhận đơn 7 ngày.';
+
+  @override
+  String get violationsNextStaffReview =>
+      'lần tới nhân viên sẽ xem xét tài khoản.';
+
+  @override
+  String get violationsNextOrdersPausedLast =>
+      'nhân viên sẽ xem xét tài khoản nếu còn vi phạm.';
+
+  @override
+  String get violationsRulesLink => 'Xem quy định';
+
+  @override
+  String violationsRowImage(String kind) {
+    return 'Ảnh · $kind';
+  }
+
+  @override
+  String violationsRowText(String kind) {
+    return 'Nội dung · $kind';
+  }
+
+  @override
+  String get violationsKindPhone => 'số điện thoại';
+
+  @override
+  String get violationsKindEmail => 'email';
+
+  @override
+  String get violationsKindLink => 'link';
+
+  @override
+  String get violationsKindZalo => 'Zalo';
+
+  @override
+  String get violationsKindSocial => 'mạng xã hội';
+
+  @override
+  String get violationsKindQr => 'mã QR';
+
+  @override
+  String violationsMeta(String date, String evidence) {
+    return '$date · \"$evidence\"';
+  }
+
+  @override
+  String violationsAppealUntil(String date) {
+    return 'khiếu nại tới $date';
+  }
+
+  @override
+  String get violationsAppealExpired => 'hết hạn khiếu nại';
+
+  @override
+  String get violationsVoidedNote => 'đọc nhầm, không tính';
+
+  @override
+  String get violationsLevel1 => 'Nhắc nhở';
+
+  @override
+  String get violationsLevel2 => 'Cảnh cáo';
+
+  @override
+  String get violationsLevel3 => 'Khoá tải ảnh';
+
+  @override
+  String get violationsLevel4 => 'Tạm dừng nhận đơn';
+
+  @override
+  String get violationsLevel5 => 'Nhân viên xem xét';
+
+  @override
+  String get violationsVoided => 'Đã huỷ';
+
+  @override
+  String get violationsAppealPending => 'Đang xem khiếu nại';
+
+  @override
+  String get violationsAppealUpheld => 'Giữ nguyên';
+
+  @override
+  String get violationsAppealAction => 'Ảnh không có thông tin liên hệ?';
+
+  @override
+  String violationsAppealTitle(String date) {
+    return 'Khiếu nại vi phạm $date';
+  }
+
+  @override
+  String get violationsAppealIntro =>
+      'Đội hỗ trợ xem lại ảnh gốc trong 24 giờ. Nếu máy đọc nhầm, vi phạm được huỷ, hình phạt tính lại và bạn gửi lại được đúng ảnh này.';
+
+  @override
+  String get violationsAppealNoteLabel =>
+      'Vì sao ảnh không có thông tin liên hệ? (tuỳ chọn)';
+
+  @override
+  String violationsAppealCount(int n) {
+    return '$n / 300';
+  }
+
+  @override
+  String get violationsAppealOnce => 'Mỗi vi phạm chỉ khiếu nại một lần.';
+
+  @override
+  String get violationsAppealSend => 'Gửi khiếu nại';
+
+  @override
+  String get violationsAppealSent =>
+      'Đã gửi khiếu nại. Bạn sẽ nhận kết quả trong 24 giờ.';
+
+  @override
+  String get violationsAppealAlready => 'Vi phạm này đã được khiếu nại.';
+
+  @override
+  String get violationsAppealLate => 'Đã quá hạn khiếu nại 14 ngày.';
+
+  @override
+  String get violationsAppealFailed => 'Chưa gửi được khiếu nại. Thử lại.';
+
+  @override
+  String get violationsLoadFailed => 'Chưa tải được danh sách vi phạm.';
+
+  @override
+  String get violationsRetry => 'Thử lại';
+
+  @override
+  String get violationsEmptyTitle => 'Bạn chưa có vi phạm nào';
+
+  @override
+  String get violationsEmptyBody =>
+      'Khi có, lý do và cách khiếu nại hiện ở đây.';
+
+  @override
+  String get chatContactLocked =>
+      'Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.';
+
+  @override
+  String get eventChatErrContactLeak =>
+      'Không gửi số điện thoại, email hay link trong nhóm sự kiện.';
+
+  @override
+  String get fieldErrContactLeak =>
+      'Không ghi số điện thoại, email hay link ở đây.';
+
+  @override
+  String get adSponsored => 'Được tài trợ';
+
+  @override
+  String get adLabel => 'Quảng cáo';
+
+  @override
+  String adUnlockTitle(int count) {
+    return 'Xem thêm $count thợ';
+  }
+
+  @override
+  String get adUnlockHint => 'Xem một quảng cáo ngắn để mở khóa';
+
+  @override
+  String get adUnlockAction => 'Mở khóa';
+
+  @override
+  String get adContinue => 'Tiếp tục';
+
+  @override
+  String get webLoginTitle => 'Đăng nhập Web / Desktop';
+
+  @override
+  String get webLoginScanTitle => 'Quét QR đăng nhập Web';
+
+  @override
+  String get webLoginScanHint =>
+      'Mở dashboard trên máy tính và quét mã QR ở trang đăng nhập.';
+
+  @override
+  String get webLoginDeviceUnknown => 'Trình duyệt không rõ';
+
+  @override
+  String webLoginIp(String ip) {
+    return 'IP $ip';
+  }
+
+  @override
+  String webLoginAt(String time) {
+    return 'Lúc $time';
+  }
+
+  @override
+  String get webLoginWarning =>
+      'Chỉ xác nhận nếu chính bạn đang mở trang dashboard trên máy tính. Không quét mã do người khác gửi.';
+
+  @override
+  String get webLoginPickNumber => 'Chọn số đang hiện trên máy tính';
+
+  @override
+  String get webLoginConfirm => 'Xác nhận đăng nhập';
+
+  @override
+  String get webLoginNotMe => 'Không phải tôi';
+
+  @override
+  String get webLoginDone => 'Đã xác nhận. Máy tính sẽ tự vào dashboard.';
+
+  @override
+  String get webLoginRejected => 'Đã huỷ yêu cầu đăng nhập.';
+
+  @override
+  String get webLoginErrNotAllowed =>
+      'Tài khoản này không đăng nhập được dashboard. Chỉ staff và chủ studio dùng được.';
+
+  @override
+  String get webLoginErrExpired =>
+      'Mã QR đã hết hạn. Tải lại mã trên máy tính rồi quét lại.';
+
+  @override
+  String get webLoginErrUsed => 'Mã này đã được dùng.';
+
+  @override
+  String get webLoginErrMismatch =>
+      'Số không khớp nên yêu cầu đã bị huỷ. Tải lại mã trên máy tính.';
+
+  @override
+  String get webLoginErrSignInAgain => 'Đăng nhập lại app rồi quét lại mã.';
+
+  @override
+  String get webLoginErrOffline =>
+      'Không có kết nối. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get webLoginErrFailed => 'Chưa xác nhận được. Thử lại sau.';
+
+  @override
+  String get webLoginClose => 'Đóng';
+
+  @override
+  String get webLoginNotLoginCode => 'Đây không phải mã đăng nhập Web.';
+
+  @override
+  String get settingsWebLogin => 'Đăng nhập Web / Desktop';
+
+  @override
+  String get settingsWebLoginBody =>
+      'Quét mã QR trên máy tính để vào dashboard';
 }

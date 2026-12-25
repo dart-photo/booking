@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
@@ -15,12 +16,23 @@ class FakeBookingRepository implements BookingRepository {
   final Map<String, Booking> bookings = {};
   final Map<String, BookingContactSnapshot> contacts = {};
   final Map<String, List<BookingEventRecord>> events = {};
+  final Map<String, BookingMilestones> milestones = {};
 
   final _bookingChanges = StreamController<String>.broadcast();
   final _contactChanges = StreamController<String>.broadcast();
   final _eventChanges = StreamController<String>.broadcast();
+  final _milestoneChanges = StreamController<String>.broadcast();
 
   BookingErrorCode? nextError;
+
+  /// S30: the `entry` of every createBooking call, in order (null = none).
+  final List<BookingEntryRequest?> createEntries = [];
+
+  /// S30: the `keepTickets` flag of every transitionBooking call.
+  final List<bool> keepTicketsCalls = [];
+
+  /// S30: every answerShootHappened call.
+  final List<({String bookingId, bool happened})> shootAnswers = [];
   BookingErrorCode? nextPaymentError;
   final createCalls =
       <
@@ -32,9 +44,23 @@ class FakeBookingRepository implements BookingRepository {
           String placeName,
           String? note,
           int? expectedPrice,
+          List<AddonPick> addons,
+          BookingPlace? pickup,
+          int? expectedTotal,
+          String? spotScheduleId,
+          String? slotOfferId,
+          List<({String photographerId, String serviceId})> backups,
         })
       >[];
   final paymentCalls = <({String bookingId, PayMethod method})>[];
+
+  /// #430: what [backupCandidates] answers, and how often it was asked.
+  List<BackupCandidate> backupCandidatesResult = [];
+  int backupCandidatesCalls = 0;
+
+  /// When set, [backupCandidates] throws it (kept apart from [nextError],
+  /// which belongs to the commands).
+  Object? backupCandidatesError;
   final fakeConfirms = <String>[];
   final fakeConfirmKinds = <FakeTransferKind>[];
 
@@ -65,7 +91,16 @@ class FakeBookingRepository implements BookingRepository {
     _bookingChanges.add(id);
   }
 
+  /// A raw server code the next call is refused with (codes outside
+  /// [BookingErrorCode], e.g. S27's `recruit_blocked`); wins over [nextError].
+  String? nextErrorCode;
+
   void _checkNextError() {
+    final raw = nextErrorCode;
+    if (raw != null) {
+      nextErrorCode = null;
+      throw BookingException(raw);
+    }
     final err = nextError;
     if (err != null) {
       nextError = null;
@@ -77,8 +112,11 @@ class FakeBookingRepository implements BookingRepository {
     return switch (err) {
       BookingErrorCode.dayTaken => 'day_taken',
       BookingErrorCode.phoneRequired => 'phone_required',
+      BookingErrorCode.normalisationRequired => 'normalisation_required',
       BookingErrorCode.priceChanged => 'price_changed',
       BookingErrorCode.notEligible => 'not_eligible',
+      BookingErrorCode.alreadyDelivered => 'already_delivered',
+      BookingErrorCode.notLate => 'not_late',
       BookingErrorCode.notAcceptingOrders => 'not_accepting_orders',
       BookingErrorCode.blocked => 'blocked',
       BookingErrorCode.deadlinePassed => 'deadline_passed',
@@ -87,6 +125,15 @@ class FakeBookingRepository implements BookingRepository {
       BookingErrorCode.notFound => 'not_found',
       BookingErrorCode.invalidArgument => 'invalid_argument',
       BookingErrorCode.paymentAttemptsExceeded => 'payment_attempts_exceeded',
+      BookingErrorCode.addonChanged => 'addon_changed',
+      BookingErrorCode.addonNotApplicable => 'addon_not_applicable',
+      BookingErrorCode.pickupRequired => 'pickup_required',
+      BookingErrorCode.outsideSchedule => 'outside_schedule',
+      BookingErrorCode.slotTaken => 'slot_taken',
+      BookingErrorCode.spotArchived => 'spot_archived',
+      BookingErrorCode.dayClosed => 'day_closed',
+      BookingErrorCode.soldOutDay => 'sold_out_day',
+      BookingErrorCode.backupUnavailable => 'backup_unavailable',
       BookingErrorCode.network => 'unavailable',
       BookingErrorCode.unknown => 'unknown',
     };
@@ -111,6 +158,11 @@ class FakeBookingRepository implements BookingRepository {
     final list = events.putIfAbsent(event.bookingId, () => []);
     list.add(event);
     _eventChanges.add(event.bookingId);
+  }
+
+  void seedMilestones(String bookingId, BookingMilestones ms) {
+    milestones[bookingId] = ms;
+    _milestoneChanges.add(bookingId);
   }
 
   @override
@@ -195,6 +247,29 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
+  Stream<BookingMilestones?> watchMilestones(String bookingId) {
+    return _milestoneChanges.stream
+        .where((id) => id == bookingId)
+        .map((_) => milestones[bookingId])
+        .startWith(milestones[bookingId]);
+  }
+
+  @override
+  Future<List<BackupCandidate>> backupCandidates({
+    required String photographerId,
+    required String serviceId,
+    required String day,
+    required String start,
+    required double lat,
+    required double lng,
+  }) async {
+    backupCandidatesCalls++;
+    final err = backupCandidatesError;
+    if (err != null) throw err;
+    return List.of(backupCandidatesResult);
+  }
+
+  @override
   Future<Booking> createBooking({
     required String photographerId,
     required String serviceId,
@@ -203,8 +278,16 @@ class FakeBookingRepository implements BookingRepository {
     required BookingPlace place,
     String? note,
     int? expectedPrice,
+    List<AddonPick> addons = const [],
+    BookingPlace? pickup,
+    int? expectedTotal,
+    String? spotScheduleId,
+    String? slotOfferId,
+    BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) async {
     _checkNextError();
+    createEntries.add(entry);
     createCalls.add((
       photographerId: photographerId,
       serviceId: serviceId,
@@ -213,6 +296,12 @@ class FakeBookingRepository implements BookingRepository {
       placeName: place.name,
       note: note,
       expectedPrice: expectedPrice,
+      addons: addons,
+      pickup: pickup,
+      expectedTotal: expectedTotal,
+      spotScheduleId: spotScheduleId,
+      slotOfferId: slotOfferId,
+      backups: backups,
     ));
     final id = 'booking_${bookings.length + 1}';
     final now = DateTime.now().toUtc();
@@ -234,6 +323,11 @@ class FakeBookingRepository implements BookingRepository {
       status: BookingStatus.draft,
       deposit: 1000000,
       remaining: 0,
+      spotScheduleId: spotScheduleId,
+      slotOfferId: slotOfferId,
+      entry: entry == null
+          ? null
+          : BookingEntry(eventId: entry.eventId, visitDay: entry.visitDay),
       createdAt: now,
       updatedAt: now,
     );
@@ -337,8 +431,10 @@ class FakeBookingRepository implements BookingRepository {
     required String bookingId,
     required String action,
     String? reason,
+    bool keepTickets = false,
   }) async {
     _checkNextError();
+    keepTicketsCalls.add(keepTickets);
     final b = bookings[bookingId];
     if (b == null) throw StateError('Booking not found');
 
@@ -356,19 +452,35 @@ class FakeBookingRepository implements BookingRepository {
       case 'upcoming':
         nextStatus = BookingStatus.upcoming;
         break;
+      case 'mark_shot':
+        nextStatus = BookingStatus.shot;
+        break;
       case 'complete':
         nextStatus = BookingStatus.completed;
+        break;
+      case 'cancel_studio_fault':
+        nextStatus = BookingStatus.cancelled;
         break;
       default:
         nextStatus = b.status;
     }
 
+    final nowUtc = _clock().toUtc();
     final updated = b.copyWith(
       status: nextStatus,
+      cancel: action == 'cancel_studio_fault'
+          ? BookingCancel(
+              by: 'studio_fault',
+              reason: b.studio?.studioFault?.kind.code,
+              at: nowUtc,
+              refundPercent: 100,
+            )
+          : b.cancel,
+      shotAt: nextStatus == BookingStatus.shot ? nowUtc : b.shotAt,
       completedAt: nextStatus == BookingStatus.completed
-          ? DateTime.now().toUtc()
+          ? nowUtc
           : b.completedAt,
-      updatedAt: DateTime.now().toUtc(),
+      updatedAt: nowUtc,
     );
     bookings[bookingId] = updated;
     _bookingChanges.add(bookingId);
@@ -376,22 +488,205 @@ class FakeBookingRepository implements BookingRepository {
   }
 
   @override
-  Future<Booking> openDispute({
-    required String bookingId,
-    required String reason,
+  Future<BookingStatus> answerShootHappened(
+    String bookingId, {
+    required bool happened,
   }) async {
     _checkNextError();
+    shootAnswers.add((bookingId: bookingId, happened: happened));
     final b = bookings[bookingId];
-    if (b == null) throw StateError('Booking not found');
+    if (b == null) throw const BookingException('not_found');
+    final nowUtc = _clock().toUtc();
+    final updated = happened
+        ? b.copyWith(status: BookingStatus.shot, shotAt: nowUtc, updatedAt: nowUtc)
+        : b.copyWith(shootDeniedAt: nowUtc, updatedAt: nowUtc);
+    bookings[bookingId] = updated;
+    _bookingChanges.add(bookingId);
+    return updated.status;
+  }
 
+  final cancelLateCalls = <String>[];
+
+  @override
+  Future<Booking> cancelLateDelivery({required String bookingId}) async {
+    _checkNextError();
+    cancelLateCalls.add(bookingId);
+    final b = bookings[bookingId];
+    if (b == null) throw const BookingException('not_found');
+    if (b.status == BookingStatus.delivered ||
+        b.status == BookingStatus.revisionRequested ||
+        b.status == BookingStatus.approved) {
+      throw const BookingException('not_eligible', field: 'delivered');
+    }
+    if (b.status != BookingStatus.shot) {
+      throw const BookingException('not_eligible', field: 'status');
+    }
+    if (b.escrowStatus == EscrowStatus.disputed) {
+      throw const BookingException('conflict');
+    }
+    final nowUtc = _clock().toUtc();
+    final shotAt = b.shotAt ?? nowUtc;
+    final dueAt = shotAt.add(Duration(days: b.deliveryDays));
+    if (!nowUtc.isAfter(dueAt)) {
+      throw const BookingException('not_eligible', field: 'not_late');
+    }
+    final ms = milestones[bookingId];
+    final refundAmount =
+        ms?.deliveryAmount ??
+        ((b.deposit - (b.depositRefunded ?? 0)) -
+            ((b.deposit - (b.depositRefunded ?? 0)) ~/ 2));
     final updated = b.copyWith(
-      escrowStatus: EscrowStatus.disputed,
-      updatedAt: DateTime.now().toUtc(),
+      status: BookingStatus.completed,
+      completedAt: nowUtc,
+      escrowStatus: EscrowStatus.partiallyRefunded,
+      depositRefunded: (b.depositRefunded ?? 0) + refundAmount,
+      deliveryCancel: DeliveryCancel(
+        at: nowUtc,
+        dueAt: dueAt,
+        refundedAmount: refundAmount,
+      ),
+      updatedAt: nowUtc,
     );
     bookings[bookingId] = updated;
     _bookingChanges.add(bookingId);
+    if (ms != null) {
+      seedMilestones(
+        bookingId,
+        BookingMilestones(
+          shootAmount: ms.shootAmount,
+          deliveryAmount: ms.deliveryAmount,
+          shootStatus: ms.shootStatus,
+          deliveryStatus: 'refunded',
+        ),
+      );
+    }
     return updated;
   }
+
+  /// Studio callables made, in order: `(name, payload)` with the payload the
+  /// Firestore adapter sends.
+  final studioCalls = <(String, Map<String, Object?>)>[];
+
+  Future<Booking> _studio(
+    String name,
+    Map<String, Object?> payload,
+    StudioBookingInfo Function(StudioBookingInfo s, DateTime now) change,
+  ) async {
+    _checkNextError();
+    studioCalls.add((name, payload));
+    final bookingId = payload['bookingId']! as String;
+    // The assignee sees a studio booking only through the assigned stream.
+    final b =
+        bookings[bookingId] ??
+        _assigned.where((a) => a.id == bookingId).firstOrNull;
+    final s = b?.studio;
+    if (b == null || s == null) throw const BookingException('not_eligible');
+    final now = _clock().toUtc();
+    final updated = b.copyWith(studio: change(s, now), updatedAt: now);
+    bookings[bookingId] = updated;
+    _bookingChanges.add(bookingId);
+    if (_assigned.any((a) => a.id == bookingId)) {
+      emitAssigned([
+        for (final a in _assigned) a.id == bookingId ? updated : a,
+      ]);
+    }
+    return updated;
+  }
+
+  @override
+  Future<Booking> assign(
+    String bookingId,
+    String assigneeId, {
+    bool collaborator = false,
+    int? agreedFee,
+  }) => _studio(
+    'assignBooking',
+    assignBookingPayload(
+      bookingId,
+      assigneeId,
+      collaborator: collaborator,
+      agreedFee: agreedFee,
+    ),
+    // S27: an offer names the collaborator but stays unassigned until they
+    // accept (6 h, capped by the deadline).
+    (s, now) => collaborator
+        ? s.copyWith(
+            assigneeId: assigneeId,
+            assigneeKind: 'collaborator',
+            assigneeAccepted: false,
+            assignments: [
+              ...s.assignments,
+              StudioAssignment(
+                assigneeId: assigneeId,
+                assigneeKind: 'collaborator',
+                at: now,
+                by: 'studio',
+                offerExpiresAt: _offerExpiry(now, s.assignDeadline),
+              ),
+            ],
+          )
+        : s.copyWith(
+      assigneeId: assigneeId,
+      assigneeKind: 'member',
+      assignStatus: StudioAssignStatus.assigned,
+      assignedAt: now,
+      assignments: [
+        ...s.assignments,
+        StudioAssignment(assigneeId: assigneeId, at: now, by: 'studio'),
+      ],
+      changeRequest: s.changeRequest?.status == ChangeRequestStatus.pending
+          ? s.changeRequest!.copyWith(
+              status: ChangeRequestStatus.reassigned,
+              answeredAt: now,
+            )
+          : s.changeRequest,
+      studioFault: s.studioFault?.kind == StudioFaultKind.assignOverdue
+          ? null
+          : s.studioFault,
+      returnedAt: null,
+      returnReason: null,
+    ),
+  );
+
+  static DateTime _offerExpiry(DateTime now, DateTime deadline) {
+    final six = now.add(const Duration(hours: 6));
+    return now.isBefore(deadline) && deadline.isBefore(six) ? deadline : six;
+  }
+
+  @override
+  Future<Booking> requestChange(String bookingId, {String? note}) => _studio(
+    'requestAssigneeChange',
+    {'bookingId': bookingId, 'note': ?note},
+    (s, now) => s.copyWith(
+      changeRequest: StudioChangeRequest(
+        at: now,
+        note: note,
+        respondBy: now.add(const Duration(hours: 6)),
+      ),
+    ),
+  );
+
+  @override
+  Future<Booking> declineChange(String bookingId, String reason) => _studio(
+    'declineAssigneeChange',
+    {'bookingId': bookingId, 'reason': reason},
+    (s, now) => s.copyWith(
+      changeRequest: s.changeRequest?.copyWith(
+        status: ChangeRequestStatus.declined,
+        declineReason: reason,
+        answeredAt: now,
+      ),
+      studioFault: StudioFault(kind: StudioFaultKind.changeDeclined, at: now),
+    ),
+  );
+
+  @override
+  Future<Booking> returnAssignment(String bookingId, {String? reason}) =>
+      _studio(
+        'returnAssignment',
+        {'bookingId': bookingId, 'reason': ?reason},
+        (s, now) => s.copyWith(returnedAt: now, returnReason: reason),
+      );
 }
 
 extension _StreamStartWith<T> on Stream<T> {

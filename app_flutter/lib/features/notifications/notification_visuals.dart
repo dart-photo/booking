@@ -8,8 +8,10 @@ import 'package:photobooking/l10n/app_localizations.dart';
 /// as an info row in the default tone.
 ///
 /// [variant] refines the tone for types whose outcome differs (`approved`,
-/// `needs_info`, `rejected`, `revoked`, `expired`); rows carry only the type,
-/// so the inbox calls this without one.
+/// `needs_info`, `rejected`, `revoked`, `expired`; for the S27 `*_result`
+/// types the domain's `outcome`: `accepted`/`collaborator`/`member` success,
+/// `declined`/`expired` muted); rows carry only the type, so the inbox calls
+/// this without one.
 ({IconData icon, NotificationTone tone}) notificationVisualOf(
   String type, {
   String? variant,
@@ -27,10 +29,43 @@ import 'package:photobooking/l10n/app_localizations.dart';
     case 'assignment_returned':
       return (icon: AppIcons.calendar, tone: NotificationTone.action);
     case 'booking_reassigned':
-    case 'collab_assignment_result':
       return (icon: AppIcons.calendar, tone: NotificationTone.neutral);
     case 'shoot_reminder':
       return (icon: AppIcons.camera, tone: NotificationTone.neutral);
+    // S30: "Buổi chụp có diễn ra không?" waits for the customer's answer.
+    case 'shoot_question':
+      return (icon: AppIcons.camera, tone: NotificationTone.action);
+    // S30: the booking or ticket pass (QR) is ready.
+    case 'pass_ready':
+      return (icon: AppIcons.qrCode, tone: NotificationTone.success);
+    // S30 organizers (#223): spot claims, residents, venue consent → the
+    // spot glyph; gate staff invites → the scanner's QR; a closed visit day
+    // refunds the ticket.
+    case 'spot_claim_approved':
+      return (icon: AppIcons.place, tone: NotificationTone.success);
+    case 'spot_claim_rejected':
+      return (icon: AppIcons.place, tone: NotificationTone.danger);
+    // S29 viewpoints (#362, be#77/be#80): the collector's submission was
+    // approved or rejected.
+    case 'viewpoint_approved':
+      return (icon: AppIcons.place, tone: NotificationTone.success);
+    case 'viewpoint_rejected':
+      return (icon: AppIcons.place, tone: NotificationTone.danger);
+    case 'spot_resident_added':
+    case 'event_venue_answered':
+      return (icon: AppIcons.place, tone: NotificationTone.neutral);
+    case 'event_venue_requested':
+      return (icon: AppIcons.place, tone: NotificationTone.action);
+    // be#63: a saved spot came into season (the mock's "Đang vào mùa" leaf);
+    // photographers opened its coming weekend.
+    case 'spot_in_season':
+      return (icon: AppIcons.eco, tone: NotificationTone.neutral);
+    case 'spot_weekend_providers':
+      return (icon: AppIcons.calendarCheck, tone: NotificationTone.neutral);
+    case 'gate_staff_invited':
+      return (icon: AppIcons.qrCode, tone: NotificationTone.action);
+    case 'entry_day_closed':
+      return (icon: AppIcons.ticket, tone: NotificationTone.danger);
     case 'refund_done':
     case 'payout_released':
     case 'dispute_resolved':
@@ -50,16 +85,22 @@ import 'package:photobooking/l10n/app_localizations.dart';
     case 'job_match':
     case 'job_invited':
     case 'recruit_post_new':
-    case 'recruit_application_result':
       return (icon: AppIcons.work, tone: NotificationTone.neutral);
+    case 'recruit_application_result':
+      return (icon: AppIcons.work, tone: _outcomeTone(variant));
     case 'quote_accepted':
     case 'job_selected':
       return (icon: AppIcons.work, tone: NotificationTone.success);
     case 'quote_not_selected':
       return (icon: AppIcons.work, tone: NotificationTone.muted);
     case 'recruit_application_new':
-    case 'collab_assignment_offer':
       return (icon: AppIcons.work, tone: NotificationTone.action);
+    case 'collab_invite':
+    case 'collab_assignment_offer':
+      return (icon: AppIcons.handshake, tone: NotificationTone.action);
+    case 'collab_invite_result':
+    case 'collab_assignment_result':
+      return (icon: AppIcons.handshake, tone: _outcomeTone(variant));
     case 'job_expiring':
       return (icon: AppIcons.calendar, tone: NotificationTone.action);
     case 'job_expired':
@@ -109,13 +150,14 @@ import 'package:photobooking/l10n/app_localizations.dart';
       return (icon: AppIcons.image, tone: NotificationTone.success);
     case 'delivery_extra_round':
       return (icon: AppIcons.image, tone: NotificationTone.neutral);
+    case 'delivery_cancelled_late':
+      return (icon: AppIcons.info, tone: NotificationTone.danger);
     case 'delivery_auto_approve_soon':
     case 'verification_reminder':
       return (icon: AppIcons.schedule, tone: NotificationTone.action);
     case 'studio_invite':
     case 'studio_join_request':
     case 'studio_invite_expiring':
-    case 'collab_invite':
       return (icon: AppIcons.store, tone: NotificationTone.action);
     case 'studio_invite_accepted':
     case 'studio_join_approved':
@@ -125,8 +167,6 @@ import 'package:photobooking/l10n/app_localizations.dart';
       return (icon: AppIcons.store, tone: NotificationTone.muted);
     case 'business_rejected':
       return (icon: AppIcons.store, tone: NotificationTone.danger);
-    case 'collab_invite_result':
-      return (icon: AppIcons.store, tone: NotificationTone.neutral);
     case 'change_requested':
       return (icon: AppIcons.swap, tone: NotificationTone.action);
     case 'change_answered':
@@ -136,6 +176,24 @@ import 'package:photobooking/l10n/app_localizations.dart';
     case 'verification_rejected':
     case 'verification_revoked':
       return (icon: AppIcons.verified, tone: NotificationTone.danger);
+    // be#84: the contact-info violation ladder; the tone follows the level
+    // when the caller knows it (`reminder`, `warning`, `upload_suspended`,
+    // `orders_paused`, `staff_review`), else the row needs a look.
+    case 'contact_violation':
+      return (
+        icon: AppIcons.violation,
+        tone: switch (variant) {
+          'reminder' => NotificationTone.neutral,
+          'upload_suspended' ||
+          'orders_paused' ||
+          'staff_review' => NotificationTone.danger,
+          _ => NotificationTone.action,
+        },
+      );
+    case 'violation_voided':
+      return (icon: AppIcons.violation, tone: NotificationTone.success);
+    case 'violation_upheld':
+      return (icon: AppIcons.violation, tone: NotificationTone.neutral);
     case 'dispute_opened':
       return (icon: AppIcons.flag, tone: NotificationTone.action);
     case 'support_reply':
@@ -198,3 +256,11 @@ NotificationSection sectionOf(DateTime createdAt, DateTime now) {
   }
   return days <= 7 ? NotificationSection.week : NotificationSection.earlier;
 }
+
+/// The tone of an S27 `*_result` row by the domain's `outcome`; neutral
+/// without one (the inbox rows carry only the type) or for `ended`.
+NotificationTone _outcomeTone(String? outcome) => switch (outcome) {
+  'accepted' || 'collaborator' || 'member' => NotificationTone.success,
+  'declined' || 'expired' => NotificationTone.muted,
+  _ => NotificationTone.neutral,
+};

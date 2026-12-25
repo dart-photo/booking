@@ -1,17 +1,24 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/ads_policy.dart';
+import 'package:photobooking/data/ads/ads_providers.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
+import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
 import 'package:photobooking/features/discovery/photographer_meta.dart';
 import 'package:photobooking/features/explore/area_picker_sheet.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/find/find_controller.dart';
 import 'package:photobooking/features/find/find_sheets.dart';
+import 'package:photobooking/features/instant/instant_find_button.dart';
+import 'package:photobooking/features/jobs/job_entry.dart';
 
 /// Items load when fewer than this many dp remain below the viewport.
 const _loadMoreExtent = 600.0;
@@ -50,6 +57,7 @@ class _FindPhotographerScreenState
     super.initState();
     _scroll.addListener(() {
       if (_scroll.hasClients &&
+          !_gated() &&
           _scroll.position.extentAfter < _loadMoreExtent) {
         ref.read(findResultsProvider.notifier).loadMore();
       }
@@ -102,6 +110,14 @@ class _FindPhotographerScreenState
     });
   }
 
+  /// Loaded photographers are still hidden behind the unlock gate (#431):
+  /// scrolling to the end must not page in more nobody can see yet.
+  bool _gated() {
+    final data = ref.read(findResultsProvider).value;
+    return data != null &&
+        visibleCount(data, ref.read(adsPolicyProvider)) < data.items.length;
+  }
+
   /// A page the % cà chua filter shrank can leave the list shorter than the
   /// viewport: nothing scrolls, so ask for the next page once per cursor
   /// until the list fills or the pages run out.
@@ -119,6 +135,7 @@ class _FindPhotographerScreenState
         cursor == null ||
         data.loadingMore ||
         cursor == _filledFor ||
+        _gated() ||
         _scroll.position.extentAfter >= _loadMoreExtent) {
       return;
     }
@@ -286,6 +303,8 @@ class _FindPhotographerScreenState
           controller: _scroll,
           slivers: [
             ...chipRows,
+            // Mock `#S02.06-instant`: above the result count, customers only.
+            const SliverToBoxAdapter(child: InstantFindButton()),
             SliverToBoxAdapter(
               child: AsyncView<FindResults>(
                 value: results,
@@ -301,17 +320,34 @@ class _FindPhotographerScreenState
                   ),
                 ),
                 isEmpty: (data) => data.items.isEmpty,
-                empty: (_) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-                  child: EmptyState(
-                    title: l.findNoResult,
-                    body: l.findNoResultBody,
-                    actionLabel: filters.hasAny ? l.findClear : null,
-                    onAction: filters.hasAny
-                        ? ref.read(findFiltersProvider.notifier).clear
-                        : null,
-                  ),
-                ),
+                empty: (_) {
+                  final isCustomer =
+                      ref.watch(currentProfileProvider).value?.role ==
+                      UserRole.customer;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        EmptyState(
+                          title: l.findNoResult,
+                          body: l.findNoResultBody,
+                          actionLabel: filters.hasAny ? l.findClear : null,
+                          onAction: filters.hasAny
+                              ? ref.read(findFiltersProvider.notifier).clear
+                              : null,
+                        ),
+                        if (isCustomer) ...[
+                          const SizedBox(height: AppSpace.s4),
+                          AppButton.outline(
+                            l.findPostJob,
+                            onPressed: () => startJobPost(context, ref),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
                 error: (context, err, stack) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                   child: Center(
@@ -321,22 +357,31 @@ class _FindPhotographerScreenState
                     ),
                   ),
                 ),
-                data: (context, data) => _LoadedResultsBox(
-                  data: data,
-                  filters: filters,
-                  onProfile: (item) {
-                    ref.read(findResultsProvider.notifier).sendClick(item);
-                    context.push('/u/${item.photographer.id}');
-                  },
-                  onBook: (item) => startBooking(
-                    context,
-                    ref,
-                    photographerId: item.photographer.id,
-                    date: filters.date,
-                  ),
-                ),
+                data: (context, data) =>
+                    _ResultsHeader(data: data, filters: filters),
               ),
             ),
+            // The cards are a lazy sliver: only the rows on screen are built.
+            // Like AsyncView, a reload keeps the previous cards on screen.
+            if (results.value case final data? when data.items.isNotEmpty)
+              _ResultsList(
+                data: data,
+                filters: filters,
+                policy: ref.watch(adsPolicyProvider),
+                // The tile showed the ad (showUnlockAd) before calling back.
+                onUnlock: () =>
+                    ref.read(findResultsProvider.notifier).unlockNext(),
+                onProfile: (item) {
+                  ref.read(findResultsProvider.notifier).sendClick(item);
+                  context.push('/u/${item.photographer.id}');
+                },
+                onBook: (item) => startBooking(
+                  context,
+                  ref,
+                  photographerId: item.photographer.id,
+                  date: filters.date,
+                ),
+              ),
           ],
         ),
       ),
@@ -344,18 +389,12 @@ class _FindPhotographerScreenState
   }
 }
 
-class _LoadedResultsBox extends StatelessWidget {
-  const _LoadedResultsBox({
-    required this.data,
-    required this.filters,
-    required this.onProfile,
-    required this.onBook,
-  });
+/// Count line and fallback note above the cards.
+class _ResultsHeader extends StatelessWidget {
+  const _ResultsHeader({required this.data, required this.filters});
 
   final FindResults data;
   final FindFilters filters;
-  final void Function(RecommendedPhotographer item) onProfile;
-  final void Function(RecommendedPhotographer item) onBook;
 
   @override
   Widget build(BuildContext context) {
@@ -366,83 +405,124 @@ class _LoadedResultsBox extends StatelessWidget {
         ? l.findCount(count)
         : l.findCountOnDay(count, formatDay(filters.date!));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.s4,
-            AppSpace.s2,
-            AppSpace.s4,
-            AppSpace.s2,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(countText, style: theme.textTheme.bodySmall),
-              if (data.usedFallback)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpace.s1),
-                  child: Row(
-                    children: [
-                      const AppIcon(AppIcons.info, size: _noteIconSize),
-                      const SizedBox(width: AppSpace.s1),
-                      Expanded(
-                        child: Text(
-                          l.findFallbackNote,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.s4,
+        AppSpace.s2,
+        AppSpace.s4,
+        AppSpace.s2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(countText, style: theme.textTheme.bodySmall),
+          if (data.usedFallback)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s1),
+              child: Row(
+                children: [
+                  const AppIcon(AppIcons.info, size: _noteIconSize),
+                  const SizedBox(width: AppSpace.s1),
+                  Expanded(
+                    child: Text(
+                      l.findFallbackNote,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ),
-        Padding(
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The photographer cards as a lazy sliver (one or two per row), then the
+/// unlock tile while some are behind the ad gate (#431), the paging loader
+/// and the bottom space.
+class _ResultsList extends StatelessWidget {
+  const _ResultsList({
+    required this.data,
+    required this.filters,
+    required this.policy,
+    required this.onUnlock,
+    required this.onProfile,
+    required this.onBook,
+  });
+
+  final FindResults data;
+  final FindFilters filters;
+  final AdsPolicy policy;
+  final VoidCallback onUnlock;
+  final void Function(RecommendedPhotographer item) onProfile;
+  final void Function(RecommendedPhotographer item) onBook;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
-          child: LayoutBuilder(
+          sliver: SliverLayoutBuilder(
             builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 600.0 ? 2 : 1;
-              final itemCount = data.items.length;
+              final columns = constraints.crossAxisExtent >= 600.0 ? 2 : 1;
+              final itemCount = visibleCount(data, policy);
               final rows = (itemCount / columns).ceil();
               final day = filters.date;
-              return Column(
-                children: [
-                  for (var row = 0; row < rows; row++) ...[
-                    if (row > 0) const SizedBox(height: AppSpace.s3),
-                    if (columns == 1)
-                      _buildCard(context, data.items[row], day)
-                    else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var k = 0; k < columns; k++) ...[
-                            if (k > 0) const SizedBox(width: AppSpace.s3),
-                            Expanded(
-                              child: row * columns + k < itemCount
-                                  ? _buildCard(
-                                      context,
-                                      data.items[row * columns + k],
-                                      day,
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ],
-                      ),
-                  ],
-                ],
+              return SliverList.separated(
+                itemCount: rows,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s3),
+                itemBuilder: (context, row) {
+                  if (columns == 1) {
+                    return _buildCard(context, data.items[row], day);
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var k = 0; k < columns; k++) ...[
+                        if (k > 0) const SizedBox(width: AppSpace.s3),
+                        Expanded(
+                          child: row * columns + k < itemCount
+                              ? _buildCard(
+                                  context,
+                                  data.items[row * columns + k],
+                                  day,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               );
             },
           ),
         ),
-        if (data.loadingMore)
-          const Padding(
-            padding: EdgeInsets.all(AppSpace.s4),
-            child: Center(child: SignatureLoader(size: LoaderSize.inline)),
+        // One tile across the row (both columns on a wide screen).
+        if (hasLocked(data, policy))
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s4,
+              AppSpace.s3,
+              AppSpace.s4,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: UnlockMoreTile(
+                batchSize: policy.unlock.batchSize,
+                onUnlocked: onUnlock,
+              ),
+            ),
           ),
-        const SizedBox(height: AppSpace.s8),
+        if (data.loadingMore)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(AppSpace.s4),
+              child: Center(child: SignatureLoader(size: LoaderSize.inline)),
+            ),
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpace.s8)),
       ],
     );
   }
@@ -461,7 +541,7 @@ class _LoadedResultsBox extends StatelessWidget {
       distanceKm: item.distanceKm,
       availabilityLabel: day != null
           ? l.reasonFreeOnDate(formatDayMonth(day))
-          : freeThisWeekLabel(p, DateTime.now(), l),
+          : freeThisWeekLabel(p, vnToday(DateTime.now().toUtc()), l),
       bookLabel: day == null ? null : l.findBookDay(weekdayLabel(day.weekday)),
       onProfile: () => onProfile(item),
       onBook: () => onBook(item),

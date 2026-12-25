@@ -271,7 +271,7 @@ void main() {
           location: _fix(),
         );
         final e = await _env(repo: repo);
-        await e.ctrl.chooseArea(builtInAreas.first);
+        await e.ctrl.chooseArea(configAreas.first);
         expect(e.resolution.mode, ExploreMode.nearby);
         expect(e.resolution.origin!.fromDevice, isFalse);
         expect(e.resolution.origin!.areaName, 'Quận 1, TP.HCM');
@@ -290,7 +290,7 @@ void main() {
     test(
       'is restored on the next start, even when permission is denied',
       () async {
-        final saved = builtInAreas[5].toSaved();
+        final saved = configAreas[5].toSaved();
         final e = await _env(
           repo: FakeLocationRepository(
             status: LocationPermissionStatus.deniedForever,
@@ -315,7 +315,7 @@ void main() {
           location: _fix(),
         );
         final e = await _env(repo: repo);
-        await e.ctrl.chooseArea(builtInAreas.first);
+        await e.ctrl.chooseArea(configAreas.first);
         await e.ctrl.useDeviceLocation();
         expect(e.prefs.getString(LocationController.areaKey), isNull);
         expect(e.resolution.origin!.fromDevice, isTrue);
@@ -327,7 +327,7 @@ void main() {
         statusAfterRequest: LocationPermissionStatus.denied,
       );
       final e = await _env(repo: repo);
-      await e.ctrl.chooseArea(builtInAreas.first);
+      await e.ctrl.chooseArea(configAreas.first);
       await e.ctrl.useDeviceLocation();
       expect(repo.requestCalls, 1);
       expect(e.state.area, isNotNull);
@@ -393,7 +393,7 @@ void main() {
         status: LocationPermissionStatus.deniedForever,
       );
       final e = await _env(repo: repo);
-      await e.ctrl.chooseArea(builtInAreas.first);
+      await e.ctrl.chooseArea(configAreas.first);
       await e.ctrl.useDeviceLocation();
       expect(e.state.area, isNotNull);
       expect(e.prefs.getString(LocationController.areaKey), isNotNull);
@@ -408,7 +408,7 @@ void main() {
           location: _fix(),
         );
         final e = await _env(repo: repo);
-        await e.ctrl.chooseArea(builtInAreas.first);
+        await e.ctrl.chooseArea(configAreas.first);
         e.clock.now = _t0.add(const Duration(minutes: 31));
         repo.location = null;
         await e.ctrl.useDeviceLocation();
@@ -425,7 +425,7 @@ void main() {
           status: LocationPermissionStatus.granted,
         );
         final e = await _env(repo: repo);
-        await e.ctrl.chooseArea(builtInAreas.first);
+        await e.ctrl.chooseArea(configAreas.first);
         await e.ctrl.useDeviceLocation();
         expect(e.state.area, isNotNull);
         expect(e.prefs.getString(LocationController.areaKey), isNotNull);
@@ -444,12 +444,12 @@ void main() {
       'uses the repository list, and the built-in list when it fails',
       () async {
         final ok = await _env();
-        expect(await ok.container.read(areasProvider.future), builtInAreas);
+        expect(await ok.container.read(areasProvider.future), configAreas);
 
         final broken = await _env(
           extra: [areaRepositoryProvider.overrideWithValue(_Throwing())],
         );
-        expect(await broken.container.read(areasProvider.future), builtInAreas);
+        expect(await broken.container.read(areasProvider.future), configAreas);
       },
     );
   });

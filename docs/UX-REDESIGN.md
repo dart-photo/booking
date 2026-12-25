@@ -1,4 +1,4 @@
-# UX audit và redesign — Cộng đồng nhiếp ảnh gia
+# UX audit và redesign — DartBooking
 
 Phân tích app hiện tại như một prototype sản phẩm, sau đó thiết kế lại kiến trúc thông tin và các màn hình chính. Mục tiêu: tăng chuyển đổi từ **khám phá → đặt lịch**, giảm ma sát, đưa ảnh thành nhân vật chính. Giữ toàn bộ nghiệp vụ hiện có (đăng nhập, tìm và đặt nhiếp ảnh gia, accept/deny, dự án mở, chat, album, lịch) trừ khi có lý do UX rõ ràng.
 

@@ -1,11 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
-import 'package:photobooking/data/booking/firestore_booking_repository.dart';
 
 import '../../support/booking_fixtures.dart';
 import '../../support/fake_booking_repository.dart';
@@ -22,6 +19,21 @@ void main() {
     expect(
       bookingErrorOf(const BookingException('blocked')),
       BookingErrorCode.blocked,
+    );
+  });
+
+  test('bookingErrorOf maps outside_schedule, slot_taken, spot_archived', () {
+    expect(
+      bookingErrorOf(const BookingException('outside_schedule')),
+      BookingErrorCode.outsideSchedule,
+    );
+    expect(
+      bookingErrorOf(const BookingException('slot_taken')),
+      BookingErrorCode.slotTaken,
+    );
+    expect(
+      bookingErrorOf(const BookingException('spot_archived')),
+      BookingErrorCode.spotArchived,
     );
   });
 
@@ -48,6 +60,30 @@ void main() {
       final loaded = await repo.getBooking(b.id);
       expect(loaded, isNotNull);
       expect(loaded?.id, b.id);
+    });
+
+    test('createBooking sends spotScheduleId and slotOfferId only when given', () async {
+      await repo.createBooking(
+        photographerId: 'p1',
+        serviceId: 's1',
+        day: '2026-10-20',
+        start: '09:00',
+        place: const BookingPlace(name: 'Hồ Tây'),
+        spotScheduleId: 'sch_1',
+        slotOfferId: 'off_1',
+      );
+      expect(repo.createCalls.last.spotScheduleId, 'sch_1');
+      expect(repo.createCalls.last.slotOfferId, 'off_1');
+
+      await repo.createBooking(
+        photographerId: 'p1',
+        serviceId: 's1',
+        day: '2026-10-20',
+        start: '09:00',
+        place: const BookingPlace(name: 'Hà Nội'),
+      );
+      expect(repo.createCalls.last.spotScheduleId, isNull);
+      expect(repo.createCalls.last.slotOfferId, isNull);
     });
 
     test('deposit payment flow moves draft to requested', () async {
@@ -97,17 +133,6 @@ void main() {
       expect(completed.completedAt, isNotNull);
     });
 
-    test('dispute updates escrowStatus to disputed', () async {
-      final b = makeTestBooking(id: 'b1', status: BookingStatus.completed);
-      repo.seedBooking(b);
-
-      final disputed = await repo.openDispute(
-        bookingId: 'b1',
-        reason: 'Chất lượng không tốt',
-      );
-      expect(disputed.escrowStatus, EscrowStatus.disputed);
-    });
-
     test('watchCustomerBookings filters out drafts', () async {
       final b1 = makeTestBooking(id: 'b1', status: BookingStatus.requested);
       final b2 = makeTestBooking(id: 'b2', status: BookingStatus.draft);
@@ -121,35 +146,6 @@ void main() {
   });
 
   group('watchAssignedBookings', () {
-    Map<String, dynamic> doc(String status, {String? assigneeId}) => {
-      'customerId': 'c1',
-      'photographerId': 'studio1',
-      'serviceId': 's1',
-      'serviceSnapshot': {'name': 'G', 'price': 1000000, 'durationMinutes': 60},
-      'day': '2026-10-20',
-      'start': '09:00',
-      'end': '10:00',
-      'place': {'name': 'Hà Nội'},
-      'status': status,
-      'deposit': 1000000,
-      'remaining': 0,
-      'assigneeId': ?assigneeId,
-    };
-
-    test(
-      'reads bookings where assigneeId is the uid, drafts dropped',
-      () async {
-        final db = FakeFirebaseFirestore();
-        final repo = FirestoreBookingRepository(firestore: db);
-        final col = db.collection('bookings');
-        await col.doc('a1').set(doc('accepted', assigneeId: 'p1'));
-        await col.doc('a2').set(doc('draft', assigneeId: 'p1'));
-        await col.doc('a3').set(doc('accepted', assigneeId: 'p2'));
-        await col.doc('a4').set(doc('accepted'));
-        final list = await repo.watchAssignedBookings('p1').first;
-        expect([for (final b in list) b.id], ['a1']);
-      },
-    );
 
     test('the fake emits assigned lists and errors', () async {
       final repo = FakeBookingRepository();
@@ -174,82 +170,37 @@ void main() {
     });
   });
 
-  group('bookingFromFirestore mapper', () {
-    test('maps valid Firestore document correctly', () {
-      final docData = <String, dynamic>{
-        'customerId': 'c1',
-        'photographerId': 'p1',
-        'serviceId': 's1',
-        'serviceSnapshot': {
-          'name': 'Gói chụp chân dung',
-          'price': 1500000,
-          'durationMinutes': 120,
-        },
-        'day': '2026-10-20',
-        'start': '08:00',
-        'end': '10:00',
-        'place': {
-          'name': 'Hồ Gươm',
-          'point': const GeoPoint(21.0285, 105.8542),
-        },
-        'note': 'Chụp sáng sớm',
-        'status': 'accepted',
-        'deposit': 450000,
-        'remaining': 1050000,
-        'escrowStatus': 'held',
-        'depositProvider': 'fake',
-        'depositPaidAt': Timestamp.fromDate(DateTime.utc(2026, 10, 1, 8, 0)),
-        'createdAt': Timestamp.fromDate(DateTime.utc(2026, 10, 1, 7, 0)),
-        'updatedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 1, 8, 0)),
-      };
+  test('bookingErrorOf maps failed-precondition with details.field delivered/not_late to alreadyDelivered/notLate', () {
+    expect(
+      bookingErrorOf(const BookingException('not_eligible', field: 'delivered')),
+      BookingErrorCode.alreadyDelivered,
+    );
+    expect(
+      bookingErrorOf(const BookingException('not_eligible', field: 'not_late')),
+      BookingErrorCode.notLate,
+    );
+    expect(
+      bookingErrorOf(const BookingException('not_eligible', field: 'status')),
+      BookingErrorCode.notEligible,
+    );
+  });
 
-      final b = bookingFromFirestore('b_fs_1', docData);
-      expect(b, isNotNull);
-      expect(b?.id, 'b_fs_1');
-      expect(b?.customerId, 'c1');
-      expect(b?.status, BookingStatus.accepted);
-      expect(b?.deposit, 450000);
-      expect(b?.remaining, 1050000);
-      expect(b?.place.lat, 21.0285);
-      expect(b?.place.lng, 105.8542);
-      expect(b?.escrowStatus, EscrowStatus.held);
+  test('BookingMilestones.fromDocs reads shoot/delivery amounts and statuses; missing docs -> null', () {
+    expect(BookingMilestones.fromDocs({}), isNull);
+    expect(
+      BookingMilestones.fromDocs({
+        'shoot': {'amount': 500000, 'status': 'released'},
+      }),
+      isNull,
+    );
+    final ms = BookingMilestones.fromDocs({
+      'shoot': {'amount': 750000, 'status': 'released'},
+      'delivery': {'amount': 750000, 'status': 'held'},
     });
-
-    test('maps the checkout mirror, or null when absent or malformed', () {
-      final base = <String, dynamic>{
-        'customerId': 'c1',
-        'photographerId': 'p1',
-        'serviceId': 's1',
-        'serviceSnapshot': {'name': 'G', 'price': 1000000, 'durationMinutes': 60},
-        'status': 'draft',
-        'deposit': 1000000,
-        'remaining': 0,
-      };
-      expect(bookingFromFirestore('b', base)?.checkout, isNull);
-
-      final withCheckout = bookingFromFirestore('b', {
-        ...base,
-        'checkout': {
-          'paymentId': 'pay_1',
-          'method': 'bank_qr',
-          'amount': 1000000,
-          'expiresAt': Timestamp.fromDate(DateTime.utc(2026, 10, 7, 3, 15)),
-          'transferCode': 'PB 7F3K2Q',
-          'attempt': 1,
-        },
-      });
-      expect(withCheckout?.checkout?.paymentId, 'pay_1');
-      expect(withCheckout?.checkout?.expiresAt, DateTime.utc(2026, 10, 7, 3, 15));
-
-      // A broken mirror never breaks the booking itself.
-      final broken = bookingFromFirestore('b', {...base, 'checkout': {'x': 1}});
-      expect(broken, isNotNull);
-      expect(broken?.checkout, isNull);
-    });
-
-    test('returns null for missing required fields', () {
-      expect(bookingFromFirestore('b_bad', {}), isNull);
-      expect(bookingFromFirestore('b_bad', {'customerId': 'c1'}), isNull);
-    });
+    expect(ms, isNotNull);
+    expect(ms?.shootAmount, 750000);
+    expect(ms?.shootStatus, 'released');
+    expect(ms?.deliveryAmount, 750000);
+    expect(ms?.deliveryStatus, 'held');
   });
 }

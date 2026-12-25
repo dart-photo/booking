@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:photobooking/data/media/firebase_media_uploader.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/media/http_media_uploader.dart';
+import 'package:photobooking/data/media/http_media_url_resolver.dart';
 import 'package:photobooking/data/media/image_compressor.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
@@ -15,11 +17,13 @@ final imageCompressorProvider = Provider<ImageCompressor>(
   (ref) => NativeImageCompressor(),
 );
 
-final mediaUploaderProvider = Provider<MediaUploader>(
-  (ref) =>
-      FirebaseMediaUploader(compressor: ref.watch(imageCompressorProvider)),
-);
+final mediaUploaderProvider = Provider<MediaUploader>((ref) {
+  return HttpMediaUploader(
+    api: ref.watch(apiClientProvider),
+    compressor: ref.watch(imageCompressorProvider),
+  );
+});
 
-final mediaUrlResolverProvider = Provider<MediaUrlResolver>(
-  (ref) => FirebaseMediaUrlResolver(),
-);
+final mediaUrlResolverProvider = Provider<MediaUrlResolver>((ref) {
+  return HttpMediaUrlResolver(api: ref.watch(apiClientProvider));
+});

@@ -1,11 +1,15 @@
 // lib/features/explore/search/explore_search_screen.dart
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/ads/ads_policy.dart';
+import 'package:photobooking/data/ads/ads_providers.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
+import 'package:photobooking/features/ads/unlock_more.dart';
 import 'package:photobooking/features/discovery/photographer_meta.dart';
 import 'package:photobooking/features/explore/explore_links.dart';
 import 'package:photobooking/features/explore/search/explore_search.dart';
@@ -23,6 +27,10 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   Timer? _debounceTimer;
+
+  /// Ads watched to see more photographers of this query (#431); a new
+  /// query starts again at 0.
+  int _unlocks = 0;
 
   @override
   void initState() {
@@ -61,6 +69,9 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
     final l = context.l10n;
     final searchAsync = ref.watch(exploreSearchProvider);
     final query = ref.watch(exploreSearchQueryProvider).trim();
+    ref.listen(exploreSearchQueryProvider, (_, _) {
+      if (_unlocks != 0) setState(() => _unlocks = 0);
+    });
 
     return ScreenCode(
       ScreenCodes.exploreSearch,
@@ -102,6 +113,7 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
   ) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    final policy = ref.watch(adsPolicyProvider);
 
     if (query.isEmpty) {
       return Center(
@@ -131,9 +143,8 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
             for (final s in results.services)
               _ServiceTile(
                 hit: s,
-                onTap: () => context.push(
-                  findPhotographersPath(specialty: s.id),
-                ),
+                onTap: () =>
+                    context.push(findPhotographersPath(specialty: s.id)),
               ),
           ],
           if (results.styles.isNotEmpty) ...[
@@ -141,9 +152,7 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
             for (final st in results.styles)
               _StyleTile(
                 hit: st,
-                onTap: () => context.push(
-                  findPhotographersPath(style: st.id),
-                ),
+                onTap: () => context.push(findPhotographersPath(style: st.id)),
               ),
           ],
           if (results.places.isNotEmpty) ...[
@@ -151,23 +160,46 @@ class _ExploreSearchScreenState extends ConsumerState<ExploreSearchScreen> {
             for (final p in results.places)
               _PlaceTile(
                 hit: p,
-                onTap: () => context.push(
-                  findPhotographersPath(area: p.id),
-                ),
+                onTap: () => context.push(findPhotographersPath(area: p.id)),
               ),
           ],
           if (results.photographers.isNotEmpty) ...[
             _SectionHeader(title: l.exploreTabPhotographers),
-            for (final ph in results.photographers)
+            // #431: with the unlock gate on, the free ones plus one batch
+            // per ad; the tile shows while some are hidden.
+            for (final ph in results.photographers.take(
+              _shown(results.photographers.length, policy),
+            ))
               _PhotographerTile(
                 photographer: ph.photographer!,
                 onTap: () => context.push('/u/${ph.id}'),
+              ),
+            if (_shown(results.photographers.length, policy) <
+                results.photographers.length)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s4,
+                  vertical: AppSpace.s2,
+                ),
+                child: UnlockMoreTile(
+                  batchSize: policy.unlock.batchSize,
+                  onUnlocked: () => setState(() => _unlocks++),
+                ),
               ),
           ],
         ],
       ),
     );
   }
+
+  /// How many of [n] photographer matches show (#431): all with the unlock
+  /// gate off, else the free ones plus one batch per ad watched.
+  int _shown(int n, AdsPolicy policy) => policy.unlockOn
+      ? math.min(
+          n,
+          policy.unlock.freeCount + _unlocks * policy.unlock.batchSize,
+        )
+      : n;
 
   Widget _buildEmptyState(BuildContext context, String query) {
     final l = context.l10n;
@@ -331,10 +363,7 @@ class _PlaceTile extends StatelessWidget {
 }
 
 class _PhotographerTile extends StatelessWidget {
-  const _PhotographerTile({
-    required this.photographer,
-    required this.onTap,
-  });
+  const _PhotographerTile({required this.photographer, required this.onTap});
 
   final PhotographerSummary photographer;
   final VoidCallback onTap;
@@ -344,7 +373,11 @@ class _PhotographerTile extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final p = photographer;
-    final mark = providerMarkOf(type: p.providerType, verified: p.verified);
+    final mark = providerMarkOf(
+      type: p.providerType,
+      verified: p.verified,
+      businessVerified: p.businessVerified,
+    );
     final meta = areaRatingMeta(p, l);
 
     return ListTile(
@@ -359,10 +392,7 @@ class _PhotographerTile extends StatelessWidget {
         style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
       ),
       subtitle: meta.isNotEmpty
-          ? MetaLine(
-              meta,
-              style: theme.textTheme.bodySmall,
-            )
+          ? MetaLine(meta, style: theme.textTheme.bodySmall)
           : null,
       onTap: onTap,
     );

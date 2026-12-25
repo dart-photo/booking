@@ -2,7 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/location/area.dart';
@@ -44,7 +44,7 @@ void _tallPhone(WidgetTester tester) {
 }
 
 final _savedArea = {
-  LocationController.areaKey: jsonEncode(builtInAreas.first.toSaved().toJson()),
+  LocationController.areaKey: jsonEncode(configAreas.first.toSaved().toJson()),
 };
 
 void main() {

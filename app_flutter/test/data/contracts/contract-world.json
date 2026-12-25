@@ -1,0 +1,1445 @@
+{
+  "comment": "Shared fixture world: booking-be tests, the app's Flutter contract tests (snapshot in app_flutter/test/data/contracts/) and k6. Bookings belong to `customer`; `unlocked` states the expected rule of domain-model.md §5 at seed time; completedDaysAgo is relative to the seed time.",
+  "customer": "ctr_customer",
+  "otherCustomer": "ctr_other",
+  "deletionPendingUser": "ctr_deletion_pending",
+  "photographers": {
+    "ctr_photographer": {
+      "numbers": {
+        "phone": "+84903123456",
+        "zaloPhone": "+84912345678",
+        "whatsappPhone": "+14155552671"
+      },
+      "channels": {
+        "call": true,
+        "zalo": true,
+        "whatsapp": true,
+        "acceptInquiries": true
+      },
+      "intro": {
+        "bio": "Nhiếp ảnh gia chuyên nghiệp tại Hà Nội với 5 năm kinh nghiệm chụp ảnh chân dung và sự kiện.",
+        "equipment": [
+          "Sony A7IV",
+          "24-70mm GM II",
+          "Flash Godox V1"
+        ]
+      },
+      "skills": {
+        "specialties": [
+          "portrait",
+          "event"
+        ],
+        "tags": [
+          "natural_light",
+          "film"
+        ]
+      },
+      "services": [
+        {
+          "id": "ctr_photographer_service",
+          "name": "Gói hợp đồng",
+          "durationMinutes": 120,
+          "price": 1000000,
+          "description": "Chụp 120 phút cơ bản"
+        },
+        {
+          "id": "ctr_photographer_service_2",
+          "name": "Gói nâng cao",
+          "durationMinutes": 180,
+          "price": 2000000,
+          "description": "Chụp 180 phút ngoại cảnh"
+        }
+      ]
+    },
+    "ctr_photographer_zalo": {
+      "numbers": {
+        "phone": "+84987654321"
+      },
+      "channels": {
+        "call": false,
+        "zalo": true,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_studio": {
+      "displayName": "Cúc Studio",
+      "numbers": {
+        "phone": "+84938000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_collab": {
+      "displayName": "Dũng",
+      "numbers": {
+        "phone": "+84905000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_photographer_cantho": {
+      "displayName": "Khoa Cần Thơ",
+      "serviceCity": "Cần Thơ",
+      "serviceAreaCode": "can-tho",
+      "numbers": {
+        "phone": "+84907000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    },
+    "ctr_applicant": {
+      "displayName": "Hòa",
+      "numbers": {
+        "phone": "+84909000001"
+      },
+      "channels": {
+        "call": true,
+        "zalo": false,
+        "whatsapp": false,
+        "acceptInquiries": true
+      }
+    }
+  },
+  "follows": [
+    {
+      "followerId": "ctr_customer",
+      "photographerId": "ctr_photographer"
+    }
+  ],
+  "savedPhotographers": [
+    {
+      "userId": "ctr_customer",
+      "photographerId": "ctr_photographer"
+    }
+  ],
+  "blocks": [
+    {
+      "blockerId": "ctr_customer",
+      "blockedId": "ctr_other"
+    }
+  ],
+  "dataExports": [
+    {
+      "id": "ctr_export_01",
+      "userId": "ctr_customer",
+      "storageKey": "exports/ctr_customer/ctr_export_01.json",
+      "sizeBytes": 1024
+    }
+  ],
+  "bookings": [
+    {
+      "id": "ctr_b_requested",
+      "photographerId": "ctr_photographer",
+      "status": "requested",
+      "day": "2026-11-02",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_accepted",
+      "photographerId": "ctr_photographer",
+      "status": "accepted",
+      "day": "2026-11-03",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_upcoming",
+      "photographerId": "ctr_photographer",
+      "status": "upcoming",
+      "day": "2026-11-04",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_draft",
+      "photographerId": "ctr_photographer",
+      "status": "draft",
+      "day": "2026-11-05",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_declined",
+      "photographerId": "ctr_photographer",
+      "status": "declined",
+      "day": "2026-11-06",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_cancelled",
+      "photographerId": "ctr_photographer",
+      "status": "cancelled",
+      "day": "2026-11-07",
+      "completedDaysAgo": null,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_completed_recent",
+      "photographerId": "ctr_photographer",
+      "status": "completed",
+      "day": "2026-09-26",
+      "completedDaysAgo": 5,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_completed_old",
+      "photographerId": "ctr_photographer",
+      "status": "completed",
+      "day": "2026-08-31",
+      "completedDaysAgo": 31,
+      "unlocked": false
+    },
+    {
+      "id": "ctr_b_zalo_only",
+      "photographerId": "ctr_photographer_zalo",
+      "status": "accepted",
+      "day": "2026-11-03",
+      "completedDaysAgo": null,
+      "unlocked": true
+    },
+    {
+      "id": "ctr_b_backups",
+      "photographerId": "ctr_photographer",
+      "status": "requested",
+      "day": "2026-11-09",
+      "completedDaysAgo": null,
+      "unlocked": true,
+      "backups": [
+        { "photographerId": "ctr_photographer_zalo", "serviceId": "ctr_photographer_zalo_service", "price": 1000000 },
+        { "photographerId": "ctr_photographer_cantho", "serviceId": "ctr_photographer_cantho_service", "price": 1000000 }
+      ]
+    }
+  ],
+  "pushTokens": [
+    {
+      "userId": "ctr_photographer",
+      "installationId": "instPhotographer01",
+      "provider": "fcm",
+      "token": "fcm-token-test-photo",
+      "platform": "android"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "ctr_notif_01",
+      "userId": "ctr_customer",
+      "type": "booking.requested",
+      "tab": "activity",
+      "category": "booking",
+      "title": "Yêu cầu đặt lịch",
+      "body": "Bạn có yêu cầu đặt lịch mới",
+      "target": "booking:ctr_b_requested",
+      "read": false
+    },
+    {
+      "id": "ctr_notif_02",
+      "userId": "ctr_customer",
+      "type": "booking.accepted",
+      "tab": "activity",
+      "category": "booking",
+      "title": "Đặt lịch được chấp nhận",
+      "body": "Nhiếp ảnh gia đã nhận lịch",
+      "target": "booking:ctr_b_accepted",
+      "read": true
+    }
+  ],
+  "content": {
+    "comment": "#52: content seeded for the first photographer. Image files are external placeholder URLs (test values).",
+    "photographerId": "ctr_photographer",
+    "serviceId": "ctr_photographer_service",
+    "album": {
+      "id": "ctr_album_portrait",
+      "title": "Chân dung"
+    },
+    "posts": [
+      {
+        "id": "ctr_post_1",
+        "caption": "Chiều muộn bên hồ #chandung",
+        "specialtyId": "portrait",
+        "inAlbum": true,
+        "spotId": "ctr_spot_nha_tho"
+      },
+      {
+        "id": "ctr_post_2",
+        "caption": "Nắng sớm #chandung #film",
+        "specialtyId": "portrait",
+        "inAlbum": true,
+        "spotId": "ctr_spot_ho_tay"
+      },
+      {
+        "id": "ctr_post_3",
+        "caption": "Tiệc cuối năm #sukien",
+        "specialtyId": "event",
+        "inAlbum": false
+      }
+    ],
+    "awards": [
+      {
+        "id": "ctr_award_approved",
+        "competition": "Vietnam Photo Awards",
+        "year": 2025,
+        "result": "gold",
+        "status": "approved"
+      },
+      {
+        "id": "ctr_award_pending",
+        "competition": "Sony World Photography",
+        "year": 2026,
+        "result": "finalist",
+        "status": "pending"
+      }
+    ],
+    "spots": [
+      {
+        "id": "ctr_spot_nha_tho",
+        "name": "Nhà thờ Đức Bà",
+        "city": "TP.HCM",
+        "areaCode": "hcm",
+        "lat": 10.7798,
+        "lng": 106.699,
+        "radiusM": 300,
+        "pinned": true,
+        "hidden": false,
+        "status": "active",
+        "seasonMonths": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      },
+      {
+        "id": "ctr_spot_ho_tay",
+        "name": "Hồ Tây",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0545,
+        "lng": 105.8233,
+        "radiusM": 1500,
+        "pinned": false,
+        "hidden": true,
+        "status": "active"
+      },
+      {
+        "id": "ctr_spot_cu",
+        "name": "Bãi đá cũ",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0611,
+        "lng": 105.8505,
+        "radiusM": 500,
+        "pinned": false,
+        "hidden": false,
+        "status": "archived"
+      }
+    ],
+    "checkinSettings": [
+      { "userId": "ctr_photographer", "timelinePublic": true }
+    ],
+    "savedSpots": [
+      { "userId": "ctr_customer", "spotId": "ctr_spot_nha_tho" },
+      { "userId": "ctr_customer", "spotId": "ctr_spot_ho_tay" },
+      { "userId": "ctr_customer", "spotId": "ctr_spot_cu" }
+    ],
+    "spotHotness": {
+      "comment": "be#62: two pending candidates (names that match no seeded spot or claim) and the app_config rows with the default weights and rules-v1 constants. The signal salt is an environment secret and is never seeded.",
+      "candidates": [
+        {
+          "id": "ctr_cand_cau_anh_sao",
+          "displayName": "Cầu Ánh Sao",
+          "postCount": 11,
+          "authorCount": 5,
+          "firstSeenDaysAgo": 20,
+          "lastSeenDaysAgo": 1
+        },
+        {
+          "id": "ctr_cand_doi_che",
+          "displayName": "Đồi Chè Cầu Đất",
+          "postCount": 9,
+          "authorCount": 4,
+          "firstSeenDaysAgo": 25,
+          "lastSeenDaysAgo": 2
+        }
+      ],
+      "hotWeights": { "posts14d": 1, "events": 3, "bookings14d": 2, "openSchedules": 2 },
+      "scorerRules": { "nearnessKm": 30, "nearnessWeight": 0.5, "affinityWeight": 0.3 }
+    }
+  },
+  "money": {
+    "verifiedPhotographer": "ctr_photographer",
+    "identity": {
+      "legalName": "NGUYEN VAN AN",
+      "dob": "1990-05-12",
+      "idNumber": "079012344821"
+    },
+    "payoutAccount": {
+      "bankCode": "VCB",
+      "accountNumber": "0123456789",
+      "holderName": "NGUYEN VAN AN"
+    },
+    "paidBookings": [
+      "ctr_b_completed_old",
+      "ctr_b_completed_recent",
+      "ctr_b_upcoming",
+      "ctr_b_accepted"
+    ],
+    "submittedPhotographer": "ctr_photographer_zalo",
+    "amount": 1500000
+  },
+  "chats": [
+    {
+      "kind": "booking",
+      "customerId": "ctr_customer",
+      "photographerId": "ctr_photographer",
+      "bookingId": "ctr_b_upcoming",
+      "texts": [
+        {
+          "from": "ctr_customer",
+          "body": "Chào anh, em muốn hỏi thêm về buổi chụp chân dung.",
+          "agoMinutes": 300
+        },
+        {
+          "from": "ctr_photographer",
+          "body": "Chào bạn, anh nhận được lịch rồi nhé.",
+          "agoMinutes": 240
+        },
+        {
+          "from": "ctr_photographer",
+          "body": "Hẹn bạn sáng thứ Bảy ở Công viên Thống Nhất.",
+          "agoMinutes": 180
+        }
+      ],
+      "unread": {
+        "ctr_customer": 2
+      }
+    },
+    {
+      "kind": "inquiry",
+      "customerId": "ctr_customer",
+      "photographerId": "ctr_photographer_zalo",
+      "bookingId": null,
+      "texts": [
+        {
+          "from": "ctr_customer",
+          "body": "Anh còn nhận chụp ảnh gia đình không ạ?",
+          "agoMinutes": 28860
+        },
+        {
+          "from": "ctr_photographer_zalo",
+          "body": "Dạ còn ạ, bạn cho anh biết ngày dự kiến nhé.",
+          "agoMinutes": 28800
+        }
+      ],
+      "unread": {}
+    },
+    {
+      "kind": "inquiry",
+      "customerId": "ctr_other",
+      "photographerId": "ctr_photographer",
+      "bookingId": null,
+      "texts": [
+        {
+          "from": "ctr_other",
+          "body": "Anh ơi, anh có nhận chụp ảnh cưới ở Huế không?",
+          "agoMinutes": 180
+        }
+      ],
+      "unread": {
+        "ctr_photographer": 1
+      }
+    }
+  ],
+  "booking": {
+    "comment": "#54: the booking cluster's part of the world. Roles follow firebase/functions/seed/README.md: ctr_customer is Lan, ctr_photographer is An (also Cúc's one member), ctr_studio is Cúc, ctr_collab is Dũng (Cúc's collaborator), ctr_applicant is Hòa, ctr_organizer is Bãi đá sông Hồng. Test values only.",
+    "studio": "ctr_studio",
+    "member": "ctr_photographer",
+    "collaborator": "ctr_collab",
+    "applicant": "ctr_applicant",
+    "contact": {
+      "bookingId": "ctr_b_accepted_addons",
+      "name": "Khách hợp đồng",
+      "phone": "+84903000001",
+      "allowZalo": true
+    },
+    "addons": [
+      {
+        "id": "ctr_addon_makeup",
+        "providerId": "ctr_photographer",
+        "kind": "makeup",
+        "name": "Trang điểm",
+        "unit": "per_person",
+        "maxQty": 4,
+        "price": 800000,
+        "serviceIds": []
+      },
+      {
+        "id": "ctr_addon_retouch",
+        "providerId": "ctr_photographer",
+        "kind": "retouch",
+        "name": "Chỉnh sửa thêm",
+        "unit": "per_item",
+        "maxQty": 10,
+        "price": 20000,
+        "serviceIds": []
+      },
+      {
+        "id": "ctr_addon_car",
+        "providerId": "ctr_photographer",
+        "kind": "transport",
+        "name": "Xe đưa đón",
+        "unit": "per_booking",
+        "maxQty": 1,
+        "price": 300000,
+        "serviceIds": [
+          "ctr_photographer_service"
+        ]
+      },
+      {
+        "id": "ctr_addon_outfit",
+        "providerId": "ctr_studio",
+        "kind": "outfit",
+        "name": "Thuê trang phục",
+        "unit": "per_item",
+        "maxQty": 4,
+        "price": 250000,
+        "serviceIds": []
+      }
+    ],
+    "bookingAddons": [
+      {
+        "addonId": "ctr_addon_car",
+        "qty": 1
+      },
+      {
+        "addonId": "ctr_addon_retouch",
+        "qty": 5
+      }
+    ],
+    "studioBooking": {
+      "id": "ctr_b_studio_assigned",
+      "day": "2026-11-10"
+    },
+    "priceRule": {
+      "id": "ctr_price_weekend",
+      "providerId": "ctr_photographer",
+      "serviceId": "ctr_photographer_service",
+      "name": "Cuối tuần",
+      "weekdays": [
+        6,
+        7
+      ],
+      "price": 1800000,
+      "exception": {
+        "day": "2026-11-15",
+        "price": 1500000
+      }
+    },
+    "offDay": {
+      "providerId": "ctr_photographer",
+      "day": "2026-11-12"
+    },
+    "collaborationFee": 600000,
+    "recruitPost": {
+      "id": "ctr_recruit_studio_ctv",
+      "title": "Tuyển CTV chụp cưới cuối tuần",
+      "feeAmount": 800000,
+      "specialties": [
+        "wedding",
+        "family"
+      ],
+      "areas": [
+        "hcm"
+      ]
+    },
+    "organizer": {
+      "id": "ctr_organizer",
+      "name": "Bãi đá sông Hồng",
+      "spot": {
+        "id": "ctr_spot_bai_da",
+        "name": "Bãi đá sông Hồng",
+        "city": "Hà Nội",
+        "areaCode": "hn",
+        "lat": 21.0611,
+        "lng": 105.8505,
+        "radiusM": 400
+      }
+    },
+    "entry": {
+      "eventId": "ctr_event_entry",
+      "title": "Vé vào cửa Bãi đá sông Hồng",
+      "startsAt": "2026-11-01T00:00:00.000Z",
+      "endsAt": "2027-02-01T00:00:00.000Z",
+      "visitDay": "2026-12-12",
+      "dailyCapacity": 50,
+      "ticketTypes": [
+        {
+          "id": "adult",
+          "name": "Người lớn",
+          "price": 70000
+        },
+        {
+          "id": "child",
+          "name": "Trẻ em",
+          "price": 40000
+        }
+      ],
+      "registrationId": "ctr_reg_entry",
+      "adults": 2,
+      "passCode": "K8M2P4R7"
+    },
+    "addonsBooking": {
+      "id": "ctr_b_accepted_addons",
+      "day": "2026-11-08"
+    }
+  },
+  "delivery": {
+    "comment": "#55: the delivery cluster's part of the world. Lan (ctr_customer) and An (ctr_photographer), as firebase/functions/seed/README.md: delivered, approved and shot-late bookings, the two bookings behind the open and the resolved dispute, and the reviewed ones. Hours are relative to the seed time; rows are inserted once, so a decision taken later survives a re-seed. Test values only.",
+    "photographerId": "ctr_photographer",
+    "serviceId": "ctr_photographer_service",
+    "price": 1000000,
+    "samples": 3,
+    "bookings": {
+      "delivered": {
+        "id": "ctr_b_delivered",
+        "status": "delivered",
+        "shotHoursAgo": 60,
+        "deliveredHoursAgo": 20,
+        "approvedHoursAgo": null,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "approved": {
+        "id": "ctr_b_approved",
+        "status": "approved",
+        "shotHoursAgo": 100,
+        "deliveredHoursAgo": 60,
+        "approvedHoursAgo": 1,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "shotLate": {
+        "id": "ctr_b_shot_late",
+        "status": "shot",
+        "shotHoursAgo": 240,
+        "deliveredHoursAgo": null,
+        "approvedHoursAgo": null,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null,
+        "deliveryDays": 5
+      },
+      "disputed": {
+        "id": "ctr_b_disputed",
+        "status": "approved",
+        "shotHoursAgo": 90,
+        "deliveredHoursAgo": 50,
+        "approvedHoursAgo": 3,
+        "completedHoursAgo": null,
+        "reviewedHoursAgo": null
+      },
+      "disputeResolved": {
+        "id": "ctr_b_dispute_resolved",
+        "status": "reviewed",
+        "shotHoursAgo": 500,
+        "deliveredHoursAgo": 480,
+        "approvedHoursAgo": 470,
+        "completedHoursAgo": 438,
+        "reviewedHoursAgo": 300
+      },
+      "reviewed": {
+        "id": "ctr_b_reviewed",
+        "status": "reviewed",
+        "shotHoursAgo": 700,
+        "deliveredHoursAgo": 680,
+        "approvedHoursAgo": 670,
+        "completedHoursAgo": 622,
+        "reviewedHoursAgo": 500
+      }
+    },
+    "reviews": [
+      {
+        "bookingId": "ctr_b_reviewed",
+        "verdict": "tomato",
+        "hits": 5,
+        "reasons": [],
+        "text": "Chụp rất đẹp, thợ ảnh đến đúng giờ và nhiệt tình hướng dẫn tạo dáng."
+      },
+      {
+        "bookingId": "ctr_b_dispute_resolved",
+        "verdict": "brick",
+        "hits": 2,
+        "reasons": [
+          "not_as_portfolio"
+        ],
+        "text": "Ảnh nhận được chưa giống ảnh mẫu trong hồ sơ của thợ ảnh."
+      }
+    ],
+    "disputes": {
+      "open": {
+        "id": "ctr_dispute_open",
+        "bookingId": "ctr_b_disputed",
+        "reason": "photos_missing",
+        "description": "Thợ ảnh giao thiếu nhiều ảnh so với gói đã đặt.",
+        "openedHoursAgo": 2,
+        "evidenceFileId": "ctr_file_dispute_evidence"
+      },
+      "resolved": {
+        "id": "ctr_dispute_resolved",
+        "bookingId": "ctr_b_dispute_resolved",
+        "reason": "not_as_sample",
+        "description": "Ảnh giao không giống ảnh mẫu đã xem trước.",
+        "openedHoursAgo": 460,
+        "resolvedHoursAgo": 440,
+        "decidedBy": "seed-staff-admin",
+        "note": "Ảnh giao đúng như mẫu, chuyển tiền cho thợ ảnh"
+      }
+    },
+    "support": {
+      "staff": {
+        "admin": "seed-staff-admin",
+        "support": "seed-staff-support"
+      },
+      "helpThread": {
+        "ownerId": "ctr_customer",
+        "messages": [
+          {
+            "id": "ctr_msg_help_1",
+            "body": "Mình muốn hỏi khi nào tiền hoàn của buổi chụp bị huỷ về tài khoản?",
+            "hoursAgo": 30,
+            "from": "owner"
+          },
+          {
+            "id": "ctr_msg_help_2",
+            "body": "Chào bạn, tiền hoàn về trong 1-3 ngày làm việc sau khi bạn chọn tài khoản nhận.",
+            "hoursAgo": 29,
+            "from": "staff"
+          }
+        ]
+      }
+    }
+  },
+  "viewpoints": {
+    "comment": "#77: viewpoints on the first content spot. Created by seed-staff-creator (staff role creator), reviewed by seed-staff-admin. Photo files are external placeholder URLs (test values); the path profile is stored as given, no elevation lookup; its elevations sit around the spot's ground elevation (about 6 m). ctr_viewpoint_approved_2 is on floor L1, so its elevationM is null by design (floor implies elevation_m null, R8). be#81: ctr_viewpoint_approved_2 is pinned (rank 1), so the public list shows it before ctr_viewpoint_approved_1 although its id sorts after; ctr_viewpoint_approved_1 has the short name, ctr_path_walk leads to it; ctr_viewpoint_submitted_old and _new carry a fixed updatedAt so the review queue (sort=oldest) has a known order.",
+    "spotId": "ctr_spot_nha_tho",
+    "creator": "seed-staff-creator",
+    "reviewer": "seed-staff-admin",
+    "zones": [
+      {
+        "id": "ctr_zone_front",
+        "name": "Quảng trường",
+        "color": "#E4572E",
+        "area": [
+          {
+            "lat": 10.7798,
+            "lng": 106.6984
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6992
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6992
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6984
+          }
+        ]
+      },
+      {
+        "id": "ctr_zone_garden",
+        "name": "Công viên",
+        "color": "#2E86AB",
+        "area": [
+          {
+            "lat": 10.779,
+            "lng": 106.6989
+          },
+          {
+            "lat": 10.779,
+            "lng": 106.6997
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6997
+          },
+          {
+            "lat": 10.7798,
+            "lng": 106.6989
+          }
+        ]
+      }
+    ],
+    "floors": [
+      {
+        "code": "G",
+        "name": "Tầng trệt",
+        "heightM": 0
+      },
+      {
+        "code": "L1",
+        "name": "Tầng 1",
+        "heightM": 4.5
+      }
+    ],
+    "paths": [
+      {
+        "id": "ctr_path_walk",
+        "name": "Lối đi bộ",
+        "line": [
+          {
+            "lat": 10.7796,
+            "lng": 106.6985
+          },
+          {
+            "lat": 10.7801,
+            "lng": 106.699
+          },
+          {
+            "lat": 10.7806,
+            "lng": 106.6995
+          }
+        ],
+        "profile": {
+          "samples": [
+            {
+              "distanceM": 0,
+              "lat": 10.7796,
+              "lng": 106.6985,
+              "elevationM": 6
+            },
+            {
+              "distanceM": 78,
+              "lat": 10.7801,
+              "lng": 106.699,
+              "elevationM": 8
+            },
+            {
+              "distanceM": 156,
+              "lat": 10.7806,
+              "lng": 106.6995,
+              "elevationM": 7
+            }
+          ],
+          "stats": {
+            "lengthM": 156,
+            "ascentM": 2,
+            "descentM": 1,
+            "minM": 6,
+            "maxM": 8
+          }
+        },
+        "viewpointId": "ctr_viewpoint_approved_1"
+      }
+    ],
+    "items": [
+      {
+        "id": "ctr_viewpoint_approved_1",
+        "status": "approved",
+        "name": "Hoàng hôn trước nhà thờ",
+        "shortName": "Đầu cầu",
+        "pinnedRank": null,
+        "description": "Góc nhìn thẳng vào mặt tiền, đẹp nhất lúc chiều muộn.",
+        "point": {
+          "lat": 10.7802,
+          "lng": 106.6988
+        },
+        "zoneId": "ctr_zone_front",
+        "floorCode": null,
+        "headingDeg": 90,
+        "bestTimes": [
+          "sunset"
+        ],
+        "bestMonths": [
+          11,
+          12,
+          1,
+          2
+        ],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_approved_1",
+        "photoFileIds": [
+          "01KFVP00000000000000000A01",
+          "01KFVP00000000000000000A02"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_approved_2",
+        "status": "approved",
+        "name": "Ban công tầng 1",
+        "shortName": null,
+        "pinnedRank": 1,
+        "description": null,
+        "point": {
+          "lat": 10.7794,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": "L1",
+        "headingDeg": 270,
+        "bestTimes": [
+          "morning",
+          "afternoon"
+        ],
+        "bestMonths": [],
+        "needsTicket": true,
+        "accessNote": "Mua vé ở quầy tầng trệt.",
+        "groundElevationM": 6,
+        "elevationM": null,
+        "clientId": "ctr_client_approved_2",
+        "photoFileIds": [
+          "01KFVP00000000000000000B01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_draft",
+        "status": "draft",
+        "name": "Góc phố buổi sáng",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": null,
+        "point": {
+          "lat": 10.7799,
+          "lng": 106.6996
+        },
+        "zoneId": null,
+        "floorCode": "G",
+        "headingDeg": null,
+        "bestTimes": [
+          "sunrise"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": null,
+        "clientId": "ctr_client_draft",
+        "photoFileIds": [
+          "01KFVP00000000000000000C01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_submitted",
+        "status": "submitted",
+        "name": "Lối vào công viên",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": "Chờ duyệt.",
+        "point": {
+          "lat": 10.7792,
+          "lng": 106.6991
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted",
+        "photoFileIds": [
+          "01KFVP00000000000000000D01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_rejected",
+        "status": "rejected",
+        "name": "Mái nhà đối diện",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": null,
+        "point": {
+          "lat": 10.7805,
+          "lng": 106.6984
+        },
+        "zoneId": null,
+        "floorCode": null,
+        "headingDeg": 180,
+        "bestTimes": [
+          "night"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "rejectReason": "Ảnh bị mờ, chụp lại giúp.",
+        "clientId": "ctr_client_rejected",
+        "photoFileIds": [
+          "01KFVP00000000000000000E01"
+        ]
+      },
+      {
+        "id": "ctr_viewpoint_submitted_old",
+        "status": "submitted",
+        "name": "Bậc thềm bên hông",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": "Chờ duyệt (hàng chờ cũ nhất trước).",
+        "point": {
+          "lat": 10.7795,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted_old",
+        "photoFileIds": [
+          "01KFVP00000000000000000F01"
+        ],
+        "updatedAt": "2026-11-28T08:00:00.000Z"
+      },
+      {
+        "id": "ctr_viewpoint_submitted_new",
+        "status": "submitted",
+        "name": "Hàng cây cổng phụ",
+        "shortName": null,
+        "pinnedRank": null,
+        "description": "Chờ duyệt (hàng chờ cũ nhất trước).",
+        "point": {
+          "lat": 10.7797,
+          "lng": 106.6993
+        },
+        "zoneId": "ctr_zone_garden",
+        "floorCode": null,
+        "headingDeg": 45,
+        "bestTimes": [
+          "noon"
+        ],
+        "bestMonths": [],
+        "needsTicket": false,
+        "accessNote": null,
+        "groundElevationM": 6,
+        "elevationM": 6,
+        "clientId": "ctr_client_submitted_new",
+        "photoFileIds": [
+          "01KFVP00000000000000000G01"
+        ],
+        "updatedAt": "2026-11-29T08:00:00.000Z"
+      }
+    ]
+  },
+  "events": {
+    "host": "ctr_photographer",
+    "staff": "seed-staff-admin",
+    "open": {
+      "id": "ctr_event_open",
+      "title": "Chụp phố cổ buổi sáng",
+      "description": "Đi bộ chụp ảnh phố cổ cùng nhiếp ảnh gia.",
+      "type": "photo_walk",
+      "hashtag": "CtrPhoGo01",
+      "startsInDays": 8,
+      "capacity": 20,
+      "location": {
+        "name": "Hồ Gươm",
+        "meetingPoint": "Cổng đền Ngọc Sơn",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "registration": {
+        "id": "ctr_reg_event_open",
+        "ticketCode": "VE-CTRA-0000"
+      }
+    },
+    "paid": {
+      "id": "ctr_event_paid",
+      "title": "Workshop chân dung ngoài trời",
+      "description": "Thực hành ánh sáng tự nhiên và tạo dáng.",
+      "type": "workshop",
+      "hashtag": "CtrWorkshop02",
+      "startsInDays": 15,
+      "capacity": 12,
+      "price": 250000,
+      "location": {
+        "name": "Công viên Thống Nhất",
+        "meetingPoint": "Cổng chính",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "held": {
+        "registrationId": "ctr_reg_event_paid_held",
+        "userId": "ctr_other",
+        "ticketCode": "VE-CTRB-0000",
+        "paymentId": "ctr_pay_event_paid_held"
+      }
+    },
+    "draftInvitation": {
+      "id": "ctr_event_draft",
+      "title": "Mini session mùa thu",
+      "description": "Buổi chụp mini nhóm nhỏ.",
+      "type": "mini_session",
+      "hashtag": "CtrMiniAutumn03",
+      "startsInDays": 20,
+      "capacity": 8,
+      "price": 300000,
+      "location": {
+        "name": "Hồ Tây",
+        "meetingPoint": "Quán cà phê đầu đường Thanh Niên",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      }
+    },
+    "completedWithTimeline": {
+      "id": "ctr_event_completed",
+      "title": "Workshop chân dung đã diễn ra",
+      "description": "Workshop đã kết thúc, ảnh chia sẻ ở dòng thời gian.",
+      "type": "workshop",
+      "hashtag": "CtrPastWorkshop04",
+      "startedHoursAgo": 5,
+      "endedHoursAgo": 3,
+      "price": 250000,
+      "location": {
+        "name": "Văn Miếu",
+        "meetingPoint": "Cổng Văn Miếu",
+        "lat": 21.0245,
+        "lng": 105.8412,
+        "areaCode": "hn"
+      },
+      "registration": {
+        "id": "ctr_reg_event_completed",
+        "ticketCode": "VE-CTRC-0000",
+        "paymentId": "ctr_pay_event_completed"
+      },
+      "timeline": {
+        "visible": [
+          {
+            "postId": "ctr_post_event_share_1",
+            "author": "customer",
+            "caption": "Buổi chiều đáng nhớ #CtrPastWorkshop04",
+            "hoursAgo": 2
+          },
+          {
+            "postId": "ctr_post_event_share_2",
+            "author": "host",
+            "caption": "Cảm ơn mọi người đã đến #CtrPastWorkshop04",
+            "hoursAgo": 1
+          }
+        ],
+        "pending": [
+          {
+            "postId": "ctr_post_event_share_3",
+            "author": "otherCustomer",
+            "caption": "Ảnh chờ duyệt #CtrPastWorkshop04",
+            "hoursAgo": 1
+          }
+        ]
+      }
+    }
+  },
+  "instant": {
+    "comment": "#57: the instant and job cluster of the world. Accounts follow firebase/functions/seed/README.md (Chụp ngay, Đăng việc) mapped to the contract users: ctr_customer is Lan, ctr_photographer is An, ctr_collab is Dũng (an artist), ctr_studio is Cúc. The config is `instant_config/current` as the `app_config` row `instant`. No searching or assigned request is seeded (it would start the live clock). Test values only.",
+    "photographer": "ctr_photographer",
+    "artist": "ctr_collab",
+    "studio": "ctr_studio",
+    "config": {
+      "enabled": true,
+      "priceListVersion": 1,
+      "platformFeeBp": 0,
+      "instantArrivedCancelPhotographerPercent": 50,
+      "packages": [
+        {
+          "code": "p30",
+          "durationMin": 30,
+          "photos": 15,
+          "priceVnd": 390000
+        },
+        {
+          "code": "p60",
+          "durationMin": 60,
+          "photos": 30,
+          "priceVnd": 690000
+        },
+        {
+          "code": "p120",
+          "durationMin": 120,
+          "photos": 60,
+          "priceVnd": 1190000
+        }
+      ],
+      "cities": [
+        {
+          "id": "hcm",
+          "name": "TP.HCM",
+          "south": 10.35,
+          "west": 106.36,
+          "north": 11.17,
+          "east": 107.03,
+          "surgeBp": 10000
+        },
+        {
+          "id": "hn",
+          "name": "Hà Nội",
+          "south": 20.56,
+          "west": 105.28,
+          "north": 21.39,
+          "east": 106.02,
+          "surgeBp": 10000
+        },
+        {
+          "id": "dn",
+          "name": "Đà Nẵng",
+          "south": 15.92,
+          "west": 107.82,
+          "north": 16.2,
+          "east": 108.33,
+          "surgeBp": 10000
+        }
+      ],
+      "areas": [
+        {
+          "name": "Quận 1, TP.HCM",
+          "lat": 10.7769,
+          "lng": 106.7009
+        },
+        {
+          "name": "Quận 3, TP.HCM",
+          "lat": 10.784,
+          "lng": 106.6842
+        },
+        {
+          "name": "Quận 7, TP.HCM",
+          "lat": 10.734,
+          "lng": 106.7219
+        },
+        {
+          "name": "Bình Thạnh, TP.HCM",
+          "lat": 10.8106,
+          "lng": 106.7091
+        },
+        {
+          "name": "Thủ Đức, TP.HCM",
+          "lat": 10.8494,
+          "lng": 106.7537
+        },
+        {
+          "name": "Hoàn Kiếm, Hà Nội",
+          "lat": 21.0285,
+          "lng": 105.8542
+        },
+        {
+          "name": "Ba Đình, Hà Nội",
+          "lat": 21.034,
+          "lng": 105.819
+        },
+        {
+          "name": "Cầu Giấy, Hà Nội",
+          "lat": 21.0333,
+          "lng": 105.794
+        },
+        {
+          "name": "Hải Châu, Đà Nẵng",
+          "lat": 16.0471,
+          "lng": 108.2208
+        },
+        {
+          "name": "Huế",
+          "lat": 16.4637,
+          "lng": 107.5909
+        },
+        {
+          "name": "Đà Lạt",
+          "lat": 11.9404,
+          "lng": 108.4583
+        },
+        {
+          "name": "Nha Trang",
+          "lat": 12.2388,
+          "lng": 109.1967
+        }
+      ]
+    },
+    "cancelled": {
+      "requestId": "ctr_instant_cancelled",
+      "paymentId": "ctr_pay_instant_cancelled",
+      "refundId": "ctr_refund_instant_cancelled",
+      "packageCode": "p60",
+      "genre": "portrait",
+      "cityId": "hcm",
+      "areaLabel": "Quận 1, TP.HCM",
+      "meetPoint": {
+        "name": "Cổng Trương Định, Công viên Tao Đàn",
+        "lat": 10.7746,
+        "lng": 106.6924
+      },
+      "cancelledHoursAgo": 30
+    },
+    "hn": {
+      "id": "ctr_job_hn",
+      "quoteId": "ctr_quote_hn",
+      "quotePrice": 1800000
+    },
+    "hue": {
+      "id": "ctr_job_hue"
+    }
+  },
+  "launchPricing": {
+    "comment": "be#67: a customer whose 3 free orders are used and whose phone is not verified (gated), one with 1 order (2 left), and the studio they bought from (4 sales, no payout account) with a pending staff proposal to confirm.",
+    "gatedCustomer": "seed-customer-lan",
+    "freeCustomer": "seed-customer-minh",
+    "gatedStudio": "seed-studio-sang",
+    "proposal": {
+      "id": "seed_np_sang_payout",
+      "proposedBy": "seed-staff-sales",
+      "code": "payout_account",
+      "payload": { "bankCode": "TCB", "accountNumber": "19034567890123", "holderName": "CONG TY ANH SANG" }
+    },
+    "amount": 800000
+  },
+  "spotWalks": {
+    "comment": "be#161 user spot walks: the switch (recording on, auto publish off for the trial), one spot that still needs a walk, two walks waiting for review, a rejected one and a published one (its spot made by the walk; be#175: staff added one more area and one more path to it, `staffShape`). The recorder is ctr_customer; tracks are simulated squares.",
+    "config": {
+      "enabled": true,
+      "autoPublish": false,
+      "monthlyRewardCap": 3
+    },
+    "recorder": "ctr_customer",
+    "incompleteSpot": {
+      "id": "ctr_spot_walk_needed",
+      "name": "Chợ nổi Cái Răng",
+      "city": "Cần Thơ",
+      "areaCode": "can-tho",
+      "lat": 10.0016,
+      "lng": 105.747,
+      "radiusM": 400
+    },
+    "walks": [
+      {
+        "id": "ctr_walk_review_a",
+        "clientId": "ctr_walk_client_a",
+        "status": "needs_review",
+        "name": "Bãi đá ven sông",
+        "description": "Bãi đá dài ven sông, đẹp lúc hoàng hôn.",
+        "areaCode": "can-tho",
+        "at": {
+          "lat": 10.0302,
+          "lng": 105.786
+        },
+        "sideM": 120,
+        "flags": [
+          "auto_publish_off"
+        ]
+      },
+      {
+        "id": "ctr_walk_review_b",
+        "clientId": "ctr_walk_client_b",
+        "status": "needs_review",
+        "name": "Đồi cỏ hồng",
+        "description": null,
+        "areaCode": "lam-dong",
+        "at": {
+          "lat": 11.946,
+          "lng": 108.438
+        },
+        "sideM": 150,
+        "flags": [
+          "auto_publish_off",
+          "same_name"
+        ]
+      },
+      {
+        "id": "ctr_walk_rejected",
+        "clientId": "ctr_walk_client_c",
+        "status": "rejected",
+        "reason": "too_short",
+        "name": "Sân sau nhà",
+        "description": null,
+        "areaCode": "hn",
+        "at": {
+          "lat": 21.03,
+          "lng": 105.85
+        },
+        "sideM": 20,
+        "flags": []
+      },
+      {
+        "id": "ctr_walk_published",
+        "clientId": "ctr_walk_client_d",
+        "status": "published",
+        "name": "Cánh đồng lúa Tả Van",
+        "description": "Ruộng bậc thang dọc suối Mường Hoa.",
+        "areaCode": "lao-cai",
+        "city": "Lào Cai",
+        "at": {
+          "lat": 22.308,
+          "lng": 103.889
+        },
+        "sideM": 200,
+        "flags": [],
+        "spotId": "ctr_spot_walk_ta_van",
+        "pathId": "walk_path_ta_van",
+        "staffShape": {
+          "extraBorders": [
+            [
+              { "lat": 22.3105, "lng": 103.8895 },
+              { "lat": 22.3105, "lng": 103.8905 },
+              { "lat": 22.3115, "lng": 103.8905 }
+            ]
+          ],
+          "paths": [
+            {
+              "id": "walk_path_ta_van_2",
+              "name": "Lối lên ruộng trên",
+              "line": [
+                { "lat": 22.3097, "lng": 103.89 },
+                { "lat": 22.3103, "lng": 103.8901 },
+                { "lat": 22.3107, "lng": 103.8903 }
+              ]
+            }
+          ],
+          "radiusM": 320
+        }
+      }
+    ]
+  },
+  "feeRewards": {
+    "comment": "be#162 spot contribution rewards of ctr_customer: one available (earned by the published walk ctr_walk_published) and one used on a paid booking payment to ctr_photographer of 900,000 (a 1,000,000 price less the 10 % platform fee the reward took off). The used one's source names a walk of its own (no walk row). Held with no release time: never released or paid out. Test values only.",
+    "user": "ctr_customer",
+    "available": { "id": "ctr_reward_available", "sourceId": "ctr_walk_published" },
+    "used": {
+      "id": "ctr_reward_used",
+      "sourceId": "ctr_walk_rewarded_order",
+      "paymentId": "seed_fr_pay_used",
+      "bookingId": "seed_fr_b_used",
+      "payee": "ctr_photographer",
+      "price": 1000000,
+      "discount": 100000,
+      "discountBp": 1000
+    }
+  },
+  "sponsoredAds": {
+    "comment": "#431 ads direction C: the ads switch (on, both places on, no AdMob fallback; kept when already set) and one active internal placement per slot, live from a day before the seed for a year. Images are placeholder URLs. Test values only.",
+    "config": { "enabled": true, "waiting": { "enabled": true, "admobFallback": false }, "unlock": { "enabled": true, "freeCount": 5, "batchSize": 5, "admobFallback": false } },
+    "ads": [
+      { "id": "ctr_sad_waiting", "slot": "waiting", "sponsorKind": "vendor", "sponsorName": "Áo dài Hoa Sen", "title": "Thuê áo dài chụp Tết", "body": "Giảm 10% khi đặt kèm thợ trên DartBooking", "imageUrl": "https://media.nag.test/sponsored/ctr_sad_waiting.jpg", "ctaLabel": "Xem ngay", "target": { "kind": "url", "url": "https://aodai.nag.test" }, "weight": 1 },
+      { "id": "ctr_sad_unlock", "slot": "unlock", "sponsorKind": "studio", "sponsorName": "Studio Ánh Dương", "title": "Studio chụp ảnh gia đình", "body": null, "imageUrl": "https://media.nag.test/sponsored/ctr_sad_unlock.jpg", "ctaLabel": "Xem studio", "target": { "kind": "profile", "userId": "ctr_studio" }, "weight": 1 }
+    ]
+  }
+}

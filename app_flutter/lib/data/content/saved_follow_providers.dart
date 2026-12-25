@@ -1,14 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/content/http_saved_follow_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/content/content_providers.dart';
-import 'package:photobooking/data/content/firestore_saved_follow_repository.dart';
 import 'package:photobooking/data/content/saved_follow.dart';
 import 'package:photobooking/data/content/saved_follow_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 
 final savedFollowRepositoryProvider = Provider<SavedFollowRepository>(
-  (ref) => FirestoreSavedFollowRepository(
-    posts: ref.watch(postRepositoryProvider),
+  (ref) => HttpSavedFollowRepository(
+    ref.watch(apiClientProvider),
     photographers: ref.watch(photographerRepositoryProvider),
   ),
 );
@@ -36,4 +37,23 @@ final myFollowerCountProvider = FutureProvider<int?>((ref) async {
   if (profile == null || profile.role != UserRole.photographer) return null;
   final repo = ref.watch(savedFollowRepositoryProvider);
   return repo.followerCount(profile.uid);
+});
+
+/// The signed-in user's saved photo spots (be#63), first page, read once.
+/// The screen that uses this (none yet) invalidates it after `setSpotSaved`.
+/// Spots are saved on the API only: the Firestore adapter errors.
+final savedSpotsProvider = FutureProvider<MarkerPage<SavedSpot>>((ref) async {
+  final user = ref.watch(authRepositoryProvider).currentUser;
+  if (user == null) return const MarkerPage(items: []);
+  return ref.watch(savedFollowRepositoryProvider).savedSpots(user.uid);
+});
+
+/// Whether the signed-in user saved [spotId] (be#63); false when signed out.
+final isSpotSavedProvider = FutureProvider.family<bool, String>((
+  ref,
+  spotId,
+) async {
+  final user = ref.watch(authRepositoryProvider).currentUser;
+  if (user == null) return false;
+  return ref.watch(savedFollowRepositoryProvider).isSpotSaved(user.uid, spotId);
 });

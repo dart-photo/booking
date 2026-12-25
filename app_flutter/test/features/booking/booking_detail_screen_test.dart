@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
@@ -8,12 +9,22 @@ import 'package:photobooking/data/booking/booking_providers.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/contact/contact_link_repository.dart';
+import 'package:photobooking/data/disputes/dispute_providers.dart';
+import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/booking/booking_detail_screen.dart';
 import 'package:photobooking/features/booking/booking_features.dart';
+import 'package:photobooking/features/booking/widgets/late_delivery_card.dart';
+import 'package:photobooking/features/ads/waiting_ad_slot.dart';
+import 'package:photobooking/data/ads/sponsored_ad.dart';
 
+import '../../support/ads_world.dart';
 import '../../support/booking_fixtures.dart';
 import '../../support/booking_world.dart';
+import '../../support/dispute_world.dart';
+import '../../support/fake_payments_repository.dart';
 
 /// Shoot on Monday 12/10 15:30–17:30 Vietnam = 08:30–10:30 UTC.
 final _startsAt = DateTime.utc(2026, 10, 12, 8, 30);
@@ -42,6 +53,13 @@ Booking _booking({
     escrowStatus: escrow,
   ).copyWith(acceptDeadline: acceptDeadline, chatId: chatId);
 }
+
+Booking _withAddons({required int deposit}) => _booking().copyWith(
+  addons: const [testMakeupLine, testTransportLine],
+  pickup: testPickup,
+  deposit: deposit,
+  remaining: 0,
+);
 
 RecordingBookingRepository _repo(Booking b, {BookingContactSnapshot? copy}) {
   final repo = RecordingBookingRepository()..seedBooking(b);
@@ -75,6 +93,140 @@ List<String> primaryButtonLabels(WidgetTester tester) => [
 ];
 
 void main() {
+  testWidgets('S05.02 shows the refund card while refundAccountNeeded and '
+      'hides it after', (tester) async {
+    // Declined after payment: the server's refund waits for the account.
+    final declined = _booking(
+      status: BookingStatus.declined,
+      escrow: EscrowStatus.refunded,
+    ).copyWith(depositRefunded: 1500000, refundAccountNeeded: true);
+    final payments = FakePaymentsRepository()
+      ..pendingBySubject[const BookingRefund('b1')] = PendingRefund(
+        refundId: 'r1',
+        amount: 1500000,
+        payer: (
+          bankName: 'Vietcombank',
+          accountLast4: '6789',
+          holderName: 'NGUYEN THANH HA',
+        ),
+        confirmBy: _startsAt,
+      );
+    final handles = await pumpBookingDetail(
+      tester,
+      uid: detailCustomerUid,
+      bookings: _repo(declined),
+      payments: payments,
+    );
+    await _settle(tester);
+
+    final card = find.byKey(const Key('detail-refund-account'));
+    expect(card, findsOneWidget);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('Bạn được hoàn 1.500.000₫'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.text('Chọn tài khoản để nhận tiền hoàn.'),
+      ),
+      findsOneWidget,
+    );
+    final choose = find.descendant(
+      of: card,
+      matching: find.widgetWithText(AppButton, 'Chọn tài khoản nhận hoàn'),
+    );
+    expect(choose, findsOneWidget);
+    // An outline button: the screen keeps at most one primary.
+    expect(
+      primaryButtonLabels(tester),
+      isNot(contains('Chọn tài khoản nhận hoàn')),
+    );
+
+    await tester.ensureVisible(choose);
+    await tester.tap(choose);
+    await _settle(tester);
+    expect(payments.pendingCalls, [const BookingRefund('b1')]);
+    expect(find.text('Tài khoản nhận hoàn'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Hoàn về tài khoản này'));
+    await _settle(tester);
+    expect(payments.chooseCalls, ['r1:payer']);
+
+    // The server clears the flag once the refund leaves.
+    handles.bookings.seedBooking(declined.copyWith(refundAccountNeeded: false));
+    await _settle(tester);
+    expect(card, findsNothing);
+  });
+
+  testWidgets('the photographer never sees the refund card', (tester) async {
+    await pumpBookingDetail(
+      tester,
+      uid: detailPhotographerUid,
+      bookings: _repo(
+        _booking(
+          status: BookingStatus.declined,
+          escrow: EscrowStatus.refunded,
+        ).copyWith(depositRefunded: 1500000, refundAccountNeeded: true),
+        copy: testContactSnapshot,
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byKey(const Key('detail-refund-account')), findsNothing);
+  });
+
+  testWidgets('the paid toast shows "Đã thanh toán 3.400.000₫…" and the block '
+      'lists the add-ons and the pickup', (tester) async {
+    await pumpBookingDetail(
+      tester,
+      uid: detailCustomerUid,
+      path: '/b/b1?paid=1',
+      bookings: _repo(_withAddons(deposit: 3400000)),
+    );
+    await _settle(tester);
+
+    expect(
+      find.text('Đã thanh toán 3.400.000₫, tiền được giữ an toàn.'),
+      findsOneWidget,
+    );
+    expect(find.text('Dịch vụ đi kèm'), findsOneWidget);
+    expect(find.text('2 người × 800.000₫'), findsOneWidget);
+    expect(find.text('Điểm đón: Ga Sài Gòn, Quận 3'), findsOneWidget);
+  });
+
+  testWidgets('the photographer sees the same block and the pickup', (
+    tester,
+  ) async {
+    await pumpBookingDetail(
+      tester,
+      uid: detailPhotographerUid,
+      bookings: _repo(_withAddons(deposit: 3400000), copy: testContactSnapshot),
+    );
+    await _settle(tester);
+
+    expect(find.text('Dịch vụ đi kèm'), findsOneWidget);
+    expect(find.text('Trang điểm'), findsOneWidget);
+    expect(find.text('1.600.000₫'), findsOneWidget);
+    expect(find.text('Điểm đón'), findsNothing);
+    expect(find.text('Điểm đón: Ga Sài Gòn, Quận 3'), findsOneWidget);
+  });
+
+  testWidgets('a booking without add-ons shows no add-on block', (
+    tester,
+  ) async {
+    await pumpBookingDetail(
+      tester,
+      uid: detailCustomerUid,
+      bookings: _repo(_booking()),
+    );
+    await _settle(tester);
+
+    expect(find.text('Dịch vụ đi kèm'), findsNothing);
+  });
+
   testWidgets(
     'first load shows BookingCard.skeleton and StatusTimeline.skeleton',
     (tester) async {
@@ -110,9 +262,7 @@ void main() {
     expect(_codeFinder(ScreenCodes.bookingDetail), findsOneWidget);
     expect(find.text('Buổi chụp #B1'), findsOneWidget);
     expect(
-      find.text(
-        'Đã thanh toán 450.000₫, tiền được giữ an toàn.',
-      ),
+      find.text('Đã thanh toán 450.000₫, tiền được giữ an toàn.'),
       findsOneWidget,
     );
     // The toast already says the deposit is held (mock): no second line.
@@ -124,7 +274,7 @@ void main() {
     expect(_badge(BookingStatus.requested), findsOneWidget);
 
     final timeline = tester.widget<StatusTimeline>(find.byType(StatusTimeline));
-    expect(timeline.steps, hasLength(7));
+    expect(timeline.steps, hasLength(8));
     expect(timeline.steps[1].state, TimelineStepState.current);
     expect(timeline.steps[1].title, 'Chờ Minh Trí nhận');
 
@@ -325,8 +475,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Hoàn thành appears for the photographer only after the end '
-      'time and calls transitionBooking(complete)', (tester) async {
+  testWidgets('Đã chụp xong appears for the photographer only after the end '
+      'time and calls transitionBooking(mark_shot)', (tester) async {
     final clock = TestClock(_endsAt.subtract(const Duration(seconds: 30)));
     final handles = await pumpBookingDetail(
       tester,
@@ -338,19 +488,19 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.widgetWithText(AppButton, 'Hoàn thành'), findsNothing);
+    expect(find.widgetWithText(AppButton, 'Đã chụp xong'), findsNothing);
 
     clock.advance(const Duration(minutes: 1));
     await tester.pump(const Duration(minutes: 1));
     await _settle(tester);
 
-    final done = find.widgetWithText(AppButton, 'Hoàn thành');
+    final done = find.widgetWithText(AppButton, 'Đã chụp xong');
     expect(done, findsOneWidget);
     await tester.ensureVisible(done);
     await tester.tap(done);
     await _settle(tester);
     expect(handles.bookings.transitions, [
-      (bookingId: 'b1', action: 'complete', reason: null),
+      (bookingId: 'b1', action: 'mark_shot', reason: null),
     ]);
   });
 
@@ -400,7 +550,9 @@ void main() {
 
     expect(find.byType(EscrowNotice), findsNothing);
     expect(find.byType(ContactDial), findsNothing);
-    expect(primaryButtonLabels(tester), ['Đặt lại']);
+    // #430: "Đăng việc mở" is the one primary; "Đặt lại" steps down.
+    expect(primaryButtonLabels(tester), ['Đăng việc mở']);
+    expect(find.widgetWithText(AppButton, 'Đặt lại'), findsOneWidget);
     final timeline = tester.widget<StatusTimeline>(find.byType(StatusTimeline));
     expect(timeline.steps.last.title, 'Đã từ chối');
     expect(timeline.steps.last.state, TimelineStepState.stopped);
@@ -599,7 +751,7 @@ void main() {
         final dial = find.byKey(const Key('contact-dial-button'));
         expect(dial, findsOneWidget, reason: '$brightness $uid');
         if (uid == detailPhotographerUid) {
-          final done = find.widgetWithText(AppButton, 'Hoàn thành');
+          final done = find.widgetWithText(AppButton, 'Đã chụp xong');
           await tester.ensureVisible(done);
           await tester.pump();
           final a = tester.getRect(dial);
@@ -608,5 +760,686 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets(
+    'shows bookingBlockedNote and hides contact actions when parties are blocked',
+    (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        clock: TestClock(_startsAt.subtract(const Duration(hours: 1))),
+        bookings: _repo(
+          _booking(status: BookingStatus.accepted, chatId: 'chat1'),
+        ),
+        extraOverrides: [
+          hiddenUsersProvider.overrideWithValue({detailPhotographerUid}),
+        ],
+      );
+      await _settle(tester);
+
+      expect(
+        find.text(
+          'Hai bên đã chặn nhau. Cần trao đổi về buổi chụp, hãy liên hệ hỗ trợ.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('contact-dial-button')), findsNothing);
+    },
+  );
+
+  group('Provider delivery actions (S05.02 / Task 7)', () {
+    testWidgets('shot shows Nộp bàn giao button', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(_booking(status: BookingStatus.shot)),
+      );
+      await _settle(tester);
+
+      expect(find.widgetWithText(AppButton, 'Nộp bàn giao'), findsOneWidget);
+    });
+
+    testWidgets('revision_requested shows notice card and Nộp vòng {round+1}', (
+      tester,
+    ) async {
+      final b = _booking(status: BookingStatus.revisionRequested)
+          .copyWith(deliveryRound: 1);
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(b),
+      );
+      await _settle(tester);
+
+      expect(find.text('Khách muốn chỉnh sửa vòng 1'), findsWidgets);
+      expect(find.widgetWithText(AppButton, 'Nộp vòng 2'), findsOneWidget);
+    });
+
+    testWidgets(
+      'delivered shows waiting approval message and no primary action',
+      (tester) async {
+        final b = _booking(status: BookingStatus.delivered)
+            .copyWith(deliveryRound: 1);
+        await pumpBookingDetail(
+          tester,
+          uid: detailPhotographerUid,
+          bookings: _repo(b),
+        );
+        await _settle(tester);
+
+        expect(find.text('Đã gửi vòng 1 · chờ khách duyệt'), findsOneWidget);
+        expect(find.widgetWithText(AppButton, 'Nộp bàn giao'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'delivered with pending extra round shows _ExtraRoundCard and actions',
+      (tester) async {
+        final b = _booking(status: BookingStatus.delivered).copyWith(
+          deliveryRound: 2,
+          extraRound: ExtraRound(
+            at: DateTime.utc(2026, 10, 17, 12),
+            status: 'pending',
+          ),
+        );
+        await pumpBookingDetail(
+          tester,
+          uid: detailPhotographerUid,
+          bookings: _repo(b, copy: testContactSnapshot),
+        );
+        await _settle(tester);
+
+        expect(find.textContaining('xin thêm 1 vòng sửa'), findsOneWidget);
+        expect(
+          find.widgetWithText(AppButton, 'Cho thêm 1 vòng'),
+          findsOneWidget,
+        );
+        expect(find.widgetWithText(AppButton, 'Không thêm'), findsOneWidget);
+      },
+    );
+
+    testWidgets('approved shows success card for provider', (tester) async {
+      final b = _booking(status: BookingStatus.approved)
+          .copyWith(deliveryRound: 1);
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(b),
+      );
+      await _settle(tester);
+
+      expect(
+        find.text('Khách đã đồng ý ảnh; tiền chuyển sau 48 giờ kiểm tra'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('S18 disputes on S05.02', () {
+    /// The detail world's "now".
+    final now = worldBookingToday;
+
+    /// Shot 6 hours ago: 18 hours left in the shoot window.
+    Booking shotBooking({String? disputeId, EscrowStatus? escrow}) =>
+        _booking(
+          status: BookingStatus.shot,
+          escrow: escrow ?? EscrowStatus.held,
+        ).copyWith(
+          shotAt: now.subtract(const Duration(hours: 6)),
+          disputeId: disputeId,
+        );
+
+    List<Override> disputeOverrides(DisputeWorld w) => [
+      disputeRepositoryProvider.overrideWithValue(w.repo),
+      imagePickerProvider.overrideWithValue(w.picker),
+    ];
+
+    testWidgets('the red "Báo vấn đề · còn 18 giờ" opens S18.01 and a success '
+        'pushes /disputes/:id', (tester) async {
+      final w = DisputeWorld(now: now);
+      final handles = await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(shotBooking()),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+
+      final report = find.widgetWithText(AppButton, 'Báo vấn đề · còn 18 giờ');
+      expect(report, findsOneWidget);
+      final style = tester.widget<AppButton>(report).style;
+      expect(
+        style?.foregroundColor?.resolve(<WidgetState>{}),
+        AppColorsDark.destructive,
+      );
+
+      await tester.ensureVisible(report);
+      await tester.tap(report);
+      await _settle(tester);
+      expect(_codeFinder(ScreenCodes.openDispute), findsOneWidget);
+      expect(
+        find.text(
+          'Còn 18 giờ để báo vấn đề. Tiền của buổi chụp được giữ tới khi có '
+          'kết quả.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Thợ không đến'));
+      await tester.enterText(
+        find.byKey(const Key('dispute-description')),
+        'Đợi 1 tiếng mà thợ không tới.',
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('dispute-submit')));
+      await tester.tap(find.byKey(const Key('dispute-submit')));
+      await _settle(tester);
+
+      final draft = w.repo.opened.single;
+      expect(draft.subjectId, 'b1');
+      expect(handles.location, '/disputes/${draft.disputeId}');
+    });
+
+    testWidgets('the photographer has no "Báo vấn đề"', (tester) async {
+      final w = DisputeWorld(now: now, uid: detailPhotographerUid);
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(shotBooking(), copy: testContactSnapshot),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+      expect(find.textContaining('Báo vấn đề'), findsNothing);
+    });
+
+    testWidgets('/b/:id/dispute opens the sheet over S05.02', (tester) async {
+      final w = DisputeWorld(now: now);
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        path: '/b/b1/dispute',
+        bookings: _repo(shotBooking()),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+      expect(_codeFinder(ScreenCodes.bookingDetail), findsOneWidget);
+      expect(_codeFinder(ScreenCodes.openDispute), findsOneWidget);
+      expect(find.text('Vấn đề là gì?'), findsOneWidget);
+    });
+
+    testWidgets('?from=delivery opens the delivery variant', (tester) async {
+      final w = DisputeWorld(now: now);
+      final approved = _booking(status: BookingStatus.approved).copyWith(
+        approvedAt: now.subtract(const Duration(hours: 1)),
+        checkUntil: now.add(const Duration(hours: 47)),
+      );
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        path: '/b/b1/dispute?from=delivery',
+        bookings: _repo(approved),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+      expect(find.text('Báo vấn đề với ảnh gốc'), findsOneWidget);
+      expect(
+        find.text(
+          'Còn 47 giờ để kiểm tra bộ ảnh gốc. Đợt thanh toán thứ hai được '
+          'giữ tới khi có kết quả.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('/b/:id/dispute outside the window opens nothing', (
+      tester,
+    ) async {
+      final w = DisputeWorld(now: now);
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        path: '/b/b1/dispute',
+        bookings: _repo(_booking(status: BookingStatus.upcoming)),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+      expect(_codeFinder(ScreenCodes.openDispute), findsNothing);
+    });
+
+    for (final uid in [detailCustomerUid, detailPhotographerUid]) {
+      testWidgets('a booking with disputeId shows "Đang khiếu nại" for $uid '
+          'and opens /disputes/:id', (tester) async {
+        final w = DisputeWorld(now: now, uid: uid);
+        final handles = await pumpBookingDetail(
+          tester,
+          uid: uid,
+          bookings: _repo(
+            shotBooking(disputeId: 'dK7Q2', escrow: EscrowStatus.disputed),
+            copy: testContactSnapshot,
+          ),
+          extraOverrides: disputeOverrides(w),
+        );
+        await _settle(tester);
+
+        expect(find.text('Đang khiếu nại'), findsOneWidget);
+        expect(find.text('Tiền được giữ tới khi có kết quả.'), findsOneWidget);
+        expect(find.text('Xem khiếu nại'), findsOneWidget);
+        expect(find.textContaining('Báo vấn đề'), findsNothing);
+
+        await tester.tap(find.byKey(const Key('dispute-banner')));
+        await _settle(tester);
+        expect(handles.location, '/disputes/dK7Q2');
+      });
+    }
+
+    testWidgets('the resolved banner reads "Khiếu nại đã có kết quả"', (
+      tester,
+    ) async {
+      final w = DisputeWorld(now: now);
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(
+          shotBooking(disputeId: 'dK7Q2', escrow: EscrowStatus.released),
+        ),
+        extraOverrides: disputeOverrides(w),
+      );
+      await _settle(tester);
+      expect(find.text('Khiếu nại đã có kết quả'), findsOneWidget);
+      expect(find.text('Đang khiếu nại'), findsNothing);
+      expect(find.text('Xem khiếu nại'), findsOneWidget);
+    });
+  });
+
+  group('S05.02 late delivery cancel (#207)', () {
+    final now = DateTime.utc(2026, 10, 18, 9);
+    const lateMilestones = BookingMilestones(
+      shootAmount: 500000,
+      deliveryAmount: 500000,
+      shootStatus: 'released',
+      deliveryStatus: 'held',
+    );
+
+    Booking lateShotBooking() =>
+        _booking(status: BookingStatus.shot, chatId: 'chat1').copyWith(
+          deposit: 1000000,
+          remaining: 0,
+          shotAt: DateTime.utc(2026, 10, 12, 9),
+          deliveryDays: 5,
+        );
+
+    testWidgets(
+      'customer sees LateDeliveryCard only when late; tapping opens the sheet; '
+      'after success the toast "Đã huỷ phần bàn giao · hoàn 500.000₫" shows '
+      'and the Nhắn tin button stays',
+      (tester) async {
+        // Not yet late: no LateDeliveryCard.
+        final onTime = lateShotBooking().copyWith(
+          shotAt: DateTime.utc(2026, 10, 15, 9),
+        );
+        await pumpBookingDetail(
+          tester,
+          uid: detailCustomerUid,
+          clock: TestClock(now),
+          bookings: _repo(onTime),
+          features: const BookingFeatures(
+            chat: true,
+            reschedule: false,
+            review: false,
+          ),
+        );
+        await _settle(tester);
+        expect(find.byType(LateDeliveryCard), findsNothing);
+
+        // Late: LateDeliveryCard shows; primary CTA has no late-cancel action.
+        final repo = _repo(lateShotBooking())
+          ..milestones['b1'] = lateMilestones;
+        await pumpBookingDetail(
+          tester,
+          uid: detailCustomerUid,
+          clock: TestClock(now),
+          bookings: repo,
+          features: const BookingFeatures(
+            chat: true,
+            reschedule: false,
+            review: false,
+          ),
+        );
+        await _settle(tester);
+
+        expect(find.byType(LateDeliveryCard), findsOneWidget);
+        expect(find.text('Hạn bàn giao 17/10 · đã quá 1 ngày'), findsOneWidget);
+        expect(find.widgetWithText(AppButton, 'Nhắn tin'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('late-delivery-cancel')));
+        await _settle(tester);
+        expect(find.text('Huỷ phần bàn giao?'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('late-cancel-confirm')));
+        await _settle(tester);
+
+        expect(
+          find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.text('Đã huỷ phần bàn giao · hoàn 500.000₫'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.widgetWithText(AppButton, 'Nhắn tin'), findsOneWidget);
+        expect(_badge(BookingStatus.completed), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'provider sees detailLateCancelledProvider on a completed booking with '
+      'deliveryCancel and no "Nộp bàn giao"',
+      (tester) async {
+        final cancelled = lateShotBooking().copyWith(
+          status: BookingStatus.completed,
+          completedAt: now,
+          deliveryCancel: DeliveryCancel(
+            at: now,
+            dueAt: DateTime.utc(2026, 10, 17, 9),
+            refundedAmount: 500000,
+          ),
+        );
+        await pumpBookingDetail(
+          tester,
+          uid: detailPhotographerUid,
+          clock: TestClock(now),
+          bookings: _repo(cancelled),
+        );
+        await _settle(tester);
+
+        expect(
+          find.text(
+            'Khách đã huỷ phần bàn giao vì quá hạn (hạn 17/10). '
+            'Bạn giữ mốc 1, mốc 2 đã hoàn cho khách.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.widgetWithText(AppButton, 'Nộp bàn giao'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'golden-free layout at 320 dp, 1.3×, dark and light on late shot booking',
+      (tester) async {
+        for (final brightness in [Brightness.light, Brightness.dark]) {
+          await pumpBookingDetail(
+            tester,
+            uid: detailCustomerUid,
+            clock: TestClock(now),
+            brightness: brightness,
+            textScale: 1.3,
+            viewSize: const Size(320, 640),
+            bookings: _repo(lateShotBooking())
+              ..milestones['b1'] = lateMilestones,
+            features: const BookingFeatures(
+              chat: true,
+              reschedule: false,
+              review: false,
+            ),
+          );
+          await _settle(tester);
+          expect(tester.takeException(), isNull, reason: '$brightness');
+          expect(find.byType(LateDeliveryCard), findsOneWidget);
+        }
+      },
+    );
+  });
+  group('#430 S05.02 waiting and no-taker', () {
+    Booking waiting({
+      List<BookingBackup> backups = const [],
+      int forwardCount = 0,
+    }) => _booking(
+      acceptDeadline: worldBookingToday.add(const Duration(hours: 2)),
+    ).copyWith(backups: backups, forwardCount: forwardCount);
+
+    const twoBackups = [
+      BookingBackup(photographerId: 'p2', serviceId: 's2', price: 1200000),
+      BookingBackup(photographerId: 'p3', serviceId: 's3', price: 1500000),
+    ];
+
+    testWidgets('customer requested: shows SLA countdown', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(waiting()),
+      );
+      await _settle(tester);
+
+      final card = find.byKey(const Key('detail-waiting'));
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text('Thợ phản hồi trong 2 giờ'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('thợ dự phòng'), findsNothing);
+    });
+
+    testWidgets('with backups: shows the backups line', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(waiting(backups: twoBackups)),
+      );
+      await _settle(tester);
+
+      expect(
+        find.text('Nếu không nhận, đơn tự chuyển cho 2 thợ dự phòng.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('forwardCount 1: shows detailForwarded and the timeline hint', (
+      tester,
+    ) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(waiting(forwardCount: 1)),
+      );
+      await _settle(tester);
+
+      expect(
+        find.text(
+          'Đơn đã được chuyển cho thợ dự phòng. Bạn không phải thanh toán lại.',
+        ),
+        findsOneWidget,
+      );
+      final timeline = tester.widget<StatusTimeline>(
+        find.byType(StatusTimeline),
+      );
+      expect(
+        timeline.steps[1].subtitle,
+        'Thợ chính không nhận, đơn đã chuyển cho thợ dự phòng',
+      );
+    });
+
+    testWidgets('photographer role: no customer SLA card (accept button '
+        'countdown unchanged)', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(
+          waiting(backups: twoBackups, forwardCount: 1),
+          copy: testContactSnapshot,
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.byKey(const Key('detail-waiting')), findsNothing);
+      expect(primaryButtonLabels(tester), ['Nhận · còn 2 giờ']);
+    });
+
+    for (final status in [BookingStatus.declined, BookingStatus.expired]) {
+      testWidgets('${status.name} customer: shows Đăng việc mở and tapping '
+          'pushes /jobs/new?fromBooking=b1', (tester) async {
+        final handles = await pumpBookingDetail(
+          tester,
+          uid: detailCustomerUid,
+          bookings: _repo(
+            _booking(status: status, escrow: EscrowStatus.refunded),
+          ),
+        );
+        await _settle(tester);
+
+        final card = find.byKey(const Key('detail-no-taker'));
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text(
+              'Tiền đã được hoàn 100%. Đăng việc mở để nhiều thợ báo giá.',
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(primaryButtonLabels(tester), ['Đăng việc mở']);
+
+        await tester.tap(find.widgetWithText(AppButton, 'Đăng việc mở'));
+        await _settle(tester);
+        expect(handles.location, '/jobs/new?fromBooking=b1');
+      });
+    }
+
+    testWidgets('cancelled customer: no Đăng việc mở, Đặt lại stays primary', (
+      tester,
+    ) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(
+          _booking(
+            status: BookingStatus.cancelled,
+            escrow: EscrowStatus.refunded,
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.byKey(const Key('detail-no-taker')), findsNothing);
+      expect(primaryButtonLabels(tester), ['Đặt lại']);
+    });
+
+    testWidgets('photographer declined: no Đăng việc mở', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(
+          _booking(
+            status: BookingStatus.declined,
+            escrow: EscrowStatus.refunded,
+          ),
+          copy: testContactSnapshot,
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.byKey(const Key('detail-no-taker')), findsNothing);
+      expect(find.text('Đăng việc mở'), findsNothing);
+    });
+  });
+
+  // #431: one sponsored slot while the customer waits for the photographer;
+  // never for the photographer, never after the request is answered, never
+  // on a disputed booking, and never between the card and the status.
+  group('S05.02 waiting ad slot (#431)', () {
+    Finder slot() => find.byKey(const Key('waiting-ad-slot'));
+
+    testWidgets('customer requested with ads on → slot after the timeline, '
+        'cancel action still found', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking()),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(slot(), findsOneWidget);
+      expect(find.text('Được tài trợ'), findsOneWidget);
+      expect(ads.repo.picks, [SponsoredSlot.waiting]);
+      expect(ads.repo.recorded, [('sad_1', SponsoredEvent.impression)]);
+      final slotTop = tester.getTopLeft(slot()).dy;
+      expect(
+        slotTop,
+        greaterThanOrEqualTo(
+          tester.getBottomLeft(find.byType(StatusTimeline)).dy,
+        ),
+      );
+      expect(
+        slotTop,
+        greaterThan(tester.getBottomLeft(find.byType(BookingCard)).dy),
+      );
+      final cancel = find.text('Huỷ yêu cầu · hoàn 100%');
+      expect(cancel, findsOneWidget);
+      expect(tester.getTopLeft(cancel).dy, greaterThan(slotTop));
+      expect(_badge(BookingStatus.requested), findsOneWidget);
+    });
+
+    testWidgets('photographer viewing the same booking → no slot', (
+      tester,
+    ) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(_booking(), copy: testContactSnapshot),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('accepted booking → no slot', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking(status: BookingStatus.accepted)),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('disputed → no slot', (tester) async {
+      final ads = AdsWorld(next: sponsoredAd());
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(
+          _booking(escrow: EscrowStatus.disputed).copyWith(disputeId: 'dK7Q2'),
+        ),
+        extraOverrides: ads.adOverrides,
+      );
+      await _settle(tester);
+
+      expect(find.byType(WaitingAdSlot), findsNothing);
+      expect(ads.repo.picks, isEmpty);
+    });
+
+    testWidgets('ads off (today\'s config) → nothing rendered', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking()),
+      );
+      await _settle(tester);
+
+      expect(slot(), findsNothing);
+      expect(find.text('Huỷ yêu cầu · hoàn 100%'), findsOneWidget);
+    });
   });
 }

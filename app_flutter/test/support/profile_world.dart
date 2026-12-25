@@ -1,5 +1,5 @@
 // test/support/profile_world.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -20,19 +20,26 @@ import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/photographer_contact_providers.dart';
 import 'package:photobooking/data/photographer/photographer_contact_repository.dart';
 import 'package:photobooking/data/photographer/photographer_intro.dart';
+import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/data/pricing/pricing_providers.dart';
 import 'package:photobooking/data/skills/photographer_skills.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/data/skills/skills_repository.dart';
+import 'package:photobooking/data/recruit/recruit_providers.dart';
+import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/review/review_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/verification/verification_providers.dart';
+import 'package:photobooking/data/verification/verification_repository.dart';
 import 'package:photobooking/features/album/album_detail_screen.dart';
 import 'package:photobooking/features/photographer_profile/photographer_profile_screen.dart';
 import 'package:photobooking/features/photographer_profile/profile_section.dart';
 
 import 'badges_world.dart';
 import 'discovery_world.dart';
+import 'fake_price_rule_repository.dart';
 import 'fake_review_repository.dart';
 import 'screen_host.dart';
 
@@ -74,6 +81,12 @@ class ProfileWorld {
   final contacts = FakePhotographerContactRepository();
   final reviews = FakeReviewRepository();
 
+  /// The price series of any photographer (S03.01 "Gói"); none unless a test
+  /// seeds some, with `providerId` of the photographer.
+  final priceRules = FakePriceRuleRepository(
+    today: () => DateTime.utc(2026, 10, 1),
+  );
+
   /// Badge catalogue of the app; nobody holds a badge unless a test earns one.
   final badges = FakeBadgeRepository(catalog: badgeCatalogue());
 
@@ -82,6 +95,17 @@ class ProfileWorld {
 
   /// Albums of any photographer; empty unless a test adds some.
   final albums = FakeAlbumRepository();
+
+  /// The signed-in user's `verifications/{uid}` (S03.01 owner card); none
+  /// unless a test seeds one.
+  final verifications = FakeVerificationRepository();
+
+  /// The signed-in user's own `photographers/{uid}` intro (owner listener).
+  final intros = FakePhotographerIntroRepository();
+
+  /// Recruit posts (S03.01-studio "Đang tuyển"); the viewer's provider facts
+  /// are unset (not a provider) unless a test sets them.
+  final recruits = FakeRecruitRepository();
   late GoRouter router;
 
   String get uid => discovery.uid;
@@ -89,6 +113,7 @@ class ProfileWorld {
 
   Future<void> init() async {
     await discovery.init();
+    recruits.uid = uid;
     for (final p in _photographers) {
       profiles.add(
         PhotographerProfile(
@@ -133,6 +158,11 @@ class ProfileWorld {
     albumRepositoryProvider.overrideWithValue(albums),
     awardRepositoryProvider.overrideWithValue(awards),
     badgeRepositoryProvider.overrideWithValue(badges),
+    verificationRepositoryProvider.overrideWithValue(verifications),
+    verificationFeeRequiredProvider.overrideWithValue(true),
+    photographerIntroRepositoryProvider.overrideWithValue(intros),
+    recruitRepositoryProvider.overrideWithValue(recruits),
+    priceRuleRepositoryProvider.overrideWithValue(priceRules),
   ];
 
   Widget app(
@@ -140,6 +170,7 @@ class ProfileWorld {
     Brightness brightness = Brightness.dark,
     double textScale = 1.0,
     bool defaultRetry = false,
+    List<Override> extraOverrides = const [],
   }) {
     Widget stub(BuildContext _, GoRouterState s) => Text('stub ${s.uri}');
     router = GoRouter(
@@ -176,13 +207,17 @@ class ProfileWorld {
           '/settings/profile',
           '/p/:id',
           '/me/albums',
+          '/verify/start',
+          '/me/addons',
+          '/me/packages',
+          '/recruit',
         ])
           GoRoute(path: p, builder: stub),
       ],
     );
     return screenRouterApp(
       router: router,
-      overrides: overrides,
+      overrides: [...overrides, ...extraOverrides],
       brightness: brightness,
       textScale: textScale,
       defaultRetry: defaultRetry,

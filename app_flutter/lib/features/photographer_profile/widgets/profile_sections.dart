@@ -1,5 +1,5 @@
 // lib/features/photographer_profile/widgets/profile_sections.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,12 +11,16 @@ import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/availability_providers.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
+import 'package:photobooking/data/pricing/pricing_providers.dart';
 import 'package:photobooking/data/review/review.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
+import 'package:photobooking/features/booking/booking_day_price.dart';
 import 'package:photobooking/features/booking/booking_parties.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
+import 'package:photobooking/features/packages/widgets/price_table_sheet.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 import 'package:photobooking/features/review/review_labels.dart';
+import 'package:photobooking/l10n/app_localizations.dart';
 
 class _Quiet extends StatelessWidget {
   const _Quiet(this.text);
@@ -398,6 +402,10 @@ class ServicesSliver extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final packages = ref.watch(profilePackagesProvider(photographerId));
+    // The photographer's price series, one live query shared with the booking
+    // flow; until it answers (or if it fails) a package shows its base price.
+    final rules = ref.watch(providerPriceRulesProvider(photographerId)).value;
+    final today = ref.watch(calendarTodayProvider);
     return switch (packages) {
       AsyncData(:final value) when value.isEmpty => SliverToBoxAdapter(
         child: _Quiet(l.profileNoServices),
@@ -405,19 +413,36 @@ class ServicesSliver extends ConsumerWidget {
       AsyncData(:final value) => SliverList.separated(
         itemCount: value.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s2),
-        itemBuilder: (context, i) => _ServiceTile(
-          service: value[i],
-          onTap: owner
-              ? () => context.push('/setup/2')
-              : !acceptingOrders
-              ? null
-              : () => startBooking(
-                  context,
-                  ref,
-                  photographerId: photographerId,
-                  serviceId: value[i].id,
-                ),
-        ),
+        itemBuilder: (context, i) {
+          final service = value[i];
+          void book() => startBooking(
+            context,
+            ref,
+            photographerId: photographerId,
+            serviceId: service.id,
+          );
+          final bounds = packageBounds(service, rules, today);
+          return _ServiceTile(
+            service: service,
+            bounds: bounds,
+            onTap: owner
+                ? () => context.push('/me/packages')
+                // A package priced by day opens its read-only price table,
+                // whose "Đặt gói này" books it (mock #S03.01-prices).
+                : bounds.min != bounds.max
+                ? () => showPriceTableSheet(
+                    context,
+                    photographerId: photographerId,
+                    serviceId: service.id,
+                    name: service.name,
+                    basePrice: service.priceVnd,
+                    onBook: acceptingOrders ? book : null,
+                  )
+                : !acceptingOrders
+                ? null
+                : book,
+          );
+        },
       ),
       AsyncError() => SliverToBoxAdapter(
         child: ErrorState(
@@ -432,8 +457,15 @@ class ServicesSliver extends ConsumerWidget {
 }
 
 class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({required this.service, required this.onTap});
+  const _ServiceTile({
+    required this.service,
+    required this.bounds,
+    required this.onTap,
+  });
   final ServiceSummary service;
+
+  /// The lowest and highest price from today on; equal for one price.
+  final ({int min, int max}) bounds;
 
   /// Null: shown, not tappable.
   final VoidCallback? onTap;
@@ -446,6 +478,7 @@ class _ServiceTile extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final s = service;
+    final varies = bounds.min != bounds.max;
     return Material(
       color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
       borderRadius: _radius,
@@ -471,16 +504,34 @@ class _ServiceTile extends StatelessWidget {
                       ),
                       style: theme.textTheme.bodySmall,
                     ),
+                    // Mock #S03.01-prices: the price line under the meta.
+                    if (varies)
+                      Text(
+                        l.s0301_byDay(
+                          l.s0401_priceRange(
+                            formatMoney(bounds.min, short: true),
+                            formatMoney(bounds.max, short: true),
+                          ),
+                        ),
+                        key: Key('service-price-${s.id}'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpace.s3),
-              Text(
-                formatMoney(s.priceVnd),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              if (!varies) ...[
+                const SizedBox(width: AppSpace.s3),
+                Text(
+                  formatMoney(s.priceVnd),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -811,10 +862,29 @@ class _ReviewTileState extends State<ReviewTile> {
     ].join(' · ');
   }
 
+  /// A studio booking's review names the other side (spec §6): who shot it
+  /// on the studio's tab, the studio on the member's; null otherwise or
+  /// without a name.
+  String? _studioTag(AppLocalizations l) {
+    final r = widget.review;
+    if (r.isStudioReview) {
+      final name = r.assigneeName;
+      return name == null ? null : l.reviewShotBy(name);
+    }
+    final studio = r.viaStudioName;
+    return studio == null ? null : l.reviewViaStudio(studio);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    final tag = _studioTag(l);
+    final reasons = [
+      for (final reason in widget.review.reasons) reviewReasonLabel(l, reason),
+      for (final reason in widget.review.studioReasons)
+        studioReviewReasonLabel(l, reason),
+    ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.s3),
       child: Column(
@@ -850,6 +920,14 @@ class _ReviewTileState extends State<ReviewTile> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
                       ),
+                      if (tag != null)
+                        Text(
+                          tag,
+                          key: const Key('review-studio-tag'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
                     ],
                   ),
                 ),
@@ -861,16 +939,13 @@ class _ReviewTileState extends State<ReviewTile> {
               ],
             ),
           ),
-          if (widget.review.reasons.isNotEmpty) ...[
+          if (reasons.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s2),
             Wrap(
               key: const Key('review-reasons'),
               spacing: AppSpace.s1,
               runSpacing: AppSpace.s1,
-              children: [
-                for (final reason in widget.review.reasons)
-                  _ReasonChip(reviewReasonLabel(l, reason)),
-              ],
+              children: [for (final reason in reasons) _ReasonChip(reason)],
             ),
           ],
           const SizedBox(height: AppSpace.s2),

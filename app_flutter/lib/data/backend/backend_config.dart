@@ -1,26 +1,19 @@
 import 'package:flutter/foundation.dart';
 
-/// Region of every callable Cloud Function: Singapore, the closest region to
-/// Vietnam. Same value as `REGION` in firebase/functions/src/config.ts.
-const functionsRegion = 'asia-southeast1';
-
-/// Where the local Firebase Emulator Suite listens (ports of
-/// firebase/firebase.json).
+/// Where the local Firebase Auth emulator listens (booking-be
+/// docker/auth-emulator).
 class EmulatorConfig {
   const EmulatorConfig(this.host);
 
   final String host;
 
   int get authPort => 9099;
-  int get firestorePort => 8080;
-  int get functionsPort => 5001;
-  int get storagePort => 9199;
 }
 
 final _host = RegExp(r'^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$');
 
-/// The emulators are used only by debug builds started with
-/// `--dart-define=USE_EMULATORS=true`; otherwise null (cloud backend).
+/// The Auth emulator is used only by debug builds started with
+/// `--dart-define=USE_EMULATORS=true`; otherwise null (real Firebase Auth).
 /// Default host: `10.0.2.2` on Android (the emulator's alias for this Mac),
 /// `127.0.0.1` elsewhere (iOS Simulator). `--dart-define=EMULATOR_HOST=…`
 /// overrides it: `10.0.3.2` for Genymotion, the Mac's LAN IP for a real

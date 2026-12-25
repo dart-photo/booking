@@ -11,6 +11,7 @@ class StudioAddressInput {
     required this.city,
     this.lat,
     this.lng,
+    this.areaCode,
   });
 
   final String line;
@@ -20,6 +21,9 @@ class StudioAddressInput {
   final double? lat;
   final double? lng;
 
+  /// Catalogue area of [city] (be#66).
+  final String? areaCode;
+
   /// Callable payload; null fields are left out.
   Map<String, Object> toJson() => {
     'line': line,
@@ -28,6 +32,7 @@ class StudioAddressInput {
     'city': city,
     'lat': ?lat,
     'lng': ?lng,
+    'areaCode': ?areaCode,
   };
 }
 

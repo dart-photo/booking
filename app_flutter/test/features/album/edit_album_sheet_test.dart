@@ -1,5 +1,5 @@
 // test/features/album/edit_album_sheet_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/album/album.dart';
@@ -125,6 +125,45 @@ void main() {
     // Editing the name clears the error.
     await _type(tester, 'album-edit-title', 'Phố cổ 2');
     expect(find.text('Bạn đã có album tên này'), findsNothing);
+  });
+
+  testWidgets('a contact in the title shows under the title (be#153)', (
+    tester,
+  ) async {
+    const msg = 'Không ghi số điện thoại, email hay link ở đây.';
+    final w = await _open(tester);
+    w.albums.failWith = const AlbumError('contact_leak', field: 'title');
+    await _type(tester, 'album-edit-title', 'Zalo 0901234567');
+    await tester.tap(_key('album-edit-save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: _key('album-edit-title'), matching: find.text(msg)),
+      findsOneWidget,
+    );
+    expect(find.text('Zalo 0901234567'), findsOneWidget);
+    expect(_key('album-edit-error'), findsNothing);
+    expect(SheetHost.results, isEmpty);
+  });
+
+  testWidgets('a contact in the description shows under it until edited (be#153)', (
+    tester,
+  ) async {
+    const msg = 'Không ghi số điện thoại, email hay link ở đây.';
+    final w = await _open(tester);
+    w.albums.failWith = const AlbumError('contact_leak', field: 'description');
+    await _type(tester, 'album-edit-title', 'Phố cổ');
+    await _type(tester, 'album-edit-desc', 'ib fb.com/abc');
+    await tester.tap(_key('album-edit-save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: _key('album-edit-desc'), matching: find.text(msg)),
+      findsOneWidget,
+    );
+    expect(find.text('ib fb.com/abc'), findsOneWidget);
+    expect(_key('album-edit-error'), findsNothing);
+    expect(SheetHost.results, isEmpty);
+    await _type(tester, 'album-edit-desc', 'Phố cổ Hà Nội');
+    expect(find.text(msg), findsNothing);
   });
 
   testWidgets('creating opens the add-posts sheet for the new album', (

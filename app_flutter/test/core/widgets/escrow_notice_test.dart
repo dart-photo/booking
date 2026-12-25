@@ -1,5 +1,5 @@
 // test/core/widgets/escrow_notice_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/widgets/app_skeleton.dart';
 import 'package:photobooking/core/widgets/escrow_notice.dart';
@@ -63,5 +63,28 @@ void main() {
       expect(skeletonSize.width, realSize.width);
       expect(skeletonSize.height, realSize.height);
     }
+  });
+
+  testWidgets('title, trailing and onTap make a tappable notice', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      hostWidget(
+        EscrowNotice(
+          title: 'Đang khiếu nại',
+          text: 'Tiền được giữ tới khi có kết quả.',
+          trailing: const Text('Xem khiếu nại'),
+          onTap: () => taps++,
+        ),
+        width: 320,
+        textScale: 1.3,
+      ),
+    );
+    expect(find.text('Đang khiếu nại'), findsOneWidget);
+    expect(find.text('Tiền được giữ tới khi có kết quả.'), findsOneWidget);
+    await tester.tap(find.text('Xem khiếu nại'));
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
   });
 }

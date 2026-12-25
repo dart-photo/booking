@@ -1,23 +1,33 @@
 // lib/features/photographer_profile/widgets/profile_header.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/badges/badge_providers.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
+import 'package:photobooking/data/recruit/recruit_providers.dart';
 import 'package:photobooking/data/skills/photographer_skills.dart';
 import 'package:photobooking/data/skills/skill_taxonomy.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
+import 'package:photobooking/data/user/user_profile.dart';
+import 'package:photobooking/data/verification/verification.dart';
+import 'package:photobooking/data/verification/verification_providers.dart';
 import 'package:photobooking/features/discovery/engagement_controller.dart';
 import 'package:photobooking/features/photographer_profile/profile_section.dart';
 import 'package:photobooking/features/photographer_profile/widgets/awards_strip.dart';
+import 'package:photobooking/features/photographer_profile/widgets/studio_members_section.dart';
 
 /// Top of S03.01: photo, avatar over it, name + check, genres · area, follow,
 /// the four stats, bio, skill tags, equipment, and the owner's meter. A
 /// visitor of a provider not accepting orders (S03.01-new) also sees the
 /// dashed "Chưa nhận đơn" tag under the name and a note after the stats.
+/// A studio (S03.01-studio) counts members and years active instead of the
+/// response time and lists its members after the stats; a studio member
+/// (S03.01-member) carries "Thành viên của {Studio}" under the name; a
+/// provider viewer of a studio also sees "Đang tuyển · {n} tin" (S27).
 class ProfileHeader extends ConsumerWidget {
   const ProfileHeader({super.key, required this.profile, required this.owner});
 
@@ -48,13 +58,18 @@ class ProfileHeader extends ConsumerWidget {
       for (final id in genres.take(2)) catalog.label(SkillGroup.specialty, id),
       ?(studio ? (s.studioDistrict ?? s.areaLabel) : s.areaLabel),
     ].join(' · ');
-    final mark = providerMarkOf(type: s.providerType, verified: s.verified);
+    final mark = providerMarkOf(
+      type: s.providerType,
+      verified: s.verified,
+      businessVerified: s.businessVerified,
+    );
     final nameStyle = theme.textTheme.headlineSmall?.copyWith(
       fontFamily: AppFonts.display,
       fontWeight: FontWeight.w600,
     );
     final cover = s.heroUrl;
     final years = skills.yearsExperience;
+    final memberOf = studio ? null : s.studioId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,6 +142,8 @@ class ProfileHeader extends ConsumerWidget {
                                 ),
                               if (meta.isNotEmpty)
                                 Text(meta, style: theme.textTheme.bodySmall),
+                              if (memberOf != null)
+                                MemberOfTag(studioId: memberOf),
                             ],
                           ),
                         ),
@@ -175,7 +192,13 @@ class ProfileHeader extends ConsumerWidget {
                     value: '${s.completedCount}',
                     label: l.profileStatShoots,
                   ),
-                  if (!artist)
+                  if (studio)
+                    StatTile(
+                      key: const Key('profile-stat-members'),
+                      value: '${s.memberCount}',
+                      label: l.profileMembersTile,
+                    )
+                  else if (!artist)
                     StatTile(
                       value: s.responseMinutes == null
                           ? '—'
@@ -183,12 +206,18 @@ class ProfileHeader extends ConsumerWidget {
                       label: l.profileStatResponse,
                     ),
                   StatTile(
+                    key: const Key('profile-stat-years'),
                     value: years == null ? '—' : l.profileYearsValue(years),
-                    label: l.profileStatYears,
+                    // A studio counts years active, a photographer
+                    // experience.
+                    label: studio ? l.profileYearsTile : l.profileStatYears,
                   ),
                 ],
               ),
+              if (owner && !s.verified) const OwnerVerifyCard(),
               if (closed) _OrdersClosedNote(name: s.displayName),
+              if (studio) StudioMembersSection(studio: s),
+              if (studio) _RecruitingLine(studioId: s.id),
               if (artist)
                 AwardsStrip(photographerId: s.id, reserveWhileLoading: true),
               if (profile.intro.bio.isNotEmpty) ...[
@@ -226,6 +255,182 @@ class ProfileHeader extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The owner's verification card under the stats (mock `#S03.01-owner`):
+/// "Còn {n} bước để nhận đơn" + "Tiếp tục" while steps are left, then the
+/// pending or rejected variant + "Xem", all opening S21.02. Hidden while
+/// the record loads, once approved, and after a revocation (S21.02 and
+/// Cài đặt say so). Only [ProfileHeader] with `owner` shows it.
+class OwnerVerifyCard extends ConsumerWidget {
+  const OwnerVerifyCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final v = ref.watch(myVerificationProvider).value;
+    final texts = switch (v?.status) {
+      VerificationStatus.notStarted || VerificationStatus.inProgress => (
+        // All done but not sent yet: sending is the step left.
+        l.profileOwnerStepsLeft(v!.stepsLeft == 0 ? 1 : v.stepsLeft),
+        l.profileOwnerStepsBody,
+        l.profileOwnerContinue,
+      ),
+      VerificationStatus.submitted => (
+        l.profileOwnerPending,
+        l.profileOwnerPendingBody,
+        l.profileOwnerView,
+      ),
+      VerificationStatus.rejected => (
+        l.profileOwnerRejected,
+        l.profileOwnerRejectedBody,
+        l.profileOwnerView,
+      ),
+      null || VerificationStatus.approved || VerificationStatus.revoked => null,
+    };
+    if (texts == null) {
+      return const SizedBox.shrink();
+    }
+    final (title, body, action) = texts;
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s3),
+      child: DecoratedBox(
+        key: const Key('profile-owner-verify'),
+        decoration: BoxDecoration(
+          color: dark ? AppColorsDark.glass : AppColors.glass,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s3),
+          child: Row(
+            children: [
+              Container(
+                width: AppSpace.s10,
+                height: AppSpace.s10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: dark ? AppColorsDark.accentSoft : AppColors.accentSoft,
+                ),
+                child: AppIcon(
+                  AppIcons.verifiedUser,
+                  size: AppText.lg,
+                  color: dark ? AppColorsDark.accent : AppColors.accent,
+                ),
+              ),
+              const SizedBox(width: AppSpace.s2h),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      body,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: dark
+                            ? AppColorsDark.foregroundSecondary
+                            : AppColors.foregroundSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.s2),
+              AppButton.outline(
+                action,
+                key: const Key('profile-owner-verify-open'),
+                size: AppButtonSize.xsmall,
+                onPressed: () => context.push('/verify/start'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// S03.01-studio "Đang tuyển · {n} tin" (`campaign`), opening S27.01 for
+/// this studio. Only a provider viewer counts (R3, Review Focus 1): the role
+/// first, then the provider facts; a customer never runs the query. Nothing
+/// while loading, on error, or with no open post.
+class _RecruitingLine extends ConsumerWidget {
+  const _RecruitingLine({required this.studioId});
+
+  final String studioId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentProfileProvider).value?.role;
+    if (role != UserRole.photographer) return const SizedBox.shrink();
+    final facts = ref.watch(myProviderFactsProvider).value;
+    if (facts == null || !facts.isProviderAccount) {
+      return const SizedBox.shrink();
+    }
+    return AsyncView<int>(
+      value: ref.watch(studioOpenRecruitCountProvider(studioId)),
+      skeleton: (_) => const SizedBox.shrink(),
+      error: (_, _, _) => const SizedBox.shrink(),
+      isEmpty: (n) => n <= 0,
+      empty: (_) => const SizedBox.shrink(),
+      data: (context, n) => _line(context, n),
+    );
+  }
+
+  Widget _line(BuildContext context, int n) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s3),
+      child: Semantics(
+        link: true,
+        child: InkWell(
+          key: const Key('profile-recruiting'),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => context.push(
+            Uri(
+              path: '/recruit',
+              queryParameters: {'studioId': studioId},
+            ).toString(),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpace.s12),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondary,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: const SizedBox.square(
+                    dimension: AppSpace.s8,
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: AppIcon(AppIcons.campaign, size: AppIconSize.sm),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s2h),
+                Expanded(
+                  child: Text(
+                    context.l10n.profileRecruiting(n),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

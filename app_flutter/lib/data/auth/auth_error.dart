@@ -7,6 +7,9 @@ enum AuthError {
   emailInUse,
   weakPassword,
   network,
+
+  /// A wrong or expired second-factor (TOTP) code.
+  invalidCode,
   unknown,
 }
 
@@ -27,6 +30,7 @@ AuthError mapAuthException(Object e) {
       'user-not-found' => AuthError.userNotFound,
       'email-already-in-use' => AuthError.emailInUse,
       'weak-password' => AuthError.weakPassword,
+      'invalid-verification-code' => AuthError.invalidCode,
       'network-request-failed' => AuthError.network,
       _ => AuthError.unknown,
     };

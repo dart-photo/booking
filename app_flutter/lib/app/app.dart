@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 class MyApp extends StatelessWidget {
@@ -36,21 +36,19 @@ class MyApp extends StatelessWidget {
       theme: theme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-      builder: (context, child) => ScreenCodeScope(
-        visible: showScreenCodes,
-        child: CtaAvatarScope(
-          avatar: ctaAvatar,
-          child: child ?? const SizedBox(),
+      builder: (context, child) => UploadRejectionHost(
+        router: router,
+        child: ScreenCodeScope(
+          visible: showScreenCodes,
+          child: CtaAvatarScope(
+            avatar: ctaAvatar,
+            child: child ?? const SizedBox(),
+          ),
         ),
       ),
       locale: const Locale('vi'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: appLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
     );
   }

@@ -11,8 +11,18 @@ enum PostKind {
 }
 
 class PostImage {
-  const PostImage({required this.url, this.blurHash, this.width, this.height});
+  const PostImage({
+    required this.url,
+    this.blurHash,
+    this.width,
+    this.height,
+    this.fileId,
+  });
   final String url;
+
+  /// Phase 2 file id of an image uploaded through the API (`HttpMediaUploader`);
+  /// what `POST /v1/posts` references. Null for Firestore uploads and read posts.
+  final String? fileId;
 
   /// Placeholder hash stored with the post; decoding it is a later
   /// enhancement of `PhotoCard`.

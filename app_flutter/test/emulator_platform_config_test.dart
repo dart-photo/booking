@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/backend/backend_config.dart';
 
 void main() {
   test(
@@ -42,9 +43,13 @@ void main() {
     expect(plist, isNot(contains('NSAllowsArbitraryLoads')));
   });
 
-  test('the emulator plugins are dependencies', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('cloud_functions:'));
-    expect(pubspec, contains('firebase_storage:'));
+  test('only the Auth emulator port is configured', () {
+    final src = File('lib/data/backend/backend_config.dart')
+        .readAsStringSync();
+    expect(src, contains('authPort'));
+    expect(src, isNot(contains('firestorePort')));
+    expect(src, isNot(contains('functionsPort')));
+    expect(src, isNot(contains('storagePort')));
+    expect(const EmulatorConfig('h').authPort, 9099);
   });
 }

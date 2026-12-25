@@ -1,5 +1,5 @@
 // test/features/screen_codes_applied_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +30,10 @@ import 'package:photobooking/features/settings/edit_profile_screen.dart';
 import 'package:photobooking/features/settings/settings_screen.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
+import 'package:photobooking/data/studio/studio_providers.dart';
+import 'package:photobooking/data/organizer/organizer_providers.dart';
+import '../support/studio_world.dart' show FakeStudioRepository;
+import '../support/fake_organizer_repository.dart';
 
 Future<void> _show(WidgetTester tester, Widget screen) async {
   SharedPreferences.setMockInitialValues({});
@@ -43,6 +47,8 @@ Future<void> _show(WidgetTester tester, Widget screen) async {
       retry: (_, _) => null,
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
+        studioRepositoryProvider.overrideWithValue(FakeStudioRepository()),
+        organizerRepositoryProvider.overrideWithValue(FakeOrganizerRepository()),
         userRepositoryProvider.overrideWithValue(users),
         photographerIntroRepositoryProvider.overrideWithValue(
           FakePhotographerIntroRepository(),
@@ -63,7 +69,7 @@ Future<void> _show(WidgetTester tester, Widget screen) async {
         visible: true,
         child: MaterialApp(
           locale: const Locale('vi'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: screen,
         ),

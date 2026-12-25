@@ -1,5 +1,5 @@
 // test/features/discovery/book_entry_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -67,6 +67,16 @@ void main() {
     expect(
       bookingPath(photographerId: 'p1', date: DateTime(2026, 1, 5)),
       '/u/p1/book?date=2026-01-05',
+    );
+    expect(
+      bookingPath(
+        photographerId: 'p1',
+        scheduleId: 'sch_1',
+        slotOfferId: 'off_1',
+        start: '06:00',
+        date: DateTime.utc(2026, 10, 18),
+      ),
+      '/u/p1/book?date=2026-10-18&scheduleId=sch_1&offerId=off_1&start=06%3A00',
     );
   });
 

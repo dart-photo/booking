@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/award/http_award_repository.dart';
+
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/award/award.dart';
 import 'package:photobooking/data/award/award_repository.dart';
-import 'package:photobooking/data/award/firestore_award_repository.dart';
 
 final awardRepositoryProvider = Provider<AwardRepository>(
-  (ref) => FirestoreAwardRepository(),
+  (ref) => HttpAwardRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// The signed-in photographer's own awards, every status; empty when signed

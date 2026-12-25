@@ -2,24 +2,18 @@
 import 'dart:async';
 
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/http/local_watch.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/photographer/photographer_contact_repository.dart';
 
-typedef _Setup = ({
-  String uid,
-  ServiceArea area,
-  ContactChannels channels,
-  ContactNumbers numbers,
-});
-
 /// PhotographerContactRepository over the self-hosted API.
 class HttpPhotographerContactRepository
     implements PhotographerContactRepository {
-  HttpPhotographerContactRepository({required this.api});
+  HttpPhotographerContactRepository({required this.api, this.channel});
   final ApiClient api;
-  final _writes = StreamController<_Setup>.broadcast();
+  final RealtimeChannel? channel;
 
   Future<T?> _orNull<T>(String path, T Function(Object?) read) async {
     try {
@@ -30,40 +24,39 @@ class HttpPhotographerContactRepository
     }
   }
 
-  Stream<T?> _watch<T>(
-    String id,
-    String path,
-    T Function(Object?) read,
-    T Function(_Setup) pick,
-  ) => fetchThenLocal<T?>(
-    () => _orNull(path, read),
-    _writes.stream.where((w) => w.uid == id).map(pick),
-  );
+  Future<ContactChannels?> getContactChannels(String photographerId) =>
+      _orNull(ApiPaths.contactChannels(photographerId), channelsFromJson);
+
+  Future<ContactNumbers?> getContactNumbers(String photographerId) =>
+      _orNull(ApiPaths.contactNumbers(photographerId), numbersFromJson);
+
+  Future<ServiceArea?> getServiceArea(String photographerId) =>
+      _orNull(ApiPaths.serviceArea(photographerId), areaFromJson);
 
   @override
-  Stream<ContactChannels?> watchChannels(String photographerId) => _watch(
-    photographerId,
-    ApiPaths.contactChannels(photographerId),
-    channelsFromJson,
-    (w) => w.channels,
-  );
+  Stream<ContactChannels?> watchChannels(String photographerId) =>
+      watchQuery<ContactChannels?>(
+        topics: ['photographer:$photographerId'],
+        fetch: () => getContactChannels(photographerId),
+        channel: channel,
+      );
 
   /// Owner only: anyone else gets an ApiException('permission_denied') event.
   @override
-  Stream<ContactNumbers?> watchNumbers(String photographerId) => _watch(
-    photographerId,
-    ApiPaths.contactNumbers(photographerId),
-    numbersFromJson,
-    (w) => w.numbers,
-  );
+  Stream<ContactNumbers?> watchNumbers(String photographerId) =>
+      watchQuery<ContactNumbers?>(
+        topics: ['photographer:$photographerId:private'],
+        fetch: () => getContactNumbers(photographerId),
+        channel: channel,
+      );
 
   @override
-  Stream<ServiceArea?> watchServiceArea(String photographerId) => _watch(
-    photographerId,
-    ApiPaths.serviceArea(photographerId),
-    areaFromJson,
-    (w) => w.area,
-  );
+  Stream<ServiceArea?> watchServiceArea(String photographerId) =>
+      watchQuery<ServiceArea?>(
+        topics: ['photographer:$photographerId'],
+        fetch: () => getServiceArea(photographerId),
+        channel: channel,
+      );
 
   /// One PUT; the server writes area, flags, numbers and onboardingComplete
   /// in one transaction.
@@ -78,8 +71,7 @@ class HttpPhotographerContactRepository
       ApiPaths.contactSetup(uid),
       contactSetupBody(area: area, channels: channels, numbers: numbers),
     );
-    _writes.add((uid: uid, area: area, channels: channels, numbers: numbers));
   }
 
-  void dispose() => _writes.close();
+  void dispose() {}
 }

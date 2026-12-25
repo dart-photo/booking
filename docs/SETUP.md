@@ -7,12 +7,13 @@ Chi tiết sâu hơn: `README.md` (toolchain, `.env`), `docs/FIREBASE-SETUP.md` 
 ## Tóm tắt
 
 ```bash
-brew install openjdk@17 node@22                 # 1. công cụ nền (hoặc cách khác, xem bước 1)
-git clone https://github.com/thanhngochoang/booking.git && cd booking
+brew install openjdk@21 node@24                 # 1. công cụ nền (hoặc cách khác, xem bước 1)
+git clone https://github.com/dart-photo/booking.git && cd booking
 git checkout flutter-rewrite
 scripts/setup.sh                                # 2. Android SDK, Flutter, font; 3. tự ghi biến môi trường vào ~/.zshrc (scripts/machine-env.sh)
 scripts/install-emulator.sh                     # 4. emulator + AVD photobooking_api35 (~2,2 GB, không bắt buộc)
 cp .env.example .env                            # 5. điền key; đặt google-services.json + firebase_options.dart
+git clone https://github.com/dart-photo/booking-be.git ../booking-be   # backend (repo private, cần quyền đọc): emulator local
 cd app_flutter && ../scripts/bin/flutter pub get && ../scripts/bin/flutter analyze && ../scripts/bin/flutter test   # 6. kiểm tra
 # 7. VS Code: Cmd+Q rồi mở lại thư mục gốc repo, chọn "Flutter: Android emulator" (hoặc "Flutter: (debug)" cho thiết bị đang chọn), F5
 ```
@@ -22,8 +23,8 @@ cd app_flutter && ../scripts/bin/flutter pub get && ../scripts/bin/flutter analy
 | Công cụ | Dùng cho | Cài |
 |---|---|---|
 | `git`, `curl`, `unzip`, `python3` | script cài đặt | macOS có sẵn (`xcode-select --install` nếu thiếu `git`) |
-| JDK 17 | Gradle/Android, Firestore emulator | `brew install openjdk@17`, hoặc giải nén Temurin/Zulu 17 (tar.gz) vào `.jdk/` sao cho có `.jdk/Contents/Home/bin/java`. AGP chỉ chạy trên JDK 17–21. |
-| Node.js 22+ | Firebase CLI, Cloud Functions, backend local | `brew install node@22` hoặc nvm |
+| JDK 21 | Gradle/Android, Firebase emulators | `brew install openjdk@21`, hoặc giải nén Temurin/Zulu 21 (tar.gz) vào `.jdk/` sao cho có `.jdk/Contents/Home/bin/java`. Firebase CLI 15 đòi Java 21+, AGP chỉ chạy trên JDK 17–21. |
+| Node.js 24+ | Firebase CLI, Cloud Functions, backend local | `brew install node@24` hoặc nvm |
 | VS Code + extension **Flutter** (Dart-Code) | debug app | — |
 
 ## 2. Cài SDK vào repo
@@ -32,7 +33,7 @@ cd app_flutter && ../scripts/bin/flutter pub get && ../scripts/bin/flutter analy
 scripts/setup.sh
 ```
 
-Script tải Android SDK vào `.android-sdk/`, Flutter stable vào `.flutter/`, font vào `app_flutter/assets/fonts/`, tạo truststore cho mạng công ty (`.certs/`), chấp nhận license Android và chạy `flutter doctor`. Chạy lại an toàn: phần đã có thì bỏ qua.
+Script tải Android SDK vào `.android-sdk/`, Flutter 3.50.1 (bản ghim) vào `.flutter/`, font vào `app_flutter/assets/fonts/`, tạo truststore cho mạng công ty (`.certs/`), chấp nhận license Android và chạy `flutter doctor`. Chạy lại an toàn: phần đã có thì bỏ qua, riêng `.flutter/` khác bản ghim thì được tải bản ghim về thay (trong worktree, script cập nhật SDK của checkout chính mà `.flutter` trỏ tới).
 
 Không gọi `flutter`/`dart` của hệ thống. Dùng `scripts/bin/flutter` và `scripts/bin/dart` (đặt `HOME=.home/`, SDK, JDK và truststore của repo), hoặc `source scripts/env.sh` trong mỗi shell mới để `PATH` trỏ tới chúng.
 
@@ -72,7 +73,7 @@ AVD nằm ở `.home/.android/avd/`. ABI theo máy: `arm64-v8a` trên Mac Apple 
 | `app_flutter/android/app/google-services.json` | Firebase console → Project settings → app Android `com.thanhbk.photobooking`. Hoặc đặt `FLUTTER_GOOGLE_SERVICES_JSON_B64` trong `.env`, `scripts/env.sh` sẽ ghi ra file. |
 | `app_flutter/lib/firebase_options.dart` | Sinh từ `google-services.json`: `docs/FIREBASE-SETUP.md` bước 7, cách B (không cần login). |
 
-**Khoá ký debug dùng chung**: mọi bản debug ký bằng `app_flutter/android/app/debug.keystore` (có trong git, mật khẩu chuẩn `android`, không phải bí mật), dù build từ VS Code hay terminal, trên máy nào. Nhờ vậy bản build của người này cài đè được lên bản của người khác trên cùng thiết bị. **Google Sign-In** cần SHA‑1 của khoá này trong Firebase (chỉ thêm một lần cho cả team, `docs/FIREBASE-SETUP.md` bước 3); xem SHA‑1 bằng `scripts/check-device.sh`. Chưa thêm thì đăng nhập Google báo `ApiException: 10`.
+**Khoá ký debug dùng chung**: mọi bản debug ký bằng `app_flutter/android/app/debug.keystore` (có trong git, mật khẩu chuẩn `android`, không phải bí mật), dù build từ VS Code hay terminal, trên máy nào. Nhờ vậy bản build của người này cài đè được lên bản của người khác trên cùng thiết bị. Bản release không bao giờ ký bằng khoá debug; xem `docs/RELEASE-SIGNING.md`. **Google Sign-In** cần SHA‑1 của khoá này trong Firebase (chỉ thêm một lần cho cả team, `docs/FIREBASE-SETUP.md` bước 3); xem SHA‑1 bằng `scripts/check-device.sh`. Chưa thêm thì đăng nhập Google báo `ApiException: 10`.
 
 ## 6. Kiểm tra
 
@@ -84,7 +85,7 @@ cd app_flutter
 ../scripts/check-device.sh              # adb, thiết bị, khoá ký: so sánh giữa các máy khi có lỗi
 ```
 
-Backend local (không bắt buộc, cần Node 22): `scripts/backend-local.sh`, Emulator UI ở http://127.0.0.1:4000, tài khoản seed trong `app_flutter/firebase/functions/seed/README.md`.
+Backend: app chỉ chạy trên API tự host của booking-be (từ booking-be#60 Firebase chỉ còn Auth và FCM). Clone cạnh repo này (`git clone https://github.com/dart-photo/booking-be.git ../booking-be`) rồi chạy `docker compose up --build -d` trong đó (cần Docker): API ở cổng 8787, Auth emulator 9099 (project `demo-nag`), MinIO 9000. Tài khoản seed: `src/tools/auth-emulator-accounts.ts` và `src/tools/seed-staff.ts` của booking-be. App bắt buộc có `--dart-define=BASE_URL=…`, thiếu thì dừng ngay khi khởi động.
 
 ## 7. Chạy app từ VS Code
 
@@ -94,17 +95,17 @@ Thiết bị đã chọn được VS Code **nhớ riêng trên từng máy** (kh
 
 | Cấu hình | Thiết bị | Backend |
 |---|---|---|
-| Flutter: (debug) | thiết bị đang chọn | Firebase dev |
-| Flutter: Android emulator | tự bật `photobooking_api35` nếu chưa có emulator (`scripts/start-emulator.sh`), chạy trên thiết bị đang chọn | Firebase dev |
-| Flutter: Android emulator + backend local | như trên | emulators local (chạy `scripts/backend-local.sh` trước) |
-| Flutter: (debug) + backend local | thiết bị đang chọn (điện thoại, AVD, Genymotion) | emulators local, qua `adb reverse` (dưới) |
-| Flutter: (profile) | thiết bị đang chọn | Firebase dev, đo hiệu năng |
+| Flutter: (debug) | thiết bị đang chọn | Firebase Auth thật + API local qua `adb reverse` (`BASE_URL=http://127.0.0.1:8787`) |
+| Flutter: Android emulator | tự bật `photobooking_api35` nếu chưa có emulator (`scripts/start-emulator.sh`), chạy trên thiết bị đang chọn | Firebase Auth thật + API local (`http://10.0.2.2:8787`) |
+| Flutter: Android emulator + backend local | như trên | Auth emulator + API của `docker compose up` |
+| Flutter: (debug) + backend local | thiết bị đang chọn (điện thoại, AVD, Genymotion) | Auth emulator + API của `docker compose up`, qua `adb reverse` (dưới) |
+| Flutter: (profile) | thiết bị đang chọn | API https từ biến môi trường `BOOKING_API_URL` (profile chặn HTTP thường), đo hiệu năng |
 
-**Backend local trên mọi thiết bị như nhau:** "Flutter: (debug) + backend local" chạy `scripts/adb-reverse.sh` trước khi build. Script `adb reverse` các cổng 9099, 8080, 5001, 9199 của mọi thiết bị đang kết nối về máy Mac, nên app dùng `EMULATOR_HOST=127.0.0.1` cho mọi loại thiết bị: không cần nhớ `10.0.3.2` cho Genymotion hay IP LAN cho điện thoại, và `backend-local.sh` không cần `--lan`. Cắm thêm thiết bị trong lúc chạy thì chạy lại `scripts/adb-reverse.sh`.
+**Backend local trên mọi thiết bị như nhau:** "Flutter: (debug) + backend local" chạy `scripts/adb-reverse.sh` trước khi build. Script `adb reverse` các cổng 9099 (Auth emulator), 8787 (API) và 9000 (MinIO) của mọi thiết bị đang kết nối về máy Mac, nên app dùng `127.0.0.1` cho mọi loại thiết bị: không cần nhớ `10.0.3.2` cho Genymotion hay IP LAN cho điện thoại, và `docker compose` không cần `BIND_ADDR`. Cắm thêm thiết bị trong lúc chạy thì chạy lại `scripts/adb-reverse.sh`.
 
 Task (Terminal → Run Task) **check-device**: in cấu hình debug của máy này (`scripts/check-device.sh`) để so giữa các máy.
 
-Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi thiết bị nếu có nhiều; `-d <id>` để chọn sẵn). Backend local: `../scripts/adb-reverse.sh && ../scripts/bin/flutter run --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1`. Luôn dùng `../scripts/bin/flutter`, không dùng `flutter` của hệ thống.
+Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi thiết bị nếu có nhiều; `-d <id>` để chọn sẵn). Backend local: `../scripts/adb-reverse.sh && ../scripts/bin/flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1`. Luôn dùng `../scripts/bin/flutter`, không dùng `flutter` của hệ thống.
 
 ## Xử lý lỗi thường gặp
 
@@ -114,9 +115,9 @@ Terminal thay cho VS Code: `cd app_flutter && ../scripts/bin/flutter run` (hỏi
 | Emulator bật lên rồi tắt ngay khi F5 (log `.home/emulator.log`: "emulator ran for just 6xx ms") | Bản cũ của `scripts/start-emulator.sh` để emulator dính vào terminal của task, terminal đóng thì emulator tắt theo. Pull bản mới (emulator chạy trong session riêng). |
 | `adb devices` thấy emulator là `unauthorized` hoặc `offline` | `adb kill-server`, rồi chạy lại `scripts/start-emulator.sh`. |
 | Gradle báo `PKIX path building failed` | Mạng công ty ký lại HTTPS. Chạy `source scripts/env.sh` một lần để tạo `.certs/truststore.jks`; nếu vẫn lỗi, xoá `.certs/` rồi chạy lại. |
-| `JDK 17 not found` khi chạy `setup.sh` | Cài theo bước 1. |
+| `JDK 21 not found` khi chạy `setup.sh` | Cài theo bước 1. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | App trên thiết bị được ký bằng khoá khác (bản cài trước khi có khoá debug dùng chung, hoặc build bằng `flutter` của hệ thống). Gỡ một lần: `adb uninstall com.thanhbk.photobooking` (mất dữ liệu app trên thiết bị đó). |
-| App chạy nhưng không kết nối backend local | Chưa chạy `scripts/backend-local.sh`, hoặc thiết bị cắm sau khi F5: chạy `scripts/adb-reverse.sh`. `scripts/check-device.sh` cho biết `adb-reverse:on/off` của từng thiết bị. |
+| App chạy nhưng không kết nối backend local | Chưa chạy `docker compose up` trong booking-be, hoặc thiết bị cắm sau khi F5: chạy `scripts/adb-reverse.sh`. `scripts/check-device.sh` cho biết `adb-reverse:on/off` của từng thiết bị. |
 | Thiết bị lúc thấy lúc không, `adb server version doesn't match` | Hai adb server chạy cùng lúc (thường là của Genymotion). Trỏ Genymotion vào `.android-sdk` của repo (bước 4), rồi `adb kill-server`. |
 | `[core/duplicate-app]` khi mở app | `firebase_options.dart` và `google-services.json` khác project. Sinh lại `firebase_options.dart` (bước 5). |
 
@@ -129,4 +130,4 @@ scripts/worktree.sh <branch> [tên]     # tạo .worktrees/<tên> (nhánh có s�
 code .worktrees/<tên>                  # mở riêng trong VS Code, F5 như checkout chính
 ```
 
-Toolchain (`.flutter`, `.android-sdk`, `.home`, `.pub-cache`, `.certs`) và cấu hình bí mật (`.env`, `google-services.json`, `firebase_options.dart`) không có trong git, nên script tạo symlink từ checkout chính thay vì tải lại. AVD, cache Gradle và khoá ký debug dùng chung. Xoá: `git worktree remove .worktrees/<tên>`.
+Toolchain (`.flutter`, `.android-sdk`, `.home`, `.pub-cache`, `.certs`) và cấu hình bí mật (`.env`, `google-services.json`, `firebase_options.dart`) không có trong git, nên script tạo symlink từ checkout chính thay vì tải lại. AVD, cache Gradle và khoá ký debug dùng chung. Xoá: `git worktree remove .worktrees/<tên>`. Trong worktree đặt `BOOKING_BE_DIR` (ví dụ `export BOOKING_BE_DIR="$PWD/../booking-be"` từ thư mục gốc của checkout chính) trước khi chạy `scripts/backend-local.sh`, vì `../booking-be` tính từ `.worktrees/<tên>` không có.

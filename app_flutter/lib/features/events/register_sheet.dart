@@ -1,19 +1,18 @@
 // lib/features/events/register_sheet.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/booking/payments_mode.dart';
-import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/events/event_detail.dart';
-import 'package:photobooking/data/events/event_providers.dart';
 import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
+import 'package:photobooking/features/events/event_info_tab.dart';
 import 'package:photobooking/features/events/register_controller.dart';
-import 'package:photobooking/features/events/ticket_payment_sheet.dart';
+import 'package:photobooking/features/payment/open_payment.dart';
+import 'package:photobooking/features/payment/pay_subject.dart';
 
 /// What the sheet closed with, besides a success.
 enum _Exit { soldOut, needsPhone, changePhone }
@@ -29,7 +28,8 @@ enum _Exit { soldOut, needsPhone, changePhone }
 /// A full event closes the sheet with a SnackBar; a missing phone number goes
 /// to S04.05 and comes back to `/e/{id}/join`, which reopens this sheet.
 Future<RegisterOutcome?> showRegisterSheet(
-  BuildContext context, {
+  BuildContext context,
+  WidgetRef ref, {
   required EventDetail event,
 }) async {
   final router = GoRouter.of(context);
@@ -44,6 +44,18 @@ Future<RegisterOutcome?> showRegisterSheet(
     ),
   );
   if (result is RegisterOutcome) {
+    if (result.status == RegistrationStatus.held &&
+        result.instructions != null) {
+      if (context.mounted) {
+        await openPayment(
+          context,
+          ref,
+          subject: TicketPay(event.id, result.registrationId),
+          instructions: result.instructions!,
+        );
+      }
+      return result;
+    }
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -87,11 +99,7 @@ class RegisterSheet extends ConsumerStatefulWidget {
 class _RegisterSheetState extends ConsumerState<RegisterSheet> {
   late final RegisterArgs _args;
   late final TextEditingController _name;
-  late final AppLifecycleListener _lifecycle;
   bool _edited = false;
-
-  RegisterController get _controller =>
-      ref.read(registerControllerProvider(_args).notifier);
 
   @override
   void initState() {
@@ -107,70 +115,18 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
           : prefill,
     );
     _name = TextEditingController(text: _args.initialName);
-    // Back from the gateway app (real payments): ask whether it was paid.
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        if (ref.read(realPaymentsProvider)) {
-          _controller.check();
-        }
-      },
-    );
   }
 
   @override
   void dispose() {
-    _lifecycle.dispose();
     _name.dispose();
     super.dispose();
-  }
-
-  /// Opens the payment step for the hold the server just returned.
-  Future<void> _pay(RegisterOutcome hold) async {
-    final paymentId = hold.paymentId;
-    if (paymentId == null) {
-      return;
-    }
-    final status = await openTicketPayment(
-      context,
-      ref,
-      paymentId: paymentId,
-      amountVnd: _controller.totalVnd,
-      payUrl: hold.payUrl,
-    );
-    if (!mounted) {
-      return;
-    }
-    if (status == RegistrationStatus.paid) {
-      _controller.paid();
-    } else if (status == RegistrationStatus.cancelled) {
-      _controller.expired();
-    }
-  }
-
-  /// The registration stream decides the paid flow: `paid` closes the sheet,
-  /// a released hold (cancelled by the server) is expired.
-  void _onRegistration(EventRegistration? r) {
-    final hold = ref.read(registerControllerProvider(_args)).hold;
-    if (hold == null || r == null || r.id != hold.registrationId) {
-      return;
-    }
-    if (r.status == RegistrationStatus.paid) {
-      _controller.paid();
-    } else if (r.status == RegistrationStatus.cancelled ||
-        r.status == RegistrationStatus.refunded) {
-      _controller.expired();
-    }
   }
 
   void _listen(RegisterState? prev, RegisterState next) {
     final outcome = next.outcome;
     if (outcome != null && prev?.outcome == null) {
       Navigator.of(context).pop(outcome);
-      return;
-    }
-    final hold = next.hold;
-    if (hold != null && prev?.submitting == true && !next.submitting) {
-      _pay(hold);
       return;
     }
     final code = next.errorCode;
@@ -186,6 +142,7 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
 
   String? _errorText(String? code) => switch (code) {
     null || 'sold_out' || 'phone_required' => null,
+    'blocked' => context.l10n.eventErrBlocked,
     'deadline_passed' => context.l10n.eventClosed,
     _ => context.l10n.registerError,
   };
@@ -195,12 +152,6 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
     final l = context.l10n;
     final theme = Theme.of(context);
     ref.listen(registerControllerProvider(_args), _listen);
-    if (_args.paid) {
-      ref.listen(
-        myEventRegistrationProvider(widget.event.id),
-        (_, next) => _onRegistration(next.value),
-      );
-    }
     // The profile may still be loading when the sheet opens: fill the name
     // once it arrives, unless the person already typed one.
     ref.listen(currentProfileProvider, (_, next) {
@@ -272,14 +223,17 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
                     ],
                   ),
                 ),
-                _Stepper(
+                QtyStepper(
+                  keyPrefix: 'register',
                   value: state.quantity,
-                  canDecrement: !controller.locked && state.quantity > 1,
-                  canIncrement:
-                      !controller.locked &&
-                      state.quantity < controller.maxQuantity,
-                  onDecrement: controller.decrement,
-                  onIncrement: controller.increment,
+                  max: controller.maxQuantity,
+                  enabled: !controller.locked,
+                  valueLabel: l.ticketCount(state.quantity),
+                  decrementLabel: l.registerLess,
+                  incrementLabel: l.registerMore,
+                  onChanged: (v) => v > state.quantity
+                      ? controller.increment()
+                      : controller.decrement(),
                 ),
               ],
             ),
@@ -330,6 +284,14 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
                 ),
               ],
             ),
+            if (eventEntryFeeLine(l, widget.event) case final line?) ...[
+              const SizedBox(height: AppSpace.s2),
+              Text(
+                line,
+                key: const Key('register-entry-fee'),
+                style: secondary,
+              ),
+            ],
             if (_args.paid) ..._paidSection(context, state, controller),
             if (error != null) ...[
               const SizedBox(height: AppSpace.s2),
@@ -369,8 +331,6 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final total = controller.totalVnd;
-    final hold = state.hold;
-    final expiresAt = hold?.holdExpiresAt;
     return [
       const SizedBox(height: AppSpace.s3),
       MoneyBreakdown(
@@ -387,6 +347,16 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
           ),
         ],
       ),
+      // Decision 16: the venue fee is inside the price, never added on top.
+      if (eventVenueFeeLine(l, widget.event, quantity: state.quantity)
+          case final fee?) ...[
+        const SizedBox(height: AppSpace.s1),
+        Text(
+          fee,
+          key: const Key('register-venue-fee'),
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
       const SizedBox(height: AppSpace.s3),
       EscrowNotice(text: l.escrowNoticeTicket),
       const SizedBox(height: AppSpace.s2),
@@ -401,103 +371,6 @@ class _RegisterSheetState extends ConsumerState<RegisterSheet> {
         enabled: !state.submitting,
         onChanged: controller.setMethod,
       ),
-      if (hold != null && expiresAt != null) ...[
-        const SizedBox(height: AppSpace.s3),
-        CountdownText(
-          key: const Key('register-hold'),
-          deadline: expiresAt,
-          now: ref.read(clockProvider),
-          onExpired: controller.expired,
-          builder: (context, left) => Semantics(
-            liveRegion: true,
-            child: Text(
-              l.registerHold(_mmss(left)),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ),
-      ] else if (state.holdExpired) ...[
-        const SizedBox(height: AppSpace.s3),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l.registerHoldExpired,
-            key: const Key('register-hold-expired'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: theme.colorScheme.error,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
     ];
-  }
-}
-
-String _mmss(Duration left) {
-  final s = left.inSeconds < 0 ? 0 : left.inSeconds;
-  final m = (s ~/ 60).toString().padLeft(2, '0');
-  final r = (s % 60).toString().padLeft(2, '0');
-  return '$m:$r';
-}
-
-class _Stepper extends StatelessWidget {
-  const _Stepper({
-    required this.value,
-    required this.canDecrement,
-    required this.canIncrement,
-    required this.onDecrement,
-    required this.onIncrement,
-  });
-
-  final int value;
-  final bool canDecrement;
-  final bool canIncrement;
-  final VoidCallback onDecrement;
-  final VoidCallback onIncrement;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          key: const Key('register-minus'),
-          tooltip: l.registerLess,
-          icon: const AppIcon(AppIcons.remove),
-          onPressed: canDecrement ? onDecrement : null,
-        ),
-        Semantics(
-          liveRegion: true,
-          label: l.ticketCount(value),
-          child: ExcludeSemantics(
-            child: SizedBox(
-              width: 32,
-              child: Text(
-                '$value',
-                key: const Key('register-quantity'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          key: const Key('register-plus'),
-          tooltip: l.registerMore,
-          icon: const AppIcon(AppIcons.add),
-          onPressed: canIncrement ? onIncrement : null,
-        ),
-      ],
-    );
   }
 }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="104" viewBox="188 -2 76 104">
+  <!-- Backdrop layer (disco ball, top right), cut from design-system/brand/background-dark.svg (owner-approved 2026-12-01). Transparent, no theme baked in: AuroraBackground anchors each layer to a screen edge, sizes it from the screen and sets its opacity per theme. -->
+  <defs>
+    <radialGradient id="ball" cx="214" cy="52" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".35" stop-color="#00CC99"/>
+      <stop offset="1" stop-color="#003300"/>
+    </radialGradient>
+    <clipPath id="ballClip"><circle cx="226" cy="66" r="32"/></clipPath>
+  </defs>
+  <line x1="226" y1="0" x2="226" y2="34" stroke="#00CC99" stroke-opacity=".5" stroke-width="1"/>
+  <circle cx="226" cy="66" r="32" fill="url(#ball)"/>
+  <g clip-path="url(#ballClip)" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1">
+    <ellipse cx="226" cy="66" rx="32" ry="10"/>
+    <ellipse cx="226" cy="66" rx="32" ry="22"/>
+    <ellipse cx="226" cy="66" rx="10" ry="32"/>
+    <ellipse cx="226" cy="66" rx="22" ry="32"/>
+  </g>
+  <path d="M214 38L216.5 49.5L228 52L216.5 54.5L214 66L211.5 54.5L200 52L211.5 49.5Z" fill="#FFFFFF" fill-opacity=".9"/>
+
+</svg>

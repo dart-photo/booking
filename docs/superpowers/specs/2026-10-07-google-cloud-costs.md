@@ -8,8 +8,8 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 
 ## 0. Hình dạng sử dụng của repo (đọc từ code)
 
-- `app_flutter/firebase/functions/src/index.ts`: **41 callable**, **18 trigger Firestore** (`onDocumentCreated`/`onDocumentWritten`, thêm các trigger cập nhật chỉ số S02 ở #132), **7 hàm lập lịch**. Runtime nodejs22, region `asia-southeast1`, mặc định 256 MiB, `minInstances: 0` (`config.ts`).
-- 7 lịch (= 7 job Cloud Scheduler):
+- `app_flutter/firebase/functions/src/index.ts`: **51 callable** (thêm 10 callable việc đăng & báo giá của #139), **18 trigger Firestore** (`onDocumentCreated`/`onDocumentWritten`, thêm các trigger cập nhật chỉ số S02 ở #132), **10 hàm lập lịch**. Runtime nodejs24, region `asia-southeast1`, mặc định 256 MiB, `minInstances: 0` (`config.ts`).
+- 10 lịch (= 10 job Cloud Scheduler; bảng dưới liệt kê 7 từ ngày 2026-10-07 và thêm `rankSpots` của #194; `paymentClock` và `createPayouts` chưa vào bảng):
   | Hàm | Lịch | Lần chạy/tháng |
   |---|---|---|
   | `releaseEventHolds` | every 1 minutes | ~43.200 |
@@ -19,8 +19,9 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
   | `purgeAwardProofs` | every day 03:00 | 30 |
   | `reconcileBadges` | 03:30 hằng ngày, Asia/Ho_Chi_Minh | 30 |
   | `pruneNotifications` | 03:45 hằng ngày, Asia/Ho_Chi_Minh | 30 |
+  | `rankSpots` | 03:00 hằng ngày, Asia/Ho_Chi_Minh (#194, sau `BLAZE_ENABLED`) | 30 |
 - Secret: `PAYOUT_ACCOUNT_KEY` (Secret Manager); spec định danh nhắc mã hoá CCCD bằng KMS (Cloud KMS).
-- 52 composite index trong `firestore.indexes.json`.
+- 60 composite index trong `firestore.indexes.json` (tăng lên sau khi thêm các chỉ mục của S15–S16).
 - Firestore và Storage: `docs/FIREBASE-SETUP.md` ghi location **asia-southeast1 (Singapore)**, không đổi được sau khi tạo.
 - Bản đồ: spec `2026-10-01-remaining-screens.md` §vị trí dùng `geolocator` + geohash + haversine ở client, "không phụ thuộc bản đồ"; toạ độ chính xác không lên server. Chỉ S13.05 (đang đến, bản đồ + ETA) cần bản đồ thật.
 - Watermark ảnh mẫu: Cloud Function (ứng viên `sharp`), cạnh dài 1600 px, chạy khi ảnh mẫu lên Storage tạm (`2026-10-06-delivery-preview-unlock-design.md`).
@@ -49,6 +50,7 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 ## 4. Cloud Scheduler, Pub/Sub, Eventarc
 
 - Cloud Scheduler: **$0.10/job/31 ngày, 3 job miễn phí mỗi billing account** (không phải mỗi dự án) **[S]** https://cloud.google.com/scheduler/pricing (2026-10-07). 6 job của repo = 3 job tính tiền = **$0.30/tháng**; thêm cùng billing account khác (prod + dev) thì dùng chung 3 job free. Số lần chạy không tính tiền Scheduler, chỉ tính Function.
+- S30 (#223) **không thêm job nào**: vẫn 10 job. Các bước mới nằm trong `bookingClock` (câu hỏi "Buổi chụp có diễn ra không?", hết hạn câu hỏi, mở khiếu nại khi khách trả lời "Không"), `eventClock` (hết hạn đồng ý của chủ địa điểm, hoàn tiền ngày đóng cửa quá 20 vé) và `rankSpots` (xoá thợ tại điểm hết hạn). Lời mời nhân viên soát vé hết hạn được kiểm khi đọc, không có job.
 - Pub/Sub và Eventarc cho hàm lập lịch/trigger Firestore: phụ phí cho gen2 chưa xác nhận (Eventarc với nguồn sự kiện Google thường không tính riêng). Kết luận tạm: coi như không đáng kể, ghi "chưa xác nhận".
 
 ## 5. Cloud Storage for Firebase, Hosting
@@ -61,6 +63,7 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 
 - Đăng nhập Google/Facebook/ẩn danh/điện thoại: miễn phí tới 50.000 MAU; từ 50.000 đến 99.999 MAU $0.0055/MAU; OIDC/SAML $0.015/MAU từ MAU thứ 50 **[S]** https://cloud.google.com/identity-platform/pricing (2026-10-07). Chưa cần nâng lên Identity Platform ở quy mô 10.000 MAU.
 - SMS xác thực: 10 SMS đầu mỗi ngày miễn phí; **Việt Nam $0.15/SMS** **[S]** (cùng trang; chưa xác nhận trực tiếp bảng giá theo nước, nên xem lại). Giới hạn Firebase Auth: 3.000 SMS/ngày, 900/phút, 50/phút và 500/giờ mỗi IP **[T]** https://firebase.google.com/docs/auth/limits. Số điện thoại test (cấu hình trong console) không tốn SMS thật.
+- **Lượng SMS của S21.01 (#135)**: mỗi thợ xác minh số một lần khi bấm "Bắt đầu nhận đơn" (kèm gửi lại sau 60 giây nếu cần, và đổi số nếu nhập sai). Khách **không** nhập OTP khi đặt lịch (plan S21 Decision 21; S04.05 chưa thêm bước OTP), nên dòng "SMS" của bảng ước tính ở mục 12 (giả định 40-50% người dùng mới cần xác minh) là cận trên: chỉ người chọn làm thợ mới tốn SMS. App liên kết số bằng `linkWithCredential` (một SMS mỗi lần gửi mã); dev và emulator dùng số test, không tốn SMS thật. Chưa chạy trên điện thoại thật nên chưa có số liệu thực.
 - Firebase Phone Number Verification (sản phẩm riêng): bảng giá công khai chỉ liệt kê Đức, Indonesia, Malaysia; Việt Nam chưa xác nhận.
 - Phương án rẻ hơn: SMS brand name/ZNS Zalo qua nhà mạng nội địa, quanh 200-500 VND/tin (theo nguồn thứ cấp, chưa xác nhận), gắn qua Cloud Function tự xác minh.
 
@@ -76,6 +79,30 @@ Tỷ giá dùng trong file: **1 USD = 26.000 VND** (giả định, chưa xác nh
 
 - Từ 2025-03-01: không còn credit $200, mỗi SKU Essentials có 10.000 lượt miễn phí/tháng **[T]** https://developers.google.com/maps/billing-and-pricing/pricing (đọc 2026-10-07). Giá sau hạn mức (bậc 10.001-100.000): Dynamic Maps $7.00/1000, Geocoding $5.00/1000, Places Autocomplete Requests $2.83/1000, Place Details Essentials $5.00/1000, Static Maps $2.00/1000. Ghi chú: trang liệt kê chung một "Dynamic Maps" ở bậc này; mục "Maps SDK mobile" miễn phí không giới hạn chưa xác nhận.
 - Dự án hiện **không cần** Maps cho khu vực/khoảng cách (geohash + haversine tại máy, chọn quận/thành phố thủ công). Chỉ S13.05 cần bản đồ: nằm trong 10.000 lượt/tháng ở quy mô ra mắt. Thay thế: OpenStreetMap + `flutter_map` (tile server công cộng cấm dùng tải lớn, cần nhà cung cấp tile trả phí hoặc tự host), hoặc mở app bản đồ ngoài bằng deeplink (0 đồng). Tránh Geocoding/Places từ client; nếu cần, gọi qua Function có cache.
+
+## Bản đồ mật độ check-in (be#64, spec `2026-12-12-checkin-heatmap-design.md`)
+
+Bản đồ mật độ (S29.13) và dòng thời gian dạng bản đồ (S29.12) cần tile bản đồ. Chủ dự án chốt ngày 2026-12-12: dùng `maplibre_gl` với tile OpenFreeMap như S29.07 ($0 ở mọi quy mô); bảng dưới giữ lại để so nếu sau này đổi nhà cung cấp. Phần dữ liệu mật độ là truy vấn PostgreSQL trên `checkin_spot_days` (không Firestore, không tính vào các mục trên).
+
+**Ước lượng số lượt tải bản đồ** (một lượt = một lần mở bản đồ, các lần kéo/zoom sau đó trong cùng phiên không tính thêm lượt):
+
+| Giả định | Giá trị |
+|---|---|
+| Phiên dùng | 20 phiên/MAU/tháng (như mục 11) |
+| Mở bản đồ mật độ | 3 lượt/MAU/tháng (khoảng 15% số phiên) |
+| Mở dòng thời gian dạng bản đồ | 1 lượt/MAU/tháng |
+| Tổng | **4 lượt/MAU/tháng**, mỗi lượt khoảng 15-25 yêu cầu tile khi chưa có cache (≈ 60-100 yêu cầu tile/MAU/tháng) |
+
+| Quy mô | Lượt/tháng | Google Maps (đơn giá mục 9: 10.000 lượt miễn phí, rồi $7.00/1.000) | Goong |
+|---|---|---|---|
+| 1.000 MAU | 4.000 | $0 (trong hạn mức miễn phí) | giá chưa có trong repo |
+| 10.000 MAU | 40.000 | (40.000 - 10.000) x $7.00/1.000 = **$210** | giá chưa có trong repo |
+
+Ghi chú: mục 9 đã nói hạn mức 10.000 lượt miễn phí/tháng/SKU; nếu S13.05 hoặc màn khác cũng dùng SKU Dynamic Maps thì chung một hạn mức. Mục 9 cũng ghi "Maps SDK mobile miễn phí không giới hạn" chưa xác nhận, nên bảng trên là cận trên.
+
+**Giá Goong không có trong repo**: không có tài liệu nào ghi bảng giá hay hạn mức của Goong, nên tài liệu này **không** ước lượng đồng nào cho Goong, chỉ đưa số lượt (4 lượt/MAU/tháng) để so khi chủ dự án có bảng giá. Điều kiện so sánh: Goong rẻ hơn Google khi giá mỗi 1.000 lượt thấp hơn $7.00 (sau hạn mức miễn phí của Google).
+
+**Lựa chọn rẻ nhất theo dữ liệu hiện có**: ở quy mô ra mắt (1.000 MAU) Google Maps là $0 và hợp lệ về chi phí; ở 10.000 MAU Google tốn khoảng $210/tháng. OpenFreeMap (đã dùng cho S29.07, tile vector công khai, không khoá API) là $0 ở mọi quy mô nhưng không có cam kết dịch vụ, phải đặt cache và ghi nguồn. Vì Goong chưa có giá, không thể kết luận Goong rẻ hơn Google; khuyến nghị: giữ `maplibre_gl` (cùng SDK, lớp nhiệt có sẵn), chọn nguồn tile sau khi có bảng giá Goong, và nếu muốn $0 thì dùng OpenFreeMap như S29.07. Biện pháp hãm chi phí đã nằm trong thiết kế: gọi API mật độ sau khi bản đồ dừng 400 ms, cache tile của `maplibre_gl`, chỉ tải lớp nhiệt khi tab "Bản đồ" mở.
 
 ## 10. Dịch vụ khác theo spec
 
@@ -150,6 +177,8 @@ Hai cột: "xấu nhất" = giả định ở trên, không dọn gì; "thiết 
 3. **Đọc Firestore**: `get` có phân trang (cursor 20 doc) cho danh sách; listener chỉ cho chat, thông báo/huy hiệu (một doc), trạng thái booking đang mở; `limit()` mọi truy vấn; không đếm bằng đọc (dùng bộ đếm denormalized `reconcileBadges`); tắt listener khi màn không hiển thị; dùng persistence cache.
 4. **Lịch chạy**: `releaseEventHolds` mỗi phút = 43.200 lần/tháng, mỗi lần ít nhất 1 lần đọc (~1.440 đọc/ngày, nuốt 3% hạn mức miễn phí) và 43.200 lần gọi Function. Nên đổi sang Cloud Tasks hẹn giờ theo từng hold, hoặc nới thành 5 phút khi quy mô còn nhỏ; thêm lịch mới ở tần suất phút phải có lý do.
 5. **Function CPU**: `minInstances: 0`, `maxInstances` có trần, 256 MiB cho callable thường, chỉ hàm watermark dùng 512 MiB-1 GiB; gộp trigger `onDocumentWritten` trùng tài liệu, tránh trigger ghi lại chính doc (vòng lặp), timeout ngắn; dọn Artifact Registry sau deploy.
+
+Cách đọc mới của S30 (#223), để tính khi lập kế hoạch sau: `passes/{code}` chỉ server đọc, mỗi lần quét `scanPass` đọc một pass cộng booking/registration/sự kiện của pass đó và các dòng `gate_staff` của người quét trong một transaction (khoảng 4–8 lượt đọc mỗi lần quét, ghi 1–3); `entry_days/{eventId}_{day}` là một doc nhỏ mỗi ngày: S30.05 đọc tối đa 14 doc (chip ngày) mỗi lần mở, S29.02 không đọc, S30.03 và S12.03-entry nghe một doc của ngày đang xem; bản sao mã của khách (`private/pass`) là một doc nghe được, có bản lưu trong máy để dùng khi mất mạng; danh sách sự kiện bỏ sự kiện `entry` sau khi đọc (không thêm chỉ mục), nên một trang có thể ngắn hơn và đọc dư vài doc.
 
 ## 14. Quy tắc cho người viết plan
 

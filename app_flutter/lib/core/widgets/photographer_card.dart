@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/format.dart';
 import 'package:photobooking/core/l10n_ext.dart';
@@ -67,6 +67,9 @@ class PhotographerCard extends StatelessWidget {
       ?review,
       if (data.completedCount > 0)
         MetaPart.text(l.photographerSessions(data.completedCount)),
+      // #430: the median time to answer a booking request.
+      if (data.responseMinutes != null)
+        MetaPart.text(l.photographerResponds(data.responseMinutes!)),
     ];
   }
 
@@ -90,6 +93,7 @@ class PhotographerCard extends StatelessWidget {
     final mark = providerMarkOf(
       type: data.providerType,
       verified: data.verified,
+      businessVerified: data.businessVerified,
     );
     final awards = data.providerType == ProviderType.artist
         ? data.approvedAwardCount
@@ -105,11 +109,11 @@ class PhotographerCard extends StatelessWidget {
         null => null,
       },
       if (awards > 0) l.providerAwardsCount(awards),
-      // A verified studio's mark already says Studio; an unverified one has
-      // no mark, so its tag text (Studio, or Studio · district) is read.
+      // The studio seal already says Studio; without it (unverified, or only
+      // the blue tick) the tag text (Studio, or Studio · district) is read.
       if (studio && mark == ProviderMarkKind.studio && district.isNotEmpty)
         district,
-      if (studio && mark == null)
+      if (studio && mark != ProviderMarkKind.studio)
         district.isEmpty
             ? l.providerStudio
             : l.providerStudioDistrict(district),

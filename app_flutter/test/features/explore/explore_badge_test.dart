@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/app/tabs.dart';
+import 'package:photobooking/core/l10n_delegates.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
@@ -115,7 +116,7 @@ void main() {
     // Hoàn Kiếm (Hanoi): the fake events are in Ho Chi Minh City.
     await c
         .read(locationControllerProvider.notifier)
-        .chooseArea(builtInAreas[5]);
+        .chooseArea(configAreas[5]);
     expect(await c.read(exploreBadgeCountProvider.future), 0);
   });
 
@@ -179,7 +180,7 @@ void main() {
         child: MaterialApp.router(
           routerConfig: router,
           locale: const Locale('vi'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
         ),
       ),

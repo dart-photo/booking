@@ -1,4 +1,4 @@
-# Design System — Cộng đồng nhiếp ảnh gia
+# Design System — DartBooking
 
 Bộ token thiết kế cho app Android booking nhiếp ảnh gia. Xây dựng theo 3 lớp:
 
@@ -37,15 +37,25 @@ Các file XML Android được viết tay theo JSON. Khi đổi giá trị, sử
 
 ### Bảng màu primitive
 
-Màu thương hiệu là tím `#8338F5` lấy từ logo khẩu độ (giữa dải xanh → tím → hồng), mở rộng thành thang 10 bậc. Thang `aperture` giữ các màu phổ của logo cho gradient và nền aurora. Thang xám lấy từ các giá trị xám có sẵn trong `colors.xml` cũ.
+Bốn màu thương hiệu (2026-12-01) lấy từ logo chuồn chuồn thân ống kính (`brand/logo.svg`): cam `#FF9900` (nút chính), xanh ngọc `#00CC99` (nhấn trên nền tối, thành công), olive `#597931` (nhấn trên nền sáng: xanh ngọc chỉ 2:1 trên trắng), xanh rừng `#003300` (chữ trên nền cam, nền tối ngả `#031A0D`). Mỗi màu có vài bậc phụ cho nền nhạt và trạng thái nhấn. Logo khẩu độ cũ chỉ còn trong loader (`brand/aperture-mono.svg`). Thang xám lấy từ các giá trị xám có sẵn trong `colors.xml` cũ.
 
 | Thang | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 |
 |-------|----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-| brand | F4EEFF | E6D9FF | CDB4FF | B08AFF | 9A63FD | **8338F5** | 702BDB | 5B21B6 | 43188A | 2C0F5C |
+| orange | FFF5E5 | FFE6BF | | FFC266 | FFAD33 | **FF9900** | E68A00 | B36B00 | | 4D2E00 |
+| mint | E5FAF4 | BFF2E4 | | 66E0C2 | | **00CC99** | | 00805F | | 003D2E |
+| olive | F4F7EF | DCE5CE | | 9BB07A | | **597931** | | 3E5522 | | 1F2B11 |
+| forest | | | | | | **003300** | | 002400 | 0A2414 | 031A0D |
 | gray | F7F7F7 | EFEFEF | E9E9E9 | D6D6D6 | AEAEAE | 898888 | 707070 | 565555 | 313131 | 1C1C1C |
 | green | | E3F5DF | | | | 1A9F02 | | 127001 | | |
 | red | | FCE4E2 | | | | E91E11 | | B21D14 | | |
 | yellow | | FBF6DA | | | | E6C617 | | A88F0A | | |
+
+### Quy tắc màu (chủ dự án, 2026-12-01)
+
+- **Primary chỉ một màu: cam `#FF9900`.** Nút vẫn theo các rule sẵn có (kính mờ, gradient, kiểu ảnh avatar), nhưng gradient và blur chỉ được dùng sắc độ của chính màu đó (nút chính `#FFAD33 → #FF9900`, chữ xanh rừng `#003300`, 6,6:1).
+- **Nền:** các màn S01 dùng `BrandBackdrop` (hoạ tiết cánh rất nhạt, kính mờ trên đó); mọi màn sau đăng nhập dùng nền một màu chuyển nhẹ `canvas-top → canvas-bottom`, thẻ đặc có viền, không hoạ tiết.
+- **Chữ nhấn cỡ nhỏ** (link, nút chữ, tab đang chọn) dùng `accent-text` (sáng olive đậm `#3E5522`, 7,3:1; tối xanh ngọc `#00CC99`). Olive thương hiệu `#597931` chỉ cho mảng màu, chữ lớn và viền focus.
+- **Chữ mờ** theme sáng là `#6E6B66` (4,7:1 trên `canvas-bottom`): mọi chữ cần đọc đều đạt 4,5:1.
 
 ### Semantic
 
@@ -93,7 +103,9 @@ Màu thương hiệu là tím `#8338F5` lấy từ logo khẩu độ (giữa d�
 | gray_600 `#707070` | 4.9:1 | Text phụ, đạt AA |
 | gray_500 `#898888` | 3.5:1 | Chỉ dùng cho text ≥ 18sp hoặc placeholder |
 | gray_400 `#AEAEAE` | 2.3:1 | Chỉ dùng cho disabled, không dùng cho text đọc được |
-| brand_500 `#8338F5` | 5.5:1 (4.8:1 trên nền be) | Text link và nút, đạt AA |
+| olive_500 `#597931` | 5.0:1 (4.6:1 trên nền sáng F7F6F2 và nền chip F4F7EF) | Text link, chip chọn, focus trên nền sáng |
+| forest_500 `#003300` trên orange_500 | 6.6:1 | Chữ nút chính |
+| mint_500 `#00CC99` trên nền tối `#031A0D` | 8.7:1 | Nhấn, link, thành công ở theme tối |
 | yellow_500 `#E6C617` | 1.7:1 | Không đặt text trắng lên; badge OPENED nên dùng text gray_800 |
 
 Lưu ý: `colorAccent` cũ (`#aeaeae`) không đủ tương phản. Khi cập nhật theme, đặt `colorAccent` = `@color/color_primary`.
@@ -313,7 +325,13 @@ Các file cũ (`colors.xml`, `dimens.xml`, `styles.xml`) vẫn giữ nguyên đ�
 </style>
 ```
 
-## 7. Quy ước
+## 7. Dashboard web
+
+CSS của dashboard web (booking-be `apps/dashboard/src/styles/tokens.css`) **không** sửa tay và không đọc file này trực tiếp: nó do `apps/dashboard/tool/gen_tokens_css.mjs` sinh từ một bản chụp cố định của `design-system/tokens.json` (`apps/dashboard/design-tokens/tokens.json`), commit được ghim ở `apps/dashboard/design-tokens/tokens.lock` (`ref=<sha>`). `npm run tokens:check` trong CI báo lỗi khi CSS lệch bản chụp.
+
+Đổi token ở đây thì dashboard chưa đổi theo: cần một PR ở booking-be đổi `tokens.lock` sang commit mới, chạy `npm run tokens:sync` rồi `npm run tokens:css`, và commit cả hai file sinh ra. Component và CSS của dashboard chỉ dùng token (test `no-raw-hex` cấm mã màu thô).
+
+## 8. Quy ước
 
 - Tên token Android: `snake_case`, tiền tố theo lớp: primitive không tiền tố (`brand_500`, `space_4`), semantic `color_*` / `spacing_*` / `text_*`, component `<widget>_<property>`.
 - `android:letterSpacing` trong style chỉ có tác dụng từ API 21; trên API 15‑20 bị bỏ qua, không lỗi.

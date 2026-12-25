@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
-import 'package:photobooking/data/booking/payments_mode.dart';
-import 'package:photobooking/data/contact/contact_providers.dart';
+
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
@@ -15,6 +14,10 @@ import 'package:photobooking/features/booking/steps/place_step.dart';
 import 'package:photobooking/features/booking/steps/review_step.dart';
 import 'package:photobooking/features/booking/steps/service_step.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
+import 'package:photobooking/features/money/normalisation_screen.dart'
+    show normalisationPath;
+import 'package:photobooking/features/payment/open_payment.dart';
+import 'package:photobooking/features/payment/pay_subject.dart';
 
 class BookingSheetPage extends Page<void> {
   const BookingSheetPage({required this.args, super.key});
@@ -69,6 +72,10 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
         if (next.error != null && next.error != prev?.error) {
           _handleError(next.error!);
         }
+        if (next.droppedAddonNames.isNotEmpty &&
+            next.droppedAddonNames != prev?.droppedAddonNames) {
+          _showDropped(next.droppedAddonNames);
+        }
       },
     );
   }
@@ -84,24 +91,43 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
     if (!mounted) return;
     switch (outcome) {
       case GoToPayment(:final bookingId, :final checkout):
-        // A wallet's own page opens first; S04.04 stays under it and waits for
-        // the booking to leave draft. A bank QR has no page: S04.04 shows it.
-        final payUrl = checkout.payUrl;
-        if (ref.read(realPaymentsProvider) && payUrl != null) {
-          ref.read(externalLauncherProvider).open(Uri.parse(payUrl));
-        }
-        context.replace('/b/$bookingId/pay');
+        openPayment(
+          context,
+          ref,
+          subject: BookingPay(bookingId),
+          instructions: checkout.toInstructions(),
+          replace: true,
+        );
       case NeedPhone():
         final state = ref.read(bookingFlowControllerProvider(widget.args));
         final date = state.day != null ? parseDayKey(state.day!) : null;
         final returnTo = bookingPath(
           photographerId: widget.args.photographerId,
-          serviceId: state.serviceId,
+          serviceId: state.isSlot ? null : state.serviceId,
           date: date,
           area: widget.args.area,
+          scheduleId: widget.args.scheduleId,
+          slotOfferId: widget.args.slotOfferId,
+          start: state.isSlot ? state.start : null,
         );
         context.push('/profile/phone?returnTo=${Uri.encodeComponent(returnTo)}');
+      case NeedNormalisation():
+        context.push(normalisationPath);
     }
+  }
+
+  /// "Đã bỏ … vì không áp dụng cho gói này", shown once per package change.
+  void _showDropped(List<String> names) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.bookAddonDropped(names.join(', ')))),
+    );
+    final controller = ref.read(
+      bookingFlowControllerProvider(widget.args).notifier,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controller.consumeDropped();
+    });
   }
 
   void _handleError(BookingErrorCode err) {
@@ -116,6 +142,15 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
       case BookingErrorCode.notFound:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.bookTryAgain)),
+        );
+      // S04.03-entry: the tickets' day closed or sold out meanwhile.
+      case BookingErrorCode.dayClosed:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.s0403_dayClosed)),
+        );
+      case BookingErrorCode.soldOutDay:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.s0403_soldOutDay)),
         );
       case BookingErrorCode.notEligible:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -133,8 +168,37 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.payAttemptsExceeded)),
         );
+      case BookingErrorCode.addonChanged:
+      case BookingErrorCode.addonNotApplicable:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.bookAddonsChanged)),
+        );
+      case BookingErrorCode.slotTaken:
+      case BookingErrorCode.outsideSchedule:
+        // The slot path closes back to S29.02, whose grid reads again.
+        final slot = ref
+            .read(bookingFlowControllerProvider(widget.args))
+            .isSlot;
+        final message = err == BookingErrorCode.outsideSchedule
+            ? l10n.bookOutsideSchedule
+            : (slot ? l10n.slotTakenError : l10n.bookSlotTaken);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+        if (slot) _dismiss();
+      case BookingErrorCode.backupUnavailable:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.bookBackupUnavailable)),
+        );
+      case BookingErrorCode.spotArchived:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.bookSpotArchived)),
+        );
+        _dismiss();
       case BookingErrorCode.network:
       case BookingErrorCode.conflict:
+      case BookingErrorCode.alreadyDelivered:
+      case BookingErrorCode.notLate:
       case BookingErrorCode.permissionDenied:
       case BookingErrorCode.invalidArgument:
       case BookingErrorCode.unknown:
@@ -151,7 +215,10 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           ),
         );
       case BookingErrorCode.phoneRequired:
+      case BookingErrorCode.normalisationRequired:
       case BookingErrorCode.priceChanged:
+      // S04.06 shows it under the "Điểm đón" field.
+      case BookingErrorCode.pickupRequired:
         break;
     }
   }
@@ -176,6 +243,11 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
     if (didStepBack) return;
 
     final state = ref.read(bookingFlowControllerProvider(widget.args));
+    if (state.isSlot) {
+      // S29.06 opened S04.03 directly: back returns to the slot picker's page.
+      _dismiss();
+      return;
+    }
     if (state.hasChoices) {
       final l10n = context.l10n;
       final discard = await showConfirmSheet(
@@ -193,28 +265,37 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
     }
   }
 
+  static Widget _skeleton(BuildContext _) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < 3; i++) ...[
+        AppOptionTile.skeleton(withThumb: true),
+        if (i < 2) const SizedBox(height: AppSpace.s2),
+      ],
+    ],
+  );
+
+  /// The sheet frame around [child] while the flow cannot start yet (a
+  /// Scaffold, so a closing SnackBar has somewhere to go).
+  Widget _waiting(Widget child) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: Align(
+      alignment: Alignment.bottomCenter,
+      child: AppSheetFrame(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          child: child,
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final contactAsync = ref.watch(currentContactProvider);
 
     if (contactAsync.isLoading) {
-      return Align(
-        alignment: Alignment.bottomCenter,
-        child: AppSheetFrame(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpace.s4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  AppOptionTile.skeleton(withThumb: true),
-                  if (i < 2) const SizedBox(height: AppSpace.s2),
-                ],
-              ],
-            ),
-          ),
-        ),
-      );
+      return _waiting(_skeleton(context));
     }
 
     if (contactAsync.hasError || contactAsync.value == null) {
@@ -230,6 +311,27 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
 
     final l10n = context.l10n;
     final state = ref.watch(bookingFlowControllerProvider(widget.args));
+
+    // From a spot: nothing to choose until the schedule (and offer) is read.
+    if (widget.args.scheduleId != null && state.spot == null) {
+      final contextProvider = bookingSpotContextProvider(widget.args);
+      return _waiting(
+        AsyncView<SpotBookingContext?>(
+          value: ref.watch(contextProvider),
+          skeleton: _skeleton,
+          onRetry: () => ref.invalidate(contextProvider),
+          data: (context, ctx) => ctx != null
+              ? _skeleton(context)
+              : EmptyState(
+                  title: l10n.bookOutsideSchedule,
+                  body: '',
+                  actionLabel: l10n.bookClose,
+                  onAction: _dismiss,
+                ),
+        ),
+      );
+    }
+
     final profileAsync = ref.watch(
       photographerProfileProvider(widget.args.photographerId),
     );

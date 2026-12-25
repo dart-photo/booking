@@ -1,5 +1,5 @@
 // lib/features/chat/inquiry_entry.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,7 +25,7 @@ class InquiryEntry extends ConsumerStatefulWidget {
 
 class _InquiryEntryState extends ConsumerState<InquiryEntry> {
   bool _notEligible = false;
-  String? _error;
+  Object? _error;
 
   @override
   void initState() {
@@ -48,7 +48,7 @@ class _InquiryEntryState extends ConsumerState<InquiryEntry> {
       if (e is ChatException && e.code == ChatErrorCode.notEligible) {
         setState(() => _notEligible = true);
       } else {
-        setState(() => _error = e.toString());
+        setState(() => _error = e);
       }
     }
   }
@@ -86,13 +86,18 @@ class _InquiryEntryState extends ConsumerState<InquiryEntry> {
     }
 
     if (_error != null) {
+      final l10n = context.l10n;
+      final err = _error!;
+      final msg = err is ChatException && err.code == ChatErrorCode.blocked
+          ? l10n.chatErrBlocked
+          : errorMessage(err, l10n);
       return Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: EmptyState(
-            title: _error!,
+            title: msg,
             body: '',
-            actionLabel: context.l10n.back,
+            actionLabel: l10n.back,
             onAction: _back,
           ),
         ),

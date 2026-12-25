@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/notifications/app_notification.dart';
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     await _open(tester);
-    for (final c in ['booking', 'events', 'chat', 'badges']) {
+    for (final c in ['booking', 'jobs', 'events', 'chat', 'badges']) {
       expect(_on(tester, c, 'push'), isTrue, reason: '$c push');
       expect(_on(tester, c, 'inApp'), isTrue, reason: '$c inApp');
     }
@@ -109,23 +109,38 @@ void main() {
     expect(find.text('Trong app'), findsOneWidget);
   });
 
-  testWidgets('jobs and instant rows are hidden while their flags are off', (
+  testWidgets(
+    'both jobs and Chụp ngay rows are shown when their flags are on',
+    (tester) async {
+      await _open(tester, role: UserRole.photographer);
+      expect(kJobsEnabled, isTrue);
+      expect(kInstantEnabled, isTrue);
+      expect(find.text('Việc đăng tuyển'), findsOneWidget);
+      expect(find.text('Chụp ngay'), findsOneWidget);
+      // A photographer has both channels for Chụp ngay offers.
+      expect(_switch('instant', 'push'), findsOneWidget);
+      expect(_switch('instant', 'inApp'), findsOneWidget);
+      for (final label in [
+        'Đặt lịch và thanh toán',
+        'Việc đăng tuyển',
+        'Chụp ngay',
+        'Sự kiện',
+        'Tin nhắn',
+        'Huy hiệu và đánh giá',
+        'Khuyến mãi',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+    },
+  );
+
+  testWidgets('a customer gets only the Push switch for Chụp ngay', (
     tester,
   ) async {
-    await _open(tester, role: UserRole.photographer);
-    expect(kJobsEnabled, isFalse);
-    expect(kInstantEnabled, isFalse);
-    expect(find.text('Việc đăng tuyển'), findsNothing);
-    expect(find.text('Chụp ngay'), findsNothing);
-    for (final label in [
-      'Đặt lịch và thanh toán',
-      'Sự kiện',
-      'Tin nhắn',
-      'Huy hiệu và đánh giá',
-      'Khuyến mãi',
-    ]) {
-      expect(find.text(label), findsOneWidget, reason: label);
-    }
+    await _open(tester);
+    expect(find.text('Chụp ngay'), findsOneWidget);
+    expect(_switch('instant', 'push'), findsOneWidget);
+    expect(_switch('instant', 'inApp'), findsNothing);
   });
 
   testWidgets("booking Trong app is on, disabled and reads 'luôn bật'", (

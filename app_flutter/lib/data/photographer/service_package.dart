@@ -14,13 +14,20 @@ class ServicePackageInput {
     required this.durationMinutes,
     this.editedCount,
     this.deliveryDays,
+    this.order,
   });
 
   final String name;
+
+  /// The one price of the package ("Giá ngày thường"). Prices that differ by
+  /// day are price series (`price_rules`), not part of the package.
   final int priceVnd;
   final int durationMinutes;
   final int? editedCount;
   final int? deliveryDays;
+
+  /// Position in the owner's list, 0-999; null until first reordered.
+  final int? order;
 
   @override
   bool operator ==(Object other) =>
@@ -29,11 +36,18 @@ class ServicePackageInput {
       other.priceVnd == priceVnd &&
       other.durationMinutes == durationMinutes &&
       other.editedCount == editedCount &&
-      other.deliveryDays == deliveryDays;
+      other.deliveryDays == deliveryDays &&
+      other.order == order;
 
   @override
-  int get hashCode =>
-      Object.hash(name, priceVnd, durationMinutes, editedCount, deliveryDays);
+  int get hashCode => Object.hash(
+    name,
+    priceVnd,
+    durationMinutes,
+    editedCount,
+    deliveryDays,
+    order,
+  );
 }
 
 /// One of the photographer's own packages (`Service` in the data model),
@@ -48,17 +62,21 @@ class ServicePackage {
     required this.durationMinutes,
     this.editedCount,
     this.deliveryDays,
+    this.order,
     this.active = true,
   });
 
   final String id;
   final String name;
+
+  /// The price of an ordinary day; series change it for other days.
   final int priceVnd;
   final int durationMinutes;
   final int? editedCount;
   final int? deliveryDays;
+  final int? order;
 
-  /// Hidden packages stay in Firestore so posts and bookings keep a valid
+  /// Hidden packages stay on the server so posts and bookings keep a valid
   /// `serviceId`; customers never see them.
   final bool active;
 
@@ -68,15 +86,17 @@ class ServicePackage {
     durationMinutes: durationMinutes,
     editedCount: editedCount,
     deliveryDays: deliveryDays,
+    order: order,
   );
 
-  ServicePackage copyWith({bool? active}) => ServicePackage(
+  ServicePackage copyWith({bool? active, int? order}) => ServicePackage(
     id: id,
     name: name,
     priceVnd: priceVnd,
     durationMinutes: durationMinutes,
     editedCount: editedCount,
     deliveryDays: deliveryDays,
+    order: order ?? this.order,
     active: active ?? this.active,
   );
 
@@ -91,6 +111,7 @@ class ServicePackage {
     durationMinutes: i.durationMinutes,
     editedCount: i.editedCount,
     deliveryDays: i.deliveryDays,
+    order: i.order,
     active: active,
   );
 
@@ -105,28 +126,31 @@ class ServicePackage {
   int get hashCode => Object.hash(id, active, input);
 }
 
-/// `photographers/{uid}/services/{id}` fields written by the client.
-Map<String, dynamic> packageToFirestore(ServicePackageInput p) => {
+/// The body of `createService` / `updateService` for [p]. The API takes
+/// `order` as a plain field and leaves a missing field as it is.
+Map<String, Object?> packageToJson(ServicePackageInput p) => {
   'name': p.name,
-  'price': p.priceVnd,
+  'priceVnd': p.priceVnd,
   'durationMinutes': p.durationMinutes,
-  'deliverables': {
-    'editedCount': ?p.editedCount,
-    'deliveryDays': ?p.deliveryDays,
-  },
+  'editedCount': ?p.editedCount,
+  'deliveryDays': ?p.deliveryDays,
+  'order': ?p.order,
 };
 
-ServicePackage? packageFromFirestore(String id, Map<String, dynamic> d) {
-  final name = d['name'];
-  final price = d['price'];
-  final duration = d['durationMinutes'];
-  if (name is! String || price is! int || price <= 0) {
+/// A `ServicePackage` of the API (hidden ones included); null when it is not
+/// a usable package (no name, or a price that is not a positive integer).
+ServicePackage? packageFromJson(Object? json) {
+  if (json is! Map) return null;
+  final id = json['id'];
+  final name = json['name'];
+  final price = json['priceVnd'];
+  final duration = json['durationMinutes'];
+  if (id is! String || name is! String || price is! int || price <= 0) {
     return null;
   }
-  final raw = d['deliverables'];
-  final del = raw is Map ? raw : const {};
-  final edited = del['editedCount'];
-  final days = del['deliveryDays'];
+  final edited = json['editedCount'];
+  final days = json['deliveryDays'];
+  final order = json['position'];
   return ServicePackage(
     id: id,
     name: name,
@@ -134,12 +158,26 @@ ServicePackage? packageFromFirestore(String id, Map<String, dynamic> d) {
     durationMinutes: duration is int ? duration : 60,
     editedCount: edited is int ? edited : null,
     deliveryDays: days is int ? days : null,
-    active: d['active'] != false,
+    order: order is int ? order : null,
+    active: json['active'] != false,
   );
 }
 
+/// Packages in the owner's order: by `order`, those without one last, then
+/// as given (creation order).
+List<ServicePackage> sortedPackages(Iterable<ServicePackage> packages) {
+  final indexed = packages.toList().asMap().entries.toList()
+    ..sort((a, b) {
+      final x = a.value.order ?? 1 << 30;
+      final y = b.value.order ?? 1 << 30;
+      return x != y ? x.compareTo(y) : a.key.compareTo(b.key);
+    });
+  return [for (final e in indexed) e.value];
+}
+
 abstract class ServicePackageRepository {
-  /// The photographer's packages, active and hidden, oldest first; live.
+  /// The photographer's packages, active and hidden, by `order` then oldest
+  /// first; live.
   Stream<List<ServicePackage>> watchMine(String uid);
 
   Future<ServicePackage> add(String uid, ServicePackageInput input);
@@ -147,6 +185,12 @@ abstract class ServicePackageRepository {
 
   /// Sets `active: false`; packages are never deleted from the client.
   Future<void> hide(String uid, String id);
+
+  /// Shows or hides a package; [hide] is `setActive(uid, id, false)`.
+  Future<void> setActive(String uid, String id, bool active);
+
+  /// Sets `order` 0..n-1 on [idsInOrder], in one batch.
+  Future<void> reorder(String uid, List<String> idsInOrder);
 }
 
 class FakeServicePackageRepository implements ServicePackageRepository {
@@ -165,7 +209,7 @@ class FakeServicePackageRepository implements ServicePackageRepository {
   }
 
   List<ServicePackage> stored(String uid) =>
-      List.unmodifiable(_packages[uid] ?? const []);
+      List.unmodifiable(sortedPackages(_packages[uid] ?? const []));
 
   @override
   Stream<List<ServicePackage>> watchMine(String uid) {
@@ -222,7 +266,20 @@ class FakeServicePackageRepository implements ServicePackageRepository {
     _replace(
       uid,
       id,
-      (old) => ServicePackage.from(id, input, active: old.active),
+      (old) => ServicePackage.from(
+        id,
+        input.order == null
+            ? ServicePackageInput(
+                name: input.name,
+                priceVnd: input.priceVnd,
+                durationMinutes: input.durationMinutes,
+                editedCount: input.editedCount,
+                deliveryDays: input.deliveryDays,
+                order: old.order,
+              )
+            : input,
+        active: old.active,
+      ),
     );
   }
 
@@ -230,5 +287,27 @@ class FakeServicePackageRepository implements ServicePackageRepository {
   Future<void> hide(String uid, String id) async {
     _check();
     _replace(uid, id, (old) => old.copyWith(active: false));
+  }
+
+  @override
+  Future<void> setActive(String uid, String id, bool active) async {
+    _check();
+    _replace(uid, id, (old) => old.copyWith(active: active));
+  }
+
+  @override
+  Future<void> reorder(String uid, List<String> idsInOrder) async {
+    _check();
+    final list = _packages[uid] ?? [];
+    for (final id in idsInOrder) {
+      if (!list.any((p) => p.id == id)) {
+        throw StateError('no package $id');
+      }
+    }
+    for (var i = 0; i < idsInOrder.length; i++) {
+      final at = list.indexWhere((p) => p.id == idsInOrder[i]);
+      list[at] = list[at].copyWith(order: i);
+    }
+    _changes.add(uid);
   }
 }

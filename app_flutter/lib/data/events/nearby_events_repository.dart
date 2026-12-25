@@ -2,7 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/events/firestore_nearby_events_repository.dart';
+import 'package:photobooking/data/events/http_nearby_events_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
 
 /// Reads events for Explore. The production adapter is
 /// [FirestoreNearbyEventsRepository] (geohash prefix ranges on `events`).
@@ -136,6 +137,6 @@ class EmptyNearbyEventsRepository implements NearbyEventsRepository {
   }) async => 0;
 }
 
-final nearbyEventsRepositoryProvider = Provider<NearbyEventsRepository>(
-  (ref) => FirestoreNearbyEventsRepository(),
-);
+final nearbyEventsRepositoryProvider = Provider<NearbyEventsRepository>((ref) {
+  return HttpNearbyEventsRepository(api: ref.watch(apiClientProvider));
+});

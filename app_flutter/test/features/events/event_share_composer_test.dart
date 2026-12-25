@@ -1,5 +1,5 @@
 // test/features/events/event_share_composer_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -134,6 +134,32 @@ void main() {
         expect(w.timeline.shares, isEmpty); // nothing was uploaded or shared
       },
     );
+
+    testWidgets('a contact in the caption shows under it; text and photos stay (be#153)', (
+      tester,
+    ) async {
+      const msg = 'Không ghi số điện thoại, email hay link ở đây.';
+      final w = _world();
+      await w.pump(tester, path: '/e/ev1/share', size: _sw);
+      await tester.tap(_byKey('share-add'));
+      await settle(tester);
+      await tester.enterText(_byKey('share-caption'), 'Zalo 0901234567');
+      await tester.pump();
+      w.timeline.failWith = const EventError('contact_leak', field: 'caption');
+      await tester.tap(_byKey('share-send'));
+      await settle(tester);
+      expect(
+        find.descendant(of: _byKey('share-caption'), matching: find.text(msg)),
+        findsOneWidget,
+      );
+      expect(_byKey('share-error'), findsNothing);
+      expect(_caption(tester), 'Zalo 0901234567');
+      expect(find.text('2 / 10 ảnh'), findsOneWidget);
+      expect(w.location, '/e/ev1/share');
+      await tester.enterText(_byKey('share-caption'), 'Chiều phố cổ');
+      await tester.pump();
+      expect(find.text(msg), findsNothing);
+    });
 
     testWidgets('leaving an untouched form needs no question', (tester) async {
       final w = _world();

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/award/award.dart';
 import 'package:photobooking/data/content/provider_type.dart';
+import 'package:photobooking/features/verification/verify_start_screen.dart';
 
 import '../../support/awards_world.dart';
 
@@ -105,6 +106,72 @@ void main() {
     );
     expect(find.text('Bạn là Nhiếp ảnh gia · từ 05/10/2026'), findsOneWidget);
     expect(_key('awards-tier-count'), findsNothing);
+  });
+
+  testWidgets(
+    '3 approved, not verified: eligible line, Xác minh ngay opens verifyStartPath',
+    (tester) async {
+      await _open(
+        tester,
+        seed: (w) {
+          for (final id in ['a1', 'a2', 'a3']) {
+            w.awardRepo.add(w.award(id));
+          }
+          w.awardRepo.setTier(const AwardTier(approvedCount: 3));
+        },
+      );
+      expect(
+        find.text('Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia'),
+        findsOneWidget,
+      );
+      expect(find.text('Xác minh ngay'), findsOneWidget);
+      await tester.tap(_key('awards-tier-verify'));
+      await tester.pumpAndSettle();
+      expect(find.text('stub $verifyStartPath'), findsOneWidget);
+    },
+  );
+
+  testWidgets('3 approved and verified but tier not yet artist: no button', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      seed: (w) {
+        for (final id in ['a1', 'a2', 'a3']) {
+          w.awardRepo.add(w.award(id));
+        }
+        w.awardRepo.setTier(const AwardTier(approvedCount: 3, verified: true));
+      },
+    );
+    expect(_key('awards-tier-verify'), findsNothing);
+    expect(find.text('Xác minh ngay'), findsNothing);
+    expect(
+      find.text('Đủ 3 giải · xác minh danh tính để lên Nhiếp ảnh gia'),
+      findsNothing,
+    );
+    expect(
+      find.text(
+        'Đủ 3 giải và đã xác minh · hạng Nhiếp ảnh gia sẽ được cập nhật trong vòng 1 ngày',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Còn 0'), findsNothing);
+  });
+
+  testWidgets('studio still shows no tier card', (tester) async {
+    await _open(
+      tester,
+      seed: (w) {
+        for (final id in ['a1', 'a2', 'a3']) {
+          w.awardRepo.add(w.award(id));
+        }
+        w.awardRepo.setTier(
+          const AwardTier(providerType: ProviderType.studio, approvedCount: 3),
+        );
+      },
+    );
+    expect(_key('awards-tier-card'), findsNothing);
+    expect(find.text('Xác minh ngay'), findsNothing);
   });
 
   testWidgets('a studio has no tier card', (tester) async {

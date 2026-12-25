@@ -1,8 +1,9 @@
 // lib/features/event_manage/announce_sheet.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/chat/chat_repository.dart';
 import 'package:photobooking/data/events/event_social_providers.dart';
 
 /// Longest announcement (domain `ANNOUNCEMENT_MAX`).
@@ -41,6 +42,10 @@ class _AnnounceSheetState extends ConsumerState<AnnounceSheet> {
   final _text = TextEditingController();
   bool _busy = false;
   bool _failed = false;
+
+  /// The server refused the text for contact data (`contact_leak`, be#18):
+  /// the text stays so the host can remove it.
+  bool _contactLeak = false;
 
   /// One id per announcement: a retry after a lost answer reuses it, so the
   /// server posts and pins it once (review M3). Editing the text starts a new one.
@@ -83,16 +88,19 @@ class _AnnounceSheetState extends ConsumerState<AnnounceSheet> {
     setState(() {
       _busy = true;
       _failed = false;
+      _contactLeak = false;
     });
     try {
       await ref
           .read(eventChatRepositoryProvider)
           .announce(widget.eventId, _text.text.trim(), clientId: _clientId);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
           _failed = true;
+          _contactLeak =
+              e is ChatException && e.code == ChatErrorCode.contactLeak;
         });
       }
       return;
@@ -155,6 +163,7 @@ class _AnnounceSheetState extends ConsumerState<AnnounceSheet> {
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {
                 _failed = false;
+                _contactLeak = false;
                 _clientId = newUlid();
               }),
               decoration: InputDecoration(hintText: l.manageAnnounceHint),
@@ -165,7 +174,9 @@ class _AnnounceSheetState extends ConsumerState<AnnounceSheet> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.s2),
                   child: Text(
-                    l.manageAnnounceFailed,
+                    _contactLeak
+                        ? l.eventChatErrContactLeak
+                        : l.manageAnnounceFailed,
                     key: const Key('announce-error'),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),

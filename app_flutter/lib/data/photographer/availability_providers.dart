@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
-import 'package:photobooking/data/photographer/firestore_availability_repository.dart';
+import 'package:photobooking/data/photographer/http_availability_repository.dart';
 
 final availabilityRepositoryProvider = Provider<AvailabilityRepository>(
-  (ref) => FirestoreAvailabilityRepository(),
+  (ref) => HttpAvailabilityRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
 );
 
 /// Whose calendar and which month (any day of it).
@@ -22,6 +27,6 @@ final availabilityMonthProvider = StreamProvider.autoDispose
     });
 
 /// Today on the Vietnamese calendar; tests override it.
-final calendarTodayProvider = Provider<DateTime>(
+final calendarTodayProvider = Provider.autoDispose<DateTime>(
   (ref) => vnToday(DateTime.now().toUtc()),
 );

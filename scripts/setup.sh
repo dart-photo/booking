@@ -5,15 +5,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "== 1/5 Checking prerequisites (git, curl, unzip, python3, JDK 17)"
+echo "== 1/5 Checking prerequisites (git, curl, unzip, python3, JDK 21)"
 for c in git curl unzip python3; do command -v "$c" >/dev/null || { echo "missing: $c"; exit 1; }; done
-if [ ! -x "$ROOT/.jdk/Contents/Home/bin/java" ] && [ ! -x "$ROOT/.jdk/bin/java" ] && [ ! -d /opt/homebrew/opt/openjdk@17 ] && [ ! -d /usr/local/opt/openjdk@17 ]; then
-  echo "JDK 17 not found. Either: brew install openjdk@17   (user-owned Homebrew, no sudo)"
-  echo "  or download a JDK 17 .tar.gz (Temurin/Zulu, macOS, your CPU arch) and extract it so that .jdk/Contents/Home/bin/java exists."
+if [ ! -x "$ROOT/.jdk/Contents/Home/bin/java" ] && [ ! -x "$ROOT/.jdk/bin/java" ] && [ ! -d /opt/homebrew/opt/openjdk@21 ] && [ ! -d /usr/local/opt/openjdk@21 ]; then
+  echo "JDK 21 not found. Either: brew install openjdk@21   (user-owned Homebrew, no sudo)"
+  echo "  or download a JDK 21 .tar.gz (Temurin/Zulu, macOS, your CPU arch) and extract it so that .jdk/Contents/Home/bin/java exists."
   exit 1
 fi
-if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
-  echo "   warning: Node.js 22+ not found (needed only for the local backend and Cloud Functions): brew install node@22"
+if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 24 ]; then
+  echo "   warning: Node.js 24+ not found (needed only for the local backend and Cloud Functions): brew install node@24"
 fi
 
 echo "== 2/5 Android SDK -> .android-sdk/"
@@ -30,6 +30,7 @@ echo "== 5/5 Environment (JAVA_HOME, ANDROID_HOME, truststore, PATH)"
 source scripts/env.sh
 yes | flutter doctor --android-licenses >/dev/null 2>&1 || true
 flutter doctor
+scripts/flutter-host-arm64.sh   # Apple silicon without Rosetta (macOS 27): arm64 flutter_tester, impellerc, font-subset
 scripts/machine-env.sh
 cat <<EOF
 

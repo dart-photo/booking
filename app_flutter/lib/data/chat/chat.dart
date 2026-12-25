@@ -1,8 +1,79 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 
-enum ChatKind { inquiry, booking }
+/// `chats.kind`. `collab` (S27 Decision 16) is a studio–collaborator chat:
+/// the studio sits in the `customerId` slot, the collaborator in
+/// `photographerId`. `group` (be#137) is a studio group chat: the studio owns
+/// it, `customerId` is '' and the members come from `ChatRepository.members`.
+/// An unknown kind reads as [inquiry].
+enum ChatKind { inquiry, booking, collab, group }
+
+/// `ChatMember.role`: the studio owns the group, everyone else is a member.
+enum ChatMemberRole { owner, member }
+
+/// `ChatMember.side`: which party the member speaks for.
+enum ChatMemberSide { studio, customer }
+
+/// Group chat system line kinds (be#137 D7).
+const groupSystemKinds = {
+  'group_created',
+  'member_joined',
+  'member_left',
+  'member_removed',
+  'group_renamed',
+  'group_closed',
+};
+
+/// A member of a group chat as the others see them: a public name and avatar,
+/// never a phone or e-mail.
+@immutable
+class ChatMember {
+  const ChatMember({
+    required this.userId,
+    required this.displayName,
+    this.avatarUrl,
+    required this.role,
+    required this.side,
+    required this.joinedAt,
+    this.removedAt,
+  });
+
+  final String userId;
+  final String displayName;
+  final String? avatarUrl;
+  final ChatMemberRole role;
+  final ChatMemberSide side;
+  final DateTime joinedAt;
+
+  /// Set for a member who left or was removed (only listed with
+  /// `includeFormer`).
+  final DateTime? removedAt;
+
+  bool get isFormer => removedAt != null;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatMember &&
+          userId == other.userId &&
+          displayName == other.displayName &&
+          avatarUrl == other.avatarUrl &&
+          role == other.role &&
+          side == other.side &&
+          joinedAt == other.joinedAt &&
+          removedAt == other.removedAt;
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    displayName,
+    avatarUrl,
+    role,
+    side,
+    joinedAt,
+    removedAt,
+  );
+}
 
 enum MessageType { text, image, location, system }
 
@@ -69,6 +140,10 @@ class SystemPayload {
   /// `member_joined` (event group chat): who joined.
   final String? name;
   final String? userId;
+
+  /// `group_created`, `member_joined`, `member_left`, `member_removed`,
+  /// `group_renamed` or `group_closed` (be#137).
+  bool get isGroupEvent => groupSystemKinds.contains(kind);
   final String? status;
   final RescheduleProposal? proposal;
   final String? answer;
@@ -77,7 +152,6 @@ class SystemPayload {
 
   factory SystemPayload.fromMap(Map<String, dynamic> map) {
     DateTime? toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
       if (v is DateTime) return v;
       if (v is String) return DateTime.tryParse(v);
       return null;
@@ -150,16 +224,38 @@ class ChatThread {
     this.lastSenderId,
     this.readOnlyAt,
     this.rescheduleUsed = false,
+    this.blockedAt,
     this.createdAt,
     this.updatedAt,
     this.bookingStatus,
+    this.assigneeId,
+    this.jobId,
+    this.title,
+    this.memberCount,
+    this.contactLocked,
   });
 
   final String id;
   final ChatKind kind;
+
+  /// '' for a group chat (it has no customer slot).
   final String customerId;
   final String photographerId;
   final String? bookingId;
+  final String? jobId;
+
+  /// Group chats: the name given by the owner.
+  final String? title;
+
+  /// Group chats: current members.
+  final int? memberCount;
+
+  /// Read with `getChat`: contact is still locked, so a phone number, e-mail
+  /// or link is refused (`contact_leak`). Group chats: a customer in the group
+  /// has not paid (be#137). `inquiry` / `booking` chats: the pair has no
+  /// booking or paid Chụp ngay request that unlocks contact (be#18). Null for
+  /// `collab` chats and always null in lists.
+  final bool? contactLocked;
   final DateTime? photographerRepliedAt;
   final int customerMessagesBeforeReply;
   final DateTime? lastMessageAt;
@@ -167,6 +263,10 @@ class ChatThread {
   final String? lastSenderId;
   final DateTime? readOnlyAt;
   final bool rescheduleUsed;
+
+  /// Time when one of the participants blocked the other, making the chat
+  /// permanently read-only and disabling the composer.
+  final DateTime? blockedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -174,37 +274,19 @@ class ChatThread {
   /// status change; null for inquiries and chats written before it existed.
   final String? bookingStatus;
 
-  factory ChatThread.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data() ?? {};
-    DateTime? toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
-      if (v is DateTime) return v;
-      if (v is String) return DateTime.tryParse(v);
-      return null;
-    }
+  /// Studio booking chat: the member who shoots, a third member speaking for
+  /// the studio side (#136 Decision 16); null otherwise.
+  final String? assigneeId;
 
-    final kindStr = data['kind'] as String? ?? 'inquiry';
-    return ChatThread(
-      id: doc.id,
-      kind: kindStr == 'booking' ? ChatKind.booking : ChatKind.inquiry,
-      customerId: data['customerId'] as String? ?? '',
-      photographerId: data['photographerId'] as String? ?? '',
-      bookingId: data['bookingId'] as String?,
-      photographerRepliedAt: toDate(data['photographerRepliedAt']),
-      customerMessagesBeforeReply:
-          (data['customerMessagesBeforeReply'] as num?)?.toInt() ?? 0,
-      lastMessageAt: toDate(data['lastMessageAt']),
-      lastMessagePreview: data['lastMessagePreview'] as String?,
-      lastSenderId: data['lastSenderId'] as String?,
-      readOnlyAt: toDate(data['readOnlyAt']),
-      rescheduleUsed: data['rescheduleUsed'] as bool? ?? false,
-      createdAt: toDate(data['createdAt']),
-      updatedAt: toDate(data['updatedAt']),
-      bookingStatus: data['bookingStatus'] is String
-          ? data['bookingStatus'] as String
-          : null,
-    );
-  }
+  /// The other party [uid] talks to: the customer for the studio side
+  /// (studio or assignee), the studio or photographer for the customer.
+  String counterpartIdOf(String uid) =>
+      uid == customerId ? photographerId : customerId;
+
+  /// Whether [uid] speaks for the provider (the photographer or studio, or
+  /// the studio's assignee), as the server's `roleInChat`.
+  bool isProviderSide(String uid) =>
+      uid.isNotEmpty && (uid == photographerId || uid == assigneeId);
 
   ChatThread copyWith({
     String? id,
@@ -219,9 +301,15 @@ class ChatThread {
     String? lastSenderId,
     DateTime? readOnlyAt,
     bool? rescheduleUsed,
+    DateTime? blockedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? bookingStatus,
+    String? assigneeId,
+    String? jobId,
+    String? title,
+    int? memberCount,
+    bool? contactLocked,
   }) {
     return ChatThread(
       id: id ?? this.id,
@@ -229,6 +317,7 @@ class ChatThread {
       customerId: customerId ?? this.customerId,
       photographerId: photographerId ?? this.photographerId,
       bookingId: bookingId ?? this.bookingId,
+      jobId: jobId ?? this.jobId,
       photographerRepliedAt:
           photographerRepliedAt ?? this.photographerRepliedAt,
       customerMessagesBeforeReply:
@@ -238,9 +327,14 @@ class ChatThread {
       lastSenderId: lastSenderId ?? this.lastSenderId,
       readOnlyAt: readOnlyAt ?? this.readOnlyAt,
       rescheduleUsed: rescheduleUsed ?? this.rescheduleUsed,
+      blockedAt: blockedAt ?? this.blockedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       bookingStatus: bookingStatus ?? this.bookingStatus,
+      assigneeId: assigneeId ?? this.assigneeId,
+      title: title ?? this.title,
+      memberCount: memberCount ?? this.memberCount,
+      contactLocked: contactLocked ?? this.contactLocked,
     );
   }
 
@@ -248,6 +342,7 @@ class ChatThread {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ChatThread &&
+          runtimeType == other.runtimeType &&
           id == other.id &&
           kind == other.kind &&
           customerId == other.customerId &&
@@ -260,10 +355,18 @@ class ChatThread {
           lastSenderId == other.lastSenderId &&
           readOnlyAt == other.readOnlyAt &&
           rescheduleUsed == other.rescheduleUsed &&
-          bookingStatus == other.bookingStatus;
+          blockedAt == other.blockedAt &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          bookingStatus == other.bookingStatus &&
+          assigneeId == other.assigneeId &&
+          jobId == other.jobId &&
+          title == other.title &&
+          memberCount == other.memberCount &&
+          contactLocked == other.contactLocked;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     kind,
     customerId,
@@ -276,8 +379,16 @@ class ChatThread {
     lastSenderId,
     readOnlyAt,
     rescheduleUsed,
+    blockedAt,
+    createdAt,
+    updatedAt,
     bookingStatus,
-  );
+    assigneeId,
+    jobId,
+    title,
+    memberCount,
+    contactLocked,
+  ]);
 }
 
 /// Days of silence after which an inquiry is closed (domain
@@ -307,6 +418,7 @@ class ChatMessage {
     required this.type,
     this.body,
     this.imagePath,
+    this.imageUrl,
     this.point,
     this.system,
     required this.createdAt,
@@ -326,62 +438,15 @@ class ChatMessage {
   final MessageType type;
   final String? body;
   final String? imagePath;
+
+  /// Ready-to-show URL of the photo when the server sent one (HTTP messages:
+  /// `image.url`, with [imagePath] holding the file id); null for Firestore
+  /// messages, whose [imagePath] is resolved through `chatImageUrlProvider`.
+  final String? imageUrl;
   final ({double lat, double lng})? point;
   final SystemPayload? system;
   final DateTime createdAt;
   final MessageSendState sendState;
-
-  factory ChatMessage.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data() ?? {};
-    DateTime toDate(dynamic v) {
-      if (v is Timestamp) return v.toDate();
-      if (v is DateTime) return v;
-      if (v is String) return DateTime.tryParse(v) ?? DateTime.now();
-      return DateTime.now();
-    }
-
-    final typeStr = data['type'] as String? ?? 'text';
-    final type = switch (typeStr) {
-      'image' => MessageType.image,
-      'location' => MessageType.location,
-      'system' => MessageType.system,
-      _ => MessageType.text,
-    };
-
-    ({double lat, double lng})? point;
-    final rawPoint = data['point'];
-    if (rawPoint is GeoPoint) {
-      point = (lat: rawPoint.latitude, lng: rawPoint.longitude);
-    } else if (rawPoint is Map<String, dynamic>) {
-      final lat = (rawPoint['lat'] ?? rawPoint['latitude'] as num?)?.toDouble();
-      final lng = (rawPoint['lng'] ?? rawPoint['longitude'] as num?)
-          ?.toDouble();
-      if (lat != null && lng != null) {
-        point = (lat: lat, lng: lng);
-      }
-    }
-
-    final sysMap = data['system'];
-    return ChatMessage(
-      id: doc.id,
-      senderId: data['senderId'] as String?,
-      type: type,
-      body: data['body'] as String?,
-      imagePath: data['imagePath'] as String?,
-      point: point,
-      system: sysMap is Map<String, dynamic>
-          ? SystemPayload.fromMap(sysMap)
-          : null,
-      createdAt: toDate(data['createdAt']),
-      sendState: MessageSendState.sent,
-      senderName: data['senderName'] as String?,
-      deletedAt: data['deletedAt'] is Timestamp
-          ? (data['deletedAt'] as Timestamp).toDate()
-          : null,
-    );
-  }
 
   @override
   bool operator ==(Object other) =>
@@ -392,6 +457,7 @@ class ChatMessage {
           type == other.type &&
           body == other.body &&
           imagePath == other.imagePath &&
+          imageUrl == other.imageUrl &&
           point == other.point &&
           system == other.system &&
           createdAt == other.createdAt &&
@@ -406,6 +472,7 @@ class ChatMessage {
     type,
     body,
     imagePath,
+    imageUrl,
     point,
     system,
     createdAt,

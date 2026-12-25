@@ -213,11 +213,11 @@ tile('stattile', 'StatTile', 'StatTile({required String value, required String l
      '<div class="row" style="gap:8px"><div class="kpi"><b>12,4M</b><span>Tháng này</span></div><div class="kpi"><b>3,2M</b><span>Đang giữ</span></div><div class="kpi"><b>5</b><span>Buổi sắp tới</span></div></div>',
      f'<div class="row" style="gap:8px">' + ''.join(f'<div class="kpi" style="gap:6px">{sk("70%","20px")}{sk("80%","9px")}</div>' for _ in range(3)) + '</div>')
 tile('verdictpad', 'VerdictPad · VerdictLevel',
-     'VerdictPad({required VerdictKind? kind, required int hits, required onChanged(kind, hits), compact = false, enabled = true}) · VerdictLevel({kind, hits, label, onReset}) · verdictLevelLabel(l10n, kind, hits)',
+     'VerdictPad({required VerdictKind? kind, required int hits, required onChanged(kind, hits), compact = false, enabled = true, String? subject}) · VerdictLevel({kind, hits, label, onReset}) · verdictLevelLabel(l10n, kind, hits)',
      'S05.05 (khối thợ và khối studio dùng compact)',
      '<div class="vpad" role="group" aria-label="Đánh giá buổi chụp"><div class="vbtn t on" role="slider" aria-label="Ném cà chua, 7 trên 10"><span class="hit">×7</span><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b" role="slider" aria-label="Ném gạch, 0 trên 10"><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
      '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Rất hài lòng</b><span>Làm lại</span></div><div class="vtrack"><i style="width:91%"></i></div><span class="meta x">Chạm tiếp để tăng mức độ, tối đa 10</span></div>'
-     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua, 0 trên 10"><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch, 2 trên 10"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
+     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua cho studio, 0 trên 10"><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch cho studio, 2 trên 10"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
      '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Hơi tiếc</b><span>Làm lại</span></div><div class="vtrack b"><i style="width:58%"></i></div></div>',
      '<div class="meta">Không có skeleton: pad là điều khiển, không tải dữ liệu. Chạm: phe mới ×1, chạm tiếp +1, tối đa 10; đổi phe về ×1. Một cú nảy mỗi lần chạm, không hiệu ứng lặp.</div>')
 tile('verdictbadge', 'VerdictBadge · TomatoRatioBar · MetaLine · VerdictIcon',
@@ -291,6 +291,12 @@ tile('stepprogress', 'StepProgress', 'StepProgress({current, total, label, showC
 tile('phonefield', 'PhoneField', 'PhoneField({controller, errorText, international, label, ...})', 'S04.03, S04.05, S08.05, S09.03, S11.03',
      '<div class="row" style="gap:8px"><div class="field" style="flex:0 0 72px"><small>Mã</small>+84</div><div class="field grow foc"><small>Số điện thoại</small><span class="tn">903 123 456</span></div></div>',
      f'<div class="row" style="gap:8px">{sk("72px","48px","16px")}{sk("100%","48px","16px")}</div>')
+tile('slotgrid', 'SlotGrid', 'SlotGrid({required slots, String? selected, required onPick, semanticsLabel})', 'S29.06',
+     '<div class="pkg tn" style="grid-template-columns:repeat(4,1fr)"><div><b>06:00</b>–06:30</div><div style="opacity:.5"><b>06:40</b>Đã kín</div><div><b>07:20</b>–07:50</div><div style="opacity:.5"><b>08:00</b>Đã kín</div><div class="on"><b>08:40</b>–09:10</div><div><b>09:20</b>–09:50</div><div style="opacity:.5"><b>10:00</b>Đã kín</div></div>',
+     '<div class="row" style="gap:6px">' + ''.join(sk('25%', '44px', '14px') for _ in range(4)) + '</div>')
+tile('qtystepper', 'QtyStepper', 'QtyStepper({value, onChanged, valueLabel, decrementLabel, incrementLabel, min = 1, max, enabled = true, keyPrefix = "qty"})', 'S04.01, S11.03',
+     '<div class="row3"><figure><div class="stepper"><span>−</span><b>2</b><span>+</span></div>giữa khoảng</figure><figure><div class="stepper"><span style="opacity:.4">−</span><b>1</b><span>+</span></div>tại min</figure><figure><div class="stepper"><span>−</span><b>4</b><span style="opacity:.4">+</span></div>tại max</figure></div>',
+     '<div class="meta">Điều khiển nhỏ, không có skeleton: hiện cùng hàng chứa nó.</div>')
 tile('contactdial', 'ContactDial', 'ContactDial({access, channels, onSelected, style, busy})', 'S05.02, S05.04, S06.01, S11.02, S12.03',
      '<div class="row" style="gap:8px;padding-top:76px"><div class="btn out sm">Nhắn tin</div><div class="cdial open" data-static="1" style="flex:1"><div class="cbtn" style="width:100%;height:38px;border-radius:14px;font-size:12px"><svg style="width:16px;height:16px"><use href="#i-phone"/></svg>Liên hệ</div><div class="copts"><div class="copt"><span class="ci st"><svg><use href="#i-phone"/></svg></span>Gọi</div><div class="copt"><span class="ci"><svg><use href="#i-zalo"/></svg></span>Zalo</div><div class="copt"><span class="ci"><svg><use href="#i-whatsapp"/></svg></span>WhatsApp</div></div></div></div>',
      f'<div class="row" style="gap:8px">{sk("50%","38px","14px")}{sk("50%","38px","14px")}</div>')
@@ -325,6 +331,21 @@ tile('chat', 'ChatBubble · ChatComposer', 'ChatBubble({content, mine, state = s
 tile('conversationrow', 'ConversationRow', 'ConversationRow({name, avatarUrl, preview, timeLabel, unread = 0, badge, onTap})', 'S07.02',
      '<div class="crow"><span class="av m"></span><div class="grow"><b>Minh Trí</b> <span class="badge b-ok" style="margin-left:4px">Đã nhận</span><span class="pv">Đẹp rồi. 15:30 gặp ở cổng công viên.</span></div><div class="rt"><span class="meta x tn">9:41</span><span class="un">2</span></div></div><div class="crow rd"><span class="av m" style="background:var(--p4)"></span><div class="grow"><b>Quốc Bảo</b><span class="pv">Bạn: Cảm ơn anh, ảnh đẹp lắm!</span></div><div class="rt"><span class="meta x tn">T2</span></div></div>',
      ''.join(f'<div class="crow">{skc(40)}<div class="grow" style="display:flex;flex-direction:column;gap:6px">{sk("45%")}{sk("80%","10px")}</div>{sk("32px","10px")}</div>' for _ in range(2)))
+tile('memberrow', 'MemberRow',
+     'MemberRow({avatarUrl, required name, ProviderMarkKind? mark, List<MetaPart> meta, Widget? trailing, enabled = true, onTap}) · MemberRow.skeleton()',
+     'S26.01, S26.02, S26.03',
+     '<div class="irow2"><span class="av m"></span><div class="grow"><b>Minh Trí</b><span class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 2 việc đang giao</span></div><div class="ic" role="button" aria-label="Tuỳ chọn cho Minh Trí"><span class="ms">more_horiz</span></div></div><div class="irow2"><span class="av m" style="background:var(--p5)"></span><div class="grow"><b>Lan Phương <span class="vf" role="img" aria-label="Đã xác minh"><span class="ms">check</span></span></b><span class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>95%</span> · Quận 3</span></div><div class="btn out xs">Mời</div></div><div class="irow2 dis" aria-disabled="true"><span class="av m" style="background:var(--p2)"></span><div class="grow"><b>Đức Anh</b><span class="meta">Đang ở Studio Nắng</span></div></div>',
+     ''.join(f'<div class="irow2">{skc(40)}<div class="grow" style="display:flex;flex-direction:column;gap:6px">{sk("50%")}{sk("70%","10px")}</div></div>' for _ in range(2)))
+tile('memberstrip', 'MemberStrip',
+     'MemberStrip({required List<MemberStripItem> members, required int total, required String label, onTap}) · MemberStripItem({id, name, avatarUrl, int? tomatoPct}) · MemberStrip.skeleton()',
+     'S03.01 (studio)',
+     '<div class="mems" role="list" aria-label="Thành viên Studio Mây"><div role="listitem"><span class="av m"></span><b>Minh Trí</b><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span></div><div role="listitem"><span class="av m" style="background:var(--p5)"></span><b>Hồng Nhung</b><span class="tm"><svg><use href="#i-tomato"/></svg>91%</span></div><div role="listitem"><span class="av m" style="background:var(--p6)"></span><b>Quốc Bảo</b><span class="tm"><svg><use href="#i-tomato"/></svg>89%</span></div><div role="listitem"><span class="av m" style="background:var(--p4)"></span><b>Khánh Linh</b><span class="tm"><svg><use href="#i-tomato"/></svg>92%</span></div><div role="listitem" aria-label="và 2 thành viên khác"><span class="more">+2</span></div></div>',
+     '<div class="mems">' + ''.join(f'<div>{skc(40)}{sk("44px","10px")}</div>' for _ in range(4)) + '</div>')
+tile('assigneecard', 'AssigneeCard',
+     'AssigneeCard({required AssigneeSummary summary, required String studioName, required onViewProfile, String? changeLabel, VoidCallback? onChange}) · AssigneeSummary({id, name, avatarUrl, verified, int? tomatoPct, shoots}) · AssigneeCard.skeleton()',
+     'S05.02 (booking studio)',
+     '<div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b> <span class="vf" role="img" aria-label="Đã xác minh"><span class="ms">check</span></span><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · thợ của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm">Xin đổi thợ (1 lần)</div></div><div class="card" style="flex-direction:column;align-items:stretch;gap:10px"><div class="row"><span class="av m" style="background:var(--p5)"></span><div class="grow"><b style="font-size:13.5px">Minh Trí</b><div class="meta"><span class="tm"><svg><use href="#i-tomato"/></svg>97%</span> · 112 buổi · thợ của Studio Mây</div></div><div class="btn out xs" style="align-self:center">Xem hồ sơ</div></div><div class="btn out sm" aria-disabled="true" style="opacity:.5">Đã xin đổi · chờ studio</div></div>',
+     f'<div class="card" style="align-items:center">{skc(48)}<div class="grow" style="display:flex;flex-direction:column;gap:6px">{sk("40%")}{sk("80%","10px")}</div></div>')
 tile('notificationrow', 'NotificationRow',
      'NotificationRow({required NotificationRowData item, required VoidCallback onTap, required VoidCallback onMarkRead, VoidCallback? onMuteKind}) · NotificationRowData({id, required IconData icon, NotificationTone tone = neutral, title, body, timeLabel, unread, thumbUrl, groupAvatars}) · NotificationTone { neutral, success, action, danger, muted }',
      'S17.01',
@@ -340,12 +361,16 @@ tile('permissionprimer', 'PermissionPrimer',
 tile('swipedeck', 'SwipeDeck', 'SwipeDeck<T>({items, cardBuilder, onLike, onSkip, onUndo, onEmpty})', 'S13.02',
      '<div class="swipe" style="min-height:250px"><div class="sc b3"><div class="ph p2"></div></div><div class="sc b2"><div class="ph p6"></div></div><div class="sc top"><div class="ph p3"></div><div class="pg"><i class="on"></i><i></i><i></i></div><span class="stamp">CHỌN</span></div></div><div class="sacts"><div class="ra sm"><svg><use href="#i-undo"/></svg></div><div class="ra no"><svg><use href="#i-x"/></svg></div><div class="ra yes"><svg><use href="#i-heart"/></svg></div></div>',
      f'{sk("100%","250px","20px")}<div class="sacts">{skc(44)}{skc(56)}{skc(56)}</div>')
-tile('matchoverlay', 'MatchOverlay', 'MatchOverlay({name, myAvatar, theirAvatar, onContinue})', 'S13.04, S14.03',
+tile('matchoverlay', 'MatchOverlay', 'MatchOverlay({name, body, myAvatarUrl, theirAvatarUrl, onContinue, autoContinueAfter})', 'S13.04, S14.02',
      '<div class="match" style="padding:10px 0"><div class="mcam" role="img" aria-label="Đã match"><svg class="mline" viewBox="40 80 420 250" aria-hidden="true"><path class="wash" d="M180 220C140 160 320 140 340 220C360 300 200 280 180 220Z"/><path class="ln body" pathLength="1" d="M90 310C70 310 60 290 60 270L60 180C60 160 75 150 95 150L140 150C150 150 155 140 160 130L170 115C175 105 185 100 200 100L300 100C315 100 325 105 330 115L340 130C345 140 350 150 360 150L405 150C425 150 440 160 440 180L440 270C440 290 425 310 400 310L100 310C140 310 170 305 190 285C170 270 160 245 160 220C160 170 200 130 250 130C300 130 340 170 340 220C340 270 300 310 250 310C220 310 195 295 180 270C195 240 215 220 250 220C270 220 285 235 285 255C285 275 270 290 250 290C220 290 200 260 210 220C220 180 250 160 280 175C310 190 315 230 295 260C320 230 310 175 260 165C220 155 180 185 180 220C180 250 200 275 225 282C290 295 360 280 380 240C390 220 385 190 370 175C360 165 345 165 335 170C345 140 330 120 300 120L200 120C180 120 170 130 165 145C130 160 100 160 85 180C75 195 75 240 85 270C95 295 130 305 170 305"/><path class="ln btn" pathLength="1" d="M120 150C120 135 135 135 135 150M365 150C365 130 390 130 390 150"/><circle class="flash" cx="250" cy="220" r="92"/></svg><span class="av me" style="background:var(--p5)"></span><span class="av they"></span></div><b class="big">Đã match với <span class="gt">Minh Trí</span></b></div>',
      '<div class="meta">Lớp phủ chuyển tiếp, không có skeleton. Một nét liền vẽ máy ảnh, ống kính chớp, hai avatar đáp vào ống kính; giảm chuyển động thì hiện ngay đủ nét.</div>')
 tile('offerstack', 'OfferStack', 'OfferStack({required List<Widget> offers})', 'S14.02',
      '<div class="ostk" style="margin-top:16px"><div class="under u2"></div><div class="under"></div><div class="card" style="position:relative;background:var(--surface);flex-direction:column;align-items:stretch"><b style="font-size:13px">Phường Bến Thành, Quận 1</b><div class="meta">2,1 km · khoảng 8 phút · 552.000₫</div></div></div>',
      f'<div style="margin-top:16px">{sk("100%","64px","20px")}</div>')
+
+tile('mappreview', 'MapPreview', 'MapPreview({required List<MapPin> pins, double height = 250, bool route = false, VoidCallback? onRecenter, BorderRadius? borderRadius})', 'S14.03, S13.05, S13.01, S13.08',
+     '<div class="map" style="height:150px" role="img" aria-label="Bản đồ: Lan Anh, Bạn"><svg class="base" viewBox="0 0 260 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="260" height="200" fill="var(--map-bg)"/><path d="M0 170 Q60 150 120 175 T260 160 V200 H0Z" fill="var(--map-water)"/><rect x="150" y="105" width="70" height="40" rx="6" fill="var(--map-park)"/><g fill="var(--map-block)"><rect x="12" y="12" width="60" height="40" rx="4"/><rect x="88" y="12" width="70" height="40" rx="4"/><rect x="174" y="12" width="74" height="28" rx="4"/><rect x="12" y="68" width="60" height="50" rx="4"/><rect x="88" y="68" width="48" height="50" rx="4"/></g><g stroke="var(--map-road)" stroke-width="8" fill="none" stroke-linecap="round"><path d="M0 60 H260"/><path d="M80 0 V160"/><path d="M166 0 V100 L240 150"/><path d="M0 128 Q90 140 150 100"/></g><path d="M60 150 C90 120,110 120,140 95 S190 60,215 52" fill="none" stroke="#FF9900" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/></svg><div class="mpin" style="left:83%;top:28%"><i></i><span>Lan Anh</span></div><div class="mpin self" style="left:24%;top:76%"><i></i><span>Bạn</span></div><div class="mfab" role="button" tabindex="0" aria-label="Về vị trí của tôi"><span class="ms">my_location</span></div></div><div class="meta">Bản đồ sơ đồ, không tile: ghim đặt theo toạ độ (chừa 20%, tối thiểu 400 m), đường chấm giữa hai ghim đầu, nút về vị trí khi có onRecenter.</div>',
+     f'<div>{sk("100%","150px","16px")}</div>')
 
 # --- States ---------------------------------------------------------------------------------------------
 tile('states', 'EmptyState · ErrorState · OfflineBanner', 'EmptyState({title, body, action}) · ErrorState({message, onRetry}) · OfflineBanner()', 'Mọi màn có dữ liệu',
@@ -368,18 +393,18 @@ WIDE.append(('icons', 'Icons · Material Symbols Rounded', f'''<div class="api">
       <div class="use">Weight 400, optical size 24. Viền (FILL 0) mặc định, đặc (FILL 1) khi đang chọn, đã lưu, đã thích. Khung nét đứt: biểu tượng chưa có trong mock. Logo Zalo, WhatsApp, logo ứng dụng và con dấu giữ SVG. {len(_rows)} biểu tượng, bảng ánh xạ ở shared-components.md.</div>
       <div class="igrid">{_cells}</div>
       <div class="row3" style="margin-top:6px"><figure><span class="ms" style="font-size:20px">home</span>20 · sm</figure><figure><span class="ms" style="font-size:24px">home</span>24 · md</figure><figure><span class="ms" style="font-size:28px">home</span>28 · lg</figure><figure><span class="ms on" style="font-size:24px;color:var(--accent)">home</span>FILL 1 · đang chọn</figure><figure><span class="ms" style="font-size:24px;color:var(--ink-3)">home</span>tab chưa chọn</figure></div>'''))
-WIDE.append(('mau', 'Màu · quy tắc 60-30-10', f'''<div class="api">AppColors · CtaSurface · chỉ tím ở 10%</div>
-      <div class="use">60% nền và bề mặt, 30% kính trung tính, chữ phụ, đường kẻ (không màu), 10% tím cho nút chính, tab đang chọn, mục đang chọn, link, tiến trình. Phổ màu (cyan, tím, hồng, cam, vàng) chỉ trong loader. Màu trạng thái và vàng của dấu NAG/giải thưởng ngoài quy tắc.</div>
-      <div class="split" aria-label="Tỉ lệ 60-30-10 tối"><div style="flex:60;background:#0B0B10;color:#F7F7F7">60% nền · surface</div><div style="flex:30;background:#2A2833;color:#D6D6D6">30% trung tính</div><div style="flex:10;background:#B08AFF;color:#0B0B10">10%</div></div>
-      <div class="split" aria-label="Tỉ lệ 60-30-10 sáng" style="margin-top:6px"><div style="flex:60;background:#F4F1EC;color:#313131">60% nền · surface</div><div style="flex:30;background:#EDE9E3;color:#313131">30% trung tính</div><div style="flex:10;background:#8338F5;color:#fff">10%</div></div>
+WIDE.append(('mau', 'Màu · quy tắc 60-30-10', f'''<div class="api">AppColors · CtaSurface · 4 màu thương hiệu, nhấn chỉ ở 10%</div>
+      <div class="use">60% nền và bề mặt, 30% kính trung tính, chữ phụ, đường kẻ (không màu), 10% màu nhấn: nút chính cam (chữ xanh rừng 003300), tab đang chọn, mục đang chọn, link, tiến trình bằng xanh ngọc (tối) hoặc olive (sáng). Loader dùng xanh ngọc và cam. Màu trạng thái và vàng của dấu NAG/giải thưởng ngoài quy tắc.</div>
+      <div class="split" aria-label="Tỉ lệ 60-30-10 tối"><div style="flex:60;background:#031A0D;color:#F7F7F7">60% nền · surface</div><div style="flex:30;background:#2A2833;color:#D6D6D6">30% trung tính</div><div style="flex:10;background:#00CC99;color:#003300">10%</div></div>
+      <div class="split" aria-label="Tỉ lệ 60-30-10 sáng" style="margin-top:6px"><div style="flex:60;background:#F7F6F2;color:#313131">60% nền · surface</div><div style="flex:30;background:#EDE9E3;color:#313131">30% trung tính</div><div style="flex:10;background:#597931;color:#fff">10%</div></div>
       <h4 style="font-size:12px;color:var(--ink-3);margin-top:6px">60% · tối</h4>
-      {swatches([('bg', '#0B0B10', '0B0B10'), ('surface', '#17151F', '17151F')])}
+      {swatches([('bg', '#031A0D', '031A0D'), ('surface', '#0A2414', '0A2414')])}
       <h4 style="font-size:12px;color:var(--ink-3)">30% · tối (trung tính)</h4>
       {swatches([('glass / field', 'rgba(255,255,255,.08)', 'trắng 8%'), ('glass-hi', 'rgba(255,255,255,.14)', 'trắng 14%'), ('ink-2', '#D6D6D6', 'D6D6D6'), ('ink-3', '#AEAEAE', 'AEAEAE'), ('line', 'rgba(255,255,255,.12)', 'trắng 12%')])}
-      <h4 style="font-size:12px;color:var(--ink-3)">10% · tím</h4>
-      {swatches([('accent tối', '#B08AFF', 'B08AFF'), ('CTA tối', 'linear-gradient(90deg,#8A3FFC,#6E2FD6)', '8A3FFC → 6E2FD6'), ('accent sáng', '#8338F5', '8338F5'), ('CTA sáng', 'linear-gradient(135deg,#8338F5,#702BDB)', '8338F5 → 702BDB'), ('focus', '#14E0F5', 'cyan, chỉ viền focus')])}
+      <h4 style="font-size:12px;color:var(--ink-3)">10% · màu thương hiệu</h4>
+      {swatches([('cam · nút chính', 'linear-gradient(90deg,#FFAD33,#FF9900)', 'FFAD33 → FF9900'), ('xanh ngọc · nhấn tối', '#00CC99', '00CC99'), ('olive · nhấn sáng', '#597931', '597931'), ('xanh rừng · chữ trên cam, nền tối', '#003300', '003300')])}
       <h4 style="font-size:12px;color:var(--ink-3)">60% · sáng và 30% · sáng</h4>
-      {swatches([('bg', '#F4F1EC', 'F4F1EC'), ('surface', '#FFFFFF', 'FFFFFF'), ('field', '#EDE9E3', 'EDE9E3'), ('ink', '#313131', '313131')])}'''))
+      {swatches([('bg', '#F7F6F2', 'F4F1EC'), ('surface', '#FFFFFF', 'FFFFFF'), ('field', '#EDE9E3', 'EDE9E3'), ('ink', '#313131', '313131')])}'''))
 
 nav = ''.join(f'<a href="#{a}">{n.split(" · ")[0]}</a>' for a, n, *_ in T) + ''.join(f'<a href="#{a}">{n.split(" · ")[0]}</a>' for a, n, _ in WIDE)
 tiles = []
@@ -397,17 +422,17 @@ for a, n, body in WIDE:
       {body}
     </section>''')
 
-page = f'''<!-- Gallery shared component của app "Cộng đồng nhiếp ảnh gia" (Flutter). Sinh bởi scripts/tools/build_ui_components.py
+page = f'''<!-- Gallery shared component của app "DartBooking" (Flutter). Sinh bởi scripts/tools/build_ui_components.py
      từ CSS và icon của docs/design/ui-mock.html; sửa script rồi chạy lại, không sửa file này bằng tay.
      Đặc tả: docs/superpowers/specs/components/shared-components.md -->
-<title>Nhiếp Ảnh Gia Components</title>
+<title>DartNow Components</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 <style>{STYLE}{GALLERY_CSS}</style>
 {SPRITE}
 <div class="gwrap">
   <div class="top">
-    <div class="eyebrow">Cộng đồng nhiếp ảnh gia · shared component · theme dark aurora</div>
+    <div class="eyebrow">DartBooking · shared component · theme dark aurora</div>
     <div class="tog" role="group" aria-label="Chế độ giao diện"><button id="t-dark" aria-pressed="true" type="button">Tối</button><button id="t-light" aria-pressed="false" type="button">Sáng</button></div>
   </div>
   <h1>Component <span class="gt">dùng chung</span></h1>

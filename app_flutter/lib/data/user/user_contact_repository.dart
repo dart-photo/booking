@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 /// The signed-in user's private contact details. Lives apart from the public
 /// users/{uid} profile; only the owner can read or write it.
 class UserContact {
@@ -45,14 +43,6 @@ class UserContact {
       Object.hash(phone, phoneVerified, allowZalo, allowWhatsApp);
 }
 
-/// Fields a client writes. `phoneVerified` is deliberately absent: only the
-/// repository resets it (to false) and only a server process may set it true.
-Map<String, dynamic> contactToFirestore(UserContact c) => {
-  'phone': c.phone,
-  'allowZalo': c.allowZalo,
-  'allowWhatsApp': c.allowWhatsApp,
-};
-
 abstract class UserContactRepository {
   Stream<UserContact?> watch(String uid);
 
@@ -63,50 +53,6 @@ abstract class UserContactRepository {
     required bool allowZalo,
     required bool allowWhatsApp,
   });
-}
-
-class FirestoreUserContactRepository implements UserContactRepository {
-  FirestoreUserContactRepository({FirebaseFirestore? db})
-    : _db = db ?? FirebaseFirestore.instance;
-  final FirebaseFirestore _db;
-
-  DocumentReference<Map<String, dynamic>> _doc(String uid) =>
-      _db.collection('users').doc(uid).collection('private').doc('contact');
-
-  @override
-  Stream<UserContact?> watch(String uid) => _doc(uid).snapshots().map((s) {
-    final d = s.data();
-    if (d == null || d['phone'] is! String) return null;
-    return UserContact(
-      phone: d['phone'] as String,
-      phoneVerified: d['phoneVerified'] == true,
-      allowZalo: d['allowZalo'] != false,
-      allowWhatsApp: d['allowWhatsApp'] == true,
-    );
-  });
-
-  @override
-  Future<void> save(
-    String uid, {
-    required String phone,
-    required bool allowZalo,
-    required bool allowWhatsApp,
-  }) async {
-    final ref = _doc(uid);
-    final before = (await ref.get()).data();
-    final changed = before == null || before['phone'] != phone;
-    await ref.set({
-      ...contactToFirestore(
-        UserContact(
-          phone: phone,
-          allowZalo: allowZalo,
-          allowWhatsApp: allowWhatsApp,
-        ),
-      ),
-      if (changed) 'phoneVerified': false,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-  }
 }
 
 class FakeUserContactRepository implements UserContactRepository {

@@ -36,25 +36,25 @@ Màn: S11.01, S11.02, S11.03, S11.04, S12.01, S12.02, S12.03. Quy ước chung �
 
 ## S11.03 · Đăng ký sự kiện
 
-- **Thông tin**: `/e/:eventId/join` (sheet) · khách · sub‑project 3b · Chưa có.
+- **Thông tin**: `/e/:eventId/join` (sheet) · khách · sub‑project 3b · Đã làm (mở rộng #200).
 - **Mục đích**: giữ chỗ và thanh toán đủ giá vé.
-- **Bố cục**: tiêu đề + tên sự kiện; hàng "Số vé" với bộ tăng giảm 1–4 (tối đa số chỗ còn); ô họ tên và SĐT (lấy từ hồ sơ; thiếu SĐT → S04.05); bảng tiền (`n` vé × giá, tổng); `EscrowNotice` "Tiền vé được giữ an toàn trên ứng dụng cho tới khi sự kiện kết thúc."; chính sách huỷ; đếm ngược giữ chỗ 10 phút (hiện sau khi bấm thanh toán); chọn MoMo/VNPay; nút "Thanh toán {số tiền}" (sự kiện không thu phí: "Đăng ký không thu phí", bỏ cổng).
-- **Dữ liệu**: `registerEvent` (giữ chỗ, trả `payUrl`); lắng nghe `registrations/{id}`.
-- **Trạng thái**: `sold_out` → báo, quay S11.02 cập nhật số chỗ; `deadline_passed`; `limit_exceeded`; `phone_required` → S04.05; hết 10 phút chưa trả → chỗ nhả, báo "Chỗ giữ đã hết hạn"; lỗi cổng → thử lại.
-- **Chuỗi**: `s17_title` "Đăng ký tham gia", `s17_tickets` "Số vé", `s17_total` "Tổng thanh toán", `s17_hold` "Giữ chỗ còn {mm:ss}", `s17_pay` "Thanh toán {amount}", `s17_free` "Xác nhận đăng ký".
+- **Bố cục**: tiêu đề + tên sự kiện; hàng "Số vé" với bộ tăng giảm 1–4 (tối đa số chỗ còn); ô họ tên và SĐT (lấy từ hồ sơ; thiếu SĐT → S04.05); bảng tiền (`n` vé × giá, tổng); `EscrowNotice` "Tiền vé được giữ an toàn trên ứng dụng cho tới khi sự kiện kết thúc."; chính sách huỷ; chọn phương thức qua `PayMethodPicker` (chuyển khoản QR, MoMo, ZaloPay); nút "Thanh toán {số tiền}" (sự kiện không thu phí: "Xác nhận đăng ký", bỏ phương thức).
+- **Dữ liệu**: `registerEvent({eventId, quantity, name, phone, method})` (giữ chỗ 10 phút, trả `RegisterOutcome` kèm `instructions: PaymentInstructions`); sau khi bấm "Thanh toán", đóng sheet và chuyển sang S04.04 (`openPayment` tới `/e/:eventId/pay/:regId`). Sự kiện không thu phí đăng ký thẳng vé `paid`.
+- **Trạng thái**: `sold_out` → báo, quay S11.02 cập nhật số chỗ; `deadline_passed`; `limit_exceeded`; `phone_required` → S04.05; hết 10 phút chưa trả → trên S04.04 báo "Chỗ giữ đã hết hạn" kèm nút "Về sự kiện"; lỗi mạng → thử lại.
+- **Chuỗi**: `s17_title` "Đăng ký tham gia", `s17_tickets` "Số vé", `s17_total` "Tổng thanh toán", `s17_pay` "Thanh toán {amount}", `s17_free` "Xác nhận đăng ký".
 - **Phân tích**: `event_join_submit{qty, free}`, `event_join_error{code}`.
-- **Chấp nhận**: không bán quá sức chứa khi nhiều người đăng ký cùng lúc; vé chỉ có hiệu lực khi `paid`; thanh toán xong mở S11.04 với vé mới.
+- **Chấp nhận**: không bán quá sức chứa khi nhiều người đăng ký cùng lúc; vé chỉ có hiệu lực khi `paid`; thanh toán xong ở S04.04 tự chuyển sang S11.04 với vé mới.
 
 ---
 
 ## S11.04 · Vé sự kiện
 
-- **Thông tin**: `/bookings?tab=events` · khách · sub‑project 3b · Chưa có.
+- **Thông tin**: `/bookings?tab=events` · khách · sub‑project 3b · Đã làm (#200).
 - **Mục đích**: giữ vé và xuất trình khi check‑in.
-- **Bố cục**: `SegmentedTabs` "Buổi chụp | Vé sự kiện"; `TicketCard` sắp diễn ra (viền nổi bật (trung tính)): tag loại (pill), tên, một dòng ngày giờ · số vé, badge "Đã đăng ký"; hàng mã QR 112dp trên nền trắng với lời nhắc "Đưa mã này cho chủ sự kiện khi đến điểm hẹn." và mã vé chọn‑copy bên phải; "Chỉ đường" (viền) + "Thêm vào lịch" (phụ); "Vào nhóm chat" khi vé đã trả; nút chữ đỏ "Huỷ vé · hoàn {x}%" dưới thẻ; các vé khác (chờ thanh toán có nút nhỏ "Thanh toán tiếp", hết hạn, đã qua, đã huỷ) dạng thẻ gọn.
+- **Bố cục**: `SegmentedTabs` "Buổi chụp | Vé sự kiện"; `TicketCard` sắp diễn ra (viền nổi bật (trung tính)): tag loại (pill), tên, một dòng ngày giờ · số vé, badge "Đã đăng ký"; hàng mã QR 112dp trên nền trắng với lời nhắc "Đưa mã này cho chủ sự kiện khi đến điểm hẹn." và mã vé chọn‑copy bên phải; "Chỉ đường" (viền) + "Thêm vào lịch" (phụ); "Vào nhóm chat" khi vé đã trả; nút chữ đỏ "Huỷ vé · hoàn {x}%" dưới thẻ; các vé khác (chờ thanh toán có nút nhỏ "Thanh toán tiếp", hết hạn, đã qua, đã huỷ) dạng thẻ gọn. "Thanh toán tiếp" gọi `checkTicketPayment` kiểm tra trước; nếu chưa thanh toán thì mở S04.04 (`/e/:eventId/pay/:regId`).
 - **Dữ liệu**: collection group `registrations (userId)` + sự kiện tương ứng; QR mã hoá `ticketCode`.
 - **Trạng thái**: vé chờ thanh toán có "Thanh toán tiếp" (còn thời gian giữ) hoặc "Hết hạn"; vé đã qua mờ, không hiện QR; sự kiện bị huỷ → "Đã hoàn tiền" hoặc "Đang hoàn".
-- **Tương tác**: huỷ vé mở xác nhận nêu số tiền hoàn; chạm QR phóng to với độ sáng cao (nếu khả thi).
+- **Tương tác**: huỷ vé mở xác nhận nêu số tiền hoàn; vé trả tiền huỷ có hoàn (`pct > 0`) thì sau khi huỷ app gọi `pendingRefund(TicketRefund)` và mở sheet S22.04 Tài khoản nhận hoàn nếu lệnh hoàn chờ tài khoản (vé trả bằng chuyển khoản QR; ví thì máy chủ trả null, không mở gì; #141); vé có lệnh hoàn `awaiting_account` vẫn đọc "Đang hoàn"; chạm QR phóng to với độ sáng cao (nếu khả thi).
 - **Chuỗi**: `s18_tab` "Vé sự kiện", `s18_code` "Mã vé", `s18_cancel` "Huỷ vé · hoàn {pct}%", `s18_registered` "Đã đăng ký".
 - **Phân tích**: `ticket_view`, `ticket_cancel`.
 - **Chấp nhận**: QR quét được bởi S12.03; mã vé duy nhất; vé đã check‑in hiện "Đã tham gia".
@@ -110,7 +110,7 @@ Màn: S11.01, S11.02, S11.03, S11.04, S12.01, S12.02, S12.03. Quy ước chung �
 - **Điểm vào → ra**: tab "Timeline" ở S11.02; link; push "Có ảnh mới". Chạm bài → S02.02 (kèm chip sự kiện); "Đăng ảnh" → trình đăng bài (chọn ảnh, chú thích đã chèn hashtag).
 - **Bố cục**: AppBar tên sự kiện + chia sẻ; `SegmentedTabs` Thông tin / Timeline / Nhóm chat; chip `HashtagChip` `#PhotoWalkPhoCo1020` + "48 bài"; lưới masonry 2 cột các bài (ảnh đầu, tên tác giả phủ chữ ở đáy; nhãn nhỏ "Chủ sự kiện" cho bài của host); tab phụ "Chờ duyệt" cho chủ/staff; thanh dưới nút chính "Đăng ảnh với #hashtag" (ẩn với người không đủ quyền đăng).
 - **Dữ liệu**: `eventTimelineProvider(eventId)` từ `event_posts` (`status = visible`) nối `posts`; phân trang 20, mới nhất trước; làm mới bằng kéo xuống. Bài đăng mới đi qua `post_event_share` (loại `event_share`) rồi `linkEventPosts` gắn vào sự kiện.
-- **Trạng thái**: chưa có bài → empty "Chưa có ảnh nào. Hãy là người đầu tiên chia sẻ!" (nút đăng nếu đủ quyền); bài `pending` chỉ chủ/staff thấy; sự kiện `draft` → không mở; quá 30 ngày sau `completed` → chỉ xem, nút đăng thay bằng ghi chú; offline đọc cache.
+- **Trạng thái**: chưa có bài → empty "Chưa có ảnh nào. Hãy là người đầu tiên chia sẻ!" (nút đăng nếu đủ quyền); bài `pending` chỉ chủ/staff thấy; sự kiện `draft` → không mở; quá 30 ngày sau `completed` → chỉ xem, nút đăng thay bằng ghi chú; offline đọc cache; trình đăng ảnh: chú thích có số điện thoại, email, link → `contact_leak` (`details.field = caption`, kiểm tra chữ người dùng gõ, trước khi thêm hashtag sự kiện; be#153): lỗi dưới ô chú thích "Không ghi số điện thoại, email hay link ở đây.", giữ chữ và ảnh đã chọn, sửa chú thích thì lỗi tắt; không vé / không phải người quản lý và timeline đã đóng báo trước lỗi này.
 - **Tương tác**: chạm giữ bài → menu (Báo cáo; với điều hành: Ẩn khỏi timeline, Duyệt); thích/lưu như S02.02; người đăng gỡ bài thì biến khỏi timeline.
 - **Chuỗi**: `s45_timeline` "Timeline", `s45_count` "{n} bài", `s45_post` "Đăng ảnh với {tag}", `s45_empty` "Chưa có ảnh nào. Hãy là người đầu tiên chia sẻ!", `s45_pending` "Chờ duyệt", `s45_closed` "Timeline đã đóng đăng mới", `s45_hide` "Ẩn khỏi timeline".
 - **Phân tích**: `event_timeline_view`, `event_share_post`, `event_post_hide`.

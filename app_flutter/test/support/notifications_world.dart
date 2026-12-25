@@ -1,7 +1,7 @@
 // test/support/notifications_world.dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -124,6 +124,7 @@ class NotificationsWorld {
           '/b/:id',
           '/e/:id',
           '/events/:id/manage',
+          '/jobs/:id',
           '/jobs/:id/applications',
           '/chat/:id',
           '/me/awards',
@@ -131,6 +132,7 @@ class NotificationsWorld {
           '/u/:uid/badges',
           '/bookings',
           '/action',
+          '/instant/:id',
         ])
           GoRoute(path: p, builder: stub),
       ],

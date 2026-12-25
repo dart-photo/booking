@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/content/provider_type.dart';
@@ -24,10 +24,12 @@ Widget _card({
   Brightness brightness = Brightness.dark,
   List<PhotoRequest>? log,
   ProviderType type = ProviderType.individual,
+  bool businessVerified = false,
   int awards = 0,
   String? district,
   int tomato = 56,
   int brick = 2,
+  int? responseMinutes,
 }) => hostWidget(
   testPhotoScope(
     log: log,
@@ -36,12 +38,14 @@ Widget _card({
         'p1',
         name: name,
         verified: verified,
+        businessVerified: businessVerified,
         startingPrice: price,
         providerType: type,
         approvedAwards: awards,
         studioDistrict: district,
         tomatoCount: tomato,
         brickCount: brick,
+        responseMinutes: responseMinutes,
       ),
       reasons: reasons,
       distanceKm: distanceKm,
@@ -57,6 +61,21 @@ Widget _card({
 );
 
 void main() {
+  testWidgets('the price is "từ {startingPrice}" only, at any width or scale', (
+    tester,
+  ) async {
+    // R9: the server's startingPrice already counts the price series; the
+    // meta line carries no weekend part any more.
+    for (final (width, scale) in [(390.0, 1.0), (320.0, 1.0), (390.0, 2.0)]) {
+      await tester.pumpWidget(_card(width: width, textScale: scale));
+      expect(find.text('từ'), findsOneWidget);
+      expect(find.text('1,5M'), findsOneWidget);
+      expect(find.textContaining('T7–CN', findRichText: true), findsNothing);
+    }
+    await tester.pumpWidget(_card());
+    expect(findMeta('Chân dung · 1,2 km · 97% · 112 buổi'), findsOneWidget);
+  });
+
   testWidgets('shows name, meta line, price and availability', (tester) async {
     await tester.pumpWidget(_card());
     expect(find.textContaining('Minh Trí', findRichText: true), findsOneWidget);
@@ -125,6 +144,19 @@ void main() {
     expect(find.text('—'), findsOneWidget, reason: 'unknown price');
     expect(find.text('từ'), findsNothing);
     expect(find.byType(PhotoPill), findsNothing);
+  });
+
+  testWidgets('shows Phản hồi ~10 phút when responseMinutes is 10; nothing '
+      'when null (#430)', (tester) async {
+    await tester.pumpWidget(_card(distanceKm: null, responseMinutes: 10));
+    expect(
+      findMeta('Chân dung · 97% · 112 buổi · Phản hồi ~10 phút'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_card(distanceKm: null));
+    expect(findMeta('Chân dung · 97% · 112 buổi'), findsOneWidget);
+    expect(find.textContaining('Phản hồi'), findsNothing);
   });
 
   testWidgets('shows at most two reasons', (tester) async {
@@ -264,13 +296,12 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('no reviews leave the percentage out of the meta line', (tester) async {
+  testWidgets('no reviews leave the percentage out of the meta line', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       hostWidget(
-        PhotographerCard(
-          data: fixturePhotographer('p1'),
-          onProfile: () {},
-        ),
+        PhotographerCard(data: fixturePhotographer('p1'), onProfile: () {}),
       ),
     );
     expect(find.textContaining('%'), findsNothing);
@@ -407,6 +438,7 @@ void main() {
       _card(
         name: 'Studio Mây',
         type: ProviderType.studio,
+        businessVerified: true,
         district: 'Hoàn Kiếm',
       ),
     );
@@ -452,6 +484,32 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a verified studio without its business shows the blue tick '
+      'and announces Studio', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _card(
+        name: 'Studio Mây',
+        type: ProviderType.studio,
+        district: 'Hoàn Kiếm',
+        distanceKm: null,
+        price: null,
+        availability: null,
+      ),
+    );
+    expect(
+      tester.widget<ProviderMark>(find.byType(ProviderMark)).kind,
+      ProviderMarkKind.verified,
+    );
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^Studio Mây, Đã xác minh, Studio · Hoàn Kiếm(, |$)'),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('verified studio and artist headers read as before', (
     tester,
   ) async {
@@ -460,6 +518,7 @@ void main() {
       _card(
         name: 'Studio Mây',
         type: ProviderType.studio,
+        businessVerified: true,
         district: 'Hoàn Kiếm',
         distanceKm: null,
         price: null,
@@ -518,4 +577,3 @@ void main() {
     expect(toggled, isTrue);
   });
 }
-

@@ -3,26 +3,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/cached_photographer_repository.dart';
 import 'package:photobooking/data/content/content_repositories.dart';
-import 'package:photobooking/data/content/firestore_photographer_repository.dart';
-import 'package:photobooking/data/content/firestore_post_publisher.dart';
-import 'package:photobooking/data/content/firestore_post_repository.dart';
+import 'package:photobooking/data/content/http_photographer_repository.dart';
+import 'package:photobooking/data/content/http_post_engagement_repository.dart';
+import 'package:photobooking/data/content/http_post_publisher.dart';
+import 'package:photobooking/data/content/http_service_repository.dart';
+import 'package:photobooking/data/content/http_post_repository.dart';
 import 'package:photobooking/data/content/post_publisher.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 
 final postRepositoryProvider = Provider<PostRepository>(
-  (ref) => FirestorePostRepository(),
+  (ref) => HttpPostRepository(ref.watch(apiClientProvider)),
 );
 
 final postEngagementRepositoryProvider = Provider<PostEngagementRepository>(
-  (ref) => FirestoreEngagementRepository(),
+  (ref) => HttpPostEngagementRepository(ref.watch(apiClientProvider)),
 );
 
 final cachedPhotographerRepositoryProvider =
     Provider<CachedPhotographerRepository>(
-  (ref) => CachedPhotographerRepository(
-    FirestorePhotographerRepository(),
-    clock: ref.watch(clockProvider),
-  ),
-);
+      (ref) => CachedPhotographerRepository(
+        HttpPhotographerRepository(
+          ref.watch(apiClientProvider),
+          // The search cell only (privacy rule), read when candidates are asked for.
+          geohash6: () => ref.read(exploreResolutionProvider).origin?.geohash6,
+        ),
+        clock: ref.watch(clockProvider),
+        // Over HTTP the pool is "nearest to the cell": a new area is a new pool.
+        poolKey: () => ref.read(exploreResolutionProvider).origin?.geohash6,
+      ),
+    );
 
 final photographerRepositoryProvider = Provider<PhotographerRepository>(
   (ref) => ref.watch(cachedPhotographerRepositoryProvider),
@@ -33,11 +43,11 @@ final photographerPoolCacheProvider = Provider<PhotographerPoolCache>(
 );
 
 final serviceRepositoryProvider = Provider<ServiceRepository>(
-  (ref) => FirestoreServiceRepository(),
+  (ref) => HttpServiceRepository(ref.watch(apiClientProvider)),
 );
 
 final postPublisherProvider = Provider<PostPublisher>(
-  (ref) => FirestorePostPublisher(),
+  (ref) => HttpPostPublisher(ref.watch(apiClientProvider)),
 );
 
 /// Bumped each time the signed-in user creates a post: the S10.01 publish

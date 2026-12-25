@@ -1,10 +1,13 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/core/widgets/brand_backdrop.dart';
 
-/// Frosted panel with a neutral hairline.
+/// Frosted panel with a neutral hairline over the S01 [BrandBackdrop]; on the plain
+/// screens after sign-in it is a solid surface with a 1px edge (blur there adds cost
+/// and no meaning; owner-approved UI review, 2026-12-01).
 class GlassCard extends StatelessWidget {
   const GlassCard({super.key, required this.child, this.highlight = true});
 
@@ -19,6 +22,30 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
+    if (!BrandBackdrop.isAround(context)) {
+      // A Material, not a coloured DecoratedBox, so ListTile ink inside still shows.
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: _radius,
+          boxShadow: [
+            BoxShadow(
+              color: Color(dark ? 0x40000000 : 0x0F000000),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Material(
+          color: theme.colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: _radius,
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: _radius,

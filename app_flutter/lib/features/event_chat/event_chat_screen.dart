@@ -1,5 +1,5 @@
 // lib/features/event_chat/event_chat_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +12,11 @@ import 'package:photobooking/data/events/event_chat.dart';
 import 'package:photobooking/data/events/event_social_providers.dart';
 import 'package:photobooking/features/event_chat/event_chat_controller.dart';
 import 'package:photobooking/features/event_chat/members_sheet.dart';
+import 'package:photobooking/features/safety/block_confirm.dart';
+import 'package:photobooking/features/safety/report_sheet.dart';
+import 'package:photobooking/features/safety/upload_rejected.dart';
+import 'package:photobooking/data/safety/safety.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 /// S11.06: the group chat of an event, for the people holding a paid ticket
@@ -27,6 +32,9 @@ class EventChatScreen extends ConsumerStatefulWidget {
 
 class _EventChatScreenState extends ConsumerState<EventChatScreen> {
   final _scroll = ScrollController();
+
+  /// The composer's text: a message refused as `contact_leak` is put back.
+  final _draft = TextEditingController();
   final List<ChatMessage> _older = [];
   bool _loadingOlder = false;
   bool _pinOpen = false;
@@ -41,6 +49,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -100,6 +109,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
         me?.role == GroupRole.moderator ||
         (thread?.moderators.contains(uid) ?? false);
     return switch (code) {
+      ChatErrorCode.contactLeak => l.eventChatErrContactLeak,
       ChatErrorCode.limitExceeded => l.chatRateLimited,
       ChatErrorCode.notEligible when thread?.isReadOnlyAt(now) ?? false =>
         l.eventChatClosed,
@@ -115,8 +125,10 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
   Future<void> _messageMenu(
     ChatMessage m,
     PinnedMessage? pin,
-    EventChatController ctl,
-  ) async {
+    EventChatController ctl, {
+    required bool moderator,
+    required bool isMine,
+  }) async {
     final l = context.l10n;
     if (m.type == MessageType.system || m.deletedAt != null) {
       return;
@@ -130,32 +142,75 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                key: const Key('msg-pin'),
-                minTileHeight: 48,
-                leading: const AppIcon(AppIcons.pushPin),
-                title: Text(pinned ? l.chatUnpin : l.chatPin),
-                onTap: () => Navigator.of(sheet).pop(pinned ? 'unpin' : 'pin'),
-              ),
-              ListTile(
-                key: const Key('msg-delete'),
-                minTileHeight: 48,
-                leading: AppIcon(
-                  AppIcons.delete,
-                  color: Theme.of(context).colorScheme.error,
+              if (moderator) ...[
+                ListTile(
+                  key: const Key('msg-pin'),
+                  minTileHeight: 48,
+                  leading: const AppIcon(AppIcons.pushPin),
+                  title: Text(pinned ? l.chatUnpin : l.chatPin),
+                  onTap: () => Navigator.of(sheet).pop(pinned ? 'unpin' : 'pin'),
                 ),
-                title: Text(
-                  l.chatDelete,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ListTile(
+                  key: const Key('msg-delete'),
+                  minTileHeight: 48,
+                  leading: AppIcon(
+                    AppIcons.delete,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    l.chatDelete,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                  onTap: () => Navigator.of(sheet).pop('delete'),
                 ),
-                onTap: () => Navigator.of(sheet).pop('delete'),
-              ),
+              ],
+              if (!isMine) ...[
+                ListTile(
+                  key: const Key('msg-report'),
+                  minTileHeight: 48,
+                  leading: const AppIcon(AppIcons.flag),
+                  title: Text(l.safetyReportMessage),
+                  onTap: () => Navigator.of(sheet).pop('report'),
+                ),
+                ListTile(
+                  key: const Key('msg-block'),
+                  minTileHeight: 48,
+                  leading: const AppIcon(AppIcons.block, color: AppColors.error),
+                  title: Text(
+                    l.safetyBlock(m.senderName ?? ''),
+                    style: const TextStyle(color: AppColors.error),
+                  ),
+                  onTap: () => Navigator.of(sheet).pop('block'),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
     if (choice == null || !mounted) {
+      return;
+    }
+    if (choice == 'report') {
+      showReportSheet(
+        context,
+        target: ReportTarget.message(
+          messageId: m.id,
+          chatId: widget.eventId,
+          senderId: m.senderId!,
+          senderName: m.senderName ?? '',
+          text: m.body ?? (m.type == MessageType.image ? l.chatPhoto : ''),
+        ),
+      );
+      return;
+    }
+    if (choice == 'block') {
+      await confirmBlock(
+        context,
+        ref,
+        userId: m.senderId!,
+        name: m.senderName ?? '',
+      );
       return;
     }
     if (choice == 'delete') {
@@ -196,9 +251,11 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
         if (pending) {
           return ImageContent('', localPath: m.imagePath);
         }
-        final url = m.imagePath == null
-            ? ''
-            : ref.watch(groupImageUrlProvider(m.imagePath!)).value ?? '';
+        final url =
+            m.imageUrl ??
+            (m.imagePath == null
+                ? ''
+                : ref.watch(groupImageUrlProvider(m.imagePath!)).value ?? '');
         return ImageContent(url);
       case MessageType.location:
         final p = m.point;
@@ -230,8 +287,24 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
       _,
       _,
     ) {
-      final code = ref.read(eventChatControllerProvider(id)).errorCode;
-      if (code != null) {
+      final chatState = ref.read(eventChatControllerProvider(id));
+      final code = chatState.errorCode;
+      if (code == ChatErrorCode.imageContact ||
+          code == ChatErrorCode.uploadSuspended) {
+        showUploadRejection(
+          context,
+          ChatException(code!, null, chatState.errorUntil),
+        );
+      } else if (code != null) {
+        final rejected = chatState.rejectedText;
+        if (code == ChatErrorCode.contactLeak &&
+            rejected != null &&
+            _draft.text.isEmpty) {
+          _draft.value = TextEditingValue(
+            text: rejected,
+            selection: TextSelection.collapsed(offset: rejected.length),
+          );
+        }
         _say(_errorText(l, code, uid));
       }
     });
@@ -355,7 +428,10 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
       for (final m in stream) m.id: m,
       for (final m in state.pending) m.id: m,
     };
-    final ordered = merged.values.toList()
+    final hiddenUsers = ref.watch(hiddenUsersProvider);
+    final ordered = merged.values
+        .where((m) => m.senderId == null || !hiddenUsers.contains(m.senderId))
+        .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     final newestFirst = ordered.reversed.toList();
 
@@ -474,14 +550,30 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
                         onRetry: () => ctl.retry(m),
                       ),
                     );
-                    if (!moderator || m.type == MessageType.system) {
+                    final canShowMenu =
+                        m.type != MessageType.system &&
+                        m.deletedAt == null &&
+                        (moderator || !mine);
+                    if (!canShowMenu) {
                       return bubble;
                     }
                     return Semantics(
-                      onLongPress: () => _messageMenu(m, pin, ctl),
+                      onLongPress: () => _messageMenu(
+                        m,
+                        pin,
+                        ctl,
+                        moderator: moderator,
+                        isMine: mine,
+                      ),
                       child: GestureDetector(
                         behavior: HitTestBehavior.translucent,
-                        onLongPress: () => _messageMenu(m, pin, ctl),
+                        onLongPress: () => _messageMenu(
+                          m,
+                          pin,
+                          ctl,
+                          moderator: moderator,
+                          isMine: mine,
+                        ),
                         child: bubble,
                       ),
                     );
@@ -506,6 +598,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen> {
                 disabledReason: reason,
                 hint: l.eventChatInput,
                 busy: state.uploading,
+                controller: _draft,
                 onSend: ctl.sendText,
                 onPickImage: ctl.pickAndSendImage,
               ),

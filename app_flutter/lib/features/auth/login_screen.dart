@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,12 +8,15 @@ import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/features/auth/auth_controller.dart';
 import 'package:photobooking/features/auth/auth_form_validators.dart';
+import 'package:photobooking/features/auth/totp_sheet.dart';
 
-enum _Method { email, google, facebook }
+enum _Method { email, google, facebook, apple }
 
 // Provider colours from the Google and Meta sign-in brand guidelines.
 const _googleText = Color(0xFF1F1F1F);
 const _facebookBlue = Color(0xFF0866FF); // white text 4.8:1
+// Apple's "Sign in with Apple" black style (HIG), white logo and label.
+const _appleBlack = Color(0xFF000000);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -49,6 +53,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(authErrorMessage(err, l))));
       }
+    });
+    ref.listen(pendingSecondFactorProvider, (_, challenge) {
+      if (challenge == null) return;
+      ref.read(pendingSecondFactorProvider.notifier).set(null);
+      // A verified code finishes the sign-in; authStateChanges does the rest.
+      showTotpSheet(context, challenge);
     });
     final notifier = ref.read(authControllerProvider.notifier);
     final theme = Theme.of(context);
@@ -112,6 +122,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         onPressed: start(_Method.facebook, notifier.facebook),
       ),
     );
+
+    // App Store guideline 4.8: an iOS app with Google/Facebook sign-in also
+    // offers Sign in with Apple, at least as prominent, so it sits above them.
+    final apple = defaultTargetPlatform == TargetPlatform.iOS
+        ? AppButton.outline(
+            l.authContinueWithApple,
+            key: const Key('apple'),
+            icon: SvgPicture.asset(
+              'assets/social/apple.svg',
+              width: 18,
+              height: 18,
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: _appleBlack,
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: _appleBlack.withValues(alpha: 0.5),
+              disabledForegroundColor: Colors.white70,
+              // A thin outline keeps the black button visible on the dark card.
+              side: const BorderSide(color: Colors.white24),
+            ),
+            loading: busy(_Method.apple),
+            onPressed: start(_Method.apple, notifier.apple),
+          )
+        : null;
 
     final cardTheme = theme;
     final secondary = theme.textTheme.bodySmall?.color;
@@ -190,9 +224,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: AppSpace.s4),
                 _OrDivider(label: l.loginOrDivider),
                 const SizedBox(height: AppSpace.s3),
+                if (apple != null) ...[
+                  apple,
+                  const SizedBox(height: AppSpace.s3),
+                ],
                 LayoutBuilder(
-                  // Side by side when both labels fit, stacked otherwise.
-                  builder: (context, box) => box.maxWidth >= 280
+                  // Side by side when both labels fit, stacked otherwise (at 280 the
+                  // "Facebook" label was cut on a 375dp phone).
+                  builder: (context, box) => box.maxWidth >= 320
                       ? Row(
                           children: [
                             Expanded(child: google),
@@ -221,71 +260,71 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: overlayStyleFor(theme),
         child: Scaffold(
-          body: Stack(
-            children: [
-              const Positioned.fill(child: AuroraBackground()),
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, viewport) => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.s5,
-                      AppSpace.s3,
-                      AppSpace.s5,
-                      AppSpace.s1,
+          // The S01 art; GlassCard below frosts only inside it.
+          body: BrandBackdrop(
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, viewport) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.s5,
+                    AppSpace.s3,
+                    AppSpace.s5,
+                    AppSpace.s1,
+                  ),
+                  child: ConstrainedBox(
+                    // Centre vertically on tall screens, scroll on short ones.
+                    constraints: BoxConstraints(
+                      minHeight: viewport.maxHeight - AppSpace.s3 - AppSpace.s1,
                     ),
-                    child: ConstrainedBox(
-                      // Centre vertically on tall screens, scroll on short ones.
-                      constraints: BoxConstraints(
-                        minHeight:
-                            viewport.maxHeight - AppSpace.s3 - AppSpace.s1,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              AuroraHero(
-                                lead: l.loginHeadlineLead,
-                                accent: l.loginHeadlineAccent,
-                                tagline: l.loginTagline,
-                              ),
-                              const SizedBox(height: AppSpace.s5),
-                              card,
-                              const SizedBox(height: AppSpace.s2),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(
-                                    l.noAccountPrompt,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: secondary,
-                                    ),
+                    // Top-aligned: the backdrop's disco ball (top right) and big
+                    // wings (bottom) stay visible around the content.
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: AppSpace.s8),
+                            AuroraHero(
+                              lead: l.loginHeadlineLead,
+                              accent: l.loginHeadlineAccent,
+                              tagline: l.loginTagline,
+                            ),
+                            const SizedBox(height: AppSpace.s5),
+                            card,
+                            const SizedBox(height: AppSpace.s2),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l.noAccountPrompt,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: secondary,
                                   ),
-                                  TextButton(
-                                    key: const Key('register'),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor:
-                                          theme.colorScheme.primary,
-                                    ),
-                                    onPressed: loading
-                                        ? null
-                                        : () => context.push('/register'),
-                                    child: Text(l.registerLink),
+                                ),
+                                TextButton(
+                                  key: const Key('register'),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: theme.colorScheme.primary,
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                  onPressed: loading
+                                      ? null
+                                      : () => context.push('/register'),
+                                  child: Text(l.registerLink),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

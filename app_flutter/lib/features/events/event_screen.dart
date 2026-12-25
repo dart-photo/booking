@@ -1,5 +1,5 @@
 // lib/features/events/event_screen.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,12 +12,17 @@ import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/events/event_timeline.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
+import 'package:photobooking/data/safety/safety.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/features/events/event_info_tab.dart';
 import 'package:photobooking/features/events/event_join_bar.dart';
 import 'package:photobooking/features/events/event_links.dart';
 import 'package:photobooking/features/events/register_sheet.dart';
 import 'package:photobooking/features/events/timeline_controller.dart';
 import 'package:photobooking/features/events/timeline_tab.dart';
+import 'package:photobooking/features/events/venue_consent_sheet.dart';
+import 'package:photobooking/features/organizer/organizer_routes.dart';
+import 'package:photobooking/features/safety/report_sheet.dart';
 
 /// The three tabs of an event (Decision 26): `/e/:id` opens "Thông tin",
 /// `/e/:id/timeline` opens "Timeline".
@@ -50,6 +55,19 @@ class _EventScreenState extends ConsumerState<EventScreen> {
   late EventTab _tab = widget.initialTab;
   bool _busy = false;
   bool _autoJoinDone = false;
+  bool _consentShown = false;
+
+  /// S11.02-venue-consent: the manager of the venue's spot answers.
+  Future<void> _answerVenue(EventDetail e, String spotName) async {
+    final done = await showVenueConsentSheet(
+      context,
+      event: e,
+      spotName: spotName,
+    );
+    if (done && mounted) {
+      ref.invalidate(venueRequestsProvider);
+    }
+  }
 
   void _back() {
     if (context.canPop()) {
@@ -71,14 +89,28 @@ class _EventScreenState extends ConsumerState<EventScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  void _more() {
-    _share();
+  void _more(EventDetail event) {
+    showReportSheet(
+      context,
+      target: ReportTarget.event(
+        eventId: event.id,
+        title: event.summary.title,
+        coverUrl: event.summary.coverUrl,
+      ),
+    );
   }
 
   /// "Đăng ký tham gia": a customer needs a phone number first (spec 3b.1);
   /// reading the contact fails closed, so a failure also goes to S04.05.
   Future<void> _join(EventDetail event) async {
     if (_busy) {
+      return;
+    }
+    // S30: an entry event sells per visit day on S30.05, never through the
+    // one-registration S11.03 sheet.
+    final spotId = event.spotId;
+    if (event.isEntry && spotId != null) {
+      await context.push(spotTicketsPath(spotId));
       return;
     }
     setState(() => _busy = true);
@@ -104,7 +136,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
   }
 
   Future<void> _openRegister(EventDetail event) =>
-      showRegisterSheet(context, event: event);
+      showRegisterSheet(context, ref, event: event);
 
   /// "Đăng ảnh với #Tag": photographers write a post (S10.01), everyone else
   /// shares photos here.
@@ -219,10 +251,37 @@ class _EventScreenState extends ConsumerState<EventScreen> {
     final l = context.l10n;
     final uid = ref.watch(authStateProvider).value?.uid ?? '';
     final role = ref.watch(staffRoleProvider).value;
-    final reg = ref.watch(myEventRegistrationProvider(e.id)).value;
+    // An entry event holds one registration per visit day: there is no
+    // "the" registration (its tickets are on S11.04), so none is read.
+    final reg = e.isEntry
+        ? null
+        : ref.watch(myEventRegistrationProvider(e.id)).value;
     final manager = e.isManagedBy(uid, role);
-    if (e.summary.status == EventStatus.draft && !manager) {
+    // Decision 16: a draft that waits for its venue is also the spot
+    // manager's to answer (`event_venue_requested` opens `/e/:id`).
+    final venueSpotId = e.venue?.kind == VenueKind.managedSpot
+        ? e.venue?.spotId
+        : null;
+    final waitsForVenue =
+        e.summary.status == EventStatus.draft &&
+        e.venueConsent == HostConsent.pending &&
+        venueSpotId != null &&
+        !manager;
+    final venueSpot = waitsForVenue
+        ? ref.watch(spotProvider(venueSpotId)).value
+        : null;
+    final venueManager =
+        venueSpot != null && uid.isNotEmpty && venueSpot.managedBy == uid;
+    if (e.summary.status == EventStatus.draft && !manager && !venueManager) {
       return _gone();
+    }
+    if (venueManager && !_consentShown) {
+      _consentShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _answerVenue(e, venueSpot.name);
+        }
+      });
     }
     final now = ref.watch(clockProvider)();
     final state = eventJoinState(
@@ -294,7 +353,7 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                   key: const Key('event-more'),
                   tooltip: l.photoMoreOptions,
                   icon: const AppIcon(AppIcons.more),
-                  onPressed: _more,
+                  onPressed: () => _more(e),
                 ),
                 IconButton(
                   key: const Key('event-share'),
@@ -317,13 +376,14 @@ class _EventScreenState extends ConsumerState<EventScreen> {
                 url: cover,
                 onBack: _back,
                 onShare: _share,
-                onMore: _more,
+                onMore: () => _more(e),
                 shareTooltip: l.eventShareTooltip,
                 backTooltip: l.back,
                 moreTooltip: l.photoMoreOptions,
               ),
             if (cancelled) _CancelledStrip(text: l.eventCancelled),
-            if (s.isFree && !cancelled && !timeline) const FreeBanner(),
+            if (s.isFree && !e.isEntry && !cancelled && !timeline)
+              const FreeBanner(),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpace.s4,
@@ -380,6 +440,14 @@ class _EventScreenState extends ConsumerState<EventScreen> {
       ),
       bottomNavigationBar: cancelled
           ? null
+          : venueManager
+          ? AppFooterBar(
+              child: AppButton.primary(
+                l.s1102_consentRespond,
+                key: const Key('event-venue-respond'),
+                onPressed: () => _answerVenue(e, venueSpot.name),
+              ),
+            )
           : postMode != TimelinePostMode.none && timeline
           ? TimelinePostBar(
               mode: postMode,

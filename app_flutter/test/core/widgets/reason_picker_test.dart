@@ -1,5 +1,5 @@
 // test/core/widgets/reason_picker_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/widgets/app_chip.dart';
 import 'package:photobooking/core/widgets/app_option_tile.dart';
@@ -145,5 +145,25 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('otherField false keeps "Lý do khác" without the extra field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      hostWidget(
+        ReasonPicker(
+          reasons: reasons,
+          selected: 2,
+          onSelected: (_) {},
+          otherField: false,
+        ),
+      ),
+    );
+    expect(find.text('Lý do khác'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('reason_picker_other_field')),
+      findsNothing,
+    );
   });
 }

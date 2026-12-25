@@ -1,7 +1,7 @@
 // lib/core/widgets/chat_bubble.dart
 import 'dart:io' show File;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
@@ -49,7 +49,7 @@ enum BubbleSendState { sent, sending, failed }
 
 /// Chat message bubble according to mock S07.01.
 ///
-/// - Outgoing messages ([mine] = true): aligned to the right, filled with CTA gradient, white text.
+/// - Outgoing messages ([mine] = true): aligned to the right, filled with CTA gradient, forest-green text.
 /// - Incoming messages ([mine] = false): aligned to the left, glass surface, dark/light onSurface text.
 /// - System notices ([SystemContent]): centered pill with optional actions.
 /// - [BubbleSendState.sending]: dimmed with a clock icon.
@@ -96,7 +96,9 @@ class ChatBubble extends StatelessWidget {
     final isFailed = state == BubbleSendState.failed;
 
     Widget bubbleBody;
-    final foreground = mine ? Colors.white : theme.colorScheme.onSurface;
+    final foreground = mine
+        ? AppColors.ctaForeground
+        : theme.colorScheme.onSurface;
 
     if (content is TextContent) {
       final text = (content as TextContent).text;
@@ -257,7 +259,7 @@ class ChatBubble extends StatelessWidget {
                   child: AppIcon(
                     AppIcons.schedule,
                     size: 13,
-                    color: Colors.white70,
+                    color: Color(0xB3003300), // ctaForeground at 70%
                   ),
                 ),
               ],

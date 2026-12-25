@@ -1,13 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/explore/explore_badge.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/instant_work/instant_offer_listener.dart';
+import 'package:photobooking/features/instant_work/live_shutter_heartbeat.dart';
 import 'package:photobooking/features/shell/tab_badges.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -22,10 +26,19 @@ class TabShell extends ConsumerWidget {
     final specs = tabsFor(role);
     final badges = ref.watch(tabBadgesProvider);
     final l = context.l10n;
+    // Decision 10: a photographer's presence heartbeat and offer listener
+    // while the app is open (only once Chụp ngay is on, so nothing is
+    // listened to before).
+    final instant =
+        role == UserRole.photographer && ref.watch(instantEnabledProvider);
     return AuroraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: shell,
+        // Always in the tree, so turning it on never moves the shell.
+        body: LiveShutterHeartbeat(
+          enabled: instant,
+          child: InstantOfferListener(enabled: instant, child: shell),
+        ),
         bottomNavigationBar: DecoratedBox(
           // Mock `.tabs`: 1px hairline above the bar.
           decoration: BoxDecoration(
@@ -130,7 +143,9 @@ class MiddleTabDestination extends StatelessWidget {
               height: 36,
               child: CtaSurface(
                 borderRadius: BorderRadius.circular(18),
-                child: Center(child: AppIcon(icon, color: Colors.white)),
+                child: Center(
+                  child: AppIcon(icon, color: AppColors.ctaForeground),
+                ),
               ),
             ),
           ),

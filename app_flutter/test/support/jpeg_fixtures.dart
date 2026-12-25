@@ -133,3 +133,63 @@ int sosOffset(Uint8List bytes) {
 /// True if [bytes] contains the ASCII [text].
 bool containsAscii(Uint8List bytes, String text) =>
     latin1.decode(bytes, allowInvalid: true).contains(text);
+
+/// A minimal JPEG (SOI, APP1 Exif with a GPS IFD, EOI) for the position
+/// ([lat], [lng]) in degrees; the sign picks the N/S and E/W refs. With
+/// [bigEndian] the TIFF header is `MM`. No pixels: only `jpegGps` reads it.
+Uint8List jpegWithGps(double lat, double lng, {bool bigEndian = false}) {
+  final tiff = BytesBuilder();
+  Endian e = bigEndian ? Endian.big : Endian.little;
+  void u16(int v) =>
+      tiff.add((ByteData(2)..setUint16(0, v, e)).buffer.asUint8List());
+  void u32(int v) =>
+      tiff.add((ByteData(4)..setUint32(0, v, e)).buffer.asUint8List());
+  List<int> dms(double v) {
+    final a = v.abs();
+    final d = a.floor();
+    final m = ((a - d) * 60).floor();
+    final s = ((a - d) * 60 - m) * 60;
+    return [d, 1, m, 1, (s * 10000).round(), 10000];
+  }
+
+  tiff.add(bigEndian ? [0x4D, 0x4D] : [0x49, 0x49]);
+  u16(42);
+  u32(8);
+  // IFD0 at 8: one entry (GPSInfo pointer to 26).
+  u16(1);
+  u16(0x8825);
+  u16(4);
+  u32(1);
+  u32(26);
+  u32(0);
+  // GPS IFD at 26: four entries; rationals follow at 26 + 2 + 48 + 4 = 80.
+  u16(4);
+  void ref(int tag, String c) {
+    u16(tag);
+    u16(2);
+    u32(2);
+    tiff.add([c.codeUnitAt(0), 0, 0, 0]);
+  }
+
+  ref(1, lat < 0 ? 'S' : 'N');
+  u16(2);
+  u16(5);
+  u32(3);
+  u32(80);
+  ref(3, lng < 0 ? 'W' : 'E');
+  u16(4);
+  u16(5);
+  u32(3);
+  u32(104);
+  u32(0);
+  for (final v in [...dms(lat), ...dms(lng)]) {
+    u32(v);
+  }
+  final payload = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff.toBytes()];
+  final len = payload.length + 2;
+  return Uint8List.fromList([
+    0xFF, 0xD8, //
+    0xFF, 0xE1, len >> 8, len & 0xFF, ...payload,
+    0xFF, 0xD9,
+  ]);
+}

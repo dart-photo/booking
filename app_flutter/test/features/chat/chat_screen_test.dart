@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
@@ -19,6 +19,8 @@ import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/booking/booking_features.dart';
 import 'package:photobooking/features/booking/booking_parties.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/safety/report_sheet.dart';
+import 'package:photobooking/l10n/app_localizations_vi.dart';
 
 import '../../support/booking_fixtures.dart';
 import '../../support/booking_world.dart';
@@ -95,9 +97,13 @@ void main() {
         partyProfileProvider.overrideWith((ref, uid) async* {
           yield UserProfile(
             uid: uid,
-            displayName: uid == 'p1' ? 'Photographer Pro' : 'Customer C',
+            displayName: switch (uid) {
+              'p1' => 'Photographer Pro',
+              'm1' => 'Thợ Minh',
+              _ => 'Customer C',
+            },
             avatarUrl: null,
-            role: uid == 'p1' ? UserRole.photographer : UserRole.customer,
+            role: uid == 'c1' ? UserRole.customer : UserRole.photographer,
           );
         }),
         photographerProfileProvider.overrideWith((ref, uid) async {
@@ -202,6 +208,68 @@ void main() {
       expect(find.byType(BookingCard), findsNothing);
       expect(find.text('Photographer Pro'), findsWidgets);
       expect(find.text('Đổi lịch'), findsNothing);
+    },
+  );
+
+  for (final locked in <bool?>[true, false, null]) {
+    testWidgets(
+      'inquiry chat: lock banner only while contactLocked is true (be#18, $locked)',
+      (tester) async {
+        fakeChat.seedThread(
+          ChatThread(
+            id: 'c1_p1',
+            kind: ChatKind.inquiry,
+            customerId: 'c1',
+            photographerId: 'p1',
+            contactLocked: locked,
+          ),
+        );
+
+        await pumpScreen(tester);
+
+        final banner = find.text(
+          'Số điện thoại, email và link chưa gửi được. Liên hệ mở sau khi thanh toán.',
+        );
+        if (locked == true) {
+          expect(find.byKey(const Key('chat-contact-lock')), findsOneWidget);
+          expect(banner, findsOneWidget);
+        } else {
+          expect(find.byKey(const Key('chat-contact-lock')), findsNothing);
+          expect(banner, findsNothing);
+        }
+        expect(find.byKey(const Key('group-contact-lock')), findsNothing);
+      },
+    );
+  }
+
+  testWidgets(
+    'inquiry chat: contact_leak drops the bubble and puts the text back (be#18)',
+    (tester) async {
+      fakeChat.seedThread(
+        const ChatThread(
+          id: 'c1_p1',
+          kind: ChatKind.inquiry,
+          customerId: 'c1',
+          photographerId: 'p1',
+          contactLocked: true,
+        ),
+      );
+      await pumpScreen(tester);
+      final before = fakeChat.messages['c1_p1']?.length ?? 0;
+
+      fakeChat.failNext = ChatErrorCode.contactLeak;
+      await tester.enterText(find.byType(TextField), 'Gọi em 0912 345 678');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi tin nhắn'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Chưa gửi được tin này: liên hệ chỉ mở sau khi thanh toán.'),
+        findsOneWidget,
+      );
+      expect(find.text('Gọi em 0912 345 678'), findsOneWidget); // in the field
+      expect(find.text('Gửi lại'), findsNothing);
+      expect(fakeChat.messages['c1_p1']?.length ?? 0, before);
     },
   );
 
@@ -425,9 +493,25 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AvailabilityCalendar), findsOneWidget);
+      // The sheet is an AppCalendar: every day also shows its lunar day.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('app-calendar-lunar-2026-10-10')),
+            )
+            .data,
+        '1/9',
+      );
+      AppButton confirm() =>
+          tester.widget(find.byKey(const Key('reschedule-confirm-btn')));
+      expect(confirm().onPressed, isNull);
 
-      await tester.tap(find.text('15').first);
+      // Found by key: the lunar numbers repeat the solar ones as text.
+      final day = find.byKey(const ValueKey('app-calendar-day-2026-10-15'));
+      await tester.ensureVisible(day);
+      await tester.tap(day);
       await tester.pumpAndSettle();
+      expect(confirm().onPressed, isNotNull);
 
       await tester.tap(find.byKey(const Key('reschedule-confirm-btn')));
       await tester.pumpAndSettle();
@@ -726,7 +810,7 @@ void main() {
       );
     });
 
-    testWidgets('no … menu for the photographer in an inquiry', (
+    testWidgets('an inquiry chat shows the … menu with report and block for the photographer', (
       tester,
     ) async {
       fakeChat.currentUserId = 'p1';
@@ -741,7 +825,7 @@ void main() {
 
       await pumpScreen(tester, signedInUid: 'p1');
 
-      expect(find.byType(PopupMenuButton<String>), findsNothing);
+      expect(find.byType(PopupMenuButton<String>), findsOneWidget);
     });
 
     testWidgets('a booking chat keeps "Xem buổi chụp" in the … menu', (
@@ -768,6 +852,104 @@ void main() {
     });
   });
 
+  group('a studio booking chat (#136)', () {
+    Booking studioBooking() => _booking().copyWith(
+      studio: StudioBookingInfo(
+        assigneeId: 'm1',
+        assignStatus: StudioAssignStatus.assigned,
+        assignDeadline: DateTime.utc(2026, 10, 11, 8, 30),
+      ),
+    );
+
+    void seedThreeMembers({String? assigneeId = 'm1'}) {
+      fakeChat.seedThread(
+        ChatThread(
+          id: 'c1_p1',
+          kind: ChatKind.booking,
+          customerId: 'c1',
+          photographerId: 'p1',
+          assigneeId: assigneeId,
+          bookingId: 'b1',
+        ),
+      );
+      fakeChat.seedMessages('c1_p1', [
+        ChatMessage(
+          id: 'm_c',
+          senderId: 'c1',
+          type: MessageType.text,
+          body: 'from customer',
+          createdAt: DateTime(2026, 10, 5, 10, 0),
+        ),
+        ChatMessage(
+          id: 'm_p',
+          senderId: 'p1',
+          type: MessageType.text,
+          body: 'from studio',
+          createdAt: DateTime(2026, 10, 5, 10, 1),
+        ),
+        ChatMessage(
+          id: 'm_m',
+          senderId: 'm1',
+          type: MessageType.text,
+          body: 'from assignee',
+          createdAt: DateTime(2026, 10, 5, 10, 2),
+        ),
+      ]);
+    }
+
+    /// Text of each bubble → the name shown above it (null on mine).
+    Map<String, String?> senders(WidgetTester tester) => {
+      for (final b in tester.widgetList<ChatBubble>(find.byType(ChatBubble)))
+        if (b.content case TextContent(:final text)) text: b.senderName,
+    };
+
+    for (final (viewer, expected) in [
+      (
+        'p1',
+        {'from customer': 'Customer C', 'from studio': null, 'from assignee': 'Thợ Minh'},
+      ),
+      (
+        'm1',
+        {'from customer': 'Customer C', 'from studio': 'Photographer Pro', 'from assignee': null},
+      ),
+      (
+        'c1',
+        {'from customer': null, 'from studio': 'Photographer Pro', 'from assignee': 'Thợ Minh'},
+      ),
+    ]) {
+      testWidgets('each message is named after its sender for $viewer', (tester) async {
+        fakeChat.currentUserId = viewer;
+        seedThreeMembers();
+        await pumpScreen(tester, signedInUid: viewer, booking: studioBooking());
+        expect(senders(tester), expected);
+      });
+    }
+
+    testWidgets('the report sheet names the assignee, not the customer, for the studio', (tester) async {
+      fakeChat.currentUserId = 'p1';
+      seedThreeMembers();
+      await pumpScreen(tester, signedInUid: 'p1', booking: studioBooking());
+      await tester.longPress(find.text('from assignee'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<ReportSheet>(find.byType(ReportSheet));
+      expect(sheet.target.ownerName, 'Thợ Minh');
+    });
+
+    testWidgets('a two-member chat still names the counterpart', (tester) async {
+      seedThreeMembers(assigneeId: null);
+      await pumpScreen(tester);
+      expect(senders(tester)['from studio'], 'Photographer Pro');
+      expect(senders(tester)['from customer'], isNull);
+    });
+
+    testWidgets('no "Đổi lịch" chip on a studio booking', (tester) async {
+      seedThreeMembers();
+      await pumpScreen(tester, booking: studioBooking());
+      expect(find.text('Gửi vị trí'), findsOneWidget);
+      expect(find.text('Đổi lịch'), findsNothing);
+    });
+  });
+
   testWidgets('a missing chat shows "Không tìm thấy cuộc trò chuyện"', (
     tester,
   ) async {
@@ -775,5 +957,56 @@ void main() {
 
     expect(find.text('Không tìm thấy cuộc trò chuyện'), findsOneWidget);
     expect(find.text('...'), findsNothing);
+  });
+
+  testWidgets('the collab chat screen has no ContactDial and no booking bar', (
+    tester,
+  ) async {
+    // S27 Decision 16: studio p1 (customer slot) and collaborator m1.
+    fakeChat.currentUserId = 'p1';
+    fakeChat.seedThread(
+      const ChatThread(
+        id: 'collab_p1_m1',
+        kind: ChatKind.collab,
+        customerId: 'p1',
+        photographerId: 'm1',
+      ),
+    );
+    await pumpScreen(tester, chatId: 'collab_p1_m1', signedInUid: 'p1');
+
+    expect(find.text('Thợ Minh'), findsOneWidget);
+    expect(find.byType(ContactDial), findsNothing);
+    expect(find.byType(BookingCard), findsNothing);
+    // Not the inquiry card with the collaborator's services either.
+    expect(find.text(bookingProfile.summary.displayName), findsNothing);
+    expect(find.byKey(const Key('chat-collab-card')), findsOneWidget);
+    expect(find.byType(ChatComposer), findsOneWidget);
+  });
+
+  testWidgets('an ended collab chat is read-only: the note, no composer', (
+    tester,
+  ) async {
+    // S27 Decision 16: endCollaboration sets readOnlyAt; the chat stays
+    // readable for 30 days.
+    fakeChat.currentUserId = 'p1';
+    fakeChat.seedThread(
+      ChatThread(
+        id: 'collab_p1_m1',
+        kind: ChatKind.collab,
+        customerId: 'p1',
+        photographerId: 'm1',
+        readOnlyAt: DateTime.utc(2026, 10, 1),
+      ),
+    );
+    await pumpScreen(
+      tester,
+      chatId: 'collab_p1_m1',
+      signedInUid: 'p1',
+      now: DateTime.utc(2026, 10, 5),
+    );
+
+    expect(find.text(AppLocalizationsVi().chatReadOnly), findsOneWidget);
+    expect(find.byType(ChatComposer), findsNothing);
+    expect(find.byKey(const Key('chat-collab-card')), findsOneWidget);
   });
 }

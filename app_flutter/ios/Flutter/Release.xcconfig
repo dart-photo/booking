@@ -1,1 +1,6 @@
+// #431: Google's public AdMob test app id, so a Secrets.xcconfig without
+// GOOGLE_ADMOB_APP_ID still launches (the AdMob SDK aborts on an empty id).
+// Secrets.xcconfig, included below, overrides it.
+GOOGLE_ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
+#include? "Secrets.xcconfig"
 #include "Generated.xcconfig"

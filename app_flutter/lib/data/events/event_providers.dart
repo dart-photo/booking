@@ -6,15 +6,19 @@ import 'package:photobooking/data/events/event_detail.dart';
 import 'package:photobooking/data/events/event_registration.dart';
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/events/event_summary.dart';
-import 'package:photobooking/data/events/firestore_event_repository.dart';
+import 'package:photobooking/data/events/http_event_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 
 /// Rebuilt when the signed-in user changes, so own-data streams follow it.
 final eventRepositoryProvider = Provider<EventRepository>((ref) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  return FirestoreEventRepository(
-    uid: uid,
+  return HttpEventRepository(
+    api: ref.watch(apiClientProvider),
     uploader: ref.watch(mediaUploaderProvider),
+    uid: uid,
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 
@@ -40,6 +44,29 @@ final myEventsProvider = StreamProvider.autoDispose<List<EventSummary>>(
 final hostInvitationsProvider = StreamProvider.autoDispose<List<EventDetail>>(
   (ref) => ref.watch(eventRepositoryProvider).watchHostInvitations(),
 );
+
+/// S30.03: the events waiting for the answer of [spotId]'s manager.
+final venueRequestsProvider = StreamProvider.autoDispose
+    .family<List<EventDetail>, String>(
+      (ref, spotId) =>
+          ref.watch(eventRepositoryProvider).watchVenueRequests(spotId),
+    );
+
+/// An entry event's registrations of one visit day (S12.03-entry).
+final entryDayRegistrationsProvider = StreamProvider.autoDispose
+    .family<List<EventRegistration>, ({String eventId, String day})>(
+      (ref, k) => ref
+          .watch(eventRepositoryProvider)
+          .watchEntryRegistrations(k.eventId, day: k.day),
+    );
+
+/// An entry event's registrations from a visit day on (S30.04).
+final entryRegistrationsFromProvider = StreamProvider.autoDispose
+    .family<List<EventRegistration>, ({String eventId, String fromDay})>(
+      (ref, k) => ref
+          .watch(eventRepositoryProvider)
+          .watchEntryRegistrations(k.eventId, fromDay: k.fromDay),
+    );
 
 final eventRegistrationsProvider = StreamProvider.autoDispose
     .family<List<EventRegistration>, String>(

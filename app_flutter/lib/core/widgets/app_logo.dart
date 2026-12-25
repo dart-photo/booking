@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// The aperture app icon as an in-app mark, with the launcher's squircle
+/// The brand logo (camera lens over the dragonfly wings) as an in-app mark, with the launcher's squircle
 /// corners so it reads as the same logo the user tapped on the home screen.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 88, this.shadows = _drop});

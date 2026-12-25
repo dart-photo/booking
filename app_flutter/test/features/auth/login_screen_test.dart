@@ -1,9 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:photobooking/core/l10n_delegates.dart';
 import 'package:photobooking/core/widgets/app_button.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
@@ -14,7 +16,7 @@ Widget _wrap(Widget child, AuthRepository repo) => ProviderScope(
   overrides: [authRepositoryProvider.overrideWithValue(repo)],
   child: MaterialApp(
     locale: const Locale('vi'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: child,
   ),
@@ -27,6 +29,26 @@ class _PendingGoogle extends FakeAuthRepository {
 }
 
 void main() {
+  testWidgets('a TOTP account signs in after the code', (tester) async {
+    final repo = FakeAuthRepository();
+    await repo.registerWithEmail('a@b.vn', 'password1', 'Lan');
+    await repo.signOut();
+    repo.totpCode = '123456';
+    await tester.pumpWidget(_wrap(const LoginScreen(), repo));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('email')), 'a@b.vn');
+    await tester.enterText(find.byKey(const Key('password')), 'password1');
+    await tester.ensureVisible(find.byKey(const Key('login')));
+    await tester.tap(find.byKey(const Key('login')));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Xác thực hai bước'), findsOneWidget);
+    expect(repo.currentUser, isNull);
+    await tester.enterText(find.byKey(const Key('totp-code')), '123456');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(repo.currentUser?.email, 'a@b.vn');
+    expect(find.text('Xác thực hai bước'), findsNothing);
+  });
+
   testWidgets('wrong password shows the specific Vietnamese message', (
     tester,
   ) async {
@@ -99,7 +121,7 @@ void main() {
           child: MaterialApp.router(
             routerConfig: router,
             locale: const Locale('vi'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
           ),
         ),
@@ -127,5 +149,31 @@ void main() {
       tester.widget<TextButton>(find.byKey(const Key('register'))).onPressed,
       isNull,
     );
+  });
+
+  group('Sign in with Apple', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    testWidgets('iOS shows the Apple button and it signs in', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final repo = FakeAuthRepository();
+      await tester.pumpWidget(_wrap(const LoginScreen(), repo));
+      await tester.pumpAndSettle();
+      expect(find.text('Tiếp tục với Apple'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('apple')));
+      await tester.tap(find.byKey(const Key('apple')));
+      await tester.pumpAndSettle();
+      expect(repo.currentUser?.uid, startsWith('apple-'));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Android has no Apple button', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await tester.pumpWidget(_wrap(const LoginScreen(), FakeAuthRepository()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('apple')), findsNothing);
+      expect(find.byKey(const Key('google')), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 }

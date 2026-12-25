@@ -29,6 +29,19 @@ double _quality(PhotographerSummary p) {
   return _unit(smoothedScore(p) + boost);
 }
 
+/// How readily [p] answers a booking request, 0..1 (#430): the mean of the
+/// stats the server has, `acceptanceRatePct / 100` and
+/// `1 − min(responseMinutes, 240) / 240`; 0.5 (neutral) without either.
+double responsiveness(PhotographerSummary p) {
+  final parts = <double>[
+    if (p.acceptanceRatePct != null) _unit(p.acceptanceRatePct! / 100),
+    if (p.responseMinutes != null)
+      1 - math.min(math.max(p.responseMinutes!, 0), 240) / 240,
+  ];
+  if (parts.isEmpty) return 0.5;
+  return parts.reduce((a, b) => a + b) / parts.length;
+}
+
 class _Scored {
   _Scored(this.p, this.score, this.distanceKm, this.day);
   final PhotographerSummary p;
@@ -190,7 +203,9 @@ class LocalRecommender implements RecommendationRepository {
         ),
       );
     }
-    if (p.responseMinutes != null && p.responseMinutes! <= 60) {
+    if (p.responseMinutes != null &&
+        p.responseMinutes! <= 60 &&
+        (p.acceptanceRatePct == null || p.acceptanceRatePct! >= 70)) {
       out.add(Reason(code: ReasonCode.fastReply, text: _l.reasonFastReply));
     }
     final created = p.createdAt;
@@ -211,7 +226,12 @@ class LocalRecommender implements RecommendationRepository {
   ) async {
     final now = _now();
     var pool = (await _photographers.candidates(limit: candidatePool))
-        .where((p) => !q.excludeIds.contains(p.id))
+        .where(
+          (p) =>
+              !q.excludeIds.contains(p.id) &&
+              !p.hiddenFromDiscovery &&
+              !p.deletionPending,
+        )
         .where(
           (p) =>
               q.specialtyId == null || p.specialtyIds.contains(q.specialtyId),
@@ -247,7 +267,12 @@ class LocalRecommender implements RecommendationRepository {
         for (final p in pool)
           () {
             final d = _distance(origin, p);
-            return _Scored(p, 0.5 * _quality(p) + 0.3 * _geo(d), d, null);
+            return _Scored(
+              p,
+              0.45 * _quality(p) + 0.25 * _geo(d) + 0.15 * responsiveness(p),
+              d,
+              null,
+            );
           }(),
       ]..sort(_bySort(q.sort, byPreKey));
       pool = [for (final c in pre.take(maxDatedCandidates)) c.p];
@@ -271,7 +296,10 @@ class LocalRecommender implements RecommendationRepository {
       scored.add(
         _Scored(
           p,
-          0.5 * _quality(p) + 0.3 * _geo(d) + 0.2 * availability,
+          0.45 * _quality(p) +
+              0.25 * _geo(d) +
+              0.15 * availability +
+              0.15 * responsiveness(p),
           d,
           state,
         ),
@@ -334,7 +362,9 @@ class LocalRecommender implements RecommendationRepository {
     final mine = target.specialtyIds.toSet();
     final scored = <(PhotographerSummary, double, double?, String)>[];
     for (final p in await _photographers.candidates(limit: candidatePool)) {
-      if (p.id == photographerId) {
+      if (p.id == photographerId ||
+          p.hiddenFromDiscovery ||
+          p.deletionPending) {
         continue;
       }
       final theirs = p.specialtyIds.toSet();
@@ -433,10 +463,7 @@ class LocalRecommender implements RecommendationRepository {
             final isFollowedBoost = followedIdsSet.contains(ordered[i].id);
             final reasons = <Reason>[
               if (isFollowedBoost)
-                Reason(
-                  code: ReasonCode.following,
-                  text: _l.reasonFollowing,
-                ),
+                Reason(code: ReasonCode.following, text: _l.reasonFollowing),
               if (_freeSoon(author, now, days: 14) &&
                   author.nextFreeDay != null)
                 Reason(

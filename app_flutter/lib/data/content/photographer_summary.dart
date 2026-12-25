@@ -10,6 +10,7 @@ class PhotographerSummary {
     this.avatarUrl,
     this.coverUrl,
     this.verified = false,
+    this.businessVerified = false,
     this.acceptingOrders = false,
     this.specialtyIds = const [],
     this.styleIds = const [],
@@ -23,12 +24,19 @@ class PhotographerSummary {
     this.score = 0,
     this.completedCount = 0,
     this.responseMinutes,
+    this.acceptanceRatePct,
     this.startingPriceVnd,
+    this.hasDayPricing = false,
     this.nextFreeDate,
     this.createdAt,
     this.providerType = ProviderType.individual,
     this.approvedAwardCount = 0,
     this.studioDistrict,
+    this.hiddenFromDiscovery = false,
+    this.deletionPending = false,
+    this.studioId,
+    this.memberCount = 0,
+    this.assignableMembers,
   });
 
   final String id;
@@ -36,6 +44,10 @@ class PhotographerSummary {
   final String? avatarUrl;
   final String? coverUrl;
   final bool verified;
+
+  /// A studio whose business record staff approved (S21.04): with [verified]
+  /// it earns the gold Studio seal instead of the blue tick (#135 Decision 17).
+  final bool businessVerified;
 
   /// True when the provider can be booked (verified and onboarded); set by the
   /// server. Closed providers show "Chưa nhận đơn" and are left out of Find.
@@ -70,8 +82,19 @@ class PhotographerSummary {
   /// Median reply time in minutes, when known.
   final int? responseMinutes;
 
-  /// Integer VND, the cheapest active service.
+  /// Share of the requests of the last 90 days the photographer accepted,
+  /// 0–100; null below five closed requests (server-written, #430).
+  final int? acceptanceRatePct;
+
+  /// Integer VND, the lowest price of the cheapest active package or of one of
+  /// its price series that still has a next occurrence (`startingPrice`,
+  /// server-written; R9).
   final int? startingPriceVnd;
+
+  /// True when an active package has a price rule with a next occurrence
+  /// (`hasDayPricing`, server-written; #316): the card shows a "giá theo
+  /// ngày" tag. [startingPriceVnd] already counts those rules.
+  final bool hasDayPricing;
 
   /// First free day as `yyyy-MM-dd` (Vietnam calendar day), computed by the
   /// server into `stats.nextFreeDate`.
@@ -84,6 +107,31 @@ class PhotographerSummary {
 
   /// Public district of a studio; the full address stays private.
   final String? studioDistrict;
+
+  /// True when the photographer has hidden their profile from Find and suggestions (#205).
+  final bool hiddenFromDiscovery;
+
+  /// True while account deletion is pending (30-day restore window, #205).
+  final bool deletionPending;
+
+  /// The studio this photographer is an active member of (public,
+  /// server-written; #136 Decision 2); null when independent.
+  final String? studioId;
+
+  /// A studio's active members (server-written); 0 for everyone else.
+  final int memberCount;
+
+  /// A studio's members it can assign today (verified, not being deleted);
+  /// null when the server has not written it yet, and always null for
+  /// non-studios.
+  final int? assignableMembers;
+
+  /// A studio nobody can shoot for: every day of it is full (S04.02) and it
+  /// has no next free day. Without [assignableMembers] the member count
+  /// decides.
+  bool get hasNoAssignableMembers =>
+      providerType == ProviderType.studio &&
+      (assignableMembers ?? memberCount) == 0;
 
   bool get hasReviews => reviewCount > 0;
   bool get hasTomatoPct => reviewCount >= kTomatoPctMinReviews;

@@ -1,7 +1,7 @@
 // test/features/explore/explore_mock_layout_test.dart
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
@@ -37,7 +37,7 @@ ExploreWorld _nearbyWorld({bool routesReady = true}) => ExploreWorld(
   routesReady: routesReady,
   prefsValues: {
     LocationController.areaKey: jsonEncode(
-      builtInAreas.first.toSaved().toJson(),
+      configAreas.first.toSaved().toJson(),
     ),
   },
 );

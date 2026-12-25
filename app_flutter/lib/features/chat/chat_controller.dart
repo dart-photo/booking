@@ -18,6 +18,8 @@ class ChatState {
     this.isUploadingImage = false,
     this.errorCode,
     this.errorSeq = 0,
+    this.rejectedText,
+    this.errorUntil,
   });
 
   final List<ChatMessage> pendingMessages;
@@ -28,16 +30,27 @@ class ChatState {
   final ChatErrorCode? errorCode;
   final int errorSeq;
 
+  /// The text of a message the server refused as `contact_leak` (nothing was
+  /// stored): the screen puts it back in the composer so it is not lost.
+  final String? rejectedText;
+
+  /// End of the upload suspension behind [errorCode] `uploadSuspended`.
+  final DateTime? errorUntil;
+
   ChatState copyWith({
     List<ChatMessage>? pendingMessages,
     bool? isUploadingImage,
     ChatErrorCode? errorCode,
+    String? rejectedText,
+    DateTime? errorUntil,
   }) {
     return ChatState(
       pendingMessages: pendingMessages ?? this.pendingMessages,
       isUploadingImage: isUploadingImage ?? this.isUploadingImage,
       errorCode: errorCode ?? this.errorCode,
       errorSeq: errorCode == null ? errorSeq : errorSeq + 1,
+      rejectedText: rejectedText ?? this.rejectedText,
+      errorUntil: errorCode == null ? this.errorUntil : errorUntil,
     );
   }
 }
@@ -238,6 +251,41 @@ class ChatController extends Notifier<ChatState> {
   }
 
   void _markFailed(String clientId, Object error) {
+    final code = error is ChatException ? error.code : ChatErrorCode.unknown;
+    if ((code == ChatErrorCode.imageContact ||
+            code == ChatErrorCode.uploadSuspended) &&
+        ref.mounted) {
+      // Refused for good (be#84): resending the same photo cannot work, so
+      // the bubble goes and the screen says why.
+      _images.remove(clientId);
+      state = state.copyWith(
+        pendingMessages: [
+          for (final m in state.pendingMessages)
+            if (m.id != clientId) m,
+        ],
+        errorCode: code,
+        errorUntil: error is ChatException ? error.until : null,
+      );
+      return;
+    }
+    if (code == ChatErrorCode.contactLeak && ref.mounted) {
+      // Refused for good (be#137 D5): drop the bubble and hand the text back.
+      final text = state.pendingMessages
+          .where((m) => m.id == clientId && m.type == MessageType.text)
+          .map((m) => m.body)
+          .firstOrNull;
+      if (text != null) {
+        state = state.copyWith(
+          pendingMessages: [
+            for (final m in state.pendingMessages)
+              if (m.id != clientId) m,
+          ],
+          errorCode: code,
+          rejectedText: text,
+        );
+        return;
+      }
+    }
     _setState(
       clientId,
       MessageSendState.failed,

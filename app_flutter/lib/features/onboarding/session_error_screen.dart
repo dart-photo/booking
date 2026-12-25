@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
@@ -15,7 +15,7 @@ class SessionErrorScreen extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     return ScreenCode(
       ScreenCodes.sessionError,
-      child: AuroraBackground(
+      child: BrandBackdrop(
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(

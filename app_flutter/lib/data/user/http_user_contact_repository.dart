@@ -2,18 +2,18 @@
 import 'dart:async';
 
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/http/local_watch.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/http/watch_query.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 
 /// UserContactRepository over the self-hosted API (user_contacts, owner only).
 class HttpUserContactRepository implements UserContactRepository {
-  HttpUserContactRepository({required this.api});
+  HttpUserContactRepository({required this.api, this.channel});
   final ApiClient api;
-  final _writes =
-      StreamController<({String uid, UserContact? contact})>.broadcast();
+  final RealtimeChannel? channel;
 
-  Future<UserContact?> _get(String uid) async {
+  Future<UserContact?> getContact(String uid) async {
     try {
       return userContactFromJson(await api.get(ApiPaths.userContact(uid)));
     } on ApiException catch (e) {
@@ -23,9 +23,10 @@ class HttpUserContactRepository implements UserContactRepository {
   }
 
   @override
-  Stream<UserContact?> watch(String uid) => fetchThenLocal(
-    () => _get(uid),
-    _writes.stream.where((w) => w.uid == uid).map((w) => w.contact),
+  Stream<UserContact?> watch(String uid) => watchQuery<UserContact?>(
+    topics: ['user:$uid:contact'],
+    fetch: () => getContact(uid),
+    channel: channel,
   );
 
   /// One PUT: the server keeps or resets `phoneVerified` itself, so there is
@@ -37,7 +38,7 @@ class HttpUserContactRepository implements UserContactRepository {
     required bool allowZalo,
     required bool allowWhatsApp,
   }) async {
-    final json = await api.put(
+    await api.put(
       ApiPaths.userContact(uid),
       saveContactBody(
         phone: phone,
@@ -45,8 +46,7 @@ class HttpUserContactRepository implements UserContactRepository {
         allowWhatsApp: allowWhatsApp,
       ),
     );
-    _writes.add((uid: uid, contact: userContactFromJson(json)));
   }
 
-  void dispose() => _writes.close();
+  void dispose() {}
 }

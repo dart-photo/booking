@@ -14,6 +14,7 @@ final Map<String, _Visual> _contract = {
   'delivery_approved': (AppIcons.image, NotificationTone.success),
   'delivery_auto_approve_soon': (AppIcons.schedule, NotificationTone.action),
   'delivery_extra_round': (AppIcons.image, NotificationTone.neutral),
+  'delivery_cancelled_late': (AppIcons.info, NotificationTone.danger),
   'studio_invite': (AppIcons.store, NotificationTone.action),
   'studio_join_request': (AppIcons.store, NotificationTone.action),
   'studio_invite_expiring': (AppIcons.store, NotificationTone.action),
@@ -42,6 +43,9 @@ final Map<String, _Visual> _contract = {
   'verification_reminder': (AppIcons.schedule, NotificationTone.action),
   'business_verified': (AppIcons.store, NotificationTone.success),
   'business_rejected': (AppIcons.store, NotificationTone.danger),
+  'contact_violation': (AppIcons.violation, NotificationTone.action),
+  'violation_voided': (AppIcons.violation, NotificationTone.success),
+  'violation_upheld': (AppIcons.violation, NotificationTone.neutral),
   'dispute_opened': (AppIcons.flag, NotificationTone.action),
   'dispute_resolved': (AppIcons.payment, NotificationTone.success),
   'dispute_message': (AppIcons.chat, NotificationTone.neutral),
@@ -50,10 +54,10 @@ final Map<String, _Visual> _contract = {
   'recruit_post_new': (AppIcons.work, NotificationTone.neutral),
   'recruit_application_new': (AppIcons.work, NotificationTone.action),
   'recruit_application_result': (AppIcons.work, NotificationTone.neutral),
-  'collab_invite': (AppIcons.store, NotificationTone.action),
-  'collab_invite_result': (AppIcons.store, NotificationTone.neutral),
-  'collab_assignment_offer': (AppIcons.work, NotificationTone.action),
-  'collab_assignment_result': (AppIcons.calendar, NotificationTone.neutral),
+  'collab_invite': (AppIcons.handshake, NotificationTone.action),
+  'collab_invite_result': (AppIcons.handshake, NotificationTone.neutral),
+  'collab_assignment_offer': (AppIcons.handshake, NotificationTone.action),
+  'collab_assignment_result': (AppIcons.handshake, NotificationTone.neutral),
   'collab_pay_due': (AppIcons.payment, NotificationTone.action),
   'collab_pay_reported': (AppIcons.payment, NotificationTone.neutral),
   'collab_pay_disputed': (AppIcons.payment, NotificationTone.danger),
@@ -64,6 +68,8 @@ final Map<String, _Visual> _contract = {
   'booking_cancelled': (AppIcons.calendar, NotificationTone.danger),
   'refund_done': (AppIcons.payment, NotificationTone.success),
   'shoot_reminder': (AppIcons.camera, NotificationTone.neutral),
+  'shoot_question': (AppIcons.camera, NotificationTone.action),
+  'pass_ready': (AppIcons.qrCode, NotificationTone.success),
   'payout_released': (AppIcons.payment, NotificationTone.success),
   'quote_new': (AppIcons.work, NotificationTone.neutral),
   'quote_withdrawn': (AppIcons.work, NotificationTone.neutral),
@@ -82,6 +88,20 @@ final Map<String, _Visual> _contract = {
   'badge_new': (AppIcons.award, NotificationTone.neutral),
   'review_new': (AppIcons.star, NotificationTone.neutral),
   'chat_message': (AppIcons.chat, NotificationTone.neutral),
+  // S30 organizers (#223 Task 8).
+  'spot_claim_approved': (AppIcons.place, NotificationTone.success),
+  'spot_claim_rejected': (AppIcons.place, NotificationTone.danger),
+  'spot_resident_added': (AppIcons.place, NotificationTone.neutral),
+  'gate_staff_invited': (AppIcons.qrCode, NotificationTone.action),
+  'entry_day_closed': (AppIcons.ticket, NotificationTone.danger),
+  'event_venue_requested': (AppIcons.place, NotificationTone.action),
+  'event_venue_answered': (AppIcons.place, NotificationTone.neutral),
+  // be#63: a saved spot came into season; photographers open its weekend.
+  'spot_in_season': (AppIcons.eco, NotificationTone.neutral),
+  'spot_weekend_providers': (AppIcons.calendarCheck, NotificationTone.neutral),
+  // S29 viewpoints (#362, be#80).
+  'viewpoint_approved': (AppIcons.place, NotificationTone.success),
+  'viewpoint_rejected': (AppIcons.place, NotificationTone.danger),
 };
 
 /// Every key of `NOTIFICATION_TYPES` in packages/domain/src/notification.ts
@@ -94,6 +114,8 @@ const _serverTypes = [
   'booking_cancelled',
   'refund_done',
   'shoot_reminder',
+  'shoot_question',
+  'pass_ready',
   'payout_released',
   'quote_new',
   'quote_withdrawn',
@@ -125,6 +147,7 @@ const _serverTypes = [
   'delivery_approved',
   'delivery_auto_approve_soon',
   'delivery_extra_round',
+  'delivery_cancelled_late',
   'studio_invite',
   'studio_join_request',
   'studio_invite_accepted',
@@ -146,6 +169,9 @@ const _serverTypes = [
   'verification_reminder',
   'business_verified',
   'business_rejected',
+  'contact_violation',
+  'violation_voided',
+  'violation_upheld',
   'dispute_opened',
   'dispute_resolved',
   'dispute_message',
@@ -161,6 +187,17 @@ const _serverTypes = [
   'collab_pay_due',
   'collab_pay_reported',
   'collab_pay_disputed',
+  'spot_claim_approved',
+  'spot_claim_rejected',
+  'spot_resident_added',
+  'gate_staff_invited',
+  'entry_day_closed',
+  'event_venue_requested',
+  'event_venue_answered',
+  'spot_in_season',
+  'spot_weekend_providers',
+  'viewpoint_approved',
+  'viewpoint_rejected',
   'chat_message',
 ];
 
@@ -202,6 +239,70 @@ void main() {
         reason: '$type falls back to the info row',
       );
     }
+  });
+
+  test('recruit_* and collab_* types get work/handshake icons with tones', () {
+    // S27 (#151 Task 6): recruit notices are work, the collaboration is a
+    // handshake, the off-app pay record keeps the payment glyph.
+    for (final t in [
+      'recruit_post_new',
+      'recruit_application_new',
+      'recruit_application_result',
+    ]) {
+      expect(notificationVisualOf(t).icon, AppIcons.work, reason: t);
+    }
+    for (final t in [
+      'collab_invite',
+      'collab_invite_result',
+      'collab_assignment_offer',
+      'collab_assignment_result',
+    ]) {
+      expect(notificationVisualOf(t).icon, AppIcons.handshake, reason: t);
+    }
+    expect(
+      notificationVisualOf('collab_assignment_offer').tone,
+      NotificationTone.action,
+    );
+    // The outcome variant of the *_result types (renderNotification outcomes).
+    for (final t in [
+      'recruit_application_result',
+      'collab_invite_result',
+      'collab_assignment_result',
+    ]) {
+      for (final declined in ['declined', 'expired']) {
+        expect(
+          notificationVisualOf(t, variant: declined).tone,
+          NotificationTone.muted,
+          reason: '$t $declined',
+        );
+      }
+      expect(notificationVisualOf(t).tone, NotificationTone.neutral, reason: t);
+    }
+    for (final (t, accepted) in [
+      ('recruit_application_result', 'collaborator'),
+      ('recruit_application_result', 'member'),
+      ('collab_invite_result', 'accepted'),
+      ('collab_assignment_result', 'accepted'),
+    ]) {
+      expect(
+        notificationVisualOf(t, variant: accepted).tone,
+        NotificationTone.success,
+        reason: '$t $accepted',
+      );
+    }
+    expect(
+      notificationVisualOf('collab_assignment_result', variant: 'ended').tone,
+      NotificationTone.neutral,
+    );
+    expect(
+      notificationVisualOf('collab_pay_disputed').tone,
+      NotificationTone.danger,
+    );
+    expect(
+      notificationVisualOf('collab_pay_due').tone,
+      NotificationTone.action,
+    );
+    expect(notificationVisualOf('collab_pay_due').icon, AppIcons.payment);
   });
 
   test('mock S17.01 rows: grouped quote, event, refund, declined', () {

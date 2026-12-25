@@ -1,10 +1,13 @@
 // lib/core/widgets/confirm_sheet.dart
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'package:photobooking/core/l10n_ext.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/core/user_facing_error.dart';
 import 'package:photobooking/core/widgets/app_bottom_sheet.dart';
 import 'package:photobooking/core/widgets/app_button.dart';
+import 'package:photobooking/core/widgets/error_state.dart';
 
 /// Shows a standard confirmation bottom sheet.
 ///
@@ -90,8 +93,11 @@ class _ConfirmBodyState extends State<_ConfirmBody> {
     } catch (e) {
       if (mounted) {
         setState(() => _running = false);
+        final msg = e is UserFacingError
+            ? e.userMessage
+            : errorMessage(e, context.l10n);
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
+            .showSnackBar(SnackBar(content: Text(msg)));
       }
     }
   }

@@ -134,3 +134,14 @@ Trigger `onReportCreated`: một lần đọc + một lần ghi cho mỗi báo c
 | Q1 | Bài của tài khoản bị khoá hẳn có tự ẩn khỏi feed? | Không; gỡ từng bài qua báo cáo. Hồ sơ thợ hiện như "Chưa nhận đơn" |
 | Q2 | Người báo cáo có được báo kết quả? | Không gửi thông báo |
 | Q3 | Tiền của thợ bị khoá hẳn sau khi xét xong | Finance quyết ở S23.02 (chi hoặc giữ chờ khiếu nại); chưa có luật tự động |
+
+## 10. S23.24 · Ảnh bị chặn và khiếu nại (be#84)
+
+Thêm sau #166, spec [`../2026-12-01-image-contact-scan-design.md`](../2026-12-01-image-contact-scan-design.md) §4.5. Mock `dashboard-mock.html#S23.24`, `#S23.24-void`.
+
+- `/staff/image-flags`, quyền `admin` và `support`; mục "Ảnh bị chặn" trong nhóm Hàng đợi, sau "Báo cáo".
+- Tab **Khiếu nại** (cũ nhất trước, quá 24 giờ thì đỏ), **Chưa quét được** (`unchecked_final`), **Đã xử lý**.
+- Khung chi tiết: ảnh qua liên kết nội bộ 1 giờ, khung đỏ quanh vùng chữ máy đọc được; đoạn đã che, nguồn, lý do khiếu nại, các vi phạm trong 90 ngày, hình phạt đang có; ô ghi chú.
+- **Giữ vi phạm** (nút chính) gửi kết quả cho người dùng. **Huỷ vi phạm (đọc nhầm)…** mở hộp xác nhận hiện hình phạt trước và sau khi tính lại; nút không đỏ.
+- Tab Chưa quét được: "Gỡ ảnh và ghi vi phạm…" hoặc "Ảnh sạch".
+- Mọi quyết định ghi `audit_log`.

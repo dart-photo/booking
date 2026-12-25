@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -6,7 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 Widget _wrap(Widget child, {double width = 390, double textScale = 1.0}) {
   return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('vi'),
     home: Scaffold(
@@ -396,6 +396,56 @@ void main() {
       expect(tester.getSize(pay).height, greaterThanOrEqualTo(48));
       await tester.tap(find.text('Thanh toán tiếp'));
       expect(paid, 1);
+    });
+
+    testWidgets('compact row shows "Báo vấn đề" only with onReportProblem', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          TicketCard(
+            ticket: _testTicket(state: TicketState.past),
+            compact: true,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Báo vấn đề'), findsNothing);
+
+      var reported = 0;
+      await tester.pumpWidget(
+        _wrap(
+          TicketCard(
+            ticket: _testTicket(state: TicketState.past),
+            compact: true,
+            onReportProblem: () => reported++,
+          ),
+        ),
+      );
+      await tester.pump();
+      final report = find.byKey(const Key('ticket-report-problem'));
+      expect(find.text('Báo vấn đề'), findsOneWidget);
+      // A red text button, not dimmed with the past row.
+      expect(
+        find.ancestor(of: report, matching: find.byType(Opacity)),
+        findsNothing,
+      );
+      expect(tester.getSize(report).height, greaterThanOrEqualTo(48));
+      await tester.tap(report);
+      expect(reported, 1);
+
+      await tester.pumpWidget(
+        _wrap(
+          TicketCard(
+            ticket: _testTicket(state: TicketState.attended),
+            compact: true,
+            onReportProblem: () {},
+            reportProblemLabel: 'Báo vấn đề · còn 5 giờ',
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Báo vấn đề · còn 5 giờ'), findsOneWidget);
     });
 
     testWidgets('fits 320dp at 1.3 text scale with a long badge', (

@@ -1,31 +1,38 @@
 // test/features/booking/booking_flow_e2e_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/addons/service_addon.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/booking/booking_checkout.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_signal_sender.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/features/booking/booking_detail_screen.dart';
 import 'package:photobooking/features/booking/booking_flow_controller.dart';
-import 'package:photobooking/features/booking/fake_payment_sheet.dart';
-import 'package:photobooking/features/booking/payment_pending_screen.dart';
+import 'package:photobooking/features/payment/fake_transfer_sheet.dart';
+import 'package:photobooking/features/payment/payment_screen.dart';
 import 'package:photobooking/features/booking/steps/datetime_step.dart';
 import 'package:photobooking/features/booking/steps/place_step.dart';
 import 'package:photobooking/features/booking/steps/review_step.dart';
 import 'package:photobooking/features/booking/steps/service_step.dart';
 import 'package:photobooking/features/find/find_screen.dart';
 import 'package:photobooking/features/photographer_profile/photographer_profile_screen.dart';
+import 'package:photobooking/features/spots/slot_pick_sheet.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../support/booking_world.dart';
 import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
 import '../../support/fake_booking_repository.dart';
+import '../../support/spot_booking_fixtures.dart';
+import '../../support/calendar_finders.dart';
 
 /// Records the write calls of the booking port in the order they happen.
 class _OrderedBookingRepository extends FakeBookingRepository {
@@ -40,6 +47,13 @@ class _OrderedBookingRepository extends FakeBookingRepository {
     required BookingPlace place,
     String? note,
     int? expectedPrice,
+    List<AddonPick> addons = const [],
+    BookingPlace? pickup,
+    int? expectedTotal,
+    String? spotScheduleId,
+    String? slotOfferId,
+    BookingEntryRequest? entry,
+    List<({String photographerId, String serviceId})> backups = const [],
   }) {
     log.add('createBooking');
     return super.createBooking(
@@ -50,6 +64,13 @@ class _OrderedBookingRepository extends FakeBookingRepository {
       place: place,
       note: note,
       expectedPrice: expectedPrice,
+      addons: addons,
+      pickup: pickup,
+      expectedTotal: expectedTotal,
+      spotScheduleId: spotScheduleId,
+      slotOfferId: slotOfferId,
+      entry: entry,
+      backups: backups,
     );
   }
 
@@ -117,7 +138,7 @@ void main() {
 
       // S04.02: a free day, then 15:30.
       expect(find.byType(DateTimeStep), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('12 tháng 10, rảnh'));
+      await tester.tap(dayByLabel('12 tháng 10, rảnh'));
       await tester.pumpAndSettle();
       final slot = find.widgetWithText(AppChip, '15:30');
       await tester.ensureVisible(slot);
@@ -141,7 +162,7 @@ void main() {
       await _pumpWhileWaiting(tester);
 
       // No sheet yet: S04.04 shows the QR and waits for the transfer.
-      expect(find.byType(FakePaymentSheet), findsNothing);
+      expect(find.byType(FakeTransferSheet), findsNothing);
       expect(handles.router.state.uri.toString(), '/b/booking_1/pay');
       expect(find.byType(QrImageView), findsOneWidget);
       // The test bank's simulator sends the exact amount.
@@ -152,7 +173,7 @@ void main() {
 
       // S04.04 saw the status leave draft and moved on to S05.02.
       expect(handles.router.state.uri.toString(), '/b/booking_1?paid=1');
-      expect(find.byType(PaymentPendingScreen), findsNothing);
+      expect(find.byType(PaymentScreen), findsNothing);
       expect(find.byType(BookingDetailScreen), findsOneWidget);
       expect(
         find.textContaining('tiền được giữ an toàn.'),
@@ -245,5 +266,176 @@ void main() {
     expect(state.serviceId, 's1');
     expect(find.widgetWithText(AppChip, '06:00'), findsOneWidget);
     expect(find.text('Tiếp tục · 1.500.000₫'), findsOneWidget);
+  });
+
+  testWidgets(
+    'add-ons: makeup ×2 + car through S04.01 → S04.02 → S04.06 → S04.03 → payment',
+    (tester) async {
+      final day12 = DateTime.utc(2026, 10, 12);
+      final repo = _OrderedBookingRepository();
+      final handles = await pumpBookingRoute(
+        tester,
+        path: '/u/p1/book?serviceId=s1',
+        bookings: repo,
+        packages: [bookingPortrait2h, bookingPackage2],
+        addons: [addonMakeup, addonRetouch, addonTransport],
+        days: {day12: AvailabilityDay(day: day12, state: DayState.free)},
+      );
+      await tester.pumpAndSettle();
+
+      // "Đặt gói này" with add-ons opens on S04.01 with the package chosen.
+      expect(find.byType(ServiceStep), findsOneWidget);
+      for (var i = 0; i < 2; i++) {
+        final plus = find.byKey(const Key('addon-a_makeup-plus'));
+        await tester.ensureVisible(plus);
+        await tester.tap(plus);
+        await tester.pump();
+      }
+      final car = find.byKey(const Key('addon-a_car-check'));
+      await tester.ensureVisible(car);
+      await tester.tap(car);
+      await tester.pump();
+      await _tapButton(tester, 'Tiếp tục · 3.400.000₫');
+      await tester.pumpAndSettle();
+
+      // S04.02.
+      expect(find.byType(DateTimeStep), findsOneWidget);
+      await tester.tap(dayByLabel('12 tháng 10, rảnh'));
+      await tester.pumpAndSettle();
+      final slot = find.widgetWithText(AppChip, '15:30');
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+      await _tapButton(tester, 'Tiếp tục · 3.400.000₫');
+      await tester.pumpAndSettle();
+
+      // S04.06: place and pickup.
+      expect(find.byType(PlaceStep), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Bến Bạch Đằng, Quận 1',
+      );
+      await tester.enterText(
+        find.byKey(const Key('book-pickup-field')),
+        'Ga Sài Gòn, Quận 3',
+      );
+      await tester.pumpAndSettle();
+      await _tapButton(tester, 'Tiếp tục · 3.400.000₫');
+      await tester.pumpAndSettle();
+
+      // S04.03 → createBooking → createPayment → S04.04.
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(find.text('Điểm đón: Ga Sài Gòn, Quận 3'), findsOneWidget);
+      await _tapButton(tester, 'Thanh toán 3.400.000₫');
+      await _pumpWhileWaiting(tester);
+
+      expect(handles.router.state.uri.toString(), '/b/booking_1/pay');
+      expect(repo.log, ['createBooking', 'createPayment(bank_qr)']);
+      final created = repo.createCalls.single;
+      expect(created.serviceId, 's1');
+      expect(created.addons, const [
+        AddonPick('a_makeup', 2),
+        AddonPick('a_car', 1),
+      ]);
+      expect(created.pickup, const BookingPlace(name: 'Ga Sài Gòn, Quận 3'));
+      expect(created.expectedPrice, 1500000);
+      expect(created.expectedTotal, 3400000);
+    },
+  );
+
+  group('booking from a spot', () {
+    testWidgets(
+      'spot package path S04.01 → S04.02-spot → S04.06 → S04.03 → GoToPayment',
+      (tester) async {
+        final repo = _OrderedBookingRepository();
+        await walkSpotPackage(
+          tester,
+          until: BookingStep.review,
+          car: true,
+          bookings: repo,
+        );
+
+        expect(find.byType(ReviewStep), findsOneWidget);
+        expect(find.text('Tại Hồ Tây'), findsOneWidget);
+        await _tapButton(tester, 'Thanh toán 1.800.000₫');
+        await _pumpWhileWaiting(tester);
+
+        expect(repo.log, ['createBooking', 'createPayment(bank_qr)']);
+        expect(find.byType(PaymentScreen), findsOneWidget);
+        final created = repo.createCalls.single;
+        expect(created.spotScheduleId, spotBookingScheduleId);
+        expect(created.slotOfferId, isNull);
+        expect(created.serviceId, 's1');
+        expect(created.day, spotBookingDay1);
+        expect(created.start, '06:00');
+        expect(created.placeName, 'Hồ Tây');
+        expect(created.addons.single.addonId, 'a_car');
+        expect(created.pickup?.name, 'Ga Hà Nội, Đống Đa');
+      },
+    );
+
+    testWidgets('slot path S29.06 → S04.03 → GoToPayment', (tester) async {
+      final repo = _OrderedBookingRepository();
+      await pumpBookingRoute(
+        tester,
+        path: '/spots/$spotBookingSpotId',
+        bookings: repo,
+        addons: [addonMakeup, addonTransport],
+        extraOverrides: [
+          spotRepositoryProvider.overrideWithValue(spotBookingRepo()),
+          spotSignalSenderProvider.overrideWithValue(SpotSignalSender.disabled()),
+        ],
+        extraRoutes: [
+          // Stand-in for S29.02: its "Chọn suất" opens S29.06.
+          GoRoute(
+            path: '/spots/:spotId',
+            builder: (_, _) => Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showSlotPickSheet(
+                    context,
+                    ref,
+                    offer: spotBookingOffer,
+                    schedule: spotBookingSchedule(),
+                    spotName: 'Hồ Tây',
+                    day: spotBookingDay1,
+                  ),
+                  child: const Text('Chọn suất'),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chọn suất'));
+      await tester.pumpAndSettle();
+
+      // S29.06: pick 07:20, then straight to S04.03.
+      await tester.tap(find.text('07:20'));
+      await tester.pump();
+      await _tapButton(tester, 'Tiếp tục · 490.000₫');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(find.text('Tại Hồ Tây'), findsOneWidget);
+      expect(find.textContaining('Bình minh Hồ Tây 30 phút'), findsWidgets);
+      expect(find.byType(ServiceStep), findsNothing);
+      await _tapButton(tester, 'Thanh toán 490.000₫');
+      await _pumpWhileWaiting(tester);
+
+      expect(repo.log, ['createBooking', 'createPayment(bank_qr)']);
+      expect(find.byType(PaymentScreen), findsOneWidget);
+      final created = repo.createCalls.single;
+      expect(created.spotScheduleId, spotBookingScheduleId);
+      expect(created.slotOfferId, spotBookingOfferId);
+      expect(created.serviceId, spotBookingOfferId);
+      expect(created.expectedPrice, 490000);
+      expect(created.day, spotBookingDay1);
+      expect(created.start, '07:20');
+      expect(created.addons, isEmpty);
+      expect(created.pickup, isNull);
+      expect(created.expectedTotal, isNull);
+    });
   });
 }

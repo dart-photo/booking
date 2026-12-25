@@ -4,17 +4,30 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/booking/booking.dart';
+import 'package:photobooking/data/booking/booking_queue_config.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/booking/booking_rules.dart';
-import 'package:photobooking/data/booking/firestore_booking_repository.dart';
+import 'package:photobooking/data/booking/http_booking_repository.dart';
+import 'package:photobooking/data/config/app_config.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 
 /// Provides the active [BookingRepository] implementation.
-final bookingRepositoryProvider = Provider<BookingRepository>((ref) {
-  return FirestoreBookingRepository();
-});
+final bookingRepositoryProvider = Provider<BookingRepository>(
+  (ref) => HttpBookingRepository(
+    ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  ),
+);
+
+/// The backup queue thresholds of `GET /v1/config` (#430); the server's
+/// defaults when the section is absent.
+final bookingQueueConfigProvider = Provider<BookingQueueConfig>(
+  (_) => BookingQueueConfig.fromConfig(AppConfig.current),
+);
 
 /// Watches a single booking by [bookingId].
-final bookingStreamProvider = StreamProvider.family<Booking?, String>((
+final bookingStreamProvider = StreamProvider.autoDispose.family<Booking?, String>((
   ref,
   bookingId,
 ) {
@@ -29,28 +42,28 @@ final bookingProvider = StreamProvider.autoDispose.family<Booking?, String>(
 
 /// Watches all active bookings for a customer by [customerId].
 final customerBookingsStreamProvider =
-    StreamProvider.family<List<Booking>, String>((ref, customerId) {
+    StreamProvider.autoDispose.family<List<Booking>, String>((ref, customerId) {
       final repo = ref.watch(bookingRepositoryProvider);
       return repo.watchCustomerBookings(customerId);
     });
 
 /// Watches all active bookings for a photographer by [photographerId].
 final photographerBookingsStreamProvider =
-    StreamProvider.family<List<Booking>, String>((ref, photographerId) {
+    StreamProvider.autoDispose.family<List<Booking>, String>((ref, photographerId) {
       final repo = ref.watch(bookingRepositoryProvider);
       return repo.watchPhotographerBookings(photographerId);
     });
 
 /// Watches the private contact snapshot for a booking by [bookingId].
 final bookingContactStreamProvider =
-    StreamProvider.family<BookingContactSnapshot?, String>((ref, bookingId) {
+    StreamProvider.autoDispose.family<BookingContactSnapshot?, String>((ref, bookingId) {
       final repo = ref.watch(bookingRepositoryProvider);
       return repo.watchBookingContact(bookingId);
     });
 
 /// Groups customer bookings into S05.01 tabs (upcoming, pending, history).
 final groupedCustomerBookingsProvider =
-    Provider.family<AsyncValue<Map<BookingTab, List<Booking>>>, String>((
+    Provider.autoDispose.family<AsyncValue<Map<BookingTab, List<Booking>>>, String>((
       ref,
       customerId,
     ) {
@@ -59,8 +72,8 @@ final groupedCustomerBookingsProvider =
     });
 
 /// Auto-disposed user bookings stream provider for S05.01 / S06.01.
-final myBookingsProvider =
-    StreamProvider.autoDispose.family<List<Booking>, BookingRole>((ref, role) {
+final myBookingsProvider = StreamProvider.autoDispose
+    .family<List<Booking>, BookingRole>((ref, role) {
       final uid = ref.watch(authStateProvider).value?.uid;
       if (uid == null) return const Stream.empty();
       final repo = ref.watch(bookingRepositoryProvider);
@@ -95,14 +108,18 @@ final assignedBookingsProvider = StreamProvider.autoDispose<List<Booking>>((
 });
 
 /// S06.01's bookings: the photographer's own merged with the assigned ones;
-/// the own document wins on the same id. Loading and errors are the own
-/// stream's.
+/// the own document wins on the same id. Errors are the own stream's (the
+/// assigned one reads a failure as none); it loads until both streams have
+/// answered once, so a studio shoot and its "Trả việc" never pop in late.
 final myWorkBookingsProvider = Provider.autoDispose<AsyncValue<List<Booking>>>((
   ref,
 ) {
   final own = ref.watch(myBookingsProvider(BookingRole.photographer));
-  final assigned =
-      ref.watch(assignedBookingsProvider).value ?? const <Booking>[];
+  final assignedAsync = ref.watch(assignedBookingsProvider);
+  if (!assignedAsync.hasValue && !own.hasError) {
+    return const AsyncLoading<List<Booking>>();
+  }
+  final assigned = assignedAsync.value ?? const <Booking>[];
   return own.whenData((list) {
     final ids = {for (final b in list) b.id};
     return [
@@ -114,13 +131,19 @@ final myWorkBookingsProvider = Provider.autoDispose<AsyncValue<List<Booking>>>((
 });
 
 /// Auto-disposed events stream provider for S05.02.
-final bookingEventsProvider =
-    StreamProvider.autoDispose.family<List<BookingEventRecord>, String>(
+final bookingEventsProvider = StreamProvider.autoDispose
+    .family<List<BookingEventRecord>, String>(
       (ref, id) => ref.watch(bookingRepositoryProvider).watchEvents(id),
     );
 
 /// Auto-disposed contact stream provider for S05.02.
-final bookingContactProvider =
-    StreamProvider.autoDispose.family<BookingContactSnapshot?, String>(
+final bookingContactProvider = StreamProvider.autoDispose
+    .family<BookingContactSnapshot?, String>(
       (ref, id) => ref.watch(bookingRepositoryProvider).watchBookingContact(id),
+    );
+
+/// Auto-disposed milestones stream provider for S05.08 (`bookings/{id}/milestones`).
+final bookingMilestonesProvider = StreamProvider.autoDispose
+    .family<BookingMilestones?, String>(
+      (ref, id) => ref.watch(bookingRepositoryProvider).watchMilestones(id),
     );

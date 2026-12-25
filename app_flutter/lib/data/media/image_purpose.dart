@@ -1,75 +1,46 @@
+import 'package:photobooking/data/config/app_config.dart';
+
 /// What an uploaded photo is for. The call site picks one; it decides the
 /// longest side, JPEG quality, size ceiling and cache header of the upload.
 ///
-/// [maxBytes] is also the limit the Storage rules enforce for the paths of that
-/// purpose (`jpegUpTo(...)` in `firebase/storage.rules`).
+/// The numbers come from the API config (`GET /v1/config` `upload.purposes`,
+/// be#65), the same limits the server enforces on upload.
 enum ImagePurpose {
-  avatar(
-    'avatar',
-    longSide: 512,
-    quality: 80,
-    maxBytes: 512 * 1024,
-    publicCache: true,
-  ),
-  chat(
-    'chat',
-    longSide: 1280,
-    quality: 75,
-    maxBytes: 1536 * 1024,
-    publicCache: false,
-  ),
-  share(
-    'share',
-    longSide: 1600,
-    quality: 80,
-    maxBytes: 2 * 1024 * 1024,
-    publicCache: true,
-  ),
-  deliverySample(
-    'delivery_sample',
-    longSide: 1600,
-    quality: 75,
-    maxBytes: 2 * 1024 * 1024,
-    publicCache: false,
-  ),
-  portfolio(
-    'portfolio',
-    longSide: 2048,
-    quality: 82,
-    maxBytes: 3 * 1024 * 1024,
-    publicCache: true,
-  ),
-  document(
-    'document',
-    longSide: 2048,
-    quality: 85,
-    maxBytes: 3 * 1024 * 1024,
-    publicCache: false,
-  );
+  avatar('avatar'),
+  chat('chat'),
+  share('share'),
+  deliverySample('delivery_sample'),
+  portfolio('portfolio'),
+  document('document'),
+  claimProof('claim_proof'),
+  viewpointPhoto('viewpoint_photo');
 
-  const ImagePurpose(
-    this.code, {
-    required this.longSide,
-    required this.quality,
-    required this.maxBytes,
-    required this.publicCache,
-  });
+  const ImagePurpose(this.code);
 
   /// Stored as `customMetadata.purpose` on the object.
   final String code;
 
+  /// The config's limits for this purpose; a [StateError] naming it when the
+  /// server does not list it.
+  UploadPurposeSpec get spec {
+    for (final p in AppConfig.current.uploadPurposes) {
+      if (p.code == code) return p;
+    }
+    throw StateError('upload purpose $code is missing from the config');
+  }
+
   /// Longest side in pixels; smaller photos are never upscaled.
-  final int longSide;
+  int get longSide => spec.longSide;
 
   /// JPEG quality of the first encode (the fit loop may lower it).
-  final int quality;
+  int get quality => spec.quality;
 
   /// Largest file the app will upload for this purpose.
-  final int maxBytes;
+  int get maxBytes => spec.maxBytes;
 
   /// `public` for images anyone may see, `private` for chat, samples and
   /// documents (kept out of shared caches).
-  final bool publicCache;
+  bool get publicCache => spec.visibility == 'public';
 
   /// File names are never reused for other content, so a year is safe.
   String get cacheControl =>

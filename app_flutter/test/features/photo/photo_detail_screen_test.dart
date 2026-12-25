@@ -1,5 +1,5 @@
 // test/features/photo/photo_detail_screen_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +12,7 @@ import 'package:photobooking/data/events/event_providers.dart';
 import 'package:photobooking/data/events/event_repository.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/content/service_summary.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 
 import '../../support/content_fixtures.dart';
 import '../../support/discovery_world.dart';
@@ -92,7 +93,8 @@ void main() {
   });
 
   testWidgets(
-    'photo detail author line shows the studio seal for a verified studio',
+    'photo detail author line shows the studio seal for a business-verified '
+    'studio',
     (tester) async {
       await _open(
         tester,
@@ -104,6 +106,7 @@ void main() {
                   'p1',
                   name: 'Minh Trí',
                   verified: true,
+                  businessVerified: true,
                   providerType: ProviderType.studio,
                   specialties: const ['portrait', 'wedding'],
                   areaLabel: 'Quận 3',
@@ -237,9 +240,9 @@ void main() {
     final w = DiscoveryWorld();
     await _open(tester, w);
     await tester.tap(find.byKey(const Key('photo-more')));
-    await tester.pump();
-    expect(copied, '/p/a');
-    expect(find.text('Đã sao chép liên kết bài viết'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('safety-menu-report')), findsOneWidget);
+    Navigator.of(tester.element(find.byKey(const Key('safety-menu-report')))).pop();
     await tester.pumpAndSettle();
 
     copied = null;
@@ -515,6 +518,25 @@ void main() {
       await tester.tap(find.byKey(const Key('photo-profile')));
       await tester.pumpAndSettle();
       expect(find.text('profile p1 '), findsOneWidget);
+    });
+
+    testWidgets('shows post hidden empty state when author is blocked', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        DiscoveryWorld(),
+        extra: [
+          hiddenUsersProvider.overrideWithValue(const {'p1'}),
+        ],
+      );
+      expect(find.text('Không xem được bài này'), findsOneWidget);
+      expect(
+        find.text(
+          'Bài này không hiển thị với bạn.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

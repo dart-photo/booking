@@ -1,25 +1,28 @@
-# Cộng đồng nhiếp ảnh gia — Android
+# DartBooking
 
-Ứng dụng Android (Java) kết nối khách hàng với nhiếp ảnh gia: tìm theo vị trí và khoảng giá, đặt lịch (booking), đăng dự án mở, chat 1‑1, quản lý album và lịch làm việc. Backend hoàn toàn trên Firebase (Auth, Firestore, Realtime Database, Storage).
+Ứng dụng marketplace kết nối khách hàng với nhiếp ảnh gia và studio: tìm theo vị trí và khoảng giá, đặt lịch (booking), chụp ngay (instant dispatch), đăng dự án mở, sự kiện, chat 1‑1 và nhóm studio, giao ảnh và đánh giá hai chiều.
 
-| | |
-|--|--|
-| applicationId | `com.thanhbk.timnhay` (app Java cũ) · `com.thanhbk.photobooking` (app Flutter) |
-| Java package | `com.paditech.mvpbase` |
-| minSdk / targetSdk / compileSdk | 23 / 34 / 34 |
-| Ngôn ngữ | Java 17 |
-| Build | Gradle 8.9, Android Gradle Plugin 8.5.2 |
-| Kiến trúc | MVP tự viết (xem `CLAUDE.md`), Realm cache, EventBus |
+- **App chính hiện tại (`app_flutter/`, nhánh `develop`)**: Flutter (package `photobooking`, `com.thanhbk.photobooking`), Riverpod + `go_router` + `freezed`.
+- **Backend Phase 2 (`../booking-be`)**: self-hosted API trên Fastify 5 + PostgreSQL 16 + PostGIS + MinIO / Cloudflare R2 + dashboard web Next.js (`https://github.com/dart-photo/booking-be`).
+- **Firebase**: chỉ dùng cho **Auth** (đăng nhập, ID token), **FCM** (thông báo đẩy) và **App Check** (`be#27`) — Firestore, Cloud Functions và Firebase Storage đã được gỡ bỏ (`be#60`).
+
+| Thành phần | Thông số hiện tại |
+|---|---|
+| `applicationId` | `com.thanhbk.photobooking` |
+| Kiến trúc app | Flutter 3.50.1 (`scripts/install-flutter.sh`), Riverpod, `go_router`, `freezed` |
+| Android build | Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, JDK 21 |
+| Backend API | `booking-be` (Fastify 5, PostgreSQL 16 + PostGIS, pg-boss, SSE `/v1/events`) |
+| Ngôn ngữ UI | Tiếng Việt (`app_flutter/lib/l10n/app_vi.arb`) |
 
 ## Setup trên máy mới (không cần quyền admin)
 
-**Hướng dẫn từng bước cho máy mới (app Flutter, VS Code, emulator, lỗi thường gặp): `docs/SETUP.md`.** Phần dưới giải thích toolchain chi tiết.
+**Hướng dẫn từng bước cho máy mới (app Flutter, VS Code, emulator, lỗi thường gặp): [docs/SETUP.md](docs/SETUP.md).**
 
-Mọi công cụ nằm **trong thư mục repo**, không cài vào hệ thống. Chỉ cần sẵn `git`, `curl`, `unzip`, `python3` (macOS có sẵn) và một JDK 17 do user sở hữu.
+Mọi công cụ nằm **trong thư mục repo**, không cài vào hệ thống. Chỉ cần sẵn `git`, `curl`, `unzip`, `python3` (macOS có sẵn) và một JDK 21.
 
 ```bash
-git clone <repo-url> booking && cd booking
-git checkout flutter-rewrite          # branch đang phát triển app Flutter
+git clone https://github.com/dart-photo/booking.git && cd booking
+git checkout develop
 scripts/setup.sh                      # tải Android SDK, Flutter SDK, font; kiểm tra flutter doctor
 source scripts/env.sh                 # chạy lại trong MỖI shell mới
 cd app_flutter && flutter pub get && flutter run
@@ -28,96 +31,96 @@ cd app_flutter && flutter pub get && flutter run
 `scripts/setup.sh` làm tuần tự:
 
 | Bước | Script | Kết quả |
-|------|--------|---------|
-| Android SDK | `scripts/install-sdk.sh` | `.android-sdk/` với platform 34 + 36, build-tools 34.0.0 + 36.0.0, platform-tools. Tải zip thẳng từ dl.google.com nên không cần sdkmanager. |
-| Flutter SDK | `scripts/install-flutter.sh` | `.flutter/` bản stable mới nhất cho CPU của máy. |
+|---|---|---|
+| Android SDK | `scripts/install-sdk.sh` | `.android-sdk/` với platform 34 + 36, build-tools 34.0.0 + 36.0.0, platform-tools. Tải zip thẳng từ `dl.google.com` nên không cần `sdkmanager`. |
+| Flutter SDK | `scripts/install-flutter.sh` | `.flutter/` đúng bản `3.50.1` cho CPU của máy. |
 | Font | `scripts/fetch-fonts.sh` | Be Vietnam Pro + Fraunces vào `app_flutter/assets/fonts/`. |
 | Môi trường | `scripts/env.sh` | `JAVA_HOME`, `ANDROID_HOME`, `PATH` (ưu tiên `scripts/bin`), `local.properties`, truststore TLS. |
 
-**JDK 17**: `env.sh` tìm theo thứ tự `.jdk/` trong repo → Homebrew `openjdk@17` (`/opt/homebrew` hoặc `/usr/local`). Không cần sudo: `brew install openjdk@17`, hoặc giải nén tar.gz Temurin/Zulu 17 vào `.jdk/` sao cho có `.jdk/Contents/Home/bin/java`. Vì sao 17 mà không mới hơn: Android Gradle Plugin 8.x (cả app Java cũ lẫn Flutter) chỉ chạy trên JDK 17–21.
+**JDK 21**: `env.sh` tìm theo thứ tự `.jdk/` trong repo → Homebrew `openjdk@21` → bản 23 rồi 17 nếu đã cài sẵn.
 
-**`scripts/bin/flutter` và `scripts/bin/dart`** là wrapper đặt `HOME=.home/` trong repo trước khi gọi Flutter thật. Nhờ vậy Dart, Gradle, Android debug keystore và pub cache đều ghi vào `.home/`, `.pub-cache/`, không đụng home thật. Debug keystore nằm ở `.home/.android/debug.keystore`; SHA‑1 của nó cần đăng ký trong Firebase cho Google Sign‑In (`cd app_flutter/android && ./gradlew signingReport`).
+**`scripts/bin/flutter` và `scripts/bin/dart`** đặt `HOME=.home/` trong repo trước khi gọi Flutter thật, giúp Dart, Gradle, debug keystore và pub cache ghi gọn trong repo (`.home/`, `.pub-cache/`). Debug keystore nằm ở `.home/.android/debug.keystore` (dùng chung qua `scripts/check-device.sh`; SHA‑1 cần đăng ký trong Firebase cho Google Sign‑In).
 
-**Mạng công ty (Cloudflare Zero Trust)**: nếu máy nằm sau gateway ký lại HTTPS, Gradle báo `PKIX path building failed`. `env.sh` tự ghép cacerts của JDK với chứng chỉ trong macOS keychain thành `.certs/truststore.jks` và đăng ký cho Gradle qua `.home/.gradle/gradle.properties`. Máy không có gateway thì bước này vô hại.
-
-**Chạy trong Claude Code sandbox**: `flutter test` cần bind cổng local; bật trong settings `"sandbox": { "network": { "allowLocalBinding": true } }`. Sandbox cũng cấm ghi thư mục `.idea/`, nên `flutter create` phải chạy ở thư mục tạm rồi `mv` vào repo (đã làm cho `app_flutter/`).
+**Mạng công ty (Cloudflare Zero Trust)**: `env.sh` tự ghép `cacerts` của JDK với chứng chỉ trong macOS keychain thành `.certs/truststore.jks` cho Gradle để tránh lỗi `PKIX path building failed`.
 
 Thư mục sinh ra và đã gitignore: `.android-sdk/ .flutter/ .jdk/ .home/ .pub-cache/ .certs/ local.properties`.
 
-### Build app Java cũ (`app/`)
+## Chạy local với backend `booking-be`
+
+Backend duy nhất là API tự host trong repo `../booking-be`:
 
 ```bash
-source scripts/env.sh
-./gradlew assembleEnvTestDebug              # APK debug
-./gradlew testEnvTestDebugUnitTest          # unit test JVM
-./gradlew testEnvTestDebugUnitTest --tests com.paditech.mvpbase.ExampleUnitTest
+git clone https://github.com/dart-photo/booking-be.git ../booking-be   # nếu chưa có
+(cd ../booking-be && docker compose up --build -d)                    # API :8787, Auth emulator :9099, MinIO :9000, Dashboard :3443
 ```
 
-Hai flavor `envReal` và `envTest` hiện giống hệt nhau (cùng applicationId, `Config.java` rỗng).
-
-### Build app Flutter (`app_flutter/`)
+Chạy app Flutter trỏ vào stack local (từ `app_flutter/`):
 
 ```bash
-source scripts/env.sh && cd app_flutter
+source ../scripts/env.sh && export HOME="$PWD/../.home" && export PATH="$PWD/../.flutter/bin:$PATH"
+flutter run --dart-define=BASE_URL=http://10.0.2.2:8787 --dart-define=USE_EMULATORS=true
+```
+
+Cho điện thoại Android thật / Genymotion qua USB:
+
+```bash
+../scripts/adb-reverse.sh
+flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1
+```
+
+Xem thêm `app_flutter/README.md` về các cờ `--dart-define` (`REAL_PAYMENTS=true`, `APP_CHECK_DEBUG_TOKEN`), tài khoản seed và cách xoá dữ liệu khi đổi Auth project.
+
+## Kiểm tra & Build (`app_flutter/`)
+
+```bash
+source ../scripts/env.sh && export HOME="$PWD/../.home" && export PATH="$PWD/../.flutter/bin:$PATH"
+cd app_flutter
 flutter pub get
-dart run tool/gen_tokens.dart               # theme từ design-system/tokens.json (khi có)
-dart run build_runner build --delete-conflicting-outputs
-flutter gen-l10n
+dart run tool/gen_tokens.dart                            # sinh lib/core/theme/tokens.g.dart từ design-system/tokens.json
+dart run build_runner build --delete-conflicting-outputs # freezed / json
+flutter gen-l10n                                         # sinh chuỗi từ lib/l10n/app_vi.arb
 flutter analyze && flutter test
+dart run tool/affected_test.dart origin/develop --run    # chạy các test bị ảnh hưởng bởi nhánh hiện tại
 flutter build apk --debug
 ```
 
-## Cấu hình cần điền trước khi chạy
+## Cấu hình & bảo mật
 
-Không có key hay bí mật nào trong source code. Tất cả nằm trong file `.env` ở thư mục gốc (gitignored), tạo từ mẫu:
+Không có key hay bí mật nào trong source code. Các file cấu hình đều gitignored:
 
-```bash
-cp .env.example .env    # rồi điền giá trị
-```
+- `.env` (tạo từ `cp .env.example .env`): `FACEBOOK_CLIENT_TOKEN`, `FLUTTER_GOOGLE_SERVICES_JSON_B64` (tuỳ chọn), v.v.
+- `app_flutter/android/app/google-services.json` và `app_flutter/lib/firebase_options.dart`: xem `docs/FIREBASE-SETUP.md` (Auth, FCM và App Check).
+- `app_flutter/android/key.properties`: cấu hình keystore ký bản release trên máy (xem `docs/RELEASE-SIGNING.md`).
 
-| Biến | Dùng cho | Ghi chú |
-|------|----------|---------|
-| `GOOGLE_PLACES_API_KEY` | App Java cũ: Places Autocomplete, Maps | Giới hạn key cho Places API và cho app Android (package + SHA‑1) trong Google Cloud. |
-| `FACEBOOK_CLIENT_TOKEN` | Cả hai app | Meta developer console → Settings → Advanced → Client token. |
-| `APP_GOOGLE_SERVICES_JSON_B64` | App Java cũ (tuỳ chọn) | `base64` của `app/google-services.json`; `scripts/env.sh` ghi ra file khi file chưa có. |
-| `FLUTTER_GOOGLE_SERVICES_JSON_B64` | App Flutter (tuỳ chọn) | Tương tự cho `app_flutter/android/app/google-services.json`. |
+Lịch sử git của các commit cũ (2017) vẫn còn các key đã lộ; hãy thu hồi hoặc giới hạn chúng trong Google Cloud Console.
 
-Gradle đọc biến từ môi trường trước, sau đó mới đến `.env`, rồi đưa vào `resValue`. Vì vậy Android Studio cũng build được mà không cần `source scripts/env.sh`. Biến đã đặt sẵn trong môi trường (ví dụ secret trên CI) luôn thắng giá trị trong `.env`.
+## Tên app và danh hiệu cộng đồng
 
-Các file `google-services.json` và `app_flutter/lib/firebase_options.dart` cũng gitignored. Lấy chúng từ Firebase console, xem `docs/FIREBASE-SETUP.md`.
+**DartNow** — "bắt, chụp ngay". Slogan: *Đặt nhanh, chụp ngay, trả ảnh cấp tốc.* (chủ dự án, 2026-12-01; chi tiết ở `docs/superpowers/specs/2026-12-01-dartnow-naming.md`).
 
-Lịch sử git của các commit cũ vẫn còn các key đã lộ. Hãy thu hồi hoặc giới hạn chúng trong Google Cloud Console; gỡ khỏi code hiện tại không làm key cũ hết hiệu lực.
+Bốn danh hiệu dưới đây để dành cho **cộng đồng DartNow** về sau (tên gọi thành viên đã xác thực; giao diện hiện vẫn dùng "khách", "thợ ảnh", "nhiếp ảnh gia", "studio"):
 
-## Nâng cấp 2017 → 2026 (branch `develop`)
+| Danh hiệu | Thành viên | Tương ứng trong app |
+|---|---|---|
+| **Dartor** | Khách đi chụp ảnh | role `customer` |
+| **Darter** | Thợ chụp ảnh | `providerType = photographer` |
+| **DartKing** | Nhiếp ảnh gia chuyên nghiệp (hạng đã duyệt giải thưởng) | `providerType = artist` |
+| **DartHub** | Studio chụp ảnh | `providerType = studio` |
 
-Project gốc dùng Gradle 4.1, AGP 3.0.1, Support Library 26, Firebase 11.8. Đã nâng cấp:
+## Quy trình phát triển
 
-- Gradle 8.9, AGP 8.5.2, `namespace` thay cho `package` trong manifest, Java 17.
-- Support Library → AndroidX + Material Components (95 file Java/XML, mapping tự động).
-- Firebase BoM 33, Play Services Auth 21, Location 21, Facebook SDK 17, Glide 4.16, ButterKnife 10, Realm 10.19, OkHttp 4, Gson 2.11.
-- Các API Google đã bị gỡ được thay thế:
-  - **Place Picker** (ngừng hoạt động 2019) → Places SDK Autocomplete qua `PlacePickerHelper`, khởi tạo trong `BaseApplication`.
-  - `FirebaseInstanceId.getToken()` → `FirebaseMessaging.getToken()` (bất đồng bộ; `Device.device_token` có thể null ở lần lưu đầu).
-  - `GoogleApiClient` sign‑in → `GoogleSignInClient`.
-  - `LocationServices.SettingsApi` / `FusedLocationApi` → `SettingsClient` + `FusedLocationProviderClient`.
-  - Jackson1 `JacksonFactory` + `AndroidHttp` (Calendar API) → `GsonFactory` + `NetHttpTransport`.
-- Xoá `FlickrManager` và thư viện flickrj (code mẫu không dùng).
-
-**Trạng thái kiểm chứng:** mã nguồn đã được migrate và kiểm tra tĩnh (không còn tham chiếu `android.support.*`, tài nguyên XML hợp lệ), nhưng **chưa chạy được `assembleEnvTestDebug` thành công** trong môi trường tạo ra thay đổi này vì Maven Central bị chặn. Bước đầu tiên khi checkout: chạy build theo hướng dẫn trên và sửa lỗi biên dịch nếu có (dự kiến nhỏ: deprecation, thiếu import).
-
-## Viết lại bằng Flutter (branch `flutter-rewrite`)
-
-Phiên bản kế tiếp là app Flutter mới trong `app_flutter/`, thiết kế theo `docs/superpowers/specs/2026-09-30-photography-marketplace-design.md` (marketplace nhiếp ảnh vận hành bởi cộng đồng: khám phá → tin cậy → đặt cọc → chụp → review → chia sẻ). App Java cũ giữ nguyên để tham chiếu và migrate dữ liệu.
-
-Bắt đầu: xem `app_flutter/README.md`. CI (`.github/workflows/flutter.yml`) chạy analyze, test và Firestore rules test mỗi lần push.
+- **Nhánh & PR**: `develop` là nhánh tích hợp; mọi thay đổi đi qua PR vào `develop` (CI `.github/workflows/flutter.yml`).
+- **Quản lý việc**: [GitHub Project 4](https://github.com/users/thanhngochoang/projects/4). Kế hoạch triển khai nằm trong GitHub issue (`.agents/skills/plan-in-issue`), không tạo file plan mới trong repo.
+- **Coding agents**: đọc [AGENTS.md](AGENTS.md) trước khi bắt đầu; ghi nhật ký bàn giao qua `.agents/skills/agent-handoff`; cập nhật knowledge graph (`graphify update .`) sau khi sửa code.
 
 ## Tài liệu
 
-- `docs/SETUP.md` — setup máy mới từng bước: công cụ nền, SDK, `~/.zshrc`, emulator, cấu hình bí mật, chạy từ VS Code, lỗi thường gặp.
-- `CLAUDE.md` — kiến trúc, luồng dữ liệu, quy ước.
-- `docs/FIREBASE-SETUP.md` — từng bước nối app Flutter với Firebase (project, SHA‑1, Google/Facebook login, Firestore rules, firebase_options.dart).
-- `docs/DEVICE-TESTING.md` — biến điện thoại Samsung thành thiết bị test/debug (gỡ lỗi USB, Chặn tự động, Wi‑Fi, lỗi thường gặp).
-- `design-system/README.md` — design tokens (màu, chữ, spacing, component) và bảng migration từ resource cũ.
-- `docs/MODERNIZATION-REVIEW.md` — đánh giá codebase so với chuẩn Android hiện tại và lộ trình.
-- `docs/UX-REDESIGN.md` — phân tích UX và đề xuất kiến trúc thông tin mới.
-- `docs/superpowers/specs/2026-09-30-photography-marketplace-design.md` — spec sản phẩm v1 Flutter (kiến trúc, hành trình, dữ liệu, booking, thanh toán, kiến trúc app, phân rã).
+- [AGENTS.md](AGENTS.md) — quy ước kiến trúc, thiết kế, quy tắc code và lệnh cho mọi coding agent.
+- [app_flutter/README.md](app_flutter/README.md) — cấu trúc code Flutter, chạy local với `booking-be` và quy tắc widget/test.
+- [docs/SETUP.md](docs/SETUP.md) — setup máy mới từng bước (công cụ nền, SDK, emulator, VS Code, lỗi thường gặp).
+- [docs/FIREBASE-SETUP.md](docs/FIREBASE-SETUP.md) — cấu hình Firebase (Auth, FCM, SHA‑1, Google/Facebook login, App Check).
+- [docs/RELEASE-SIGNING.md](docs/RELEASE-SIGNING.md) — ký bản release Android local và CI.
+- [docs/DEVICE-TESTING.md](docs/DEVICE-TESTING.md) — test/debug trên điện thoại Android thật.
+- [docs/design/ui-mock.html](docs/design/ui-mock.html) — mock UI chuẩn (thêm `#S05.05` vào URL để nhảy tới màn hình).
+- [docs/superpowers/specs/2026-10-01-remaining-screens.md](docs/superpowers/specs/2026-10-01-remaining-screens.md) — spec tổng hợp màn hình, luồng đặt lịch, escrow, lọc liên hệ (`§3b.1a`) và bảng mã `Sxx.yy`.
+- [design-system/README.md](design-system/README.md) — design tokens (màu, chữ, spacing, component).

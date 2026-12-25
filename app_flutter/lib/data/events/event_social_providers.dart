@@ -6,8 +6,10 @@ import 'package:photobooking/data/chat/chat.dart';
 import 'package:photobooking/data/events/event_chat.dart';
 import 'package:photobooking/data/events/event_chat_repository.dart';
 import 'package:photobooking/data/events/event_timeline_repository.dart';
-import 'package:photobooking/data/events/firestore_event_chat_repository.dart';
-import 'package:photobooking/data/events/firestore_event_timeline_repository.dart';
+import 'package:photobooking/data/events/http_event_chat_repository.dart';
+import 'package:photobooking/data/events/http_event_timeline_repository.dart';
+import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 
 /// The timeline of an event (S11.05). Rebuilt when the signed-in user changes.
@@ -15,19 +17,23 @@ final eventTimelineRepositoryProvider = Provider<EventTimelineRepository>((
   ref,
 ) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  return FirestoreEventTimelineRepository(
-    uid: uid,
+  return HttpEventTimelineRepository(
+    api: ref.watch(apiClientProvider),
     uploader: ref.watch(mediaUploaderProvider),
+    uid: uid,
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 
 /// The group chat of an event (S11.06).
 final eventChatRepositoryProvider = Provider<EventChatRepository>((ref) {
   final uid = ref.watch(authStateProvider).value?.uid;
-  return FirestoreEventChatRepository(
+  return HttpEventChatRepository(
+    api: ref.watch(apiClientProvider),
     uid: uid,
     uploader: ref.watch(mediaUploaderProvider),
     urls: ref.watch(mediaUrlResolverProvider),
+    channel: ref.watch(realtimeChannelProvider),
   );
 });
 

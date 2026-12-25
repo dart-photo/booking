@@ -1,4 +1,4 @@
 /// Features whose notification categories stay hidden until they ship
 /// (plan 10a Decision 8): a switch that controls nothing would mislead.
-const kJobsEnabled = false;
-const kInstantEnabled = false;
+const kJobsEnabled = true;
+const kInstantEnabled = true;

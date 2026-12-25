@@ -27,10 +27,9 @@
 /app/google-services.json
 .claude/*
 !.claude/skills/
-packages/*
-!packages/domain
-!packages/domain/**
 # Extra checkouts made by scripts/worktree.sh
 /.worktrees
 __pycache__/
 *.pyc
+# Agent handoff logs (see .agents/skills/agent-handoff), local to this machine
+/.agents/handoff/

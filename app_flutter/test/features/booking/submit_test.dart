@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -7,7 +7,7 @@ import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/photographer/availability_repository.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
-import 'package:photobooking/features/booking/fake_payment_sheet.dart';
+import 'package:photobooking/features/payment/fake_transfer_sheet.dart';
 import 'package:photobooking/features/booking/steps/datetime_step.dart';
 import 'package:photobooking/features/booking/steps/place_step.dart';
 import 'package:photobooking/features/booking/steps/review_step.dart';
@@ -16,6 +16,7 @@ import 'package:photobooking/features/photographer_profile/profile_providers.dar
 
 import '../../support/booking_world.dart';
 import '../../support/fake_booking_repository.dart';
+import '../../support/calendar_finders.dart';
 
 /// The real S04.04 waits on a draft with a looping SignatureLoader, so a test that
 /// lands there pumps a bounded second of frames instead of `pumpAndSettle`.
@@ -53,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // S04.02 datetime step: select day 12 (or preselected), then slot 15:30
-    await tester.tap(find.bySemanticsLabel('12 tháng 10, rảnh'));
+    await tester.tap(dayByLabel('12 tháng 10, rảnh'));
     await tester.pumpAndSettle();
 
     final slotChip = find.widgetWithText(AppChip, '15:30');
@@ -159,7 +160,7 @@ void main() {
       await tester.tap(payBtn);
       await pumpWhileWaiting(tester); // S04.04's draft loader loops
 
-      expect(find.byType(FakePaymentSheet), findsNothing);
+      expect(find.byType(FakeTransferSheet), findsNothing);
       expect(fakeRepo.fakeConfirms, isEmpty);
       expect(handles.router.state.uri.toString(), '/b/booking_1/pay');
 
@@ -185,7 +186,7 @@ void main() {
       await tester.tap(payBtn);
       await pumpWhileWaiting(tester); // S04.04's draft loader loops
 
-      expect(find.byType(FakePaymentSheet), findsNothing);
+      expect(find.byType(FakeTransferSheet), findsNothing);
       // A bank QR has no payUrl: S04.04 draws the QR itself.
       expect(handles.externalLauncher.opened, isEmpty);
       expect(handles.router.state.uri.toString(), '/b/booking_1/pay');
@@ -234,7 +235,7 @@ void main() {
       await pumpWhileWaiting(tester);
 
       expect(handles.externalLauncher.opened, isEmpty);
-      expect(find.byType(FakePaymentSheet), findsNothing);
+      expect(find.byType(FakeTransferSheet), findsNothing);
       expect(handles.router.state.uri.toString(), '/b/booking_1/pay');
     },
   );
@@ -493,5 +494,102 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Thanh toán chưa mở trên máy chủ này.'), findsOneWidget);
+  });
+
+  group('add-on errors', () {
+    /// S04.01 (portrait preselected) with makeup ×1 and the car → S04.03.
+    Future<BookingWorldHandles> toReviewWithCar(
+      WidgetTester tester,
+      FakeBookingRepository repo,
+    ) async {
+      final handles = await pumpBookingRoute(
+        tester,
+        bookings: repo,
+        packages: [bookingPortrait2h],
+        addons: [addonMakeup, addonTransport],
+        days: testDays,
+        now: now,
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
+      for (final key in ['addon-a_makeup-plus', 'addon-a_car-check']) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pump();
+      }
+      Future<void> next() async {
+        final b = find.widgetWithText(AppButton, 'Tiếp tục · 2.600.000₫');
+        await tester.ensureVisible(b);
+        await tester.tap(b);
+        await tester.pumpAndSettle();
+      }
+
+      await next();
+      await tester.tap(dayByLabel('12 tháng 10, rảnh'));
+      await tester.pumpAndSettle();
+      final slot = find.widgetWithText(AppChip, '15:30');
+      await tester.ensureVisible(slot);
+      await tester.tap(slot);
+      await tester.pumpAndSettle();
+      await next();
+      await tester.enterText(find.byType(TextField).first, 'Bến Bạch Đằng');
+      await tester.enterText(
+        find.byKey(const Key('book-pickup-field')),
+        'Ga Sài Gòn',
+      );
+      await tester.pump();
+      await next();
+      expect(find.byType(ReviewStep), findsOneWidget);
+      return handles;
+    }
+
+    testWidgets('addon_changed returns to S04.01 with a fresh list and the bar', (
+      tester,
+    ) async {
+      final repo = FakeBookingRepository()
+        ..nextError = BookingErrorCode.addonChanged;
+      final handles = await toReviewWithCar(tester, repo);
+      // The photographer turned the car off meanwhile.
+      handles.addonRepo.addons.remove('a_car');
+
+      await tester.tap(find.widgetWithText(AppButton, 'Thanh toán 2.600.000₫'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(ServiceStep), findsOneWidget);
+      expect(
+        find.text(
+          'Dịch vụ đi kèm vừa thay đổi, kiểm tra lại trước khi thanh toán',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('addon-a_car-check')), findsNothing);
+      expect(
+        find.widgetWithText(AppButton, 'Tiếp tục · 2.300.000₫'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('pickup_required returns to S04.06 with the field error', (
+      tester,
+    ) async {
+      final repo = FakeBookingRepository()
+        ..nextError = BookingErrorCode.pickupRequired;
+      await toReviewWithCar(tester, repo);
+
+      await tester.tap(find.widgetWithText(AppButton, 'Thanh toán 2.600.000₫'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(PlaceStep), findsOneWidget);
+      expect(find.text('Nhập điểm đón cho xe đưa đón'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('book-pickup-field')),
+        'Ga Sài Gòn, Quận 3',
+      );
+      await tester.pump();
+      expect(find.text('Nhập điểm đón cho xe đưa đón'), findsNothing);
+    });
   });
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
@@ -14,6 +14,10 @@ import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/media_providers.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/violations/violation.dart';
+import 'package:photobooking/data/violations/violations_providers.dart';
+import 'package:photobooking/data/violations/violations_repository.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/push/notification_permission.dart';
@@ -33,11 +37,15 @@ import 'package:photobooking/features/settings/settings_screen.dart';
 import 'package:photobooking/features/settings/show_screen_codes_controller.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
+import 'package:photobooking/data/studio/studio_providers.dart';
+import 'package:photobooking/data/organizer/organizer_providers.dart';
 
 import '../../support/content_fixtures.dart';
 import '../../support/fake_push.dart';
 import '../../support/idle.dart';
 import '../../support/photo_scope.dart';
+import '../../support/studio_world.dart' show FakeStudioRepository;
+import '../../support/fake_organizer_repository.dart';
 
 Future<Widget> _app({
   required FakeAuthRepository auth,
@@ -49,6 +57,7 @@ Future<Widget> _app({
   FakeSkillsRepository? skills,
   FakeDeviceRegistry? devices,
   FakePublicProfileRepository? profiles,
+  FakeViolationsRepository? violations,
   bool flags = false,
 }) async {
   Widget stub(BuildContext _, GoRouterState s) =>
@@ -68,6 +77,10 @@ Future<Widget> _app({
             path: 'notifications',
             builder: (_, _) => const Text('notification settings'),
           ),
+          GoRoute(
+            path: 'privacy',
+            builder: (_, _) => const Text('privacy settings'),
+          ),
         ],
       ),
       GoRoute(
@@ -85,15 +98,22 @@ Future<Widget> _app({
       GoRoute(path: '/verify/start', builder: stub),
       GoRoute(path: '/me/studio', builder: stub),
       GoRoute(path: '/studio/members', builder: stub),
+      GoRoute(path: '/me/payments', builder: stub),
+      GoRoute(path: '/scan', builder: stub),
     ],
   );
   return ProviderScope(
     retry: (_, _) => null,
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
+      studioRepositoryProvider.overrideWithValue(FakeStudioRepository()),
+      organizerRepositoryProvider.overrideWithValue(FakeOrganizerRepository()),
       userRepositoryProvider.overrideWithValue(users),
       userContactRepositoryProvider.overrideWithValue(
         contacts ?? FakeUserContactRepository(),
+      ),
+      violationsRepositoryProvider.overrideWithValue(
+        violations ?? FakeViolationsRepository(),
       ),
       sharedPreferencesProvider.overrideWithValue(prefs),
       imagePickerProvider.overrideWithValue(picker ?? FakeImagePicker()),
@@ -123,7 +143,7 @@ Future<Widget> _app({
       routerConfig: router,
       builder: (context, child) => testPhotoScope(child: child!),
       locale: const Locale('vi'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
     ),
   );
@@ -218,6 +238,7 @@ void main() {
     await tester.pumpWidget(await _app(auth: auth, users: users, prefs: prefs));
     await tester.pumpAndSettle();
     final tabs = find.byKey(const Key('settings-button-style'));
+    await tester.scrollUntilVisible(tabs, 200);
     SegmentedTabs<ButtonStyleMode> style() =>
         tester.widget<SegmentedTabs<ButtonStyleMode>>(tabs);
     expect(style().options.map((o) => o.label), [
@@ -587,9 +608,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await openSettings(tester);
-      // Account: 2 rows (edit profile, phone). Theme and button style are
-      // segmented tabs, Thông báo a single row.
-      expect(find.byType(Divider), findsNWidgets(1));
+      // Account: 3 rows (edit profile, phone, blocked users). Theme and button style are
+      // segmented tabs, Thông báo a single row; Thanh toán và dữ liệu: 2 rows.
+      expect(find.byType(Divider), findsNWidgets(3));
       final preview = tester.widget<AppButton>(
         find.widgetWithText(AppButton, 'Xem trước nút'),
       );
@@ -675,6 +696,92 @@ void main() {
       tester.widget<AppAvatar>(find.byType(AppAvatar)).url,
       'https://storage.test/${uploader.uploaded.single}',
     );
+  });
+
+  testWidgets('S09.03 a photo with contact details is refused with the message', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final (auth, users) = await _signedIn();
+    final uploader = FakeMediaUploader()
+      ..rejectNames['a.jpg'] = const UploadRejected.contactInfo();
+    await tester.pumpWidget(
+      await _app(
+        auth: auth,
+        users: users,
+        prefs: prefs,
+        picker: FakeImagePicker([
+          [const PickedImage(path: '/tmp/a.jpg', name: 'a.jpg')],
+        ]),
+        uploader: uploader,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings-edit-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('change-avatar')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('upload-rejected-snack')), findsOneWidget);
+    expect(find.textContaining('Ảnh có thông tin liên hệ'), findsOneWidget);
+    expect(find.text('Xem quy định'), findsOneWidget);
+    expect(uploader.uploaded, isEmpty);
+  });
+
+  group('S09.02 Vi phạm của tôi (S20.03)', () {
+    Future<void> open(
+      WidgetTester tester,
+      FakeViolationsRepository violations,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final (auth, users) = await _signedIn();
+      await tester.pumpWidget(
+        await _app(
+          auth: auth,
+          users: users,
+          prefs: prefs,
+          violations: violations,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    ContactViolation violation() => ContactViolation(
+      id: 'v1',
+      createdAt: DateTime.now().toUtc(),
+      source: ViolationSource.image,
+      kind: 'phone',
+      evidence: '09•• ••• 678',
+      level: 3,
+      status: ViolationStatus.active,
+      appealStatus: AppealStatus.none,
+      appealDeadline: DateTime.now().toUtc().add(const Duration(days: 14)),
+    );
+
+    testWidgets('hidden until the user has a violation', (tester) async {
+      await open(tester, FakeViolationsRepository());
+      expect(find.byKey(const Key('settings-violations')), findsNothing);
+    });
+
+    testWidgets('shown with the penalty as subtitle, opens the screen', (
+      tester,
+    ) async {
+      final until = DateTime.now().toUtc().add(const Duration(hours: 2));
+      await open(
+        tester,
+        FakeViolationsRepository(
+          MyViolations(
+            items: [violation()],
+            penalties: ViolationPenalties(uploadSuspendedUntil: until),
+          ),
+        ),
+      );
+      final tile = find.byKey(const Key('settings-violations'));
+      await tester.ensureVisible(tile);
+      expect(find.text('Vi phạm của tôi'), findsOneWidget);
+      expect(find.textContaining('Khoá tải ảnh tới'), findsOneWidget);
+    });
   });
 
   group('S09.02 account rows', () {
@@ -766,6 +873,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('profile-skills')), findsOneWidget);
       expect(skills.loadCalls, before + 1, reason: 'reloaded on return');
+      // The add-ons (#190) and verify (#135) rows push it below 800x600.
+      await tester.ensureVisible(find.byKey(const Key('profile-public')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('profile-public')));
       await tester.pumpAndSettle();
       expect(find.text('public $uid'), findsOneWidget);
@@ -793,6 +903,42 @@ void main() {
       final (auth, users) = await _signedIn(UserRole.photographer);
       await open(tester, auth, users);
       expect(find.byKey(const Key('settings-manage-events')), findsNothing);
+    });
+
+    testWidgets('staff see "Đăng nhập Web / Desktop" after "Người đã chặn"; '
+        'it opens /scan?mode=web-login (#436)', (tester) async {
+      final (auth, users) = await _signedIn(UserRole.customer);
+      auth.staff = StaffRole.admin;
+      await open(tester, auth, users);
+      final row = find.byKey(const Key('settings-web-login'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: row, matching: find.text('Đăng nhập Web / Desktop')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('Quét mã QR trên máy tính để vào dashboard'),
+        ),
+        findsOneWidget,
+      );
+      final blocked = find.byKey(const Key('settings-blocked'));
+      final events = find.byKey(const Key('settings-manage-events'));
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(blocked).dy));
+      expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(events).dy));
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('stub /scan?mode=web-login'), findsOneWidget);
+    });
+
+    testWidgets('a plain customer has no "Đăng nhập Web / Desktop" row', (
+      tester,
+    ) async {
+      final (auth, users) = await _signedIn(UserRole.customer);
+      await open(tester, auth, users);
+      expect(find.byKey(const Key('settings-web-login')), findsNothing);
     });
 
     testWidgets('sign-out button opens confirmation sheet; keep cancels', (
@@ -872,6 +1018,71 @@ void main() {
         y(find.byKey(const Key('settings-notifications'))),
         lessThan(y(find.byKey(const Key('settings-sign-out')))),
       );
+    });
+
+    testWidgets('"Quyền riêng tư & dữ liệu" opens /settings/privacy and customer sees custom subtitle', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (auth, users) = await _signedIn(UserRole.customer);
+      await open(tester, auth, users);
+
+      expect(find.byKey(const Key('settings-group-paymentsData')), findsOneWidget);
+      expect(find.text('THANH TOÁN VÀ DỮ LIỆU'), findsOneWidget);
+      expect(find.byKey(const Key('settings-privacy')), findsOneWidget);
+      expect(find.text('Tải bản sao dữ liệu, xoá tài khoản'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('settings-privacy')));
+      await tester.pumpAndSettle();
+      expect(find.text('privacy settings'), findsOneWidget);
+    });
+
+    testWidgets('S09.02 shows "Lịch sử thanh toán" first in the paymentsData group and opens /me/payments', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (auth, users) = await _signedIn(UserRole.customer);
+      await open(tester, auth, users);
+
+      final history = find.byKey(const Key('settings-payment-history'));
+      expect(history, findsOneWidget);
+      expect(
+        find.descendant(of: history, matching: find.text('Lịch sử thanh toán')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: history,
+          matching: find.text('Khoản đã trả, đang giữ, đang hoàn'),
+        ),
+        findsOneWidget,
+      );
+      double y(Finder f) => tester.getTopLeft(f).dy;
+      final group = find.byKey(const Key('settings-group-paymentsData'));
+      expect(y(group), lessThan(y(history)));
+      expect(
+        y(history),
+        lessThan(y(find.byKey(const Key('settings-privacy')))),
+      );
+      // Same card as the privacy row.
+      GlassCard card(Finder f) => tester.widget<GlassCard>(
+        find.ancestor(of: f, matching: find.byType(GlassCard)).first,
+      );
+      expect(
+        identical(
+          card(history),
+          card(find.byKey(const Key('settings-privacy'))),
+        ),
+        isTrue,
+      );
+
+      await tester.tap(history);
+      await tester.pumpAndSettle();
+      expect(find.text('stub /me/payments'), findsOneWidget);
     });
 
     testWidgets('sign-out unregisters the device first', (tester) async {
@@ -961,7 +1172,14 @@ void main() {
     testWidgets('groups appear in settingsGroupOrder and Đăng xuất is last', (
       tester,
     ) async {
-      await open(tester, type: ProviderType.studio, district: 'Quận 1');
+      // Tall enough for every group of a studio owner, whose account group
+      // also has "Đăng nhập Web / Desktop" (#436).
+      await open(
+        tester,
+        type: ProviderType.studio,
+        district: 'Quận 1',
+        size: const Size(390, 3600),
+      );
       final present = [
         for (final name in settingsGroupOrder)
           if (find.byKey(Key('settings-group-$name')).evaluate().isNotEmpty)
@@ -1043,6 +1261,22 @@ void main() {
       expect(find.byKey(const Key('settings-studio-address')), findsNothing);
     });
 
+    testWidgets('a studio owner sees "Đăng nhập Web / Desktop" (#436); an '
+        'individual photographer does not', (tester) async {
+      await open(tester, type: ProviderType.studio, district: 'Quận 1');
+      expect(find.byKey(const Key('settings-web-login')), findsOneWidget);
+      await tapRow(tester, 'settings-web-login');
+      expect(find.text('stub /scan?mode=web-login'), findsOneWidget);
+    });
+
+    testWidgets('an individual photographer has no web login row', (
+      tester,
+    ) async {
+      await open(tester, type: ProviderType.individual);
+      expect(find.byKey(const Key('profile-provider-type')), findsOneWidget);
+      expect(find.byKey(const Key('settings-web-login')), findsNothing);
+    });
+
     testWidgets('a studio without district reads "Chưa có địa chỉ"', (
       tester,
     ) async {
@@ -1056,18 +1290,21 @@ void main() {
       );
     });
 
-    testWidgets('flagged rows are hidden while their routes do not exist', (
-      tester,
-    ) async {
-      for (final type in [ProviderType.individual, ProviderType.studio]) {
-        await open(tester, type: type);
-        for (final key in [
-          'settings-verify',
+    testWidgets('studio rows show without overrides since #136; the verify '
+        'row is shown', (tester) async {
+      for (final (type, shown, hidden) in [
+        (
+          ProviderType.individual,
           'settings-my-studio',
           'settings-studio-members',
-        ]) {
-          expect(find.byKey(Key(key)), findsNothing, reason: '$type $key');
-        }
+        ),
+        (ProviderType.studio, 'settings-studio-members', 'settings-my-studio'),
+      ]) {
+        await open(tester, type: type);
+        expect(find.byKey(Key(shown)), findsOneWidget, reason: '$type');
+        expect(find.byKey(Key(hidden)), findsNothing, reason: '$type');
+        // `/verify/start` exists since #135: its row shows without overrides.
+        expect(find.byKey(const Key('settings-verify')), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
     });
@@ -1087,10 +1324,8 @@ void main() {
         y(tester, 'profile-public'),
         greaterThan(y(tester, 'settings-my-studio')),
       );
-      expect(
-        find.text('Studio đang ở, việc được giao, lời mời'),
-        findsOneWidget,
-      );
+      // No relation in the fake studio repository: not in a studio.
+      expect(find.text('Chưa ở studio nào'), findsOneWidget);
       await tapRow(tester, 'settings-my-studio');
       expect(find.text('stub /me/studio'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -1154,7 +1389,9 @@ void main() {
         type: ProviderType.studio,
         district: 'Thành phố Thủ Đức',
         flags: true,
-        size: const Size(320, 4000),
+        // Tall enough for every group, S30's organizer rows and #436's
+        // "Đăng nhập Web / Desktop" included.
+        size: const Size(320, 5800),
         textScale: 1.3,
       );
       expect(tester.takeException(), isNull);

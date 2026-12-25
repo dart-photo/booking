@@ -23,13 +23,18 @@ class FakeReviewRepository implements ReviewRepository {
 
   final List<Map<String, dynamic>> submitCalls = [];
 
+  /// Stores [review] under its document id: `{bookingId}` for a member or
+  /// individual review, `{bookingId}_studio` for a studio review.
   void seedReview(Review review) {
-    reviews[review.bookingId] = review;
-    _notifyReview(review.bookingId);
+    final id = review.isStudioReview
+        ? studioReviewDocId(review.bookingId)
+        : review.bookingId;
+    reviews[id] = review;
+    _notifyReview(id);
   }
 
-  void _notifyReview(String bookingId) {
-    _reviewControllers[bookingId]?.add(reviews[bookingId]);
+  void _notifyReview(String reviewId) {
+    _reviewControllers[reviewId]?.add(reviews[reviewId]);
   }
 
   @override
@@ -48,7 +53,7 @@ class FakeReviewRepository implements ReviewRepository {
   @override
   Future<ReviewPage> forPhotographer(
     String photographerId, {
-    Object? after,
+    String? after,
     int limit = 10,
   }) async {
     if (nextException != null) {
@@ -69,22 +74,17 @@ class FakeReviewRepository implements ReviewRepository {
 
     int startIndex = 0;
     if (after != null) {
-      if (after is Review) {
-        final idx = matching.indexWhere((r) => r.bookingId == after.bookingId);
-        if (idx != -1) startIndex = idx + 1;
-      } else if (after is String) {
-        final idx = matching.indexWhere((r) => r.bookingId == after);
-        if (idx != -1) startIndex = idx + 1;
-      }
+      final idx = matching.indexWhere((r) => r.bookingId == after);
+      if (idx != -1) startIndex = idx + 1;
     }
 
     final paged = matching.skip(startIndex).take(limit).toList();
     final hasMore = (startIndex + limit) < matching.length;
-    final cursor = paged.isNotEmpty ? paged.last.bookingId : null;
+    final next = paged.isNotEmpty ? paged.last.bookingId : null;
 
     return ReviewPage(
       items: paged,
-      cursor: cursor,
+      next: next,
       hasMore: hasMore,
     );
   }
@@ -98,6 +98,7 @@ class FakeReviewRepository implements ReviewRepository {
     required String text,
     String? postId,
     List<ReviewPhoto> photos = const [],
+    StudioReviewDraft? studio,
   }) async {
     if (nextException != null) {
       final ex = nextException!;
@@ -125,14 +126,22 @@ class FakeReviewRepository implements ReviewRepository {
       'text': text,
       'postId': postId,
       'photos': photos,
+      'studio': studio,
     });
 
+    final booking = bookingRepository?.bookings[bookingId];
     final photogId =
         bookingPhotographerIds[bookingId] ?? defaultPhotographerId;
+    final studioId = booking?.photographerId ?? photogId;
+    // A studio booking: the member review counts for the assignee, the
+    // studio review (`{bookingId}_studio`) for the studio (Decision 21).
+    final assigneeId = booking?.studio?.assigneeId;
     final review = Review(
       bookingId: bookingId,
       customerId: currentUserId,
-      photographerId: photogId,
+      photographerId: studio != null && assigneeId != null
+          ? assigneeId
+          : photogId,
       serviceId: 'srv1',
       verdict: verdict,
       hits: hits,
@@ -140,9 +149,25 @@ class FakeReviewRepository implements ReviewRepository {
       text: text,
       photoPostId: postId,
       createdAt: DateTime.now(),
+      viaStudioId: studio != null ? studioId : null,
     );
 
     seedReview(review);
+    if (studio != null) {
+      seedReview(Review(
+        bookingId: bookingId,
+        subjectType: 'studio',
+        customerId: currentUserId,
+        photographerId: studioId,
+        serviceId: 'srv1',
+        verdict: studio.verdict,
+        hits: studio.hits,
+        studioReasons: studio.reasons,
+        text: studio.text,
+        createdAt: DateTime.now(),
+        assigneeId: assigneeId,
+      ));
+    }
 
     if (bookingRepository != null &&
         bookingRepository!.bookings.containsKey(bookingId)) {

@@ -16,11 +16,26 @@ import 'package:photobooking/data/content/service_summary.dart';
 import 'package:photobooking/data/media/image_picker_port.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/media/media_providers.dart';
+import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/media/media_uploader.dart';
+import 'package:photobooking/data/media/upload_rejected.dart';
+import 'package:photobooking/data/spots/spot.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/data/spots/spot_rules.dart';
 import 'package:photobooking/features/create_post/create_post_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/settings/theme_mode_controller.dart';
 
-enum ComposerImageStatus { local, uploading, uploaded, failed }
+enum ComposerImageStatus {
+  local,
+  uploading,
+  uploaded,
+  failed,
+
+  /// The server refused the photo for good (contact details in it, or the
+  /// account's uploads are suspended; be#84): the user removes it.
+  blocked,
+}
 
 @immutable
 class ComposerImage {
@@ -30,6 +45,7 @@ class ComposerImage {
     this.status = ComposerImageStatus.local,
     this.progress = 0,
     this.media,
+    this.rejection,
   });
 
   /// Stable id inside the form; also the file name in Storage.
@@ -39,16 +55,21 @@ class ComposerImage {
   final double progress;
   final UploadedMedia? media;
 
+  /// Why the photo is [ComposerImageStatus.blocked].
+  final UploadRejected? rejection;
+
   ComposerImage copyWith({
     ComposerImageStatus? status,
     double? progress,
     UploadedMedia? media,
+    UploadRejected? rejection,
   }) => ComposerImage(
     key: key,
     picked: picked,
     status: status ?? this.status,
     progress: progress ?? this.progress,
     media: media ?? this.media,
+    rejection: rejection ?? this.rejection,
   );
 }
 
@@ -63,7 +84,9 @@ class ComposerState {
     this.locationName,
     this.styleId,
     this.albumId,
+    this.spotOffId,
     this.publishing = false,
+    this.contactLeakField,
   });
 
   /// The id the post will have (a ULID), fixed for the life of the form so a
@@ -80,19 +103,41 @@ class ComposerState {
   /// album that was deleted since; the screen and [PostComposerController.publish]
   /// check it against the user's albums.
   final String? albumId;
+
+  /// The spot whose "Gắn với {tên điểm}" chip the user removed (S10.01); the
+  /// chip stays off while that spot is the suggestion.
+  final String? spotOffId;
   final bool publishing;
+
+  /// The field the server refused for a phone number, e-mail or link
+  /// (`caption` or `locationName`, be#153); the screen shows the error under
+  /// it until that field is edited. The typed text is kept.
+  final String? contactLeakField;
+
+  /// A photo the server refused: "Đăng" waits until it is removed.
+  bool get hasBlockedImage =>
+      images.any((i) => i.status == ComposerImageStatus.blocked);
+
+  /// The refusal to explain above the photo grid (the first blocked photo's).
+  UploadRejected? get rejection => images
+      .where((i) => i.status == ComposerImageStatus.blocked)
+      .map((i) => i.rejection)
+      .firstOrNull;
 
   bool get canPublish =>
       images.isNotEmpty &&
       serviceId != null &&
       !publishing &&
       !images.any((i) => i.status == ComposerImageStatus.uploading) &&
+      !hasBlockedImage &&
       caption.length <= PostComposerController.maxCaption;
 
   ComposerState copyWith({
     List<ComposerImage>? images,
     String? caption,
     bool? publishing,
+    String? contactLeakField,
+    bool clearContactLeak = false,
   }) => ComposerState(
     draftId: draftId,
     images: images ?? this.images,
@@ -102,7 +147,11 @@ class ComposerState {
     locationName: locationName,
     styleId: styleId,
     albumId: albumId,
+    spotOffId: spotOffId,
     publishing: publishing ?? this.publishing,
+    contactLeakField: clearContactLeak
+        ? null
+        : contactLeakField ?? this.contactLeakField,
   );
 
   ComposerState withService(String? id, String? specialty) => ComposerState(
@@ -114,7 +163,9 @@ class ComposerState {
     locationName: locationName,
     styleId: styleId,
     albumId: albumId,
+    spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 
   ComposerState withLocation(String? v) => ComposerState(
@@ -126,7 +177,12 @@ class ComposerState {
     locationName: v,
     styleId: styleId,
     albumId: albumId,
+    spotOffId: spotOffId,
     publishing: publishing,
+    // Editing the location clears its contact error (be#153).
+    contactLeakField: contactLeakField == 'locationName'
+        ? null
+        : contactLeakField,
   );
 
   ComposerState withStyle(String? v) => ComposerState(
@@ -138,11 +194,27 @@ class ComposerState {
     locationName: locationName,
     styleId: v,
     albumId: albumId,
+    spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 }
 
 extension on ComposerState {
+  ComposerState withSpotOff(String? id) => ComposerState(
+    draftId: draftId,
+    images: images,
+    caption: caption,
+    serviceId: serviceId,
+    specialtyId: specialtyId,
+    locationName: locationName,
+    styleId: styleId,
+    albumId: albumId,
+    spotOffId: id,
+    publishing: publishing,
+    contactLeakField: contactLeakField,
+  );
+
   ComposerState withAlbum(String? id) => ComposerState(
     draftId: draftId,
     images: images,
@@ -152,11 +224,22 @@ extension on ComposerState {
     locationName: locationName,
     styleId: styleId,
     albumId: id,
+    spotOffId: spotOffId,
     publishing: publishing,
+    contactLeakField: contactLeakField,
   );
 }
 
-enum PublishOutcome { published, imageFailed, publishFailed, notReady }
+enum PublishOutcome {
+  published,
+  imageFailed,
+  publishFailed,
+  notReady,
+
+  /// The caption or location holds a phone number, e-mail or link (be#153):
+  /// nothing was posted; [ComposerState.contactLeakField] names the field.
+  contactLeak,
+}
 
 @immutable
 class PostPublishResult {
@@ -334,7 +417,10 @@ class PostComposerController extends Notifier<ComposerState> {
     if (state.publishing) {
       return;
     }
-    state = state.copyWith(caption: v);
+    state = state.copyWith(
+      caption: v,
+      clearContactLeak: state.contactLeakField == 'caption',
+    );
     _persist();
   }
 
@@ -361,6 +447,21 @@ class PostComposerController extends Notifier<ComposerState> {
     }
     state = state.withStyle(id);
     _persist();
+  }
+
+  /// What the S10.01 chip shows now; the post is tagged with it on publish.
+  SpotEntry? _suggestedSpot() => spotSuggestionFor(
+    state,
+    spots: ref.read(spotDirectoryProvider).value,
+    device: ref.read(locationControllerProvider).location,
+  );
+
+  /// "×" on the "Gắn với {tên điểm}" chip: the post is not tagged.
+  void dismissSpot(String spotId) {
+    if (state.publishing) {
+      return;
+    }
+    state = state.withSpotOff(spotId);
   }
 
   void setAlbum(String? albumId) {
@@ -450,8 +551,17 @@ class PostComposerController extends Notifier<ComposerState> {
         }
       }
       return _image(key)?.status == ComposerImageStatus.uploaded;
-    } catch (_) {
-      _update(key, (i) => i.copyWith(status: ComposerImageStatus.failed));
+    } catch (e) {
+      final rejected = e is UploadRejected ? e : null;
+      _update(
+        key,
+        (i) => rejected == null
+            ? i.copyWith(status: ComposerImageStatus.failed)
+            : i.copyWith(
+                status: ComposerImageStatus.blocked,
+                rejection: rejected,
+              ),
+      );
       return false;
     }
   }
@@ -482,7 +592,7 @@ class PostComposerController extends Notifier<ComposerState> {
     final gen = _gen;
     final prefs = _prefs;
     final publisher = ref.read(postPublisherProvider);
-    state = state.copyWith(publishing: true);
+    state = state.copyWith(publishing: true, clearContactLeak: true);
     for (final key in [for (final i in state.images) i.key]) {
       final img = _image(key);
       if (img == null || img.status == ComposerImageStatus.uploaded) {
@@ -503,6 +613,7 @@ class PostComposerController extends Notifier<ComposerState> {
       return const PostPublishResult(PublishOutcome.notReady);
     }
     final s = state;
+    final spotId = _suggestedSpot()?.spotId;
     try {
       final post = await publisher.publish(
         PostDraft(
@@ -516,12 +627,14 @@ class PostComposerController extends Notifier<ComposerState> {
                 url: i.media!.url,
                 width: i.media!.width,
                 height: i.media!.height,
+                fileId: i.media!.fileId,
               ),
           ],
           caption: s.caption.trim(),
           locationName: s.locationName,
           styleId: s.styleId,
           albumId: albumId,
+          spotId: spotId,
         ),
       );
       if (ref.mounted) {
@@ -539,10 +652,27 @@ class PostComposerController extends Notifier<ComposerState> {
         state = ComposerState(draftId: newUlid(), albumId: albumId);
       }
       return PostPublishResult(PublishOutcome.published, post.id);
-    } catch (_) {
+    } catch (e) {
+      if (e is PostPublishError && e.code == 'contact_leak') {
+        // Refused before anything was written: keep the text, the photos and
+        // the spot tag; the screen shows the error under the field.
+        if (ref.mounted && gen == _gen) {
+          state = state.copyWith(
+            publishing: false,
+            contactLeakField: e.field ?? 'caption',
+          );
+        }
+        return const PostPublishResult(PublishOutcome.contactLeak);
+      }
       if (ref.mounted && gen == _gen) {
         _publishAttempted = true;
         state = state.copyWith(publishing: false);
+        // The rules refuse a tag whose spot was archived meanwhile, and the
+        // app cannot tell that from a network failure: drop the tag (the chip
+        // goes away) so the retry publishes the post without it.
+        if (spotId != null) {
+          state = state.withSpotOff(spotId);
+        }
       }
       return const PostPublishResult(PublishOutcome.publishFailed);
     }
@@ -554,3 +684,35 @@ final postComposerProvider =
     NotifierProvider<PostComposerController, ComposerState>(
       PostComposerController.new,
     );
+
+/// The spot S10.01 suggests for the post being written (the "Gắn với {tên
+/// điểm} ×" chip), or null: no location text, none fits, the directory is not
+/// there yet, or the user removed it.
+SpotEntry? spotSuggestionFor(
+  ComposerState s, {
+  required List<SpotEntry>? spots,
+  required ApproxLocation? device,
+}) {
+  final text = s.locationName;
+  if (text == null || spots == null) {
+    return null;
+  }
+  final spot = suggestSpotForPost(
+    locationText: text,
+    lat: device?.lat,
+    lng: device?.lng,
+    spots: spots,
+  );
+  return spot == null || spot.spotId == s.spotOffId ? null : spot;
+}
+
+/// [spotSuggestionFor] for the screen; rebuilds when the text, the removal,
+/// the directory or the device position change.
+final postSpotSuggestionProvider = Provider.autoDispose<SpotEntry?>((ref) {
+  final s = ref.watch(postComposerProvider);
+  return spotSuggestionFor(
+    s,
+    spots: ref.watch(spotDirectoryProvider).value,
+    device: ref.watch(locationControllerProvider.select((l) => l.location)),
+  );
+});

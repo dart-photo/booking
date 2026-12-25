@@ -9,14 +9,29 @@ enum ChatErrorCode {
   conflict,
   dayTaken,
   invalidArgument,
+  blocked,
+
+  /// A message or title in a contact-locked group carries a phone number or
+  /// link (be#137 D5, wire `contact_leak`); nothing was stored.
+  contactLeak,
+
+  /// A chat photo the scan refused: it shows contact details while the
+  /// chat's contact is locked (be#84).
+  imageContact,
+
+  /// The account may not upload photos for now (be#84, `ChatException.until`).
+  uploadSuspended,
   network,
   unknown,
 }
 
 class ChatException implements Exception {
-  const ChatException(this.code, [this.message]);
+  const ChatException(this.code, [this.message, this.until]);
   final ChatErrorCode code;
   final String? message;
+
+  /// End of the upload suspension, for [ChatErrorCode.uploadSuspended].
+  final DateTime? until;
 
   @override
   String toString() => 'ChatException($code, $message)';
@@ -80,4 +95,14 @@ abstract class ChatRepository {
     String messageId, {
     required bool accept,
   });
+
+  /// Members of a group chat with public name and avatar (be#137). With
+  /// [includeFormer] those who left or were removed are listed too (their
+  /// `removedAt` is set), so past messages keep a name. A user who is no
+  /// longer in the group gets [ChatErrorCode.permissionDenied].
+  Future<List<ChatMember>> members(String chatId, {bool includeFormer = true});
+
+  /// A non-owner leaves a group chat; the next read answers 403. The owner
+  /// gets [ChatErrorCode.notEligible]. Only the API has groups.
+  Future<void> leaveGroup(String chatId);
 }

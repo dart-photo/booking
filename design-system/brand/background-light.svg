@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="650" viewBox="0 0 300 650">
+  <!-- App background, light theme (paint #F7F6F2 underneath). Same shapes as background-dark.svg; the disco ball is only a faint hint by day. -->
+  <defs>
+    <radialGradient id="glow" cx="226" cy="66" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00CC99" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#00CC99" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="214" cy="52" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".35" stop-color="#00CC99"/>
+      <stop offset="1" stop-color="#003300"/>
+    </radialGradient>
+    <!-- wings: iridescent, dark at the base, orange through the body, pale gold at the tip; a mint sheen across -->
+    <linearGradient id="bigO" x1="330" y1="670" x2="80" y2="445" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7300"/>
+      <stop offset=".25" stop-color="#FF8A00"/>
+      <stop offset=".6" stop-color="#FF9900"/>
+      <stop offset="1" stop-color="#FFD27A"/>
+    </linearGradient>
+    <linearGradient id="bigOSheen" x1="120" y1="560" x2="230" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00CC99" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#00CC99" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#00CC99" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bigM" x1="300" y1="707" x2="0" y2="655" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#003300"/>
+      <stop offset=".3" stop-color="#008A66"/>
+      <stop offset=".7" stop-color="#00CC99"/>
+      <stop offset="1" stop-color="#B8F5E3"/>
+    </linearGradient>
+    <linearGradient id="bigMSheen" x1="60" y1="700" x2="140" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9900" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FF9900" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FF9900" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="smallO" x1="-12" y1="230" x2="108" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7300"/>
+      <stop offset=".55" stop-color="#FF9900"/>
+      <stop offset=".85" stop-color="#FFD27A"/>
+      <stop offset="1" stop-color="#9BF0D8"/>
+    </linearGradient>
+    <linearGradient id="smallM" x1="-8" y1="247" x2="104" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#003300"/>
+      <stop offset=".35" stop-color="#008A66"/>
+      <stop offset=".75" stop-color="#00CC99"/>
+      <stop offset="1" stop-color="#FFD27A"/>
+    </linearGradient>
+    <clipPath id="ballClip"><circle cx="226" cy="66" r="32"/></clipPath>
+  </defs>
+
+<!-- by day the ball is only a faint hint -->
+<g id="discoBall" opacity=".18">
+  <!-- disco ball, top right: a lit sphere with a few facet lines, one sparkle -->
+  <line x1="226" y1="0" x2="226" y2="34" stroke="#00CC99" stroke-opacity=".5" stroke-width="1"/>
+  <circle cx="226" cy="66" r="32" fill="url(#ball)"/>
+  <g clip-path="url(#ballClip)" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1">
+    <ellipse cx="226" cy="66" rx="32" ry="10"/>
+    <ellipse cx="226" cy="66" rx="32" ry="22"/>
+    <ellipse cx="226" cy="66" rx="10" ry="32"/>
+    <ellipse cx="226" cy="66" rx="22" ry="32"/>
+  </g>
+  <path d="M214 38L216.5 49.5L228 52L216.5 54.5L214 66L211.5 54.5L200 52L211.5 49.5Z" fill="#FFFFFF" fill-opacity=".9"/>
+
+</g>
+
+  <!-- small dragonfly at the left edge: one upper and one lower wing -->
+  <g opacity=".85">
+    <path d="M-13.021 219.295C14.953 197.69 52.975 173.536 83.037 169.857C104.209 167.213 114.492 179.636 108.928 193.119C101.222 210.743 57.863 227.43 -8.012 238.105Z" fill="url(#smallO)"/>
+    <path d="M-7.231 243.13C26.997 239.38 69.397 243.423 91.059 252.901C108.338 261.054 106.389 279.887 86.034 283.31C61.643 287.64 21.582 267.276 -8.853 250.622Z" fill="url(#smallM)"/>
+    <path d="M-4 250C30 256 60 266 82 274" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- big wings at the bottom: orange sweeping in from the right, mint along the floor -->
+  <g opacity=".55">
+    <path d="M346.108 649.367C300.645 571.114 233.077 476.713 162.56 437.451C112.954 409.681 73.664 427.643 72.524 464.285C72.107 512.625 161.198 595.363 312.824 687.39Z" fill="url(#bigO)"/>
+    <path d="M346.108 649.367C300.645 571.114 233.077 476.713 162.56 437.451C112.954 409.681 73.664 427.643 72.524 464.285C72.107 512.625 161.198 595.363 312.824 687.39Z" fill="url(#bigOSheen)"/>
+    <path d="M318.719 672.598C254.96 614.131 169.901 541.545 114.177 506.604C88.763 492.002 76.306 503.441 90.959 523.874C138.258 580.406 235.746 644.776 312.046 682.137Z" fill="#FFD27A" fill-opacity=".55"/>
+    <path d="M305.317 698.12C224.54 654.426 114.845 620.236 50.585 619.776C-1.329 620.768 -17.373 665.98 29.341 694.701C85.065 729.642 207.05 723.986 301.035 716.973Z" fill="url(#bigM)"/>
+    <path d="M305.317 698.12C224.54 654.426 114.845 620.236 50.585 619.776C-1.329 620.768 -17.373 665.98 29.341 694.701C85.065 729.642 207.05 723.986 301.035 716.973Z" fill="url(#bigMSheen)"/>
+  </g>
+
+  <!-- music: two smooth sound waves -->
+  <path d="M-10 568C30 548 60 548 100 568S170 588 210 568S270 548 310 568" fill="none" stroke="#FF9900" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M-10 590C30 606 60 606 100 590S170 574 210 590S270 606 310 590" fill="none" stroke="#00CC99" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- a few lights thrown by the ball -->
+  <g fill="#00CC99" fill-opacity=".5">
+    <circle cx="20" cy="40" r="2.5"/><circle cx="182" cy="96" r="2"/><circle cx="274" cy="210" r="3"/>
+    <circle cx="150" cy="330" r="2"/><circle cx="40" cy="430" r="2.5"/>
+  </g>
+  <g fill="#FF9900" fill-opacity=".5">
+    <circle cx="120" cy="140" r="2"/><circle cx="250" cy="380" r="2.5"/><circle cx="210" cy="470" r="2"/>
+  </g>
+</svg>

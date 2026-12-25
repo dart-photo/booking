@@ -1,5 +1,5 @@
 // test/support/earnings_world.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -52,6 +52,7 @@ class EarningsWorld {
     String? holdReason,
     DateTime? paidOutAt,
     String subjectType = 'booking',
+    String? subjectId,
     int fee = 0,
     int tax = 0,
     int? net,
@@ -60,10 +61,11 @@ class EarningsWorld {
     bool estimated = true,
     int? milestonesDone,
     int? milestonesTotal,
+    List<String> milestonesRefunded = const <String>[],
   }) => EarningItem(
     id: id,
     subjectType: subjectType,
-    subjectId: 'b-$id',
+    subjectId: subjectId ?? 'b-$id',
     counterpartName: name,
     subjectLabel: label,
     day: day,
@@ -79,6 +81,7 @@ class EarningsWorld {
     estimated: estimated,
     milestonesDone: milestonesDone,
     milestonesTotal: milestonesTotal,
+    milestonesRefunded: milestonesRefunded,
   );
 
   PayoutAccountView account({

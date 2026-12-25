@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
@@ -101,9 +101,8 @@ class _ChatRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thread = item.thread;
-    final counterpartId = currentUserId == thread.customerId
-        ? thread.photographerId
-        : thread.customerId;
+    if (thread.kind == ChatKind.group) return _groupRow(context, ref);
+    final counterpartId = thread.counterpartIdOf(currentUserId ?? '');
     final profileAsync = ref.watch(partyProfileProvider(counterpartId));
 
     if (profileAsync.isLoading && !profileAsync.hasValue) {
@@ -112,8 +111,11 @@ class _ChatRow extends ConsumerWidget {
 
     final l10n = context.l10n;
     final profile = profileAsync.value;
+    // A collab chat (S27) has a studio in the customer slot: no role name.
     final counterpartName = profile?.displayName ??
-        (currentUserId == thread.customerId
+        (thread.kind == ChatKind.collab
+            ? l10n.chatKindCollab
+            : currentUserId == thread.customerId
             ? l10n.profileRolePhotographer
             : l10n.profileRoleCustomer);
     final avatarUrl = profile?.avatarUrl;
@@ -123,10 +125,12 @@ class _ChatRow extends ConsumerWidget {
     if (thread.isClosedInquiryAt(now)) {
       preview = l10n.chatClosed;
     } else if (lastText.isEmpty) {
-      // A status message has no preview text: show its sentence. upcoming and
-      // reviewed post no message of their own, so the last posted one stays.
+      // A status message has no preview text: show its sentence. upcoming,
+      // shooting (S30) and reviewed post no message of their own, so the
+      // last posted one stays.
       final posted = switch (status) {
-        BookingStatus.upcoming => BookingStatus.accepted,
+        BookingStatus.upcoming || BookingStatus.shooting =>
+          BookingStatus.accepted,
         BookingStatus.reviewed => BookingStatus.completed,
         _ => status,
       };
@@ -150,8 +154,66 @@ class _ChatRow extends ConsumerWidget {
       preview: preview,
       timeLabel: timeLabel,
       unread: item.unreadCount,
-      badge: status == null ? null : StatusBadge(status),
+      badge: thread.kind == ChatKind.collab
+          ? _KindTag(l10n.chatKindCollab)
+          : status == null
+          ? null
+          : StatusBadge(status),
       onTap: () => context.push('/chat/${thread.id}'),
+    );
+  }
+
+  /// S07.02 group row (be#137): group avatar, title, "Nhóm · n" tag and the
+  /// preview prefixed by the sender's given name.
+  Widget _groupRow(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final thread = item.thread;
+    final text = thread.lastMessagePreview ?? '';
+    final senderId = thread.lastSenderId;
+    final String preview;
+    if (text.isEmpty) {
+      preview = '';
+    } else if (senderId != null && senderId == currentUserId) {
+      preview = l10n.chatsYouPrefix(text);
+    } else {
+      final name = senderId == null
+          ? null
+          : ref.watch(partyProfileProvider(senderId)).value?.displayName;
+      final given = name?.trim().split(RegExp(r'\s+')).last;
+      preview = given == null || given.isEmpty
+          ? text
+          : l10n.chatGroupPreview(given, text);
+    }
+    final count = thread.memberCount;
+    return ConversationRow(
+      name: thread.title ?? '',
+      preview: preview,
+      timeLabel: formatChatTime(thread.lastMessageAt, now),
+      unread: item.unreadCount,
+      badge: _KindTag(
+        count == null ? l10n.chatGroupTagPlain : l10n.chatGroupTag(count),
+      ),
+      onTap: () => context.push('/chat/${thread.id}'),
+    );
+  }
+}
+
+/// "Cộng tác" on a studio–collaborator chat row (S27 Decision 16), where a
+/// booking chat shows its status.
+class _KindTag extends StatelessWidget {
+  const _KindTag(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return StatusBadge.custom(
+      label: label,
+      color: dark ? AppColorsDark.surfaceMuted : AppColors.surfaceMuted,
+      onColor: dark
+          ? AppColorsDark.foregroundSecondary
+          : AppColors.foregroundSecondary,
     );
   }
 }

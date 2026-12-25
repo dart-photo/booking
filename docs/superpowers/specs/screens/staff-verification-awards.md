@@ -69,7 +69,7 @@ Thanh bên nhóm "Hàng đợi": Xác minh · Giải thưởng. Thẻ trên S23.
 
 ## 3. S23.07 · Duyệt giải thưởng
 
-- **Thông tin:** `/staff/awards` · admin, support · chưa có. `reviewAward` đã có (#145); đổi quyền và thêm audit (§4).
+- **Thông tin:** `/staff/awards` · admin, support · **đã làm (be#41)**. `reviewAward` (`POST /v1/staff/awards/{awardId}/review`) dùng quyền `award.review` và ghi audit; các endpoint đọc: `listStaffAwards` (`GET /v1/staff/awards?tab=`), `countStaffAwards` (`GET /v1/staff/awards/counts`), `getStaffAward` (`GET /v1/staff/awards/{awardId}`); minh chứng mở qua kind `award_proof` của `getSensitiveFileUrl`. Job `staff.reconcileTiers` (`0 4 * * *`) sửa hạng lệch; thẻ `awards_pending` trên S23.09; Playwright `apps/dashboard/e2e/awards.spec.ts`.
 - **Mục đích:** chỉ giải có thật mới hiện trên hồ sơ và tính vào hạng NAG; duyệt trong 3 ngày làm việc như S25.02 hứa.
 - **Bố cục:** tab **Chờ duyệt** (`pending`) · **Cần bổ sung** (`needs_info`, đang chờ thợ; chỉ xem, có tuổi) · **Đã duyệt** (để thu hồi) · **Đã từ chối**.
   - Bảng: thợ, cuộc thi, năm, kết quả (Vàng, Bạc, Đồng, Khuyến khích, Chung khảo, Triển lãm), gửi lúc, chờ bao lâu ("2 ngày làm việc"; đỏ khi quá 3).

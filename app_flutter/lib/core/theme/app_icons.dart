@@ -35,6 +35,7 @@ abstract final class AppIcons {
   static const IconData arrowDown = Symbols.arrow_downward_rounded;
   static const IconData check = Symbols.check_rounded;
   static const IconData checkCircle = Symbols.check_circle_rounded;
+  static const IconData taskAlt = Symbols.task_alt_rounded;
   static const IconData doneAll = Symbols.done_all_rounded;
   static const IconData close = Symbols.close_rounded;
   static const IconData undo = Symbols.undo_rounded;
@@ -48,12 +49,27 @@ abstract final class AppIcons {
   static const IconData expandMore = Symbols.expand_more_rounded;
   static const IconData visibility = Symbols.visibility_rounded;
   static const IconData visibilityOff = Symbols.visibility_off_rounded;
+  static const IconData block = Symbols.block_rounded;
 
   // Places.
   static const IconData place = Symbols.location_on_rounded;
+  static const IconData placeOff = Symbols.location_off_rounded;
   static const IconData nearMe = Symbols.near_me_rounded;
   static const IconData myLocation = Symbols.my_location_rounded;
   static const IconData city = Symbols.location_city_rounded;
+  static const IconData directions = Symbols.directions_rounded;
+  static const IconData directionsWalk = Symbols.directions_walk_rounded;
+  static const IconData map = Symbols.map_rounded;
+  static const IconData landscape = Symbols.landscape_rounded;
+  static const IconData eco = Symbols.eco_rounded;
+  static const IconData pinDrop = Symbols.pin_drop_rounded;
+  static const IconData threeDRotation = Symbols.threed_rotation_rounded;
+  static const IconData layers = Symbols.layers_rounded;
+  static const IconData listAlt = Symbols.list_alt_rounded;
+  static const IconData addLocationAlt = Symbols.add_location_alt_rounded;
+  static const IconData lightbulb = Symbols.lightbulb_rounded;
+  static const IconData eventBusy = Symbols.event_busy_rounded;
+  static const IconData timer = Symbols.timer_rounded;
 
   // Content.
   static const IconData camera = Symbols.photo_camera_rounded;
@@ -74,6 +90,11 @@ abstract final class AppIcons {
   static const IconData payment = Symbols.credit_card_rounded;
   static const IconData wallet = Symbols.account_balance_wallet_rounded;
   static const IconData qrCode = Symbols.qr_code_2_rounded;
+  static const IconData qrScanner = Symbols.qr_code_scanner_rounded;
+
+  /// A desktop browser (S09.04 web dashboard sign-in, #436).
+  static const IconData computer = Symbols.computer_rounded;
+  static const IconData flashlight = Symbols.flashlight_on_rounded;
   static const IconData receipt = Symbols.receipt_long_rounded;
   static const IconData pin = Symbols.pin_rounded;
   static const IconData darkMode = Symbols.dark_mode_rounded;
@@ -91,7 +112,17 @@ abstract final class AppIcons {
   static const IconData verified = Symbols.verified_rounded;
   static const IconData work = Symbols.work_rounded;
   static const IconData store = Symbols.storefront_rounded;
+
+  /// S12.01-venue "Nơi công cộng" (mock `park`).
+  static const IconData park = Symbols.park_rounded;
+
+  /// S27: a studio–collaborator relationship (S27.06, S09.02 "Cộng tác").
+  static const IconData handshake = Symbols.handshake_rounded;
+
+  /// S27: a recruit notice (S27.05, S09.02 "Tin tuyển", S03.01 "Đang tuyển").
+  static const IconData campaign = Symbols.campaign_rounded;
   static const IconData verifiedUser = Symbols.verified_user_rounded;
+  static const IconData businessVerify = Symbols.domain_verification_rounded;
   static const IconData people = Symbols.group_rounded;
   static const IconData celebration = Symbols.celebration_rounded;
   static const IconData trendingUp = Symbols.trending_up_rounded;
@@ -106,8 +137,42 @@ abstract final class AppIcons {
   static const IconData volumeOff = Symbols.volume_off_rounded;
   static const IconData delete = Symbols.delete_rounded;
   static const IconData personRemove = Symbols.person_remove_rounded;
+  static const IconData personSearch = Symbols.person_search_rounded;
+  static const IconData hourglass = Symbols.hourglass_empty_rounded;
   static const IconData flag = Symbols.flag_rounded;
+
+  /// be#84: a photo blocked for contact details (S10.01-contact).
+  static const IconData hideImage = Symbols.hide_image_rounded;
+
+  /// be#84: uploads suspended (S10.01-suspended, S20.03).
+  static const IconData noPhotography = Symbols.no_photography_rounded;
+
+  /// be#84: S09.02 "Vi phạm của tôi".
+  static const IconData violation = Symbols.gpp_maybe_rounded;
+  static const IconData help = Symbols.help_rounded;
+  static const IconData car = Symbols.directions_car_rounded;
+  static const IconData checkroom = Symbols.checkroom_rounded;
+  static const IconData addCircle = Symbols.add_circle_rounded;
   static const IconData supportAgent = Symbols.support_agent_rounded;
+  static const IconData link = Symbols.link_rounded;
+  static const IconData brokenImage = Symbols.broken_image_rounded;
+  static const IconData privacy = Symbols.privacy_tip_rounded;
+  static const IconData download = Symbols.download_rounded;
+  static const IconData restore = Symbols.restore_rounded;
+
+  // Price series (S08.10, #316).
+  static const IconData repeat = Symbols.repeat_rounded;
+  static const IconData event = Symbols.event_rounded;
+  static const IconData calendarMonth = Symbols.calendar_month_rounded;
+  static const IconData unfoldMore = Symbols.unfold_more_rounded;
+  static const IconData inventory = Symbols.inventory_2_rounded;
+  static const IconData radioOn = Symbols.radio_button_checked_rounded;
+  static const IconData radioOff = Symbols.radio_button_unchecked_rounded;
+
+  // Packages (S08.08, #316).
+  static const IconData tune = Symbols.tune_rounded;
+  static const IconData moveUp = Symbols.keyboard_arrow_up_rounded;
+  static const IconData moveDown = Symbols.keyboard_arrow_down_rounded;
 }
 
 /// Icon sizes (logical pixels).

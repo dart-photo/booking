@@ -35,10 +35,11 @@ Cơ chế chung `staff_approvals` và màn S23.15 nằm ở spec dashboard §5.4
 - `kind`: `payout_approve`, `transfer_assign`, `transfer_refund`, `transfer_dismiss`, `refund_manual`, `instant_staff_cancel`; người duyệt cần `money_approval.decide` (admin, finance).
 - Callable thao tác tiền (§3–§5, §5.1) tự quyết: `amount < DEFAULT_MONEY_CONTROLS.twoPersonThreshold` thì làm ngay; ngược lại tạo yêu cầu `pending` và trả `{status: 'awaiting_second_approval', approvalId}`.
 - `amount` của yêu cầu là số tiền thao tác đưa đi (thực nhận của khoản chi, số tiền hoàn, số tiền chuyển khoản).
+- **Đã làm (#163, D2):** thao tác tiền đi qua kho riêng của đối tượng nên không chạy trong giao dịch duyệt như #162: `kind` có `execute` được duyệt qua ba bước nhận việc (`claimedBy`/`claimedAt`, 120 giây) → chạy → đóng; xem spec dashboard §5.4.
 
 ## 3. S23.02 · Chi trả
 
-- **Thông tin:** `/staff/payouts` · admin, finance · chưa có. Cần #134 (trạng thái `needs_approval`, `approvePayout`, `DEFAULT_PAYOUT_POLICY`, `nameStatus`).
+- **Thông tin:** `/staff/payouts` · admin, finance · ✅ đã làm (#163). Cần #134 (trạng thái `needs_approval`, `approvePayout`, `DEFAULT_PAYOUT_POLICY`, `nameStatus`).
 - **Mục đích:** cho khoản chi đầu tiên đi, xử lý khoản bị giữ hoặc lỗi.
 - **Bố cục:** tab: **Chờ duyệt** (`needs_approval`) · **Tạm giữ** (`on_hold`) · **Thất bại** (`failed`) · **Đang xử lý lâu** (`processing` quá 2 giờ) · **Đã chi** (30 ngày gần nhất, chỉ xem).
   - Bảng: người nhận (tên, loại `individual` / `artist` / `studio`), thực nhận, số khoản, lý do (chip: "Lần chi đầu", "Tên chờ đối chiếu", "3 lần thất bại", "Khiếu nại", "Đổi tài khoản"), tạo lúc, tài khoản (ngân hàng •••• 4 số).
@@ -48,6 +49,7 @@ Cơ chế chung `staff_approvals` và màn S23.15 nằm ở spec dashboard §5.4
     - **Lịch sử chi** cho tài khoản này (5 lần gần nhất).
     - Lý do tạm giữ, lỗi lần chạy trước (`failureReason`).
   - Chân theo tab: Chờ duyệt → chính "Duyệt chi"; Tạm giữ → chính "Tiếp tục chi"; Thất bại / Đang xử lý lâu → chính "Chạy lại". Nút phụ "Tạm giữ…" ở mọi tab còn mở.
+  - **Đã làm (#163, D4):** "Tạm giữ…" chỉ có ở tab Chờ duyệt (`holdPayout` nhận `pending` và `needs_approval`, không nhận `processing` vì tiền có thể đang đi); chân nút theo trạng thái của chính khoản chi, nên khoản `pending` mở bằng `?id=` không có nút. Lô `failed` là lô đã đóng: tiền quay về khoản có thể chi, nên "Chạy lại" ở tab Thất bại (`staffExecutePayout`) đánh dấu `rerunAt`/`rerunBy`, tạo lô mới của người nhận rồi gửi từng lô `pending`; tab Thất bại ẩn lô có `rerunAt` (số đếm trên tab vẫn tính cả lô đó). Kết quả rỗng nghĩa là lô mới sẽ do lần chạy tự động kế tiếp gộp (toast thông tin). Tab là URL: `/staff/payouts?tab=…&id=…`.
 - **Dữ liệu:** `payouts` theo `(status, createdAt)`, trang 50; `payoutAccounts/{uid}/accounts/{id}` (chỉ trường đã che); `users/{uid}/private/identity.legalName`; `payouts` cùng `accountId` cho lịch sử. Không đọc `accountNumberEnc`.
 - **Tương tác:**
   - "Duyệt chi" → `DecisionDialog` "Chi {thực nhận} cho {tên} về {ngân hàng} •••• {4 số}?" + lý do → `approvePayout`. Từ 10 triệu: hộp đổi chữ thành "Gửi duyệt lần hai", kết quả là yêu cầu S23.15. Duyệt cũng đặt tài khoản `pending_review` thành `staff_confirmed` (#134 Decision 5).
@@ -63,9 +65,9 @@ Hôm nay chuyển khoản không khớp được khoản nào chỉ được lư
 **Thay đổi dữ liệu:** `TransferRecord` thêm
 - `review?: {status: 'open' | 'resolved', resolution?: 'assigned' | 'refunded' | 'dismissed', paymentId?, refundId?, decidedBy?, decidedAt?, note?}`. `handleTransferNotification` ghi `review.status = 'open'` khi `outcome = needs_review`.
 - `payer?: {bankName?, accountLast4?, name?}`: tách từ `raw` ở server lúc ghi (che sẵn). V2 thêm bản mã hoá đầy đủ (`StoredBankAccount`); khi chưa có V2 thì hoàn cho người chuyển dựa vào thông tin cổng trả lại (`transferRefund` như các đường hoàn tự động hiện có).
-- `Refund.paymentId` thành tuỳ chọn và thêm `transferRecordId?`: khoản hoàn của chuyển khoản không thuộc payment nào (lý do `unmatched_transfer`, `fromEscrow: false`). Cập nhật `domain-model.md` và `relational-schema.md`.
+- `Refund.paymentId` thành tuỳ chọn và thêm `transferRecordId?`: khoản hoàn của chuyển khoản không thuộc payment nào (lý do `unmatched_transfer`, `fromEscrow: false`). Cập nhật `domain-model.md` và `relational-schema.md`. **Đã làm khác (D7, #342):** `paymentId` vẫn là chuỗi bắt buộc, đặt `''` kèm `transferRecordId` thay vì thành tuỳ chọn (tránh sửa khoảng 37 chỗ gọi); chỉ `isUnmatchedTransferRefund(r)` được dùng để nhận ra.
 
-- **Thông tin:** `/staff/transfers` · admin, finance · chưa có. Không phụ thuộc issue Phase 1 nào ngoài #129 (đã merge).
+- **Thông tin:** `/staff/transfers` · admin, finance · ✅ đã làm (#342). Không phụ thuộc issue Phase 1 nào ngoài #129 (đã merge).
 - **Mục đích:** đưa mỗi khoản tiền vào đúng chỗ, hoặc trả lại người chuyển.
 - **Bố cục:** tab **Cần xử lý** · **Đã xử lý** (30 ngày). Bảng: nhận lúc, số tiền, nội dung chuyển khoản (nguyên văn, chữ đều), người chuyển (ngân hàng, tên, •••• 4 số), tuổi. `DetailPane`:
   - Thông tin chuyển khoản như trên + mã giao dịch của cổng.
@@ -79,12 +81,18 @@ Hôm nay chuyển khoản không khớp được khoản nào chỉ được lư
 - **Quá hạn:** quá 24 giờ.
 - **Index:** `payment_notifications (review.status, receivedAt)`; `payments (amount, createdAt)` cho gợi ý.
 - **Chấp nhận:** một bản ghi chỉ được xử lý một lần; gán vào payment đã `paid` bị từ chối (`already_paid`); các trường hợp của bảng §3.3 có test.
+- **✅ đã làm (#342), ghi chú:**
+  - D7: khoản hoàn của chuyển khoản chưa khớp có `paymentId: ''`, `method: gateway`, `providerRef = txnId`, không có `destination`, không ghi bút toán (tiền chưa từng vào sổ); gửi lại qua bộ xử lý `unmatched_transfer`.
+  - D8: gán chuyển khoản dùng lại bộ khớp của chủ thể: `TransferNotification.assignment?: {decidedBy, note, at}`; mọi `SubjectSettler.settle` coi bản ghi đã có là `duplicate` trừ khi `reopensReview(seen, transfer)` (có `assignment` và bản ghi đang `needs_review` mở). Gán vì thế chạy đúng luật §3.3 tự động, ghi đè bản ghi bằng kết quả và `review.resolution = 'assigned'`, nguyên tử trong giao dịch của chủ thể; khoản đã hết hạn thì hoàn toàn bộ (luật chuyển muộn).
+  - Ruling 3: kind duyệt gắn với giá trị người đề xuất đã xem: `transfer_assign` `{recordId, paymentId, amount}`, `transfer_refund` và `transfer_dismiss` `{recordId, amount}`; màn gửi số tiền đã thấy, lệch là `conflict` (stale). Ruling 6: `error.already_paid` = 'Khoản này đã được trả. Chọn khoản khác hoặc hoàn cho người chuyển.'
+  - Gợi ý khoản thanh toán hiện mã, người trả, loại chủ thể và mã ngắn, không hiện tiêu đề booking như mock (tránh đọc thêm theo từng gợi ý, ngân sách §9: tối đa 2 truy vấn mỗi lần mở chi tiết). Tên ngân hàng của người chuyển lấy `shortName` của `vn_banks` (vd `MBBank`).
+  - Playwright: xem `ledger-163-money-b.md`.
 
 ## 5. S23.03 · Hoàn tiền
 
 Hôm nay lỗi cổng khi hoàn biến khoản hoàn thành `failed` + `manual: true` và không gửi lại (Ruling 7); trạng thái `awaiting_account` và gửi lại tự động là V2 (bảng đối chiếu S04, chưa có issue).
 
-- **Thông tin:** `/staff/refunds` · admin, finance · chưa có. Cần #141 (S22) cho tab "Chờ khách chọn tài khoản".
+- **Thông tin:** `/staff/refunds` · admin, finance · ✅ đã làm (#342). Cần #141 (S22) cho tab "Chờ khách chọn tài khoản".
 - **Mục đích:** không để khoản hoàn nào nằm lại.
 - **Bố cục:** tab **Thất bại** (`failed`) · **Chờ quá lâu** (`pending` quá 2 giờ) · **Chờ khách chọn tài khoản** (`awaiting_account` quá 24 giờ, chỉ xem; có khi V2 xong) · **Giữ lâu** (§5.1) · **Đã hoàn thủ công** (30 ngày). Bảng: khách, số tiền, phần trăm, lý do hoàn (nhãn từ `PAYMENT_REFUND_REASONS`), chủ thể (booking / vé / Chụp ngay / chuyển khoản chưa khớp), phương thức gốc, tuổi, lỗi cổng. `DetailPane`: payment gốc (số đã trả, đã hoàn), booking hoặc vé, lịch sử các lần gửi, người chuyển (che).
 - **Tương tác:**
@@ -92,10 +100,18 @@ Hôm nay lỗi cổng khi hoàn biến khoản hoàn thành `failed` + `manual: 
   - Phụ "Đã hoàn thủ công…" → `DecisionDialog`: mã giao dịch ngân hàng, ngày chuyển, lý do → `markRefundManual({refundId, bankRef, paidAt, reason})`: `status = done`, `manual = true`, `providerRef = bankRef`. Theo M2. Plan kiểm bút toán `refund_issued` đã ghi lúc tạo khoản hoàn hay chưa; nếu chưa thì ghi lúc này.
 - **Quá hạn:** Thất bại quá 24 giờ.
 - **Chấp nhận:** "Gửi lại" hai lần liền chỉ tạo một lần chuyển ở cổng giả; khoản đã `done` không đổi được nữa.
+- **✅ đã làm (#342), ghi chú:**
+  - Năm tab là URL `?tab=failed|stale|awaiting_account|long_hold|manual` (D12); `?id=` mở khoản hoàn đó (liên kết từ S23.15), với `?tab=long_hold` thì `id` là yêu cầu Chụp ngay. Huy hiệu số có ở bốn tab đầu (mỗi tab một `count()`); thẻ S23.09 `refunds_failed` quá hạn sau 24 giờ kể từ lần gửi cuối; mục menu `refunds` (icon `currency_exchange`, `refund.view`).
+  - D9: ghi nhận hoàn thủ công giữ `manual: true` khi chuyển `failed` → `done` (`mergeRefundOutcome` lấy `next.manual` khi `done`) và ghi `manualBy`, `manualPaidAt`, `manualNote`, `providerRef = bankRef`; không ghi thêm bút toán `refund_issued` (đã ghi lúc tạo lệnh hoàn).
+  - Ruling 3: `markRefundManual({refundId, amount, bankRef, paidAt, reason})` nhận `amount` mà hộp đã hiện (khác số tiền hiện tại của lệnh hoàn là `conflict`); `paidAt` là ngày giờ Việt Nam, không ở tương lai và không trước ngày tạo lệnh hoàn; `bankRef` 3–64 ký tự, không có khoảng trắng. Nhãn xác nhận đổi thành 'Gửi duyệt lần hai' từ ngưỡng (`>=`).
+  - "Gửi lại" (`retryRefund({refundId, reason})`) có ở tab Thất bại và Chờ quá lâu, hỏi lý do trong hộp xác nhận; 'Đã hoàn thủ công…' chỉ ở Thất bại. Chờ khách chọn tài khoản và Đã hoàn thủ công chỉ xem.
+  - Khách của một hàng là người trả của payment gốc (đọc theo từng payment của trang); khoản hoàn của chuyển khoản chưa khớp không có khách.
 
-### 5.1 Tiền giữ lâu (sau #140)
+### 5.1 Tiền giữ lâu (sau #140) · ✅ đã làm (#342)
 
-Yêu cầu Chụp ngay ở `no_match` giữ tiền tới khi khách huỷ (#140 câu hỏi 5). Tab "Giữ lâu" liệt kê yêu cầu `no_match` quá 7 ngày; "Hoàn cho khách…" gọi `staffCancelInstantRequest({requestId, reason})`, chạy đúng luật huỷ của khách (hoàn 100%) với actor là staff. Chỉ làm khi #140 đã merge; trước đó tab không hiện.
+Yêu cầu Chụp ngay ở `no_match` giữ tiền tới khi khách huỷ (#140 câu hỏi 5). Tab "Giữ lâu" liệt kê yêu cầu `no_match` quá 7 ngày; "Hoàn cho khách…" gọi `staffCancelInstantRequest({requestId, refundVnd, reason})`, chạy đúng luật huỷ của khách (hoàn 100%) với actor là staff. Chỉ làm khi #140 đã merge; trước đó tab không hiện.
+
+**Đã làm (#342):** tab liệt kê yêu cầu `no_match` **đã trả tiền** quá 7 ngày (`INSTANT_LONG_HOLD_DAYS`, truy vấn `status == no_match` và `searchDeadlineAt <= now − 7 ngày`; yêu cầu chưa trả không hiện). `refundVnd` là số hoàn theo `quoteInstantCancel` (100% của khoản đã trả) mà hộp đã hiện và gửi lại (ruling 3: khác là `conflict`); từ ngưỡng thì 'Gửi duyệt lần hai' (kind `instant_staff_cancel`). Yêu cầu huỷ ghi `cancelledBy`/trạng thái như đường huỷ của khách (`cancelled_by_customer`); actor staff nằm ở dòng audit `instant.staff_cancel`, vì mô hình không có giá trị `staff`.
 
 ## 6. S23.14 · Đối soát sao kê ngày (chỉ thiết kế)
 
@@ -108,34 +124,44 @@ Làm khi đã chọn tổ chức trung gian (spec thanh toán §10), vì định
 
 ## 7. S23.13 · Báo cáo thuế
 
-- **Thông tin:** `/staff/tax` · admin, finance · chưa có. Cần #134 (`taxWithheld`, `taxRateBp` trên khoản chi).
+- **Thông tin:** `/staff/tax` · admin, finance · ✅ đã làm (#343). Cần #134 (`taxWithheld`, `taxRateBp` trên khoản chi).
 - **Mục đích:** đưa kế toán số thuế đã khấu trừ của từng người theo tháng.
 - **Bố cục:** chọn tháng (mặc định tháng trước). Bốn ô: tổng đã chi gộp, thuế GTGT, thuế TNCN, số người. Bảng theo người nhận: tên đã xác minh, loại, giấy tờ •••• 4 số, số lần chi, gộp, GTGT, TNCN, thực nhận. Nút chính "Xuất tệp CSV". Dòng chú thích: "Tỉ lệ 5% GTGT + 2% TNCN cho cá nhân, 0% cho studio, chờ kế toán xác nhận".
 - **Dữ liệu:** `payouts` `status = paid` có `paidAt` trong tháng (giờ Việt Nam), gom theo `payeeId`. Thuế lấy theo khoản chi (đã chụp tỉ lệ), không tính lại.
 - **Xuất tệp:** `exportTaxReport({period: 'YYYY-MM', reason})` → server dựng CSV (UTF-8 có BOM để Excel đọc đúng dấu) gồm các cột trên **cộng số định danh đầy đủ** (giải mã ở server), ghi vào Storage `exports/tax/{period}/{ulid}.csv`, trả URL ký 5 phút; `audit_log` `tax.export`. Tệp tự xoá sau 7 ngày (bước của job hằng ngày). Không cần hai người (không chuyển tiền).
 - **Chấp nhận:** tổng trên màn bằng tổng trong tệp; tháng không có khoản chi nào cho ra tệp chỉ có dòng tiêu đề; mỗi lần xuất một dòng audit.
+- **Đã làm (#343):** khác với chữ của spec ở các điểm sau (D10 và ruling của phần C):
+  - URL tệp CSV do chính callable `exportTaxReport` trả về; `getSensitiveFileUrl` không có `kind` `tax_export` (không màn nào tải lại tệp). Callable trả `not_eligible` ở nơi kho khoá dev không được phép (số định danh đầy đủ chỉ giải mã được bằng kho dev).
+  - GTGT và TNCN tách từ `taxWithheld` đã chụp của khoản chi theo tỉ lệ 500:200 (`DEFAULT_PAYOUT_POLICY.individualTaxBp`); TNCN nhận phần dư làm tròn nên GTGT + TNCN luôn bằng `taxWithheld`.
+  - Lỗi ghi audit thì không có URL: audit được ghi trước khi ký link.
+  - Cột số định danh: ô chỉ gồm chữ số được ghi dạng `="079012344821"` (trong CSV: `"=""079012344821"""`) để Excel giữ số 0 đầu của CCCD và mã số thuế; ô khác vẫn theo quy tắc dưới đây.
+  - Ô CSV bắt đầu bằng `=`, `+`, `-`, `@` được thêm tiền tố `'` để Excel không chạy thành công thức.
+  - Studio và tổ chức chưa có mã số thuế đã duyệt (`verifications/{uid}.business`) hiện "—" ở cột giấy tờ và để trống trong tệp; cá nhân hiện `•••• {4 số}` từ `idLast4`, studio và tổ chức hiện `MST •••• {4 số}`.
+  - Bố cục theo mock: một chip tháng (`calendar_month`, 12 tháng gần nhất) và tỉ lệ nằm ở dòng phụ đề, không có dòng chú thích dưới bảng.
 
-## 8. Bảng quyền và callable
+## 8. Bảng quyền và endpoint (`/v1/staff/*`)
 
 `StaffAction` thêm vào `staff_permissions.ts` (đều là `admin`, `finance`): `payout.view`, `payout.approve`, `payout.hold`, `payout.resume`, `payout.execute`, `transfer.view`, `transfer.assign`, `transfer.refund`, `transfer.dismiss`, `refund.view`, `refund.retry`, `refund.mark_manual`, `instant.staff_cancel`, `tax.view`, `tax.export`, `money_approval.decide`.
 
-| Callable | Đầu vào | Hai người | Use case (domain) |
-|---|---|---|---|
-| `approvePayout` | `{payoutId, reason}` | từ 10 triệu | `approvePayout` (#134) |
-| `holdPayout` | `{payoutId, reason}` | — | `holdPayout` (có) |
-| `resumePayout` | `{payoutId, reason}` | — | `resumePayout` (có) |
-| `executePayout` | `{payoutId, reason}` | — | `executePayout` (có) |
-| `assignUnmatchedTransfer` | `{recordId, paymentId, reason}` | từ 10 triệu | mới, dùng `applyTransfer` |
-| `refundUnmatchedTransfer` | `{recordId, reason}` | từ 10 triệu | mới |
-| `dismissUnmatchedTransfer` | `{recordId, reason}` | từ 10 triệu | mới |
-| `retryRefund` | `{refundId, reason}` | — | `dispatchRefund` / `sendRefundOnce` (V2) |
-| `markRefundManual` | `{refundId, bankRef, paidAt, reason}` | từ 10 triệu | mới |
-| `staffCancelInstantRequest` | `{requestId, reason}` | từ 10 triệu | luật huỷ của #140 |
-| `exportTaxReport` | `{period, reason}` | — | mới (`buildTaxReport` thuần) |
+| Operation (`operationId`) | Endpoint (`booking-be`) | Đầu vào | Hai người | Use case (domain) |
+|---|---|---|---|---|
+| `approvePayout` | `POST /v1/staff/payouts/{payoutId}/approve` | `{reason}` | từ 10 triệu | `requestOrApprovePayout` (#134) |
+| `holdPayout` | `POST /v1/staff/payouts/{payoutId}/hold` | `{reason}` | — | `holdPayout` |
+| `resumePayout` | `POST /v1/staff/payouts/{payoutId}/resume` | `{reason}` | — | `resumePayout` |
+| `executePayout` | `POST /v1/staff/payouts/{payoutId}/execute` | `{reason}` | — | `staffExecutePayout` |
+| `assignUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/assign` | `{paymentId, amount, reason}` | từ 10 triệu | `assignUnmatchedTransfer` |
+| `refundUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/refund` | `{amount, reason}` | từ 10 triệu | `refundUnmatchedTransfer` |
+| `dismissUnmatchedTransfer` | `POST /v1/staff/transfers/{recordId}/dismiss` | `{amount, reason}` | từ 10 triệu | `dismissUnmatchedTransfer` |
+| `retryRefund` | `POST /v1/staff/refunds/{refundId}/retry` | `{reason}` | — | `retryRefund` |
+| `markRefundManual` | `POST /v1/staff/refunds/{refundId}/mark-manual` | `{amount, bankRef, paidAt, reason}` | từ 10 triệu | `markRefundManual` |
+| `staffCancelInstantRequest` | `POST /v1/staff/instant-requests/{requestId}/cancel` | `{refundVnd, reason}` | từ 10 triệu | `staffCancelInstantRequest` |
+| `exportTaxReport` | `POST /v1/staff/tax-reports/{period}/export` | `{reason}` | — | `exportTaxReport` (`buildTaxReport`) |
 
-- Mọi callable: `assertStaff(request, action)` (spec dashboard §4.3), `idempotencyKey` (ULID tạo khi mở hộp), trả `{status: 'done'}` hoặc `{status: 'awaiting_second_approval', approvalId}`.
+- Đọc dữ liệu qua `GET /v1/staff/money/controls`, `GET /v1/staff/payouts` (`/counts`, `/{payoutId}`), `GET /v1/staff/transfers` (`/open-count`, `/{recordId}`), `GET /v1/staff/refunds` (`/counts`, `/{refundId}`), `GET /v1/staff/tax-reports/{period}`; duyệt hai người qua `POST /v1/staff/approvals/{approvalId}/decide` và `/cancel`.
+- Các đầu vào gắn với giá trị người đề xuất đã xem: `amount` (số tiền chuyển hoặc số tiền hoàn) cho gán, hoàn, đóng chuyển khoản và `markRefundManual`; `refundVnd` cho `staffCancelInstantRequest`; `paymentId` cho gán. Lệch so với trạng thái hiện tại là `conflict`, và yêu cầu hai người lưu đúng các giá trị này để người duyệt thứ hai duyệt đúng thứ đã xem.
+- Mọi endpoint: `staffGate(action)` (spec API §6.5), header `Idempotency-Key` (ULID tạo khi mở hộp), trả `{status: 'done'}` hoặc `{status: 'awaiting_second_approval', approvalId}`. **Ngoại lệ (#343):** `exportTaxReport` trả `{url, expiresAt, rows}`, không có `status`.
 - CLI `npm run payouts` giữ nguyên, đi qua cùng use case, nên cũng chịu M2 (CLI không có người thứ hai: thao tác từ 10 triệu bằng CLI tạo yêu cầu S23.15).
-- `getSensitiveFileUrl` thêm `kind` `tax_export` (đường dẫn `exports/tax/…`, quyền `tax.export`).
+- `getSensitiveFileUrl` thêm `kind` `tax_export` (đường dẫn `exports/tax/…`, quyền `tax.export`). **Không làm (#343, D10):** `exportTaxReport` tự trả URL ký, không có `kind` này.
 
 ## 9. Chi phí
 

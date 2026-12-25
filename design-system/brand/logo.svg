@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1254" height="1254" viewBox="0 0 1254 1254">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="356.422" y1="56.944" x2="535.531" y2="1256.693" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb733"/>
+      <stop offset="0.55" stop-color="#ff9900"/>
+      <stop offset="1" stop-color="#ff7300"/>
+    </linearGradient>
+    <clipPath id="clip-path-1">
+      <path d="M1392.093 1065.209 C1211.288 701.012 942.57 261.657 662.129 78.93 C464.848 -50.314 308.593 33.28 304.059 203.815 C302.4 428.796 656.711 813.868 1259.724 1242.174 Z"/>
+    </clipPath>
+    <linearGradient id="linear-gradient-2" x1="305.095" y1="475.644" x2="1332.912" y2="1090.129" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffb733" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="7.7" y1="1075.071" x2="929.298" y2="713.205" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2ee6b6"/>
+      <stop offset="0.5" stop-color="#00cc99"/>
+      <stop offset="1" stop-color="#008a66"/>
+    </linearGradient>
+    <clipPath id="clip-path-2">
+      <path d="M1229.867 1292.115 C908.621 1088.758 472.367 929.63 216.808 927.491 C10.348 932.11 -53.459 1142.532 132.322 1276.2 C353.932 1438.82 839.063 1412.496 1212.837 1379.855 Z"/>
+    </clipPath>
+    <linearGradient id="linear-gradient-4" x1="82.781" y1="1329.438" x2="903.593" y2="831.573" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00a87e"/>
+      <stop offset="1" stop-color="#005c3d"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-1" cx="594.416" cy="613.015" r="333.178" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fbf7a"/>
+      <stop offset="0.35" stop-color="#3f7a35"/>
+      <stop offset="1" stop-color="#003300"/>
+    </radialGradient>
+  </defs>
+  <title>logo.svg</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g>
+      <path d="M1392.093 1065.209 C1211.288 701.012 942.57 261.657 662.129 78.93 C464.848 -50.314 308.593 33.28 304.059 203.815 C302.4 428.796 656.711 813.868 1259.724 1242.174 Z" fill="url(#linear-gradient-1)"/>
+      <g clip-path="url(#clip-path-1)">
+        <path d="M1283.168 1173.333 C1029.599 901.217 691.323 563.394 469.713 400.774 C368.64 332.814 319.098 386.052 377.376 481.153 C565.479 744.26 953.186 1043.844 1256.628 1217.726 Z" fill="url(#linear-gradient-2)"/>
+      </g>
+      <path d="M1229.867 1292.115 C908.621 1088.758 472.367 929.63 216.808 927.491 C10.348 932.11 -53.459 1142.532 132.322 1276.2 C353.932 1438.82 839.063 1412.496 1212.837 1379.855 Z" fill="url(#linear-gradient-3)"/>
+      <g clip-path="url(#clip-path-2)">
+        <path d="M1216.154 1374.306 C888.826 1329.26 489.176 1316.301 112.638 1279.496 L963.581 1856.028 Z" fill="url(#linear-gradient-4)"/>
+      </g>
+      <path d="M1167.276 1337.552 C856.314 1294.758 496.032 1275.205 184.739 1277.407" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g>
+      <circle cx="652.722" cy="687.98" r="378.612" fill="#ffffff"/>
+      <circle cx="652.722" cy="687.98" r="340.751" fill="#003300"/>
+      <circle cx="652.722" cy="687.98" r="283.959" fill="#ffffff"/>
+      <circle cx="652.722" cy="687.98" r="252.408" fill="#003300"/>
+      <circle cx="652.722" cy="687.98" r="208.236" fill="url(#radial-gradient-1)"/>
+      <circle cx="652.722" cy="687.98" r="119.894" fill="#002200"/>
+      <circle cx="734.754" cy="612.258" r="37.861" fill="#ffffff"/>
+    </g>
+  </g>
+</svg>

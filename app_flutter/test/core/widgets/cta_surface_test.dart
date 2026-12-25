@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -13,7 +13,7 @@ final _png = base64Decode(
 Widget _host(ThemeData theme, {ImageProvider? avatar}) => MaterialApp(
   theme: theme,
   locale: const Locale('vi'),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: CtaAvatarScope(
     avatar: avatar,
@@ -41,13 +41,13 @@ void main() {
     ]);
   });
 
-  test('dark CTA is a violet two-stop gradient', () {
-    expect(ctaGradientFor(Brightness.dark).colors, [
-      const Color(0xFF8A3FFC),
-      const Color(0xFF6E2FD6),
-    ]);
-    expect(AppColors.ctaStart, const Color(0xFF8A3FFC));
-    expect(AppColors.ctaEnd, const Color(0xFF6E2FD6));
+  test('the CTA is the brand-orange two-stop gradient in both themes', () {
+    for (final b in Brightness.values) {
+      expect(ctaGradientFor(b).colors, [
+        const Color(0xFFFFAD33),
+        const Color(0xFFFF9900),
+      ]);
+    }
   });
 
   testWidgets('light theme: tonal gradient, no avatar layers', (tester) async {
@@ -57,7 +57,7 @@ void main() {
     expect(find.text('Đặt lịch'), findsOneWidget);
   });
 
-  testWidgets('dark theme: violet two-stop gradient', (tester) async {
+  testWidgets('dark theme: orange two-stop gradient', (tester) async {
     await tester.pumpWidget(_host(buildDarkTheme()));
     expect(_gradientOf(tester).colors, hasLength(2));
   });

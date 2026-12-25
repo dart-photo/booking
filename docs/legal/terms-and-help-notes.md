@@ -16,12 +16,15 @@ Trạng thái: **ĐK** = cần trong điều khoản, **FAQ** = cần trong tr�
 | P6 | Thợ giao trễ quá số ngày đã hẹn: khách được "Huỷ phần bàn giao", **hoàn 100% mốc 2**; thợ giữ mốc 1. | provider-types §4.1 | ĐK, FAQ |
 | P7 | Huỷ trước buổi chụp: ≥ 48 giờ hoàn 100%, 24–48 giờ hoàn 50%, < 24 giờ không hoàn; tính trên toàn bộ tiền đã trả. Thợ huỷ: khách hoàn 100%. | provider-types §4.3 | ĐK, FAQ |
 | P8 | Khiếu nại mở được trong cửa sổ của từng mốc; trong lúc khiếu nại, tiền tiếp tục được giữ tới khi có kết quả (thả, hoàn hoặc chia). | spec chính S18; provider-types §4.1 | ĐK, FAQ |
+*Ghi chú FAQ (S18.03)*: Trích dẫn ở các câu hỏi FAQ `helpDisputeWhenQ`/`helpDisputeWhenA`, `helpDisputeMoneyQ`/`helpDisputeMoneyA`, `helpDisputeEvidenceQ`/`helpDisputeEvidenceA`.
 | P9 | Vì sao trả trước 100%: nửa sau tiền không đến tay thợ cho tới khi bạn đồng ý ảnh mẫu và kiểm xong bộ ảnh gốc; có lỗi thì được hoàn qua app. Thợ cũng yên tâm không bị quỵt, nên nhận lịch nhanh hơn. | quyết định 2026-10-06 (chọn giữ trả trước 100%, không dùng "cọc + trả nốt sau khi nhận ảnh") | FAQ |
 | P10 | Chuyển khoản QR: chuyển đúng số tiền và nội dung trong 15 phút. Chuyển thiếu, thừa hoặc sau khi QR hết hạn được **hoàn tự động** về tài khoản đã chuyển. | thanh toán §3.3 | ĐK, FAQ |
 | P11 | Hoàn tiền: ví hoàn về ví; chuyển khoản hoàn về tài khoản đã chuyển (khách xác nhận hoặc khai tài khoản khác). Thời gian nhận tiền hoàn theo từng phương thức (điền khi chọn đối tác). | thanh toán §5 | ĐK, FAQ |
 | P12 | Chi trả cho thợ/studio: tự động mỗi ngày vào tài khoản đã xác minh; lần chi đầu của mỗi tài khoản do nhân viên duyệt. Tên chủ tài khoản phải khớp tên đã xác minh; đổi tài khoản cần OTP và có hiệu lực sau 72 giờ. | thanh toán §6 | ĐK (điều khoản cho thợ), FAQ |
 | P13 | Thợ cá nhân: nền tảng **khấu trừ và nộp thay thuế** trên phần chi (tỉ lệ theo quy định hiện hành). | thanh toán §7 | ĐK, FAQ |
 | P14 | Phí của nền tảng: hiện chưa thu hoa hồng (0%); nếu áp dụng sẽ báo trước 30 ngày và chỉ tính cho booking tạo sau ngày hiệu lực. Phí cổng thanh toán và phí chi do nền tảng chịu. | thanh toán §8 | ĐK |
+| P15 | **Chọn tài khoản nhận hoàn (S22.04):** khi đơn trả bằng chuyển khoản QR được hoàn (huỷ, bị từ chối, hết hạn, sự kiện huỷ, kết quả khiếu nại), bạn chọn hoàn về tài khoản đã chuyển hoặc một tài khoản khác. Với tài khoản khác, ngân hàng tra tên chủ tài khoản và app hiện tên đó để bạn kiểm tra trước khi xác nhận (bạn không cần gõ tên; tài khoản có thể đứng tên người khác). Tra tên tối đa 20 lần mỗi ngày cho mỗi khoản hoàn. Tiền về ví MoMo/ZaloPay thì hoàn về ví, không cần chọn. | thanh toán §5 (#141) | ĐK, FAQ |
+| P16 | **Mặc định sau 24 giờ:** nếu bạn không chọn trong 24 giờ, tiền tự hoàn về tài khoản đã chuyển. Nếu không có thông tin tài khoản đã chuyển, khoản hoàn chờ tới khi bạn khai tài khoản (thông báo "Chọn tài khoản nhận hoàn", mục Lịch sử thanh toán). Bạn chọn sau khi tiền đã được gửi thì không đổi được nơi nhận; app cho biết tiền đã về tài khoản nào. | thanh toán §5 (#141); câu hỏi chủ 3 kế hoạch S22 | ĐK, FAQ |
 
 ## Xác minh để nhận đơn
 
@@ -32,6 +35,8 @@ Trạng thái: **ĐK** = cần trong điều khoản, **FAQ** = cần trong tr�
 | V3 | Dữ liệu thu khi xác minh: họ tên, ngày sinh, giới tính, số định danh (lưu mã hoá); **không lưu ảnh selfie**; dùng để xác minh, chống trùng tài khoản, khấu trừ thuế. Một người một tài khoản nhận đơn. | xác minh §3, §9 | ĐK (chính sách quyền riêng tư), FAQ |
 | V4 | Nhân viên có thể thu hồi xác minh khi phát hiện gian lận; khi đó tắt nhận đơn, booking đang chạy xử lý theo khiếu nại. | xác minh §4 | ĐK |
 | V5 | Studio: chủ studio xác minh danh tính là nhận đơn được (tối đa 3 thợ); xác minh doanh nghiệp bằng mã số thuế mở con dấu Studio, tới 30 thợ và tài khoản nhận tiền đứng tên doanh nghiệp, không thu thêm phí. | xác minh §5 | ĐK, FAQ |
+
+**Phiên bản quy định nhận việc (V1).** Bước "Đồng ý quy định nhận việc" của S21.02 hiện 5 dòng tóm tắt (`verifyRule1` đến `verifyRule5` trong `app_vi.arb`) lấy từ P2, P3, P7, P13 và V3 ở trên, và ghi phiên bản vào `verifications/{uid}.steps.rules.version` = `PROVIDER_RULES_VERSION` (`packages/domain/src/verification.ts`), hiện là `'2026-10-06'`. Khi đổi nghĩa của một trong năm mục đó (hoặc câu chữ của năm dòng trong app), đổi hằng số này để lần đồng ý sau ghi phiên bản mới; app chưa yêu cầu thợ đã duyệt đồng ý lại. Văn bản Điều khoản đầy đủ chưa viết nên app chưa có liên kết "xem điều khoản" ở bước này.
 
 ## Liên hệ
 
@@ -52,8 +57,17 @@ Trạng thái: **ĐK** = cần trong điều khoản, **FAQ** = cần trong tr�
 
 | # | Quy định | Nguồn | Dùng ở |
 |---|---|---|---|
-| S1 | Đặt với Studio: studio chốt giá rồi giao một thợ thành viên; studio **phải báo thợ chụp chậm nhất 24 giờ trước buổi chụp**. | studio 2026-10-06 §5.2 | ĐK, FAQ |
+| S1 | Đặt với Studio: studio chốt giá rồi giao một thợ thành viên; studio **phải báo thợ chụp chậm nhất 24 giờ trước buổi chụp**. Booking đặt khi còn dưới 24 giờ: studio có **2 giờ** kể từ lúc đặt để giao thợ (không vượt giờ bắt đầu), không bị từ chối ngay. | studio 2026-10-06 §5.2 | ĐK, FAQ |
 | S2 | Khách xem hồ sơ thợ được giao và được **xin đổi thợ 1 lần**; studio trả lời trong 6 giờ. Studio quá hạn giao thợ, từ chối/không trả lời yêu cầu đổi, hoặc tự đổi thợ khi còn dưới 24 giờ → khách được **huỷ và hoàn 100%**. | studio §5.3, §5.4 | ĐK, FAQ |
 | S3 | Booking studio: **studio bàn giao ảnh** và chịu hạn giao ảnh; tiền trả cho studio theo các mốc ở P2; studio tự chia với thợ, app không can thiệp. | studio §5.1, §5.6 | ĐK |
 | S4 | Thợ thuộc tối đa một studio một lúc, vẫn nhận booking cá nhân. Vào studio cần hai bên đồng ý (lời mời hết hạn sau 7 ngày); rời hoặc bị bỏ thì 7 ngày sau mới vào studio khác; không rời/bỏ được khi còn việc được giao chưa xong. Studio chưa xác minh tối đa 3 thợ, đã xác minh tối đa 30. | studio §3 | ĐK (điều khoản cho thợ và studio) |
 | S5 | Số điện thoại, Zalo, WhatsApp của thợ được giao chỉ mở cho khách sau khi giao thợ và đã thanh toán; đổi thợ thì đóng với thợ cũ. | studio §5.7 | ĐK, FAQ |
+
+## Dữ liệu cá nhân
+
+| # | Quy định | Nguồn | Dùng ở |
+|---|---|---|---|
+| D1 | **Tải bản sao dữ liệu (S22.03):** Người dùng có thể yêu cầu tạo bản sao dữ liệu cá nhân dạng tệp JSON tải trực tiếp trong ứng dụng (tối đa 1 lần trong 24 giờ). Liên kết tải xuống có hiệu lực trong 7 ngày. Bản sao bao gồm thông tin hồ sơ, liên hệ cá nhân, danh sách booking, lịch sử thanh toán, bài viết, đánh giá đã viết, tin nhắn đã gửi, thông báo và tổng quan thu nhập (không chứa thông tin tài khoản ngân hàng mã hoá, token thiết bị, idHash định danh hoặc số điện thoại của người khác). | spec chính §3i.5, kế hoạch S22 | ĐK, FAQ |
+| D2 | **Xoá tài khoản & Cửa sổ khôi phục 30 ngày (S22.02, S22.05):** Khi yêu cầu xoá tài khoản, tài khoản được khoá ngay lập tức (`deletion_pending`), các phiên đăng nhập bị thu hồi, hồ sơ thợ bị ẩn khỏi gợi ý và tìm kiếm (`deletionPending = true`). Người dùng có 30 ngày để đăng nhập lại và chọn "Khôi phục tài khoản" (S22.05) giữ nguyên toàn bộ dữ liệu. | spec chính §3i.5, câu hỏi 25, kế hoạch S22 | ĐK, FAQ |
+| D3 | **Điều kiện chặn xoá tài khoản:** Không thể xoá tài khoản nếu còn buổi chụp/việc chưa hoàn thành (kể cả với vai trò khách, thợ ảnh, thợ được giao studio hay cộng tác viên), bài đăng việc mở, báo giá đang chờ, yêu cầu Chụp ngay đang hoạt động, tư cách thành viên studio/cộng tác đang mở, vé sự kiện chưa diễn ra, sự kiện do người dùng tổ chức đang mở, khoản thanh toán đang tranh chấp/đang giữ hoặc tiền đang trong quá trình hoàn trả, hoặc số dư thu nhập chưa chi trả. Màn hình S22.02 liệt kê chi tiết từng lý do kèm đường dẫn xử lý. | kế hoạch S22 Decision 12 | ĐK, FAQ |
+| D4 | **Xử lý dữ liệu sau 30 ngày (Purge theo `ACCOUNT_DATA_MAP`):** Hết thời hạn 30 ngày khôi phục, tài khoản Auth bị xoá vĩnh viễn. Hồ sơ người dùng `users/{uid}` được thay bằng bản ghi ẩn danh (tombstone: tên "Người dùng đã xoá", gỡ avatar, gỡ số điện thoại). Dữ liệu cá nhân bị xoá bao gồm: số điện thoại cá nhân (`user_contacts`), thiết bị, lịch rảnh, thông tin thanh toán/tài khoản thụ hưởng, bài đăng cá nhân, album, minh chứng giải thưởng, ảnh đại diện và ảnh bài viết trên Storage. Các chứng từ kế toán, lịch sử giao dịch thanh toán/hoàn tiền (`payments`, `refunds`), hợp đồng booking, lịch sử tin nhắn và đánh giá công khai được lưu trữ ẩn danh theo quy định pháp luật và kế toán. | kế hoạch S22 Decision 11, `ACCOUNT_DATA_MAP` | ĐK, FAQ |

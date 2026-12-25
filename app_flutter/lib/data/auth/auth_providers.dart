@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/auth/auth_repository.dart';
-import 'package:photobooking/data/backend_config.dart';
 import 'package:photobooking/data/http/api_providers.dart';
+import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/user/http_user_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/user/user_repository.dart';
@@ -11,12 +11,14 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => FirebaseAuthRepository(),
 );
 final userRepositoryProvider = Provider<UserRepository>((ref) {
-  if (ref.watch(backendConfigProvider).uses(SelfhostedRepo.users)) {
-    final repo = HttpUserRepository(api: ref.watch(apiClientProvider));
-    ref.onDispose(repo.dispose);
-    return repo;
-  }
-  return FirestoreUserRepository();
+  // The channel is passed, not left to `RealtimeChannelHolder`: the profile is
+  // the first thing the app watches, before any provider has made the channel.
+  final repo = HttpUserRepository(
+    api: ref.watch(apiClientProvider),
+    channel: ref.watch(realtimeChannelProvider),
+  );
+  ref.onDispose(repo.dispose);
+  return repo;
 });
 
 final authStateProvider = StreamProvider<AuthUser?>(

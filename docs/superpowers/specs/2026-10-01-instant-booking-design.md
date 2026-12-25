@@ -89,6 +89,8 @@ choosing ──invite (lượt đầu)──▶ pending_payment ──paid──
 - **Nhóm ưu tiên**: nhiếp ảnh gia đang sẵn sàng, đã chấp nhận bảng giá hiện hành, và thoả **một** trong: đạt chuẩn (đã xác minh, đánh giá ≥ 4,5 với ≥ 5 đánh giá, tỉ lệ huỷ chụp ngay ≤ 10% khi có ≥ 10 yêu cầu; chưa đủ dữ liệu thì chỉ cần đã xác minh), hoặc bật "Sẵn sàng hỗ trợ".
 - **Nhóm mở rộng**: mọi nhiếp ảnh gia đang sẵn sàng đã hoàn tất hồ sơ và chấp nhận bảng giá.
 - **Điểm** trong một nhóm: `score = 0,45·eta + 0,25·genreMatch + 0,15·rating (từ 2026-10-06: `(score + 1)/2` của đánh giá cà chua/gạch) + 0,15·reliability` (mỗi thành phần chuẩn hoá về 0..1; `eta` càng nhỏ điểm càng cao; `genreMatch` từ kỹ năng S08.02 với kiểu chụp đã chọn; `reliability` từ tỉ lệ nhận và huỷ). Người bật "Sẵn sàng hỗ trợ" được cộng 0,05 trong nhóm ưu tiên. Module chấm điểm dùng chung với `recommender-core` (spec chính 3e) và trả về lý do; hai lý do đầu hiện thành chip trên thẻ.
+- **Ranh giới điểm chụp (be#175)**: điểm hẹn nằm trong ranh giới của một điểm chụp thì thợ đang đứng trong cùng ranh giới xếp trước, trên cả nhóm ưu tiên; thợ khác bị cộng 10 phút vào ETA **chỉ khi tính điểm**, ETA hiện cho khách giữ nguyên. Điểm hẹn ngoài mọi ranh giới: xếp như trước. Ứng viên không bao giờ được gắn nhãn "trong ranh giới" trên API (be#14 giấu vị trí chính xác).
+- **"Chỉ nhận trong điểm đang đứng" (`borderOnly`, be#175)**: thợ bật cờ này chỉ nhận yêu cầu hẹn trong ranh giới mình đang đứng. Đứng ngoài mọi ranh giới, hoặc GPS kém hơn 100 m, thì không nhận lời mời nào và S14.01 nói rõ điều đó.
 - **ETA khi chấm điểm**: khoảng cách đường chim bay × 1,4 chia vận tốc 20 km/h (không gọi API bản đồ cho mỗi ứng viên); ETA thật lấy từ Goong Distance Matrix chỉ cho người đã nhận.
 
 ### 3.3 Lời mời
@@ -106,7 +108,7 @@ Thông báo trong hộp thư (S17): `notifyInstantAssigned`, `notifyInstantMisse
 ## 4. Giá, thanh toán, huỷ
 
 - **Gói** (`instant_packages`): mã, thời lượng phút, số ảnh chỉnh sửa giao, giá VND (số nguyên), phiên bản bảng giá. Giá cuối = giá gói × hệ số cao điểm của thành phố tại thời điểm gửi, làm tròn tới 1.000 ₫, **khoá lại trong yêu cầu** (không đổi khi đang tìm).
-- **Phân chia**: nhiếp ảnh gia nhận `payoutRate` (cấu hình, đề xuất 80%) của giá; phần còn lại là phí nền tảng. Bảng giá hiện cả giá khách trả và thu nhập nhiếp ảnh gia.
+- **Phân chia**: nhiếp ảnh gia nhận `payoutRate` (cấu hình, đề xuất 80%) của giá; phần còn lại là phí nền tảng. Bảng giá hiện cả giá khách trả và thu nhập nhiếp ảnh gia. **Giai đoạn 1** (chủ dự án 2026-10-07): thợ nhận 100%, phí là cấu hình `platformFeeBp` mặc định 0 (hộp ở mục 5).
 - **Thu tiền**: khách xem và vuốt chọn miễn phí; trả đủ khi bấm "Thanh toán {giá} và gửi lời mời" ở lượt đầu. Lời mời chỉ được gửi khi cổng xác nhận đã trả (webhook, không tin redirect). Các lượt chọn lại sau đó dùng khoản đang giữ, không thu thêm.
 - **Huỷ và không đến** (khách luôn thấy số tiền ở S13.08 trước khi xác nhận):
 
@@ -122,6 +124,19 @@ Thông báo trong hộp thư (S17): `notifyInstantAssigned`, `notifyInstantMisse
 - Ghi vào sổ cái `ledger_entries` như spec chính 3g; tiền nhiếp ảnh gia vào trạng thái "Đang giữ" ở S06.05 cho tới khi thả.
 
 ## 5. Kiến trúc
+
+> **Giai đoạn 1 (2026-10-07, #140; tiền ở #202).** Phần dưới hộp này (dịch vụ `services/dispatch`, Redis GEO, PostgreSQL, BullMQ, Cloud Run) là **đích giai đoạn 2** (backend Go #90). Giai đoạn 1 chạy trên **Cloud Functions + Firestore** để mọi thứ chạy được trên emulator (plan [`2026-10-07-s13-s14-dispatch-provider.md`](../plans/2026-10-07-s13-s14-dispatch-provider.md), Decisions 1–31; sổ bàn giao [`ledger-instant-dispatch-provider.md`](../handover/ledger-instant-dispatch-provider.md)):
+>
+> - **Luật nghiệp vụ** ở `packages/domain/src/instant*.ts` (không có `packages/dispatch-core`); Functions mỏng, vùng `asia-southeast1`: 10 callable (`createInstantRequest`, `nextInstantCandidates`, `inviteInstant`, `cancelInstantRequest`, `confirmInstantComplete`, `tickInstantRequest`, `setLiveShutter`, `saveInstantSettings`, `answerInstantOffer`, `updateInstantJob`; #202 thêm `checkInstantPayment`), một trigger `onInstantRequestWrite` (thông báo, chat, xoá vị trí) và một bước `instantSweep` trong `bookingClock` có sẵn. Ứng dụng gọi callable, không gọi HTTPS riêng.
+> - **"Ai nhận trước thì được"** là một giao dịch Firestore trên tài liệu yêu cầu và tài liệu presence của thợ (thay `SELECT … FOR UPDATE`); người thua đọc lại và nhận `already_assigned`.
+> - **Hẹn giờ lười, không thêm job**: mỗi callable chạm vào yêu cầu chạy `settleInstant(request, now)` trong giao dịch trước mọi việc (đồng hồ máy chủ là trọng tài: nhận ở giây 60,5 là `offer_expired`); app gọi `tickInstantRequest` khi đồng hồ nó đang hiện về 0; bước `instantSweep` của `bookingClock` (15 phút một lần, tối đa 100 yêu cầu `active` có `nextDeadlineAt ≤ now`) bắt phần còn lại. Không Cloud Tasks, không job 1 phút.
+> - **Presence** ở `instant_presence/{uid}` (chỉ chủ đọc), tươi trong **30 phút** sau `heartbeatAt`; quá hạn thì không được gợi ý. Chỉ chạy khi app ở tiền cảnh (không foreground service, không vị trí nền).
+> - **Đường dẫn lời mời** `instant_offers/{uid}/offers/{offerId}` (không phải `…/items/…`: id bộ sưu tập `items` đã dùng cho `earnings/{uid}/items`).
+> - **Vị trí khi đang đến bị chặn trần**: app ghi `instant_tracks/{requestId}` khi đi ≥ 25 m hoặc sau 60 giây, lấy mẫu mỗi 16 giây; rules từ chối hai lần ghi cách nhau < 15 giây (≤ 4 lần/phút). Máy chủ xoá tài liệu khi tới nơi và khi kết thúc.
+> - **Chia tiền**: thợ nhận **100%**, phí nền tảng là cấu hình `instant_config/current.platformFeeBp` (mặc định 0; chủ dự án 2026-10-07) thay cho `payoutRate` 80% ở mục 4; tỉ lệ thợ giữ khi khách huỷ lúc thợ đã tới là `instantArrivedCancelPhotographerPercent` (mặc định 50).
+> - **Không dùng API bản đồ**: tìm ứng viên bằng geohash 5/4 ký tự + haversine (`distanceKm`), ETA = `ceil(km × 1,4 / 20 × 60)` phút; bản đồ là `MapPreview` vẽ sơ đồ (không tile, không SDK); "Chỉ đường" mở ứng dụng bản đồ của máy. Không Goong, không Distance Matrix, không Geocoding.
+> - **Không có tiền ở #140**: lần gửi lời mời đầu gửi ngay (không `pending_payment`), `paidAt` luôn rỗng nên mọi huỷ theo luật `unpaid` với số tiền 0; `inviteInstant` chỉ chạy trên dự án dev hoặc emulator `demo-*` (`fakePaymentsAllowed()`), cờ `kInstantEnabled` vẫn `false`. #202 chèn bước thanh toán trước lời mời và bật cờ.
+> - **Có tiền từ [#202](https://github.com/dart-photo/booking/issues/202)**: lần mời đầu mở khoản tiền V1 chủ thể `instant_request` (`pending_payment`, trả trên S04.04 `/instant/{id}/pay`), lời mời chỉ đi khi tiền vào (`InstantPaymentSettler`); lượt sau gửi ngay trên tiền đang giữ, theo bảng giá khách đã trả. Huỷ, không có mặt và thợ huỷ áp vào khoản tiền theo bảng huỷ (số của server, lệnh thật gửi kèm bản tính thử, lệch thì `conflict`); hoàn tiền qua V2 (`sendRefundOnce`, khoản `pending` được bước gửi lại của V2 gửi tiếp); thả một mốc 24 giờ sau khi hoàn thành ở bước 5 của `bookingClock`; dòng thu nhập S06.05 với mức phí chụp lên khoản tiền (`feeBp`). Cờ `kInstantEnabled = true`; chốt `fakePaymentsAllowed()` đã gỡ (tắt thanh toán là `not_eligible`).
 
 ```
 App Flutter ──HTTPS + Firebase ID token──▶ dispatch-service (TypeScript)
@@ -193,9 +208,14 @@ Firestore (bản sao, chỉ dịch vụ ghi): `instant_requests/{id}` (`status`,
 | S14.01 | Live Shutter (công tắc, bảng giá, "Sẵn sàng hỗ trợ") | `/work/instant` | NAG |
 | S14.02 | Lời mời việc (toàn màn, chồng thẻ tới 3 lời mời, mỗi thẻ đếm ngược 60 giây) | `/work/instant/offer/:offerId` | NAG |
 | S14.03 | Đang đến / đã đến / đang chụp | `/work/instant/:id` | NAG |
-| S13.08 | Huỷ chụp ngay (sheet) | `/instant/:id/cancel` | cả hai |
+| S13.08 | Huỷ chụp ngay (sheet) | `/instant/:id/cancel` (đã làm: sheet không route riêng, xem dưới bảng) | cả hai |
+| S13.09 | Tìm nhau trên bản đồ 3D (hai bên tự chọn chia sẻ vị trí) | `/instant/:id/meet` · `/work/instant/:id/meet` (`en_route`, `arrived`) | cả hai |
 | **S13.02** | **Vuốt chọn nhiếp ảnh gia** (5 thẻ, tóm tắt người đã chọn, nút gửi lời mời) | `/instant/:id` (`choosing`) | khách |
 | **S13.04** | **Đã match** (chuyển tiếp ~1,5 giây) | không có route riêng (lớp phủ trên S13.05/S14.03) | cả hai |
+
+**S13.09 (tìm nhau, thay quy tắc "vị trí trực tiếp của khách không rời máy"):** quãng đi bộ cuối, khi hai người đã ở gần nhau. Mỗi bên chỉ gửi vị trí sau khi tự bấm "Chia sẻ vị trí của tôi", và chỉ khi màn này đang mở; dừng, rời màn hoặc đưa app xuống nền là xoá ngay trên máy chủ. Máy chủ giữ đúng một điểm mới nhất mỗi người (`instant_meet_points`, không có lịch sử), chỉ người kia đọc được, không hiện điểm cũ hơn 2 phút, và xoá khi bắt đầu chụp hoặc yêu cầu kết thúc. Bản đồ vẽ ranh giới, đường đi bộ và khối kiến trúc của điểm chứa điểm hẹn. Không chỉ đường trong app: còn xa thì mở Google Maps. Xoá không được (mất mạng) thì app nói rõ người kia vẫn có thể thấy và thử lại mỗi 5 giây trong 2 phút. Chỉ chia sẻ vị trí chính xác. Tuổi của điểm do máy chủ tính (`ageSeconds`), không theo đồng hồ của máy.
+
+**Đã làm (#140):** `/instant/:id/cancel` không thêm: S13.08 là sheet trên view của `/instant/:id` (như S05.03), màn đã đóng là S13.08 `done` trên chính `/instant/:id`; điểm hẹn là vị trí GPS hiện tại + một tên khách gõ (≤ 80 ký tự), không kéo ghim, không tìm địa chỉ (plan khách Decisions 3, 4).
 
 Một route `/instant/:id` hiển thị S13.02, S13.03, S13.05, S13.06, S13.07 theo trạng thái nghe từ Firestore; mỗi trạng thái bọc `ScreenCode` riêng. Hai màn mới của lần sửa này là S13.02 (vuốt chọn) và S13.04 (đã match), theo quy tắc mã use case của spec chính mục 2.02, S13.04. Bảng mã ở spec chính mục 2, `ScreenCodes` và mock được cập nhật cùng lúc.
 
@@ -208,9 +228,20 @@ Một route `/instant/:id` hiển thị S13.02, S13.03, S13.05, S13.06, S13.07 t
 | Trạng thái | Nguồn vị trí | Tần suất | Độ chính xác |
 |---|---|---|---|
 | Nhiếp ảnh gia sẵn sàng, không có việc | dịch vụ vị trí khi di chuyển | khi đi > 300 m hoặc 5 phút một lần | thấp (~100 m) |
-| Đang đến | luồng vị trí | 10–15 giây | cao |
+| Đang đến | luồng vị trí | 10–15 giây (giai đoạn 1: lấy mẫu mỗi 16 giây, xem dưới) | cao |
 | Đã đến / đang chụp / tắt sẵn sàng | — | dừng | — |
 | Khách | một lần ở S13.01 (spec chính 3c) | một lần | trung bình |
+
+> **Giai đoạn 1 (2026-10-07, #140), số đã làm.** Chỉ khi app ở tiền cảnh; không foreground service, không vị trí nền, không iOS (các gạch đầu dòng Android/iOS/"Tự tắt"/ngưỡng pin bên dưới là đích sau, đã hoãn).
+>
+> | Trạng thái | Lấy vị trí | Ghi | Rules |
+> |---|---|---|---|
+> | Sẵn sàng (Live Shutter bật) | `LocationRepository.currentFix()` (tiết kiệm pin, độ chính xác thật `accuracyM`) mỗi 60 giây | heartbeat vào `instant_presence/{uid}` khi mở lại app, khi đi > 300 m hoặc sau 5 phút | chỉ trường vị trí, `heartbeatAt == request.time`, cách lần trước > 60 giây |
+> | Đang đến (S14.03 mở) | `currentFix()` mỗi **16 giây** | `instant_tracks/{requestId}` khi đi ≥ 25 m hoặc sau 60 giây; mốc ghi tối thiểu cũng 16 giây | từ chối điểm cách điểm trước < 15 giây (16 giây = 15 giây của rules + 1 giây dự phòng lệch đồng hồ; Decision 11 ghi 15 giây) |
+> | Bấm "Đã đến" | một lần `currentFix(highAccuracy: true)` (chỗ duy nhất dùng GPS độ chính xác cao) | gửi kèm `arrive`; ≤ 200 m thì nhận; xa hơn mà sai số > 100 m thì hỏi để `force` | máy chủ tin `accuracyM` của máy |
+> | Đã đến, đang chụp, tắt, app ở nền | — | dừng; máy chủ xoá `instant_tracks` khi tới nơi và khi kết thúc | — |
+>
+> Presence quá 30 phút không heartbeat thì không được gợi ý; mở lại app là nhận tiếp. Không lưu lịch sử điểm (chỉ điểm cuối). Bản đồ là `MapPreview` sơ đồ, không `maplibre_gl`.
 
 - **Android**: khi sẵn sàng hoặc đang đến, chạy foreground service loại `location` với thông báo bền "Đang nhận việc chụp ngay" (bắt buộc từ Android 14, `FOREGROUND_SERVICE_LOCATION`); xin `ACCESS_FINE_LOCATION` khi dùng app; **không** xin `ACCESS_BACKGROUND_LOCATION` (foreground service đủ cho việc đang mở). Thông báo có nút "Tắt".
 - **iOS**: quyền "Khi dùng app"; khi sẵn sàng/đang đến bật `allowsBackgroundLocationUpdates` với `showsBackgroundLocationIndicator = true` (chấm xanh trên thanh trạng thái), `UIBackgroundModes` gồm `location`. Đây là ngoại lệ có chủ đích so với kế hoạch bật iOS (vốn cấm `UIBackgroundModes`); kế hoạch của Chụp ngay cập nhật test đó. Không bao giờ xin "Luôn luôn".
@@ -262,7 +293,7 @@ Một route `/instant/:id` hiển thị S13.02, S13.03, S13.05, S13.06, S13.07 t
 | I5 | App khách: S13.01, S13.02 vuốt chọn, S13.03 chờ trả lời, S13.05–S13.07, S13.08, S13.04, bản đồ Goong, `InstantBookingRepository` | I3, kế hoạch 2a (số điện thoại), 3a (vị trí), 4b (cổng giả trong app) |
 | I6 | Thanh toán thật và escrow cho chụp ngay (thu ở lần gửi lời mời đầu) | bước 4 (thanh toán), spec chính 3g |
 
-Các kế hoạch I2–I6 viết ngày 2026-10-01 theo cách mời lần lượt; **viết lại theo spec này trước khi chạy**.
+Các kế hoạch I2–I6 viết ngày 2026-10-01 theo cách mời lần lượt; **viết lại theo spec này trước khi chạy**. Đã viết lại (2026-10-07): I2, I3, I4, I6 → [`2026-10-07-s13-s14-dispatch-provider.md`](../plans/2026-10-07-s13-s14-dispatch-provider.md) (#140 Tasks 1–10, #202 Task 11); I5 → [`2026-10-07-s13-instant-customer.md`](../plans/2026-10-07-s13-instant-customer.md) (#140 PR 2, #202 Task 8).
 
 ## 13. Câu hỏi mở
 

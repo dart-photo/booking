@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,12 +10,16 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/chat/chat_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
+import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 import 'package:photobooking/data/taxonomy/builtin_taxonomy.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/discovery/engagement_controller.dart';
 import 'package:photobooking/features/discovery/photographer_meta.dart';
 import 'package:photobooking/features/home/home_controller.dart';
+import 'package:photobooking/features/instant/instant_entry_card.dart';
+import 'package:photobooking/data/spots/spot.dart';
+import 'package:photobooking/data/spots/spot_providers.dart';
 
 const _chipSpecialties = ['portrait', 'wedding', 'family', 'graduation'];
 
@@ -94,6 +98,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _refresh() async {
     ref.invalidate(freeThisWeekProvider);
     ref.invalidate(realShootsProvider);
+    ref.invalidate(hotSpotsProvider(ref.read(spotRegionProvider)));
+    ref.invalidate(instantActiveRequestIdProvider);
     await ref.read(homeFeedProvider.notifier).refresh();
   }
 
@@ -163,6 +169,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
               ),
+              // Mock `#S02.01-instant`: under the greeting, customers only.
+              const InstantEntryCard(),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
@@ -234,6 +242,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                             ),
                           ),
+                          const _HotSpotsSection(),
                           _FreeThisWeekSection(customer: customer),
                           const _RealShootsSection(),
                           if (items.length > 1)
@@ -370,6 +379,7 @@ class _PostBlock extends ConsumerWidget {
                           mark: providerMarkOf(
                             type: p.providerType,
                             verified: p.verified,
+                            businessVerified: p.businessVerified,
                           ),
                           style: nameStyle,
                         ),
@@ -446,6 +456,68 @@ class _HomeFeedSkeleton extends StatelessWidget {
   }
 }
 
+class _HotSpotsSection extends ConsumerWidget {
+  const _HotSpotsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final region = ref.watch(spotRegionProvider);
+    final spotsAsync = ref.watch(hotSpotsProvider(region));
+
+    return SliverToBoxAdapter(
+      child: AsyncView<List<SpotEntry>>(
+        value: spotsAsync,
+        skeleton: (_) => const SizedBox.shrink(),
+        empty: (_) => const SizedBox.shrink(),
+        error: (context, _, _) => const SizedBox.shrink(),
+        isEmpty: (entries) => entries.isEmpty,
+        data: (context, entries) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionTitle(
+                title: l.homeHotSpots,
+                trailing: TextButton(
+                  key: const Key('hot-spots-see-all'),
+                  onPressed: () => context.push('/spots'),
+                  child: Text(l.exploreSeeAll),
+                ),
+              ),
+              SizedBox(
+                height: 150 / (4 / 5),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpace.s2),
+                  itemBuilder: (context, i) {
+                    final entry = entries[i];
+                    // Logged once per card per list (the sender dedups).
+                    ref
+                        .read(spotSignalSenderProvider)
+                        .impression(entry.spotId, i);
+                    return SpotCard(
+                      key: Key('hot-spot-${entry.spotId}'),
+                      entry: entry,
+                      size: SpotCardSize.horizontal,
+                      onTap: () {
+                        ref.read(spotSignalSenderProvider).click(entry.spotId);
+                        context.push('/spots/${entry.spotId}');
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _FreeThisWeekSection extends ConsumerWidget {
   const _FreeThisWeekSection({required this.customer});
   final bool customer;
@@ -494,6 +566,7 @@ class _FreeThisWeekSection extends ConsumerWidget {
                     final freeMark = providerMarkOf(
                       type: p.providerType,
                       verified: p.verified,
+                      businessVerified: p.businessVerified,
                     );
                     return SizedBox(
                       width: _freeCardWidth,

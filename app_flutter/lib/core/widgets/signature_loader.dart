@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/theme/tokens.g.dart';
 
@@ -102,7 +102,7 @@ class SignatureWavesPainter extends CustomPainter {
       }
     } else {
       // vibration: 2 sine rings r(θ) = R + a·sin(nθ), growing and rocking ±4–6°,
-      // cyan focus and pink #FF45D0, shifted by 1.2s (phase 0.17 and 0.67).
+      // mint focus and brand orange, shifted by 1.2s (phase 0.17 and 0.67).
       const waves = [
         (
           n: 12,
@@ -111,7 +111,13 @@ class SignatureWavesPainter extends CustomPainter {
           swing: 5.0,
           color: AppColors.spectrumCyan,
         ),
-        (n: 9, a: 0.032, phase: 0.67, swing: 6.0, color: Color(0xFFFF45D0)),
+        (
+          n: 9,
+          a: 0.032,
+          phase: 0.67,
+          swing: 6.0,
+          color: AppColors.spectrumPink,
+        ),
       ];
       for (final w in waves) {
         final p = (t + w.phase) % 1.0;
@@ -139,7 +145,7 @@ class SignatureWavesPainter extends CustomPainter {
       old.reduced != reduced;
 }
 
-/// The monochrome aperture of `design-system/brand/logo-mono.svg`, drawn in
+/// The monochrome aperture of `design-system/brand/aperture-mono.svg`, drawn in
 /// one painter. [closure] turns each blade about its rim end by up to −18°.
 class ApertureMark extends StatelessWidget {
   const ApertureMark({super.key, this.size = 34, this.closure = 0, this.color});

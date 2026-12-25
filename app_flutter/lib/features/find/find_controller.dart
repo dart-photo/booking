@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:photobooking/data/ads/ads_policy.dart';
+import 'package:photobooking/data/ads/ads_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/recommendation/recommendation_models.dart';
 import 'package:photobooking/data/recommendation/recommendation_providers.dart';
+import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/discovery/auth_reset.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 
@@ -27,6 +31,7 @@ class FindFilters {
   /// matter.
   final DateTime? date;
   final int? budgetMax;
+
   /// Least share of tomatoes (80, 90, 95); a provider with fewer than
   /// [kTomatoPctMinReviews] reviews never passes it.
   final int? minTomatoPct;
@@ -115,6 +120,7 @@ class FindResults {
     this.loadingMore = false,
     this.requestId = '',
     this.algorithmVersion = '',
+    this.unlocks = 0,
   });
 
   final List<RecommendedPhotographer> items;
@@ -124,15 +130,35 @@ class FindResults {
   final String requestId;
   final String algorithmVersion;
 
-  FindResults copyWith({bool? loadingMore}) => FindResults(
+  /// Ads watched to see more photographers (#431); a new query (filters,
+  /// sort, area or a refresh) starts again at 0.
+  final int unlocks;
+
+  FindResults copyWith({bool? loadingMore, int? unlocks}) => FindResults(
     items: items,
     cursor: cursor,
     usedFallback: usedFallback,
     loadingMore: loadingMore ?? this.loadingMore,
     requestId: requestId,
     algorithmVersion: algorithmVersion,
+    unlocks: unlocks ?? this.unlocks,
   );
 }
+
+/// How many of [r]'s photographers S02.06 shows (#431): all of them with the
+/// unlock gate off, else the free ones plus one batch per ad watched. The gate
+/// is UX only: the pool is on the device, nothing is enforced server-side.
+int visibleCount(FindResults r, AdsPolicy p) => p.unlockOn
+    ? math.min(
+        r.items.length,
+        p.unlock.freeCount + r.unlocks * p.unlock.batchSize,
+      )
+    : r.items.length;
+
+/// Whether [r] still has photographers behind the unlock gate: more loaded
+/// than shown, or more pages to load once the window reaches them.
+bool hasLocked(FindResults r, AdsPolicy p) =>
+    p.unlockOn && (r.items.length > visibleCount(r, p) || r.cursor != null);
 
 class FindResultsController extends AsyncNotifier<FindResults> {
   static const pageSize = 20;
@@ -190,6 +216,7 @@ class FindResultsController extends AsyncNotifier<FindResults> {
       usedFallback: usedFallback,
       requestId: page.requestId,
       algorithmVersion: page.algorithmVersion,
+      unlocks: previous.unlocks,
     );
   }
 
@@ -205,19 +232,25 @@ class FindResultsController extends AsyncNotifier<FindResults> {
         cursor: cursor,
       );
 
-  /// Drops providers who cannot be booked yet, then applies the tomato floor.
+  /// Drops providers who cannot be booked yet or are hidden, then applies the tomato floor.
   List<RecommendedPhotographer> _visible(
     List<RecommendedPhotographer> items,
     FindFilters f,
-  ) => items
-      .where(
-        (i) =>
-            i.photographer.acceptingOrders &&
-            (f.minTomatoPct == null ||
-                (i.photographer.hasTomatoPct &&
-                    i.photographer.tomatoPct >= f.minTomatoPct!)),
-      )
-      .toList();
+  ) {
+    final hiddenUsers = ref.read(hiddenUsersProvider);
+    return items
+        .where(
+          (i) =>
+              !hiddenUsers.contains(i.photographer.id) &&
+              i.photographer.acceptingOrders &&
+              !i.photographer.hiddenFromDiscovery &&
+              !i.photographer.deletionPending &&
+              (f.minTomatoPct == null ||
+                  (i.photographer.hasTomatoPct &&
+                      i.photographer.tomatoPct >= f.minTomatoPct!)),
+        )
+        .toList();
+  }
 
   Future<void> loadMore() async {
     final current = state.value;
@@ -239,13 +272,46 @@ class FindResultsController extends AsyncNotifier<FindResults> {
         previous: current,
       );
       // The filters or the area changed while the page was in flight: drop it.
-      if (ref.mounted && mine == _generation) {
-        state = AsyncData(next);
+      if (!ref.mounted) {
+        return;
+      }
+      // An unlock while the page was in flight is kept. Read before the
+      // generation check: reading `state` runs a pending rebuild (filters
+      // changed meanwhile), which bumps the generation and drops this page.
+      final unlocks = _unlocks(next);
+      if (mine == _generation) {
+        state = AsyncData(next.copyWith(unlocks: unlocks));
       }
     } catch (_) {
-      if (ref.mounted && mine == _generation) {
-        state = AsyncData(current.copyWith(loadingMore: false));
+      if (!ref.mounted) {
+        return;
       }
+      final unlocks = _unlocks(current);
+      if (mine == _generation) {
+        state = AsyncData(
+          current.copyWith(loadingMore: false, unlocks: unlocks),
+        );
+      }
+    }
+  }
+
+  int _unlocks(FindResults fallback) =>
+      state.value?.unlocks ?? fallback.unlocks;
+
+  /// One more batch after an ad (#431). When the wider window reaches past
+  /// what is loaded, the next page loads (still [pageSize] at a time).
+  void unlockNext() {
+    final current = state.value;
+    if (current == null) {
+      return;
+    }
+    final next = current.copyWith(unlocks: current.unlocks + 1);
+    state = AsyncData(next);
+    final policy = ref.read(adsPolicyProvider);
+    final window =
+        policy.unlock.freeCount + next.unlocks * policy.unlock.batchSize;
+    if (policy.unlockOn && window > next.items.length && next.cursor != null) {
+      unawaited(loadMore());
     }
   }
 

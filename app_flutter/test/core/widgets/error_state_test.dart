@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -59,7 +59,11 @@ void main() {
       expect(errorMessage(Exception('network error'), l), l.authErrorNetwork);
       expect(errorMessage(Exception('offline'), l), l.authErrorNetwork);
       expect(errorMessage(Exception('socket failure'), l), l.authErrorNetwork);
-      expect(errorMessage(Exception('something unknown'), l), l.authErrorUnknown);
+      expect(errorMessage(Exception('something unknown'), l), l.errorGeneric);
+      expect(
+        errorMessage(Exception('PostgresError: relation "jobs" at /srv/api'), l),
+        l.errorGeneric,
+      );
     });
   });
 }

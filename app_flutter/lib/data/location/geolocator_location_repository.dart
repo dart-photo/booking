@@ -13,7 +13,28 @@ abstract class LocationGateway {
 
   /// Throws on failure or timeout.
   Future<({double lat, double lng})> lowAccuracyPosition(Duration timeout);
+
+  /// A fix with the platform's accuracy (`Position.accuracy`, metres).
+  /// Throws on failure or timeout.
+  Future<({double lat, double lng, double accuracyM})> position(
+    Duration timeout, {
+    required bool highAccuracy,
+  });
   Future<bool> openAppSettings();
+
+  /// Whether the platform gives precise (not approximate) positions.
+  Future<bool> isPrecise();
+
+  /// Asks the OS for a temporary full-accuracy grant (iOS 14+; other
+  /// platforms ignore it). Throws on failure.
+  Future<void> requestTemporaryFullAccuracy(String purposeKey);
+
+  /// The platform's position stream (no timeout; ends on cancel).
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy});
+
+  /// The system's location switch page.
+  Future<bool> openLocationSettings();
 }
 
 class GeolocatorGateway implements LocationGateway {
@@ -52,7 +73,52 @@ class GeolocatorGateway implements LocationGateway {
   }
 
   @override
+  Future<({double lat, double lng, double accuracyM})> position(
+    Duration timeout, {
+    required bool highAccuracy,
+  }) async {
+    final p = await Geolocator.getCurrentPosition(
+      locationSettings: LocationSettings(
+        accuracy: highAccuracy ? LocationAccuracy.high : LocationAccuracy.low,
+        timeLimit: timeout,
+      ),
+    );
+    return (lat: p.latitude, lng: p.longitude, accuracyM: p.accuracy);
+  }
+
+  @override
+  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  positionStream({required bool highAccuracy}) =>
+      Geolocator.getPositionStream(
+        locationSettings: LocationSettings(
+          accuracy: highAccuracy
+              ? LocationAccuracy.best
+              : LocationAccuracy.medium,
+          distanceFilter: 0,
+        ),
+      ).map(
+        (p) => (
+          lat: p.latitude,
+          lng: p.longitude,
+          accuracyM: p.accuracy,
+          at: p.timestamp,
+        ),
+      );
+
+  @override
+  Future<bool> isPrecise() async =>
+      await Geolocator.getLocationAccuracy() != LocationAccuracyStatus.reduced;
+
+  @override
+  Future<void> requestTemporaryFullAccuracy(String purposeKey) async {
+    await Geolocator.requestTemporaryFullAccuracy(purposeKey: purposeKey);
+  }
+
+  @override
   Future<bool> openAppSettings() => Geolocator.openAppSettings();
+
+  @override
+  Future<bool> openLocationSettings() => Geolocator.openLocationSettings();
 }
 
 class GeolocatorLocationRepository implements LocationRepository {
@@ -128,7 +194,62 @@ class GeolocatorLocationRepository implements LocationRepository {
   }
 
   @override
+  Future<LocationFix?> currentFix({
+    bool highAccuracy = false,
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    try {
+      if (await permissionStatus() != LocationPermissionStatus.granted) {
+        return null;
+      }
+      final p = await _gateway
+          .position(timeout, highAccuracy: highAccuracy)
+          .timeout(timeout);
+      return LocationFix(lat: p.lat, lng: p.lng, accuracyM: p.accuracyM);
+    } on Exception catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Stream<LocationFix> watchFixes({bool highAccuracy = true}) async* {
+    if (await permissionStatus() != LocationPermissionStatus.granted) return;
+    yield* _gateway
+        .positionStream(highAccuracy: highAccuracy)
+        .map(
+          (p) => LocationFix(
+            lat: p.lat,
+            lng: p.lng,
+            accuracyM: p.accuracyM,
+            at: p.at,
+          ),
+        );
+  }
+
+  /// Must match the key of `NSLocationTemporaryUsageDescriptionDictionary`
+  /// in Info.plist.
+  static const purposeKey = 'viewpointCapture';
+
+  @override
+  Future<bool> ensurePreciseAccuracy() async {
+    try {
+      if (await _gateway.isPrecise()) return true;
+      await _gateway.requestTemporaryFullAccuracy(purposeKey);
+      // Not the answer of the request: other platforms report precise
+      // without changing anything.
+      return await _gateway.isPrecise();
+    } on Object catch (_) {
+      return false;
+    }
+  }
+
+  @override
   Future<void> openSettings() async {
     await _gateway.openAppSettings();
+  }
+
+  @override
+  Future<void> openLocationSettings() async {
+    await _gateway.openLocationSettings();
   }
 }

@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/core/l10n_delegates.dart';
 import 'package:photobooking/core/widgets/chat_bubble.dart';
 import 'package:photobooking/data/chat/chat.dart';
 import 'package:photobooking/features/chat/chat_bubble_mapping.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
+import 'package:photobooking/l10n/app_localizations_vi.dart';
 
 void main() {
+  group('group events', groupEventTests);
   group('sendStateOf', () {
     test('maps correctly', () {
       expect(sendStateOf(MessageSendState.sent), BubbleSendState.sent);
@@ -19,7 +22,7 @@ void main() {
       late AppLocalizations l10n;
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('vi'),
           home: Builder(
@@ -148,7 +151,7 @@ void main() {
       late AppLocalizations l10n;
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('vi'),
           home: Builder(
@@ -188,7 +191,7 @@ void main() {
       late AppLocalizations l10n;
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('vi'),
           home: Builder(
@@ -220,5 +223,81 @@ void main() {
       expect(content.localPath, '/tmp/photo.jpg');
       expect(content.url, isEmpty);
     });
+  });
+}
+
+void groupEventTests() {
+  final l = AppLocalizationsVi();
+  ChatMessage sys(String sender, SystemPayload p) => ChatMessage(
+    id: 'x',
+    senderId: sender,
+    type: MessageType.system,
+    system: p,
+    createdAt: DateTime.utc(2026),
+  );
+  const names = {'p1': 'Studio Mây', 'c1': 'Thu', 'q1': 'Quân'};
+  String text(String sender, SystemPayload p, {String? me}) =>
+      (bubbleContentOf(
+                sys(sender, p),
+                l: l,
+                senderName: '',
+                currentUserId: me,
+                memberNames: names,
+              )
+              as SystemContent)
+          .text;
+
+  test('group_created and group_renamed name the actor and the title', () {
+    expect(
+      text('p1', const SystemPayload(kind: 'group_created', name: 'Cưới')),
+      'Studio Mây đã tạo nhóm «Cưới»',
+    );
+    expect(
+      text('p1', const SystemPayload(kind: 'group_renamed', name: 'Mới'),
+          me: 'p1'),
+      'Bạn đã đổi tên nhóm thành «Mới»',
+    );
+  });
+
+  test('member lines name the affected member, not the sending owner', () {
+    expect(
+      text('p1', const SystemPayload(kind: 'member_joined', userId: 'c1')),
+      'Thu đã vào nhóm',
+    );
+    expect(
+      text('p1', const SystemPayload(kind: 'member_joined', userId: 'c1'),
+          me: 'c1'),
+      'Bạn đã vào nhóm',
+    );
+    expect(
+      text('q1', const SystemPayload(kind: 'member_left', userId: 'q1')),
+      'Quân đã rời nhóm',
+    );
+    expect(
+      text('p1', const SystemPayload(kind: 'member_removed', userId: 'c1'),
+          me: 'c1'),
+      'Bạn đã bị xoá khỏi nhóm',
+    );
+    expect(
+      text('p1', const SystemPayload(kind: 'member_removed', userId: 'nope')),
+      'Thành viên đã bị xoá khỏi nhóm',
+    );
+    // Event group (#56): userId and name, no member list.
+    expect(
+      (bubbleContentOf(
+                sys('u9', const SystemPayload(
+                  kind: 'member_joined',
+                  userId: 'u9',
+                  name: 'Lan',
+                )),
+                l: l,
+                senderName: '',
+              )
+              as SystemContent)
+          .text,
+      'Lan đã vào nhóm',
+    );
+    expect(text('p1', const SystemPayload(kind: 'group_closed')),
+        'Nhóm đã đóng');
   });
 }

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="330" viewBox="0 400 300 330">
+  <!-- Backdrop layer (big wings, bottom right), cut from design-system/brand/background-dark.svg (owner-approved 2026-12-01). Transparent, no theme baked in: AuroraBackground anchors each layer to a screen edge, sizes it from the screen and sets its opacity per theme. -->
+  <defs>
+    <linearGradient id="bigO" x1="330" y1="670" x2="80" y2="445" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7300"/>
+      <stop offset=".25" stop-color="#FF8A00"/>
+      <stop offset=".6" stop-color="#FF9900"/>
+      <stop offset="1" stop-color="#FFD27A"/>
+    </linearGradient>
+    <linearGradient id="bigOSheen" x1="120" y1="560" x2="230" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00CC99" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#00CC99" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#00CC99" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bigM" x1="300" y1="707" x2="0" y2="655" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#003300"/>
+      <stop offset=".3" stop-color="#008A66"/>
+      <stop offset=".7" stop-color="#00CC99"/>
+      <stop offset="1" stop-color="#B8F5E3"/>
+    </linearGradient>
+    <linearGradient id="bigMSheen" x1="60" y1="700" x2="140" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF9900" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FF9900" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FF9900" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+    <path d="M346.108 649.367C300.645 571.114 233.077 476.713 162.56 437.451C112.954 409.681 73.664 427.643 72.524 464.285C72.107 512.625 161.198 595.363 312.824 687.39Z" fill="url(#bigO)"/>
+    <path d="M346.108 649.367C300.645 571.114 233.077 476.713 162.56 437.451C112.954 409.681 73.664 427.643 72.524 464.285C72.107 512.625 161.198 595.363 312.824 687.39Z" fill="url(#bigOSheen)"/>
+    <path d="M318.719 672.598C254.96 614.131 169.901 541.545 114.177 506.604C88.763 492.002 76.306 503.441 90.959 523.874C138.258 580.406 235.746 644.776 312.046 682.137Z" fill="#FFD27A" fill-opacity=".55"/>
+    <path d="M305.317 698.12C224.54 654.426 114.845 620.236 50.585 619.776C-1.329 620.768 -17.373 665.98 29.341 694.701C85.065 729.642 207.05 723.986 301.035 716.973Z" fill="url(#bigM)"/>
+    <path d="M305.317 698.12C224.54 654.426 114.845 620.236 50.585 619.776C-1.329 620.768 -17.373 665.98 29.341 694.701C85.065 729.642 207.05 723.986 301.035 716.973Z" fill="url(#bigMSheen)"/>
+  
+</svg>
