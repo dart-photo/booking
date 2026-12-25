@@ -9462,6 +9462,83 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get meetOpen => 'Tìm nhau trên bản đồ 3D';
+
+  @override
+  String get meetPoint => 'Điểm hẹn';
+
+  @override
+  String get meetFrame => 'Về chỗ hai người';
+
+  @override
+  String meetOtherWaiting(String name) {
+    return '$name chưa chia sẻ vị trí';
+  }
+
+  @override
+  String meetOtherShares(String name) {
+    return '$name đang chia sẻ vị trí';
+  }
+
+  @override
+  String get meetNeedYou =>
+      'Chia sẻ vị trí của bạn để biết hai người cách nhau bao xa.';
+
+  @override
+  String meetDistance(String name, String distance) {
+    return '$name cách bạn $distance';
+  }
+
+  @override
+  String meetAbove(String name, int metres) {
+    return '$name ở phía trên bạn $metres m.';
+  }
+
+  @override
+  String meetBelow(String name, int metres) {
+    return '$name ở phía dưới bạn $metres m.';
+  }
+
+  @override
+  String get meetStale => 'Đang chờ cập nhật vị trí';
+
+  @override
+  String get meetTogether => 'Hai người đang ở cạnh nhau';
+
+  @override
+  String get meetTogetherHint => 'Nhìn quanh và đối chiếu ảnh đại diện.';
+
+  @override
+  String get meetFloor => 'Bạn đang ở tầng nào?';
+
+  @override
+  String meetPrivacy(String name) {
+    return 'Chỉ $name thấy vị trí của bạn, và chỉ khi bạn mở màn này. Dừng là xoá ngay.';
+  }
+
+  @override
+  String get meetLocationNeeded =>
+      'Cho phép dùng vị trí để hai người thấy nhau.';
+
+  @override
+  String get meetPreciseNeeded =>
+      'Bật vị trí chính xác cho ứng dụng. Vị trí gần đúng có thể lệch vài km nên không chia sẻ được.';
+
+  @override
+  String meetRemoving(String name) {
+    return 'Đang xoá vị trí của bạn. Tới khi xoá xong, $name vẫn có thể thấy.';
+  }
+
+  @override
+  String get meetShare => 'Chia sẻ vị trí của tôi';
+
+  @override
+  String get meetStop => 'Dừng chia sẻ';
+
+  @override
+  String get meetSettings => 'Mở Cài đặt';
+
+  @override
   String get trackingArrived => 'Đã đến điểm hẹn';
 
   @override

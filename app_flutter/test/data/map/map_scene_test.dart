@@ -48,6 +48,44 @@ void main() {
     expect(_scene(), isNot(_scene(tilted: true)));
   });
 
+  group('changedFrom', () {
+    const color = Color(0xFF000000);
+    const at = MapPoint(lat: 1, lng: 2);
+    const block = SceneBlock(
+      id: 'b',
+      ring: [at, at, at],
+      color: color,
+      heightM: 6,
+    );
+    ScenePin pin(String label, [double? h]) =>
+        ScenePin(id: 'p', at: at, label: label, color: color, extrudeM: h);
+
+    test('everything at first, nothing for an equal scene', () {
+      expect(_scene().changedFrom(null), SceneLayer.values.toSet());
+      expect(_scene().changedFrom(_scene()), isEmpty);
+      expect(_scene(tilted: true).changedFrom(_scene()), isEmpty);
+    });
+
+    test('names only the layers whose content differs', () {
+      expect(_scene(label: 'b').changedFrom(_scene()), {SceneLayer.pins});
+      expect(const MapScene(blocks: [block]).changedFrom(const MapScene()), {
+        SceneLayer.blocks,
+      });
+    });
+
+    test('a pin drawn as a column redraws the blocks too', () {
+      expect(
+        MapScene(pins: [pin('a')]).changedFrom(MapScene(pins: [pin('a', 4)])),
+        {SceneLayer.pins, SceneLayer.blocks},
+      );
+    });
+
+    test('blocks are part of equality', () {
+      expect(const MapScene(blocks: [block]), const MapScene(blocks: [block]));
+      expect(const MapScene(blocks: [block]), isNot(const MapScene()));
+    });
+  });
+
   test('LatestRunner runs one at a time and keeps only the latest', () async {
     final gates = <Completer<void>>[];
     final ran = <int>[];

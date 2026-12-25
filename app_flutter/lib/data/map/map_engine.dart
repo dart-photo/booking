@@ -155,7 +155,7 @@ abstract class MapEngine {
     VoidCallback? onMapError,
   });
 
-  /// A full-size map of a viewpoints [scene] (pins, areas, lines, circles,
+  /// A full-size map of a [scene] (pins, areas, lines, circles, blocks,
   /// optional clusters, hillshade and tilt) framed on [initial]; the engine
   /// redraws whenever [scene] changes. [controller] is attached once the map
   /// is ready. [onTap] reports taps on a pin, a cluster or the bare map;

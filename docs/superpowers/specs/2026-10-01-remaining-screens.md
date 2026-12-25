@@ -156,6 +156,7 @@ Mỗi `Sxx` là một **use case** (một luồng việc trọn vẹn của ngư
 | S13.06 | Đang chụp / chờ xác nhận hoàn thành | `/instant/:id` (`in_progress`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S50 |
 | S13.07 | Không tìm được người | `/instant/:id` (`no_match`) | khách | I5 | [#140](https://github.com/dart-photo/booking/issues/140) | S51 |
 | S13.08 | Huỷ chụp ngay (sheet) và màn đã đóng | — (sheet trên `/instant/:id` và S14.03; màn đã đóng `/instant/:id`) | cả hai | I4 · I5 | [#140](https://github.com/dart-photo/booking/issues/140), [#202](https://github.com/dart-photo/booking/issues/202) | S55 |
+| S13.09 | Tìm nhau trên bản đồ 3D | `/instant/:id/meet` · `/work/instant/:id/meet` | cả hai | I4 · I5 | — | — |
 | **S14** | **Chụp ngay (nhiếp ảnh gia)** | | | | | |
 | S14.01 | Live Shutter (công tắc, bảng giá) | `/work/instant` | NAG | I4 | [#140](https://github.com/dart-photo/booking/issues/140) | S52 |
 | S14.02 | Lời mời việc (chồng tới 3 lời mời, đếm ngược 60 giây) | `/work/instant/offer/:offerId` | NAG | I4 | [#140](https://github.com/dart-photo/booking/issues/140) | S53 |

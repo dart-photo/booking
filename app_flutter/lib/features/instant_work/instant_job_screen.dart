@@ -16,6 +16,7 @@ import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/booking/booking_parties.dart';
+import 'package:photobooking/features/instant/meet_screen.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
 import 'package:photobooking/features/instant_work/instant_job_controller.dart';
 import 'package:photobooking/features/instant_work/provider_cancel_sheet.dart';
@@ -182,16 +183,7 @@ class _InstantJobScreenState extends ConsumerState<InstantJobScreen>
 
   Future<void> _directions(InstantRequest r) async {
     final l = context.l10n;
-    final uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1'
-      '&destination=${r.meetPoint.lat},${r.meetPoint.lng}',
-    );
-    var opened = false;
-    try {
-      opened = await ref.read(externalLauncherProvider).open(uri);
-    } on Object {
-      opened = false;
-    }
+    final opened = await openDirections(ref.read(externalLauncherProvider), r);
     if (!opened && mounted) _say(l.contactOpenError);
   }
 
@@ -379,6 +371,10 @@ class _InstantJobScreenState extends ConsumerState<InstantJobScreen>
         ),
       ),
       const SizedBox(height: AppSpace.s3),
+      if (meetingOpen(r)) ...[
+        MeetButton(path: '/work/instant/${r.id}/meet'),
+        const SizedBox(height: AppSpace.s3),
+      ],
       StatusTimeline(steps: _steps(l, r)),
       const SizedBox(height: AppSpace.s2),
       if (ui.locationDenied)
@@ -434,6 +430,8 @@ class _InstantJobScreenState extends ConsumerState<InstantJobScreen>
     final arrivedAt = r.arrivedAt;
     final body = <Widget>[
       _Card(title: r.meetPoint.name, meta: l.jobMeetPointLine(r.areaLabel)),
+      const SizedBox(height: AppSpace.s3),
+      MeetButton(path: '/work/instant/${r.id}/meet'),
       const SizedBox(height: AppSpace.s3),
       StatusTimeline(steps: _steps(l, r)),
       if (arrivedAt != null) ...[

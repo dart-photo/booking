@@ -2,6 +2,7 @@
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/data/map/meet.dart';
 
 /// A position sent with a call (`{lat, lng, accuracyM}`).
 typedef InstantLocation = ({double lat, double lng, double accuracyM});
@@ -61,6 +62,17 @@ abstract class InstantRepository {
   Stream<InstantTrack?> watchTrack(String requestId);
 
   // ---- both ------------------------------------------------------------------
+
+  /// Where the other person of the meeting stands while they share it (S13.09);
+  /// null when they do not, or the request is not `en_route` or `arrived`.
+  Stream<MeetPerson?> watchMeetPoint(String requestId);
+
+  /// Shows the other person where the caller stands (at most every 4 s).
+  /// Only after the caller chose to share.
+  Future<void> shareMeetPoint(String requestId, MeetPerson me);
+
+  /// Stops sharing: the server deletes the caller's point at once.
+  Future<void> stopMeetPoint(String requestId);
 
   /// The request; null when missing, unknown, or no longer readable by the
   /// caller (e.g. the photographer cancelled and was removed from it).

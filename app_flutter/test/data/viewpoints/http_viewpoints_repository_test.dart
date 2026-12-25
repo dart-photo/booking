@@ -7,6 +7,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/viewpoints/http_viewpoints_repository.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_cache.dart';
@@ -66,6 +67,20 @@ void main() {
     expect(stored, isNotNull);
     expect(stored!.viewpoints.map((v) => v.id), ['v1', 'v2']);
     expect(stored.fetchedAt, clock);
+  });
+
+  test('spotAt posts the point and answers the first spot, or null', () async {
+    var items = <Object?>[
+      {'spotId': 's1', 'name': 'A', 'walkNeeded': false, 'byBorder': true},
+      {'spotId': 's2', 'name': 'B', 'walkNeeded': false, 'byBorder': true},
+    ];
+    final mock = MockApi({
+      'POST /v1/spots/lookup': (_) => (200, {'items': items}),
+    });
+    const at = MapPoint(lat: 10.78, lng: 106.7);
+    expect(await repo(mock).spotAt(at), 's1');
+    items = [];
+    expect(await repo(mock).spotAt(at), isNull);
   });
 
   test('the request has no idempotency-key', () async {

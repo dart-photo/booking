@@ -30,6 +30,12 @@ class FakeViewpointsRepository implements ViewpointsRepository {
     return c.stream;
   }
 
+  /// What [spotAt] answers.
+  String? spotHere;
+
+  @override
+  Future<String?> spotAt(MapPoint at) async => spotHere;
+
   void push(String spotId, SpotViewpoints? v) {
     spots[spotId] = v;
     for (final c in List.of(_live[spotId] ?? const [])) {

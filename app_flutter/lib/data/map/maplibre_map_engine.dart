@@ -644,9 +644,9 @@ Future<void> _addLines(
   );
 }
 
-/// The viewpoints scene map (S29.07+): hillshade, areas, lines, circles and
-/// pins (optionally clustered, optionally extruded when tilted) drawn from a
-/// [MapScene] through GeoJSON sources that are refreshed on every change.
+/// The scene map (S29.07+): hillshade, areas, lines, circles, blocks and pins
+/// (optionally clustered, optionally as columns) drawn from a [MapScene]
+/// through GeoJSON sources; a change sends only the sources it touches.
 class _MapLibreScene extends StatefulWidget {
   const _MapLibreScene({
     required this.styleUrl,
@@ -762,11 +762,19 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       ),
   ]);
 
-  /// A 6 m square around each pin that has an [ScenePin.extrudeM].
+  /// The blocks, and a 6 m square around each pin that has an
+  /// [ScenePin.extrudeM].
   static Map<String, dynamic> _extrudeJson(MapScene s) => _collection([
+    for (final b in s.blocks)
+      _feature(_polygon(b.ring), {
+        'b': b.baseM,
+        'h': b.heightM,
+        'color': _hex(b.color),
+      }),
     for (final p in s.pins)
       if (p.extrudeM != null)
         _feature(_polygon(_square(p.at, 3)), {
+          'b': 0,
           'h': p.extrudeM,
           'color': _hex(p.color),
         }),
@@ -810,11 +818,11 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       await map.addFillExtrusionLayer(
         _extrude,
         'vp-extrude',
-        FillExtrusionLayerProperties(
+        const FillExtrusionLayerProperties(
+          fillExtrusionBase: ['get', 'b'],
           fillExtrusionHeight: ['get', 'h'],
           fillExtrusionColor: ['get', 'color'],
           fillExtrusionOpacity: 0.85,
-          visibility: scene.tilted ? 'visible' : 'none',
         ),
         enableInteraction: false,
       );
@@ -824,6 +832,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       return;
     }
     _ready = true;
+    _drawn = scene;
     await _fit(widget.initial, const EdgeInsets.all(48));
     if (scene.tilted) await _tilt(true);
     // The scene may have changed while the style was loading.
@@ -936,9 +945,16 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
 
   late final _refresh = LatestRunner<MapScene>(_draw);
 
+  /// What the map shows; null while drawing, so after a failed draw the next
+  /// one sends everything again.
+  MapScene? _drawn;
+
   Future<void> _draw(MapScene scene) async {
     final map = _map;
     if (map == null || !mounted) return;
+    final old = _drawn;
+    _drawn = null;
+    final changed = scene.changedFrom(old);
     if (scene.clusterPins != _clustered) {
       for (final id in _pinLayers) {
         await map.removeLayer(id);
@@ -946,23 +962,42 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       await map.removeSource(_pins);
       await _addPins(scene);
       _clustered = scene.clusterPins;
-    } else {
+    } else if (changed.contains(SceneLayer.pins)) {
       await map.setGeoJsonSource(_pins, _pinsJson(scene));
     }
-    await map.setGeoJsonSource(_areas, _areasJson(scene.areas));
-    await map.setGeoJsonSource(_lines, _linesJson(scene.lines));
-    await map.setGeoJsonSource(_circles, _circlesJson(scene));
-    await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
-    await map.setLayerVisibility(_hillshade, scene.hillshade);
+    if (changed.contains(SceneLayer.areas)) {
+      await map.setGeoJsonSource(_areas, _areasJson(scene.areas));
+    }
+    if (changed.contains(SceneLayer.lines)) {
+      await map.setGeoJsonSource(_lines, _linesJson(scene.lines));
+    }
+    if (changed.contains(SceneLayer.circles)) {
+      await map.setGeoJsonSource(_circles, _circlesJson(scene));
+    }
+    if (changed.contains(SceneLayer.blocks)) {
+      await map.setGeoJsonSource(_extrude, _extrudeJson(scene));
+    }
+    if (scene.hillshade != old?.hillshade) {
+      await map.setLayerVisibility(_hillshade, scene.hillshade);
+    }
+    _drawn = scene;
     if (scene.tilted != _tilted) await _tilt(scene.tilted);
   }
 
+  /// Tilts the camera, or levels it and turns north up again (the user may
+  /// have turned it by hand).
   Future<void> _tilt(bool tilted) async {
     final map = _map;
     if (map == null) return;
     _tilted = tilted;
-    await map.setLayerVisibility('vp-extrude', tilted);
-    await map.animateCamera(CameraUpdate.tiltTo(tilted ? 60 : 0));
+    final here = map.cameraPosition;
+    await map.animateCamera(
+      tilted || here == null
+          ? CameraUpdate.tiltTo(tilted ? 60 : 0)
+          : CameraUpdate.newCameraPosition(
+              CameraPosition(target: here.target, zoom: here.zoom),
+            ),
+    );
   }
 
   Future<void> _fit(GeoBounds b, EdgeInsets padding) async {
@@ -1075,8 +1110,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       ),
       trackCameraPosition: true,
       compassEnabled: false,
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
+      rotateGesturesEnabled: i && widget.scene.tilted,
+      tiltGesturesEnabled: i && widget.scene.tilted,
       scrollGesturesEnabled: i,
       zoomGesturesEnabled: i,
       attributionEnabled: true,

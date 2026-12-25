@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
 import 'package:photobooking/data/http/watch_query.dart';
+import 'package:photobooking/data/http/wire.dart';
+import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_cache.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
@@ -44,6 +46,18 @@ class HttpViewpointsRepository implements ViewpointsRepository {
         return _load(spotId, local, useMemory: useMemory);
       },
     );
+  }
+
+  @override
+  Future<String?> spotAt(MapPoint at) async {
+    final raw = await api.post(ApiPaths.spotLookup, {
+      'lat': at.lat,
+      'lng': at.lng,
+    });
+    return switch (raw) {
+      {'items': [{'spotId': final String id}, ...]} => id,
+      _ => null,
+    };
   }
 
   Future<SpotViewpoints?> _load(

@@ -376,6 +376,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       scene = MapScene(
         areas: scene.areas,
         lines: scene.lines,
+        blocks: scene.blocks,
         pins: [
           ...scene.pins,
           ...internalPins(
@@ -492,7 +493,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
         Positioned(
           left: AppSpace.s3,
           bottom: sheetTop + AppSpace.s6,
-          child: _RoundButton(
+          child: MapRoundButton(
             key: const Key('vp-recenter'),
             tooltip: l.s2907_recenter,
             icon: AppIcons.map,
@@ -504,14 +505,14 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
           bottom: sheetTop + AppSpace.s6,
           child: Column(
             children: [
-              _RoundButton(
+              MapRoundButton(
                 key: const Key('vp-my-location'),
                 tooltip: l.s2907_myLocation,
                 icon: AppIcons.myLocation,
                 onPressed: () => unawaited(_needLocation(sort: false)),
               ),
               const SizedBox(height: AppSpace.s2),
-              _RoundButton(
+              MapRoundButton(
                 key: const Key('vp-tilt'),
                 tooltip: l.s2907_tilt,
                 icon: AppIcons.threeDRotation,
@@ -592,36 +593,6 @@ class OfflineStrip extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    super.key,
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-    this.selected = false,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onPressed;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      shape: CircleBorder(side: BorderSide(color: theme.colorScheme.outline)),
-      child: IconButton(
-        tooltip: tooltip,
-        isSelected: selected,
-        icon: AppIcon(icon),
-        onPressed: onPressed,
       ),
     );
   }

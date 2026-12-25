@@ -1,8 +1,10 @@
 import 'dart:ui' show Color;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
+import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_scene.dart';
 
 import '../../support/viewpoints_world.dart';
@@ -12,6 +14,16 @@ const _shape = Color(0xFF3355FF);
 void main() {
   final baNa = ViewpointsWorld.baNa();
   final aeon = ViewpointsWorld.aeon();
+
+  test('architecture is drawn as blocks, a broken ring left out', () {
+    const p = MapPoint(lat: 16, lng: 108);
+    final blocks = architectureBlocks('s', [
+      [p, p, p],
+      [p, p],
+    ], _shape);
+    expect(blocks.single.id, 'arch:s:0');
+    expect(blocks.single.heightM, kUnknownBlockHeightM);
+  });
 
   group('buildCustomerScene outdoors (Bà Nà)', () {
     test('five zone areas, eight pins, clustered and shaded', () {

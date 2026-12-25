@@ -68,6 +68,38 @@ class SceneArea {
   int get hashCode => Object.hash(id, name, color, Object.hashAll(ring));
 }
 
+/// A solid shape standing on the map (a building, a bridge deck): [ring] raised
+/// from [baseM] to [heightM] metres above the ground.
+@immutable
+class SceneBlock {
+  const SceneBlock({
+    required this.id,
+    required this.ring,
+    required this.color,
+    required this.heightM,
+    this.baseM = 0,
+  });
+
+  final String id;
+  final List<MapPoint> ring;
+  final Color color;
+  final double heightM;
+  final double baseM;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SceneBlock &&
+      other.id == id &&
+      other.color == color &&
+      other.heightM == heightM &&
+      other.baseM == baseM &&
+      listEquals(other.ring, ring);
+
+  @override
+  int get hashCode =>
+      Object.hash(id, color, heightM, baseM, Object.hashAll(ring));
+}
+
 /// A polyline (a walking path).
 @immutable
 class SceneLine {
@@ -119,7 +151,11 @@ class SceneCircle {
   int get hashCode => Object.hash(center, radiusM, color);
 }
 
-/// Everything a viewpoints map draws; the engine redraws on every change.
+/// The parts of a [MapScene] an engine sends to the map separately.
+enum SceneLayer { pins, areas, lines, circles, blocks }
+
+/// Everything a scene map draws; the engine redraws what changed
+/// ([changedFrom]). While [tilted] the user can turn and tilt it by hand.
 @immutable
 class MapScene {
   const MapScene({
@@ -127,6 +163,7 @@ class MapScene {
     this.areas = const [],
     this.lines = const [],
     this.circles = const [],
+    this.blocks = const [],
     this.clusterPins = false,
     this.hillshade = true,
     this.tilted = false,
@@ -136,9 +173,28 @@ class MapScene {
   final List<SceneArea> areas;
   final List<SceneLine> lines;
   final List<SceneCircle> circles;
+  final List<SceneBlock> blocks;
   final bool clusterPins;
   final bool hillshade;
   final bool tilted;
+
+  /// The layers whose content differs from [old] (all of them without one), so
+  /// a person walking does not send the buildings again.
+  Set<SceneLayer> changedFrom(MapScene? old) {
+    if (old == null) return SceneLayer.values.toSet();
+    final pinsChanged = !listEquals(pins, old.pins);
+    bool column(ScenePin p) => p.extrudeM != null;
+    return {
+      if (pinsChanged) SceneLayer.pins,
+      if (!listEquals(areas, old.areas)) SceneLayer.areas,
+      if (!listEquals(lines, old.lines)) SceneLayer.lines,
+      if (!listEquals(circles, old.circles)) SceneLayer.circles,
+      // Pin columns are drawn with the blocks.
+      if (!listEquals(blocks, old.blocks) ||
+          pinsChanged && (pins.any(column) || old.pins.any(column)))
+        SceneLayer.blocks,
+    };
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -149,7 +205,8 @@ class MapScene {
       listEquals(other.pins, pins) &&
       listEquals(other.areas, areas) &&
       listEquals(other.lines, lines) &&
-      listEquals(other.circles, circles);
+      listEquals(other.circles, circles) &&
+      listEquals(other.blocks, blocks);
 
   @override
   int get hashCode => Object.hash(
@@ -160,6 +217,7 @@ class MapScene {
     Object.hashAll(areas),
     Object.hashAll(lines),
     Object.hashAll(circles),
+    Object.hashAll(blocks),
   );
 }
 

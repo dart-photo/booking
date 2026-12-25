@@ -4,6 +4,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
+import 'package:photobooking/data/map/meet.dart';
 
 /// One recorded call: the repository method name and its arguments.
 typedef InstantCall = ({String name, Map<String, Object?> args});
@@ -128,6 +129,7 @@ class FakeInstantRepository implements InstantRepository {
   final Map<String, _Live<InstantRequest?>> _requests = {};
   final Map<String, _Live<InstantTrack?>> _tracks = {};
   final Map<String, _Live<BookingContactSnapshot?>> _contacts = {};
+  final Map<String, _Live<MeetPerson?>> _meets = {};
   final _Live<LiveShutterState?> _presence;
   final _Live<List<InstantOffer>> _offers;
   final _Live<InstantRequest?> _activeJob;
@@ -139,6 +141,8 @@ class FakeInstantRepository implements InstantRepository {
       _slot(_requests, id).emit(request);
   void emitTrack(String requestId, InstantTrack? track) =>
       _slot(_tracks, requestId).emit(track);
+  void emitMeetPoint(String requestId, MeetPerson? other) =>
+      _slot(_meets, requestId).emit(other);
   void emitContact(String requestId, BookingContactSnapshot? contact) =>
       _slot(_contacts, requestId).emit(contact);
   void emitPresence(LiveShutterState? presence) => _presence.emit(presence);
@@ -171,6 +175,7 @@ class FakeInstantRepository implements InstantRepository {
       ..._requests.values,
       ..._tracks.values,
       ..._contacts.values,
+      ..._meets.values,
       _presence,
       _offers,
       _activeJob,
@@ -396,6 +401,18 @@ class FakeInstantRepository implements InstantRepository {
     'accuracyM': accuracyM,
     'heading': heading,
   });
+
+  @override
+  Stream<MeetPerson?> watchMeetPoint(String requestId) =>
+      _slot(_meets, requestId).stream;
+
+  @override
+  Future<void> shareMeetPoint(String requestId, MeetPerson me) =>
+      _record('shareMeetPoint', {'requestId': requestId, 'me': me});
+
+  @override
+  Future<void> stopMeetPoint(String requestId) =>
+      _record('stopMeetPoint', {'requestId': requestId});
 
   @override
   Stream<BookingContactSnapshot?> watchCustomerContact(String requestId) =>

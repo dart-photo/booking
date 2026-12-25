@@ -13,7 +13,10 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
-        <service android:name="com.baseflow.geolocator.GeolocatorLocationService" tools:node="remove"/>
+        <!-- Keep this service: geolocator binds to it, and without it
+             getPositionStream never sends a position. The app never runs it in
+             the foreground, so it needs no foreground type or permission. -->
+        <service android:name="com.baseflow.geolocator.GeolocatorLocationService" android:exported="false" tools:remove="android:foregroundServiceType"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

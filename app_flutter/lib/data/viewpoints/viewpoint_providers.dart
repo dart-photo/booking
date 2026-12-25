@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
+import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/viewpoints/http_staff_viewpoints_repository.dart';
 import 'package:photobooking/data/viewpoints/http_viewpoints_repository.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -22,6 +23,9 @@ final viewpointsEnabledProvider = Provider<bool>((ref) => true);
 class _NoViewpointsRepository implements ViewpointsRepository {
   @override
   Stream<SpotViewpoints?> watchSpot(String spotId) => Stream.value(null);
+
+  @override
+  Future<String?> spotAt(MapPoint at) async => null;
 }
 
 final viewpointsRepositoryProvider = Provider<ViewpointsRepository>((ref) {
@@ -50,3 +54,8 @@ final spotViewpointsProvider = StreamProvider.autoDispose
       (ref, spotId) =>
           ref.watch(viewpointsRepositoryProvider).watchSpot(spotId),
     );
+
+/// The spot holding a point (S13.09: the buildings around a meeting).
+final spotAtProvider = FutureProvider.autoDispose.family<String?, MapPoint>(
+  (ref, at) => ref.watch(viewpointsRepositoryProvider).spotAt(at),
+);

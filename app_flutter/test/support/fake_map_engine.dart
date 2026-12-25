@@ -32,6 +32,9 @@ class FakeMapEngine implements MapEngine {
   GeoBounds? sceneInitial;
   bool? sceneInteractive;
   final controllerCalls = <String>[];
+
+  /// The padding of every `fit`.
+  final fitPaddings = <EdgeInsets>[];
   MapPoint? sceneCenter;
   ValueChanged<MapTap>? _onTap;
   ValueChanged<MapViewport>? _onSceneIdle;
@@ -73,7 +76,10 @@ class FakeMapEngine implements MapEngine {
         controllerCalls.add('move');
         moves.add(c);
       },
-      fit: (b, p) async => controllerCalls.add('fit'),
+      fit: (b, p) async {
+        controllerCalls.add('fit');
+        fitPaddings.add(p);
+      },
       zoomIn: (at) async => controllerCalls.add('zoomIn:${at.lat},${at.lng}'),
       setTilted: (t) async => controllerCalls.add('setTilted:$t'),
       center: () => sceneCenter,

@@ -207,6 +207,7 @@ void main() {
         ApiPaths.spotDirectory,
         ApiPaths.spot('id1'),
         ApiPaths.spotPosts('id1'),
+        ApiPaths.spotLookup,
         ApiPaths.spotShapeTile('id1', 'id1', 'id1'),
         ApiPaths.spotSave('id1'),
         ApiPaths.savedSpots,
@@ -379,6 +380,7 @@ void main() {
         ApiPaths.instantTick('id1'),
         ApiPaths.instantJobActions('id1'),
         ApiPaths.instantTrack('id1'),
+        ApiPaths.instantMeetPoint('id1'),
         ApiPaths.instantContact('id1'),
         ApiPaths.instantPresence,
         ApiPaths.instantHeartbeat,
@@ -1362,8 +1364,14 @@ void main() {
       ('PUT', '/v1/instant/requests/{requestId}/track'): 'shareInstantTrack',
       ('GET', '/v1/instant/requests/{requestId}/contact'):
           'getInstantRequestContact',
+      ('GET', '/v1/instant/requests/{requestId}/meet-point'):
+          'getInstantMeetPoint',
+      ('PUT', '/v1/instant/requests/{requestId}/meet-point'):
+          'shareInstantMeetPoint',
+      ('DELETE', '/v1/instant/requests/{requestId}/meet-point'):
+          'stopInstantMeetPoint',
     };
-    expect(cluster, hasLength(21));
+    expect(cluster, hasLength(24));
     cluster.forEach((call, operationId) {
       final (method, path) = call;
       expect(apiOperations, contains(call), reason: '$method $path');

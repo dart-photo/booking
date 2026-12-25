@@ -12,6 +12,10 @@ abstract interface class ViewpointsRepository {
   /// Memory copies younger than 300 s are served without a request.
   /// Null when the spot is unknown or archived (404).
   Stream<SpotViewpoints?> watchSpot(String spotId);
+
+  /// The spot holding [at] (`POST /v1/spots/lookup`, border first); null when
+  /// there is none.
+  Future<String?> spotAt(MapPoint at);
 }
 
 /// The internal collector: draft, upload, submit, review.

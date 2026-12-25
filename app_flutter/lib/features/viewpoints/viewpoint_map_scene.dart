@@ -1,6 +1,7 @@
 // lib/features/viewpoints/viewpoint_map_scene.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -117,6 +118,11 @@ MapScene buildCustomerScene(
           SceneArea(id: z.id, name: z.name, color: z.color, ring: z.area),
     ],
     lines: showPaths ? pathLines(s.layout.paths, shapeColor) : const [],
+    blocks: architectureBlocks(
+      s.layout.spotId,
+      s.architecture,
+      AppColors.brick,
+    ),
     pins: pins,
     clusterPins: true,
     hillshade: true,

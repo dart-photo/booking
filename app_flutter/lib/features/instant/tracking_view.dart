@@ -1,6 +1,7 @@
 // S13.05 (`#S13.05`, `-arrived`, `-stale`): a photographer took the request
 // and is on the way. Full-bleed schematic map with the meet point ("Bạn":
-// the customer's own live position never leaves the device, spec §9) and,
+// the customer's own live position leaves the device only when they share it
+// on S13.09) and,
 // only while `en_route`, the photographer's last track point; the ETA is
 // computed again from each point (Decision 7: straight line to the meet
 // point → `estimateEtaMinutes`). No point for 3 minutes → "Đang chờ cập nhật
@@ -23,6 +24,7 @@ import 'package:photobooking/features/contact/contact_action.dart';
 import 'package:photobooking/features/instant/customer_cancel_sheet.dart';
 import 'package:photobooking/features/instant/instant_meta.dart';
 import 'package:photobooking/features/instant/instant_status_badge.dart';
+import 'package:photobooking/features/instant/meet_screen.dart';
 import 'package:photobooking/features/instant/waiting_view.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
 
@@ -273,6 +275,10 @@ class _TrackingViewState extends ConsumerState<TrackingView> {
                         ],
                         if (p != null)
                           Text(l.trackingNote(name), style: noteStyle),
+                      ],
+                      if (meetingOpen(r)) ...[
+                        const SizedBox(height: AppSpace.s2h),
+                        MeetButton(path: '/instant/${r.id}/meet'),
                       ],
                       if (p != null) ...[
                         const SizedBox(height: AppSpace.s2h),

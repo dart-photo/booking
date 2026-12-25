@@ -221,6 +221,8 @@ SpotViewpoints spotViewpointsFromJson(Object? json, DateTime now) {
     fetchedAt: now.toUtc(),
     // Absent in a disk copy written before be#175.
     borders: [for (final r in j.optList('borders')) _ring(r)],
+    // Absent from an API older than be#181.
+    architecture: [for (final r in j.optList('architectureBorders')) _ring(r)],
   );
 }
 

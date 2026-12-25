@@ -207,6 +207,9 @@ class FakeLocationRepository implements LocationRepository {
   /// Sends [fix] to every open [watchFixes] listener.
   void emit(LocationFix fix) => _fixes.add(fix);
 
+  /// Breaks every open [watchFixes] stream (location switched off).
+  void emitError(Object error) => _fixes.addError(error);
+
   @override
   Stream<LocationFix> watchFixes({bool highAccuracy = true}) {
     watchCalls++;
