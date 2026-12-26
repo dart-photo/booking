@@ -146,6 +146,8 @@ jobs:
           # Repo variable: skip (default) or all when no test is affected.
           AFFECTED_ON_NONE: ${{ vars.AFFECTED_ON_NONE }}
         run: |
+          # Not in the run's summary, that is for the test results; the answer is in this log.
+          export GITHUB_STEP_SUMMARY=/dev/null
           if [ "$EVENT" != "pull_request" ]; then
             echo "scope=ALL" >> "$GITHUB_OUTPUT"
             echo "files=" >> "$GITHUB_OUTPUT"
@@ -182,6 +184,9 @@ jobs:
         env:
           TEST_SCOPE: ${{ steps.detect.outputs.scope }}
           TEST_FILES: ${{ steps.detect.outputs.files }}
+          # Coverage nearly doubles the test time and needs all the tests to mean anything: only
+          # after a merge, never on a PR.
+          COVERAGE: ${{ github.event_name == 'push' }}
           SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p test-results
@@ -206,7 +211,9 @@ jobs:
             echo "⏭️ No files for this shard"; exit 0
           fi
           printf '  %s\n' "${SHARD_FILES[@]}"
-          flutter test --no-pub \
+          EXTRA=()
+          if [ "$COVERAGE" = true ]; then EXTRA+=(--coverage "--coverage-path=test-results/shard-$SHARD.info"); fi
+          flutter test --no-pub "${EXTRA[@]}" \
             --exclude-tags golden \
             --concurrency=4 \
             --file-reporter "json:$REPORT" \
@@ -235,47 +242,40 @@ jobs:
           merge-multiple: true
           path: test-results
 
-      # One page with every test of all the shards: search, filter by passed/failed/skipped. The
-      # check itself comes from the last step, so a problem in these never turns it red.
-      - uses: actions/setup-node@v7
-        if: hashFiles('test-results/**/*.json') != ''
-        continue-on-error: true
-        with: { node-version: 24 }
-      - uses: dart-lang/setup-dart@v1
-        if: hashFiles('test-results/**/*.json') != ''
-        continue-on-error: true
-      - name: Build the HTML report (Allure)
-        if: hashFiles('test-results/**/*.json') != ''
+      # Coverage of the whole app, pushes only. Nothing here can turn the required check red.
+      - name: Merge the coverage of the shards
+        id: coverage
+        if: ${{ !cancelled() && hashFiles('test-results/**/*.info') != '' }}
         continue-on-error: true
         run: |
-          dart pub global activate junitreport 2.0.2
-          mkdir -p junit
-          for f in $(find test-results -name '*.json'); do
-            dart pub global run junitreport:tojunit --base "$GITHUB_WORKSPACE/app_flutter/test/" \
-              --input "$f" --output "junit/$(basename "$f" .json).xml"
-          done
-          cat > allurerc.mjs <<'JS'
-          export default { name: "Flutter tests", plugins: { awesome: { options: { singleFile: true } } } };
-          JS
-          npx -y allure@3.34.1 generate junit --config allurerc.mjs -o allure-report
-          mv allure-report/index.html flutter-test-report.html
-      # Not zipped, so the link opens the page in the browser.
-      - name: Upload the HTML report
-        id: html
-        if: hashFiles('flutter-test-report.html') != ''
+          sudo apt-get update -qq && sudo apt-get install -y -qq lcov > /dev/null
+          bash scripts/ci/merge-coverage.sh test-results coverage.xml
+      - name: Coverage table
+        id: coverage-table
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: irongut/CodeCoverageSummary@v1.3.0
         with:
-          path: flutter-test-report.html
-          archive: false
-          retention-days: 14
-      - name: Link the HTML report
-        if: steps.html.outputs.artifact-url != ''
-        env:
-          URL: ${{ steps.html.outputs.artifact-url }}
+          filename: coverage.xml
+          format: markdown
+          output: both
+          badge: true
+          indicators: true
+          # Dart reports neither.
+          hide_branch_rate: true
+          hide_complexity: true
+          thresholds: '50 75'
+      - name: Put the coverage in the summary
+        if: ${{ !cancelled() && steps.coverage-table.outcome == 'success' }}
+        continue-on-error: true
         run: |
-          echo "## [Every test on one page]($URL)" >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=Test report::$URL"
+          {
+            echo '## Coverage'
+            sed -n 1p code-coverage-results.md
+            printf '\n<details><summary>By folder</summary>\n\n'
+            sed 1d code-coverage-results.md
+            printf '\n</details>\n\n'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish test report
         uses: dorny/test-reporter@v3
@@ -283,9 +283,11 @@ jobs:
           name: '🧪 Flutter Test Report'
           path: test-results/**/*.json
           reporter: flutter-json
-          # Totals and the failures; the HTML report above lists every test.
-          list-suites: failed
-          list-tests: failed
+          # The one block of the run's summary: totals, then every test, passed ones too. Past
+          # GitHub's 1 MB the action lists only the failures; 8,000 tests take 640 KB.
+          list-suites: all
+          list-tests: all
+          collapsed: never
           # No file when every shard was skipped (no affected test).
           fail-on-empty: false
           fail-on-error: true
