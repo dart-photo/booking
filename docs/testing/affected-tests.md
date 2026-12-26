@@ -53,7 +53,7 @@ File đổi gồm cả thay đổi đã commit, staged, chưa staged và file m�
 | file ngoài `app_flutter/` (docs, workflow khác) | chỉ những test đọc chúng từ đĩa |
 | file khác trong `app_flutter/` mà không luật nào biết (`lib/x.json`, `Makefile`, `integration_test/…`) | **tất cả** |
 | không đọc được git / không có base / lỗi cú pháp directive / test không có import nào / lỗi bất kỳ trong công cụ | **tất cả** |
-| không test nào bị ảnh hưởng (chỉ đổi docs, …) | **không test** (`--on-none=skip`), báo rõ trong log và summary; `--on-none=all` để chạy tất cả |
+| không test nào bị ảnh hưởng (chỉ đổi docs, …) | **không test** (`--on-none=skip`), báo rõ trong log và notice; `--on-none=all` để chạy tất cả |
 
 ## Trong CI
 

@@ -145,10 +145,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           # Repo variable: skip (default) or all when no test is affected.
           AFFECTED_ON_NONE: ${{ vars.AFFECTED_ON_NONE }}
-          SHARD: ${{ matrix.shard }}
         run: |
-          # Every shard finds the same answer: one of them writes it in the run's summary.
-          [ "$SHARD" = 0 ] || export GITHUB_STEP_SUMMARY=/dev/null
+          # Not in the run's summary, that is for the test results; the answer is in this log.
+          export GITHUB_STEP_SUMMARY=/dev/null
           if [ "$EVENT" != "pull_request" ]; then
             echo "scope=ALL" >> "$GITHUB_OUTPUT"
             echo "files=" >> "$GITHUB_OUTPUT"
