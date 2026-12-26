@@ -77,7 +77,7 @@ it, and `BACKEND=firebase` is refused); `USE_EMULATORS=true` signs in through th
 | Any Android device (AVD, Genymotion, USB/Wi-Fi phone) | `../scripts/adb-reverse.sh`, then `flutter run --dart-define=BASE_URL=http://127.0.0.1:8787 --dart-define=USE_EMULATORS=true --dart-define=EMULATOR_HOST=127.0.0.1` |
 
 Only debug builds honour `USE_EMULATORS`; the app logs `Firebase: using the Auth emulator at <host>`.
-`REAL_PAYMENTS=true` turns off the fake transfer UI in debug/profile builds; release builds always use real payments and never contain the fake UI (be#25, CI job `release-guard`).
+`REAL_PAYMENTS=true` turns off the fake transfer UI in debug/profile builds; release builds always use real payments and never contain the fake UI (be#25, job `release-guard` of `release.yml`, run by hand before a release: `docs/RELEASE.md`).
 When switching an installed app between the real Auth project and the emulator, clear its data first
 (`adb shell pm clear com.thanhbk.photobooking`) so a cloud sign-in is not reused.
 
@@ -112,7 +112,7 @@ Once per machine (the values are secret or personal and stay gitignored):
 Sign in with Apple is offered on iOS only (App Store guideline 4.8) through Firebase Auth's Apple provider; push
 goes through FCM with an APNs key uploaded in Firebase; App Check uses App Attest with DeviceCheck fallback. The
 app's privacy manifest is `ios/Runner/PrivacyInfo.xcprivacy`: review it against the App Store Connect privacy
-answers before each submission. CI job `ios-build` (macos-latest) builds for the Simulator on every app PR.
+answers before each submission. Job `ios-build` of `release.yml` (macos-latest) builds for the Simulator, by hand before a release; PRs do not build iOS.
 
 Backend tests run in the booking-be checkout (its `AGENTS.md`), e.g. `(cd ../../booking-be/packages/domain && npm test)`.
 
