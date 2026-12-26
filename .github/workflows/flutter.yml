@@ -219,20 +219,6 @@ jobs:
             --file-reporter "json:$REPORT" \
             "${SHARD_FILES[@]}"
 
-      # Every test of this shard by name, in the shard's own block of the run's summary.
-      - name: List the tests of this shard
-        if: ${{ !cancelled() && steps.detect.outputs.scope != 'NONE' }}
-        uses: dorny/test-reporter@v3
-        with:
-          name: test (${{ matrix.shard }})
-          path: app_flutter/test-results/*.json
-          reporter: flutter-json
-          list-suites: all
-          list-tests: all
-          collapsed: never
-          fail-on-empty: false   # a shard may have no affected file
-          fail-on-error: false   # the test step and the report job decide
-
       - name: Upload test results
         if: always() && steps.detect.outputs.scope != 'NONE'
         uses: actions/upload-artifact@v7
@@ -255,20 +241,6 @@ jobs:
           pattern: test-results-shard-*
           merge-multiple: true
           path: test-results
-
-      - name: Publish test report
-        uses: dorny/test-reporter@v3
-        with:
-          name: '🧪 Flutter Test Report'
-          path: test-results/**/*.json
-          reporter: flutter-json
-          # Totals and the failures only: each shard lists its own tests in its own block.
-          list-suites: failed
-          list-tests: failed
-          collapsed: never
-          # No file when every shard was skipped (no affected test).
-          fail-on-empty: false
-          fail-on-error: true
 
       # Coverage of the whole app, pushes only. Nothing here can turn the required check red.
       - name: Merge the coverage of the shards
@@ -297,4 +269,25 @@ jobs:
         if: ${{ !cancelled() && steps.coverage-table.outcome == 'success' }}
         continue-on-error: true
         run: |
-          { echo '# Coverage'; echo; cat code-coverage-results.md; } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '## Coverage'
+            sed -n 1p code-coverage-results.md
+            printf '\n<details><summary>By folder</summary>\n\n'
+            sed 1d code-coverage-results.md
+            printf '\n</details>\n\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish test report
+        uses: dorny/test-reporter@v3
+        with:
+          name: '🧪 Flutter Test Report'
+          path: test-results/**/*.json
+          reporter: flutter-json
+          # The one block of the run's summary: totals, then every test, passed ones too. Past
+          # GitHub's 1 MB the action lists only the failures; 8,000 tests take 640 KB.
+          list-suites: all
+          list-tests: all
+          collapsed: never
+          # No file when every shard was skipped (no affected test).
+          fail-on-empty: false
+          fail-on-error: true
