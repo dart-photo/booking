@@ -235,13 +235,57 @@ jobs:
           merge-multiple: true
           path: test-results
 
+      # One page with every test of all the shards: search, filter by passed/failed/skipped. The
+      # check itself comes from the last step, so a problem in these never turns it red.
+      - uses: actions/setup-node@v7
+        if: hashFiles('test-results/**/*.json') != ''
+        continue-on-error: true
+        with: { node-version: 24 }
+      - uses: dart-lang/setup-dart@v1
+        if: hashFiles('test-results/**/*.json') != ''
+        continue-on-error: true
+      - name: Build the HTML report (Allure)
+        if: hashFiles('test-results/**/*.json') != ''
+        continue-on-error: true
+        run: |
+          dart pub global activate junitreport 2.0.2
+          mkdir -p junit
+          for f in $(find test-results -name '*.json'); do
+            dart pub global run junitreport:tojunit --base "$GITHUB_WORKSPACE/app_flutter/test/" \
+              --input "$f" --output "junit/$(basename "$f" .json).xml"
+          done
+          cat > allurerc.mjs <<'JS'
+          export default { name: "Flutter tests", plugins: { awesome: { options: { singleFile: true } } } };
+          JS
+          npx -y allure@3.34.1 generate junit --config allurerc.mjs -o allure-report
+          mv allure-report/index.html flutter-test-report.html
+      # Not zipped, so the link opens the page in the browser.
+      - name: Upload the HTML report
+        id: html
+        if: hashFiles('flutter-test-report.html') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          path: flutter-test-report.html
+          archive: false
+          retention-days: 14
+      - name: Link the HTML report
+        if: steps.html.outputs.artifact-url != ''
+        env:
+          URL: ${{ steps.html.outputs.artifact-url }}
+        run: |
+          echo "## [Every test on one page]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Test report::$URL"
+
       - name: Publish test report
         uses: dorny/test-reporter@v3
         with:
           name: '🧪 Flutter Test Report'
           path: test-results/**/*.json
           reporter: flutter-json
+          # Totals and the failures; the HTML report above lists every test.
+          list-suites: failed
+          list-tests: failed
           # No file when every shard was skipped (no affected test).
           fail-on-empty: false
           fail-on-error: true
-
