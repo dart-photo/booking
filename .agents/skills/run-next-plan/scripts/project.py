@@ -112,7 +112,7 @@ def phase_key(text):
     no or unknown milestone sorts last."""
     m = re.match(r"\s*(?:Phase\s+)?(\d+(?:\.\d+)*)", text or "", re.I)
     if not m:
-        return (1,)
+        return (1, ())
     return (0, tuple(int(x) for x in m.group(1).split(".")))
 
 

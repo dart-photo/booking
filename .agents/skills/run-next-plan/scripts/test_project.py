@@ -2,7 +2,7 @@
 import os
 import sys
 import unittest
-from unittest import mock
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import land  # noqa: E402
@@ -62,6 +62,10 @@ class Ordering(unittest.TestCase):
         self.assertEqual(p.phase_key("1.5"), p.phase_key("Phase 1.5 · Dashboard"))
         self.assertLess(p.phase_key("1"), p.phase_key("1.5"))
 
+    def test_phase_key_has_one_shape(self):
+        self.assertEqual(len(p.phase_key("Weird")), len(p.phase_key("Phase 2")))
+        self.assertEqual(p.phase_key(None), p.phase_key("Weird"))
+
     def test_phase_label(self):
         self.assertEqual(p.phase_label("Phase 2 · Backend Go"), "Phase 2")
         self.assertEqual(p.phase_label(""), "-")
@@ -79,7 +83,7 @@ class Ordering(unittest.TestCase):
                  item(p.Ref(BE, 3), "Phase 2", labels=()), item(p.Ref(APP, 4), "Phase 2", title="[Phase 2] epic"),
                  item(p.Ref(APP, 5), "Phase 1"), item(p.Ref(APP, 6), "Phase 2", state="CLOSED")]
         blocked = {p.Ref(APP, 5): ["be#1"]}
-        with mock.patch.object(p, "blockers", side_effect=lambda r: blocked.get(r, [])):
+        with unittest.mock.patch.object(p, "blockers", side_effect=lambda r: blocked.get(r, [])):
             self.assertEqual([str(i["ref"]) for i in p.runnable(items)], ["be#1"])
             self.assertEqual([str(i["ref"]) for i in p.runnable(items, "2")], ["be#1"])
             self.assertEqual([str(i["ref"]) for i in p.runnable(items, "1")], [])
@@ -102,10 +106,10 @@ class Blockers(unittest.TestCase):
 
         def fake_sh(*args, check=True, stdin=None):
             calls.append(args)
-            return mock.Mock(returncode=0, stdout='[{"number": 3, "state": "open", '
-                             f'"repository_url": "https://api.github.com/repos/{APP}"}}]')
+            return unittest.mock.Mock(returncode=0, stdout='[{"number": 3, "state": "open", '
+                                      f'"repository_url": "https://api.github.com/repos/{APP}"}}]')
 
-        with mock.patch.object(p, "sh", fake_sh):
+        with unittest.mock.patch.object(p, "sh", fake_sh):
             self.assertEqual(p.blockers(p.Ref(BE, 42)), ["#3"])
         self.assertIn(f"repos/{BE}/issues/42/dependencies/blocked_by", calls[0])
 

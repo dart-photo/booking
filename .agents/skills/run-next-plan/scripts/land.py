@@ -50,7 +50,6 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 
@@ -285,7 +284,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "overlap":
         p = argparse.ArgumentParser(); p.add_argument("cmd"); p.add_argument("--branch", required=True)
         p.add_argument("--repo", help=f"another repository, e.g. {BACKEND_REPO}")
-        return cmd_overlap(p.parse_args())
+        cmd_overlap(p.parse_args())
+        return
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("issue", type=board.ref_arg, help="N, be#N, booking#N or booking-be#N")
     p.add_argument("--pr", required=True); p.add_argument("--dry-run", action="store_true")

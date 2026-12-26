@@ -222,7 +222,8 @@ def live_state(log):
 
 
 def show(log, agent=None):
-    print(open(log.path, encoding="utf-8").read().rstrip())
+    with open(log.path, encoding="utf-8") as f:
+        print(f.read().rstrip())
     print("\n---- live git state (trust this over the log) ----")
     print("\n".join(live_state(log)))
     age = freshness(log)
