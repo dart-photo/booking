@@ -6618,7 +6618,7 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cdial .cbtn');if(!b){closeDials(null);return}var d=b.parentNode,o=!d.classList.contains('open');closeDials(d);d.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDials(null);if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('cbtn')){e.preventDefault();e.target.click()}});
   d.addEventListener('click',function(){set('dark')});l.addEventListener('click',function(){set('light')});
-  if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches&&!root.getAttribute('data-theme')){d.setAttribute('aria-pressed','false');l.setAttribute('aria-pressed','true')}
+  if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches&&!root.getAttribute('data-theme')){d.setAttribute('aria-pressed','false');l.setAttribute('aria-pressed','true');}
 })();
 </script>
 </body>

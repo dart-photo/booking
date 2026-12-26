@@ -213,8 +213,13 @@ def issue_comments(repo, issue):
 
 # ── commands ─────────────────────────────────────────────────────────────────
 
+def read_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 def cmd_check(path):
-    text = open(path, encoding="utf-8").read()
+    text = read_text(path)
     header, parts = build_parts(text)
     print(f"header (issue body): {len(header):,} chars")
     for meta, c in parts:
@@ -255,7 +260,7 @@ def cmd_publish(repo, issue, path, draft):
     if not draft:
         gh("issue", "edit", str(issue), "--repo", repo, "--add-label", "plan-ready", "--remove-label", "needs-plan")
     # Read it back: what agents will fetch must be what was written.
-    if cmd_fetch(repo, issue, None, quiet=True) != open(path, encoding="utf-8").read():
+    if cmd_fetch(repo, issue, None, quiet=True) != read_text(path):
         sys.exit("error: the plan read back from the issue differs from the file")
     print(f"published {ref_text(repo, issue) if repo == BE_REPO else '#' + str(issue)}: {len(parts)} comments{'' if draft else ', label plan-ready'}; read back ok")
 
