@@ -145,7 +145,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           # Repo variable: skip (default) or all when no test is affected.
           AFFECTED_ON_NONE: ${{ vars.AFFECTED_ON_NONE }}
+          SHARD: ${{ matrix.shard }}
         run: |
+          # Every shard finds the same answer: one of them writes it in the run's summary.
+          [ "$SHARD" = 0 ] || export GITHUB_STEP_SUMMARY=/dev/null
           if [ "$EVENT" != "pull_request" ]; then
             echo "scope=ALL" >> "$GITHUB_OUTPUT"
             echo "files=" >> "$GITHUB_OUTPUT"
@@ -182,6 +185,9 @@ jobs:
         env:
           TEST_SCOPE: ${{ steps.detect.outputs.scope }}
           TEST_FILES: ${{ steps.detect.outputs.files }}
+          # Coverage nearly doubles the test time and needs all the tests to mean anything: only
+          # after a merge, never on a PR.
+          COVERAGE: ${{ github.event_name == 'push' }}
           SHARD: ${{ matrix.shard }}
         run: |
           mkdir -p test-results
@@ -206,7 +212,9 @@ jobs:
             echo "⏭️ No files for this shard"; exit 0
           fi
           printf '  %s\n' "${SHARD_FILES[@]}"
-          flutter test --no-pub \
+          EXTRA=()
+          if [ "$COVERAGE" = true ]; then EXTRA+=(--coverage "--coverage-path=test-results/shard-$SHARD.info"); fi
+          flutter test --no-pub "${EXTRA[@]}" \
             --exclude-tags golden \
             --concurrency=4 \
             --file-reporter "json:$REPORT" \
@@ -241,12 +249,64 @@ jobs:
           name: '🧪 Flutter Test Report'
           path: test-results/**/*.json
           reporter: flutter-json
-          # Every test, passed ones too, open in the run's summary (the default folds it all away
-          # when nothing failed). Past GitHub's 1 MB the action lists only the failures; 8,000
-          # tests take 640 KB.
-          list-suites: all
-          list-tests: all
+          # Totals and the failures only: GitHub hides a long summary behind a "Load summary"
+          # button. The all-tests job lists the passed ones.
+          list-suites: failed
+          list-tests: failed
           collapsed: never
           # No file when every shard was skipped (no affected test).
           fail-on-empty: false
           fail-on-error: true
+
+      # Coverage of the whole app, pushes only. Nothing here can turn the required check red.
+      - name: Merge the coverage of the shards
+        id: coverage
+        if: ${{ !cancelled() && hashFiles('test-results/**/*.info') != '' }}
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lcov > /dev/null
+          bash scripts/ci/merge-coverage.sh test-results coverage.xml
+      - name: Coverage table
+        id: coverage-table
+        if: ${{ !cancelled() && steps.coverage.outcome == 'success' }}
+        continue-on-error: true
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: coverage.xml
+          format: markdown
+          output: both
+          badge: true
+          indicators: true
+          # Dart reports neither.
+          hide_branch_rate: true
+          hide_complexity: true
+          thresholds: '50 75'
+      - name: Put the coverage in the summary
+        if: ${{ !cancelled() && steps.coverage-table.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          { echo '# Coverage'; echo; cat code-coverage-results.md; } >> "$GITHUB_STEP_SUMMARY"
+
+  # Every test by name, passed ones too. A job of its own keeps the report above short.
+  all-tests:
+    runs-on: ubuntu-latest
+    needs: [changes, test]
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-shard-*
+          merge-multiple: true
+          path: test-results
+      # Past GitHub's 1 MB the action lists only the failures; 8,000 tests take 640 KB.
+      - uses: dorny/test-reporter@v3
+        with:
+          name: 'All tests'
+          path: test-results/**/*.json
+          reporter: flutter-json
+          list-suites: all
+          list-tests: all
+          collapsed: never
+          fail-on-empty: false
+          fail-on-error: false   # the report job decides
