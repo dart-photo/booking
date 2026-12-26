@@ -1304,7 +1304,7 @@ class MaplibreTilePacks implements TilePackStore {
             southwest: LatLng(bounds.south, bounds.west),
             northeast: LatLng(bounds.north, bounds.east),
           ),
-          mapStyleUrl: _config.styleUrl,
+          mapStyleUrl: _config.offlineStyleUrl,
           minZoom: kPackMinZoom.toDouble(),
           maxZoom: kPackMaxZoom.toDouble(),
         ),
