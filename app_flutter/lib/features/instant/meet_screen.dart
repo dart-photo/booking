@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
@@ -19,6 +20,7 @@ import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/meet.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
+import 'package:photobooking/features/instant/meet_avatar.dart';
 import 'package:photobooking/features/instant/meet_controller.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
 import 'package:photobooking/features/spots/spot_shape_scene.dart';
@@ -184,6 +186,8 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
     final name = widget.photographer
         ? r.customerName
         : (r.photographer?.name ?? '');
+    final avatar = ref.watch(meetAvatarProvider);
+    final myself = ref.watch(currentProfileProvider).value;
     final meet = MapPoint(lat: r.meetPoint.lat, lng: r.meetPoint.lng);
     // The buildings are a help: without them the map still works.
     final spotId = ref.watch(spotAtProvider(meet)).value;
@@ -221,6 +225,18 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
               otherLabel: name,
               meColor: AppColors.mapSelf,
               otherColor: dark ? AppColorsDark.success : AppColors.success,
+              meFace: meetFace(
+                avatar,
+                name: myself?.displayName ?? l.mapPinYou,
+                photoUrl: myself?.avatarUrl,
+              ),
+              otherFace: other == null
+                  ? null
+                  : meetFace(
+                      other.avatar,
+                      name: name,
+                      photoUrl: other.avatarUrl,
+                    ),
               areas: spot == null
                   ? const []
                   : borderAreas(spotId!, spot.borders, shape),
@@ -273,6 +289,14 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
                           me ?? other ?? _still(meet),
                           other ?? me ?? _still(meet),
                         ),
+                      ),
+                      const SizedBox(height: AppSpace.s2),
+                      MapRoundButton(
+                        key: const Key('meet-avatar'),
+                        tooltip: l.meetAvatarTitle,
+                        icon: meetAvatarIcon(avatar),
+                        onPressed: () =>
+                            unawaited(showMeetAvatarSheet(context, name: name)),
                       ),
                     ],
                   ),

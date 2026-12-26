@@ -7,7 +7,14 @@ import 'package:flutter/foundation.dart';
 class MapConfig {
   const MapConfig({required this.styleUrl, required this.demTileUrl});
 
-  static const defaultStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+  /// The app's own look (`scripts/tools/build_map_style.py`), on OpenFreeMap's
+  /// tiles, icons and fonts.
+  static const defaultStyleUrl = 'assets/map/style.json';
+
+  /// The style [defaultStyleUrl] is made from. Offline regions take only a web
+  /// address; both styles need the same tiles, icons and fonts.
+  static const defaultOfflineStyleUrl =
+      'https://tiles.openfreemap.org/styles/liberty';
   static const defaultDemTileUrl =
       'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
@@ -21,7 +28,7 @@ class MapConfig {
     final styleUrl = style.isEmpty ? defaultStyleUrl : style;
     final demUrl = dem.isEmpty ? defaultDemTileUrl : dem;
     for (final (name, value) in [
-      ('MAP_STYLE_URL', styleUrl),
+      if (style.isNotEmpty) ('MAP_STYLE_URL', styleUrl),
       ('MAP_DEM_URL', demUrl),
     ]) {
       final uri = Uri.tryParse(value);
@@ -48,6 +55,10 @@ class MapConfig {
     style: const String.fromEnvironment('MAP_STYLE_URL'),
     dem: const String.fromEnvironment('MAP_DEM_URL'),
   );
+
+  /// The style address an offline region downloads for.
+  String get offlineStyleUrl =>
+      styleUrl == defaultStyleUrl ? defaultOfflineStyleUrl : styleUrl;
 
   final String styleUrl;
   final String demTileUrl;

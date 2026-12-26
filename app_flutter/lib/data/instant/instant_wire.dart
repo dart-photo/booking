@@ -232,6 +232,8 @@ MeetPerson? meetPersonFromJson(Object? json, DateTime now) {
     accuracyM: _dbl(d['accuracyM']),
     seenAt: now.subtract(Duration(seconds: age.toInt())),
     heightM: (d['heightM'] as num?)?.toDouble(),
+    avatar: MeetAvatar.of(d['avatar']),
+    avatarUrl: d['avatarUrl'] is String ? d['avatarUrl'] as String : null,
   );
 }
 

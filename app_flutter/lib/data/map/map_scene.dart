@@ -1,13 +1,34 @@
 // lib/data/map/map_scene.dart
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart' show Color, IconData;
 import 'package:photobooking/data/map/geo.dart';
 
 /// How a [ScenePin] is drawn: [dimmed] is faded, [draft] has an orange
 /// outline, [gps] is the collector's own position.
 enum PinStyle { normal, dimmed, draft, gps }
 
-/// A labelled pin of a [MapScene]. [extrudeM] draws a column of that height
+/// The picture of a person's pin: a figure ([icon]), else their photo, else
+/// their [initial].
+@immutable
+class PinFace {
+  const PinFace({this.icon, this.photoUrl, this.initial = ''});
+
+  final IconData? icon;
+  final String? photoUrl;
+  final String initial;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PinFace &&
+      other.icon == icon &&
+      other.photoUrl == photoUrl &&
+      other.initial == initial;
+
+  @override
+  int get hashCode => Object.hash(icon, photoUrl, initial);
+}
+
+/// A labelled pin of a [MapScene]. With a [face] that picture replaces the dot. [extrudeM] draws a column of that height
 /// when the scene is tilted.
 @immutable
 class ScenePin {
@@ -18,6 +39,7 @@ class ScenePin {
     required this.color,
     this.style = PinStyle.normal,
     this.extrudeM,
+    this.face,
   });
 
   final String id;
@@ -26,6 +48,7 @@ class ScenePin {
   final Color color;
   final PinStyle style;
   final double? extrudeM;
+  final PinFace? face;
 
   @override
   bool operator ==(Object other) =>
@@ -35,10 +58,11 @@ class ScenePin {
       other.label == label &&
       other.color == color &&
       other.style == style &&
-      other.extrudeM == extrudeM;
+      other.extrudeM == extrudeM &&
+      other.face == face;
 
   @override
-  int get hashCode => Object.hash(id, at, label, color, style, extrudeM);
+  int get hashCode => Object.hash(id, at, label, color, style, extrudeM, face);
 }
 
 /// A named polygon (a spot's area).

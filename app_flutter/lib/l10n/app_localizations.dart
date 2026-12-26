@@ -16317,6 +16317,42 @@ abstract class AppLocalizations {
   /// **'Mở Cài đặt'**
   String get meetSettings;
 
+  /// No description provided for @meetAvatarTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình của bạn trên bản đồ'**
+  String get meetAvatarTitle;
+
+  /// No description provided for @meetAvatarBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} cũng thấy hình này khi bạn chia sẻ vị trí.'**
+  String meetAvatarBody(String name);
+
+  /// No description provided for @meetAvatarPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đại diện'**
+  String get meetAvatarPhoto;
+
+  /// No description provided for @meetAvatarWalk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người đi bộ'**
+  String get meetAvatarWalk;
+
+  /// No description provided for @meetAvatarMotorbike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xe máy'**
+  String get meetAvatarMotorbike;
+
+  /// No description provided for @meetAvatarCar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ô tô'**
+  String get meetAvatarCar;
+
   /// No description provided for @trackingArrived.
   ///
   /// In vi, this message translates to:

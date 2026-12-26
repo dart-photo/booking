@@ -4,11 +4,17 @@ import 'package:photobooking/data/map/map_config.dart';
 void main() {
   test('empty defines give the defaults', () {
     final c = MapConfig.parse(releaseMode: true);
-    expect(c.styleUrl, 'https://tiles.openfreemap.org/styles/liberty');
+    expect(c.styleUrl, 'assets/map/style.json');
+    expect(c.offlineStyleUrl, 'https://tiles.openfreemap.org/styles/liberty');
     expect(
       c.demTileUrl,
       'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
     );
+  });
+
+  test('offline regions follow a style given at build time', () {
+    final c = MapConfig.parse(style: 'https://x/style.json', releaseMode: true);
+    expect(c.offlineStyleUrl, 'https://x/style.json');
   });
 
   test('release mode refuses http', () {

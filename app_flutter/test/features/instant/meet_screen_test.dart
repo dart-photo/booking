@@ -5,14 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/map/meet.dart';
+import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
+import 'package:photobooking/features/instant/meet_avatar.dart';
 import 'package:photobooking/features/instant/meet_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_map_engine.dart';
 import '../../support/fake_viewpoints_repository.dart';
@@ -42,6 +47,7 @@ class _World {
 
   final InstantWorld base;
   final engine = FakeMapEngine();
+  late SharedPreferences prefs;
   final spots = FakeViewpointsRepository();
 
   int count(String name) => base.repo.callsOf(name).length;
@@ -64,6 +70,8 @@ class _World {
 
   void other({
     double? heightM,
+    MeetAvatar avatar = MeetAvatar.photo,
+    String? avatarUrl,
     MapPoint at = _near,
     Duration ago = Duration.zero,
   }) => base.repo.emitMeetPoint(
@@ -73,6 +81,8 @@ class _World {
       accuracyM: 6,
       seenAt: base.clock.now.subtract(ago),
       heightM: heightM,
+      avatar: avatar,
+      avatarUrl: avatarUrl,
     ),
   );
 
@@ -87,6 +97,7 @@ class _World {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     base.repo.emitRequest('req1', _request(status));
+    prefs = await SharedPreferences.getInstance();
     final router = GoRouter(
       initialLocation: '/before',
       routes: [
@@ -107,6 +118,16 @@ class _World {
         overrides: [
           ...base.overrides,
           mapEngineProvider.overrideWithValue(engine),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          currentProfileProvider.overrideWith(
+            (ref) => Stream.value(
+              const UserProfile(
+                uid: 'c1',
+                displayName: 'Lan',
+                avatarUrl: 'https://cdn.test/lan.jpg',
+              ),
+            ),
+          ),
           viewpointsRepositoryProvider.overrideWithValue(spots),
         ],
         textScale: textScale,
@@ -135,11 +156,13 @@ Future<void> _tap(WidgetTester t, String key) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('opening shows me to myself and sends nothing', (tester) async {
     final w = _World();
     await w.pump(tester);
     await w.fix(tester);
-    expect(w.engine.lastScene.pins.map((p) => p.id), ['meet', 'me']);
+    expect(w.engine.lastScene.pins.map((p) => p.id), ['me', 'meet']);
     expect(_title(tester), 'Minh Trí chưa chia sẻ vị trí');
     expect(w.count('shareMeetPoint'), 0);
     expect(w.base.location.requestCalls, 0);
@@ -168,6 +191,53 @@ void main() {
     await w.fix(tester);
     expect(w.count('shareMeetPoint'), 2);
     expect(find.byKey(const Key('meet-share')), findsOneWidget);
+    await w.end(tester);
+  });
+
+  PinFace? face(_World w, String id) =>
+      w.engine.lastScene.pins.singleWhere((p) => p.id == id).face;
+
+  testWidgets('both people show their photo, or the figure they chose', (
+    tester,
+  ) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    w.other(avatarUrl: 'https://cdn.test/tri.jpg');
+    await settleInstant(tester);
+    expect(
+      face(w, 'me'),
+      const PinFace(photoUrl: 'https://cdn.test/lan.jpg', initial: 'L'),
+    );
+    expect(face(w, 'other')?.photoUrl, 'https://cdn.test/tri.jpg');
+    expect(face(w, 'meet'), isNull);
+
+    w.other(avatar: MeetAvatar.car);
+    await settleInstant(tester);
+    expect(face(w, 'other'), const PinFace(icon: AppIcons.car));
+    await w.end(tester);
+  });
+
+  testWidgets('a chosen figure shows at once, goes out with the next point '
+      'and is kept', (tester) async {
+    final w = _World();
+    await w.pump(tester);
+    await w.fix(tester);
+    await tester.tap(find.byKey(const Key('meet-share')));
+    await settleInstant(tester);
+    expect(w.lastShared().avatar, MeetAvatar.photo);
+
+    await tester.tap(find.byKey(const Key('meet-avatar')));
+    await settleInstant(tester);
+    await tester.tap(find.byKey(const Key('meet-avatar-motorbike')));
+    await settleInstant(tester);
+    expect(find.byKey(const Key('meet-avatar-motorbike')), findsNothing);
+    expect(face(w, 'me'), const PinFace(icon: AppIcons.motorbike));
+    expect(w.prefs.getString(kMeetAvatarKey), 'motorbike');
+
+    await w.base.wait(tester, const Duration(seconds: 10));
+    await w.fix(tester);
+    expect(w.lastShared().avatar, MeetAvatar.motorbike);
     await w.end(tester);
   });
 
