@@ -1,0 +1,44 @@
+name: release-tag
+# Merging a release/vX.Y.Z PR into main tags the merge commit and writes the release notes: the PRs
+# that reached develop since the previous tag. Builds nothing (release.yml did, before the PR).
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    # Same repository only: a fork's branch may carry any name.
+    if: >-
+      github.event.pull_request.merged
+      && startsWith(github.event.pull_request.head.ref, 'release/v')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # tag and release
+      pull-requests: read    # the notes list the PRs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+      - name: Tag and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          tag=${BRANCH#release/}
+          version=$(sed -n 's/^version: *//p' app_flutter/pubspec.yaml)
+          if [ "v${version%%+*}" != "$tag" ]; then
+            echo "::error::branch $BRANCH but pubspec.yaml says $version"; exit 1
+          fi
+          previous=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)
+          if [ -n "$previous" ]; then
+            gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes --notes-start-tag "$previous"
+          else
+            gh release create "$tag" --target "$SHA" --title "$tag" --notes "Bản phát hành đầu tiên ($version)."
+          fi

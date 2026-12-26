@@ -43,7 +43,7 @@ Trong GitHub Actions cho workflow phát hành, lưu file keystore dưới dạng
 echo "$ANDROID_UPLOAD_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
 ```
 
-Lưu ý: job `release-guard` trong `.github/workflows/flutter.yml` chỉ dùng một keystore tạm sinh tại chỗ (`$RUNNER_TEMP/ci-release-guard.jks`) để kiểm tra artifact release không chứa UI thanh toán giả (`be#25`), không dùng khoá phát hành thật.
+Lưu ý: job `release-guard` trong `.github/workflows/release.yml` (bấm tay, xem [RELEASE.md](RELEASE.md)) chỉ dùng một keystore tạm sinh tại chỗ (`$RUNNER_TEMP/ci-release-guard.jks`) để kiểm tra artifact release không chứa UI thanh toán giả (`be#25`), không dùng khoá phát hành thật.
 
 ## 4. Play App Signing
 
