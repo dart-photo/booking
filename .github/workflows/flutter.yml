@@ -219,6 +219,20 @@ jobs:
             --file-reporter "json:$REPORT" \
             "${SHARD_FILES[@]}"
 
+      # Every test of this shard by name, in the shard's own block of the run's summary.
+      - name: List the tests of this shard
+        if: ${{ !cancelled() && steps.detect.outputs.scope != 'NONE' }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: test (${{ matrix.shard }})
+          path: app_flutter/test-results/*.json
+          reporter: flutter-json
+          list-suites: all
+          list-tests: all
+          collapsed: never
+          fail-on-empty: false   # a shard may have no affected file
+          fail-on-error: false   # the test step and the report job decide
+
       - name: Upload test results
         if: always() && steps.detect.outputs.scope != 'NONE'
         uses: actions/upload-artifact@v7
@@ -248,8 +262,7 @@ jobs:
           name: '🧪 Flutter Test Report'
           path: test-results/**/*.json
           reporter: flutter-json
-          # Totals and the failures only: GitHub hides a long summary behind a "Load summary"
-          # button. The all-tests job lists the passed ones.
+          # Totals and the failures only: each shard lists its own tests in its own block.
           list-suites: failed
           list-tests: failed
           collapsed: never
@@ -285,27 +298,3 @@ jobs:
         continue-on-error: true
         run: |
           { echo '# Coverage'; echo; cat code-coverage-results.md; } >> "$GITHUB_STEP_SUMMARY"
-
-  # Every test by name, passed ones too. A job of its own keeps the report above short.
-  all-tests:
-    runs-on: ubuntu-latest
-    needs: [changes, test]
-    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: test-results-shard-*
-          merge-multiple: true
-          path: test-results
-      # Past GitHub's 1 MB the action lists only the failures; 8,000 tests take 640 KB.
-      - uses: dorny/test-reporter@v3
-        with:
-          name: 'All tests'
-          path: test-results/**/*.json
-          reporter: flutter-json
-          list-suites: all
-          list-tests: all
-          collapsed: never
-          fail-on-empty: false
-          fail-on-error: false   # the report job decides
