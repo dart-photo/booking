@@ -1,0 +1,167 @@
+name: release
+# By hand, from develop (docs/RELEASE.md): checks the release APK and the iOS build, then pushes a
+# release/vX.Y.Z branch with the new version. Its PR into main runs the tests; merging it makes the
+# tag and the release notes (release-tag.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Which number goes up (the first release keeps the version in pubspec.yaml)'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency: { group: release, cancel-in-progress: false }
+
+jobs:
+  # ── 1. The next version ──────────────────────────────────────────
+  version:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.next.outputs.name }}
+      number: ${{ steps.next.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          next=$(scripts/ci/next-version.sh "$BUMP")
+          echo "$next" | tee -a "$GITHUB_OUTPUT"
+          name=$(sed -n 's/^name=//p' <<< "$next")
+          if git ls-remote --exit-code --heads origin "release/v$name" > /dev/null; then
+            echo "::error::release/v$name already exists: merge its PR, or delete the branch and run again"; exit 1
+          fi
+
+  # ── 2. Release build carries no fake payment UI (be#25) ─────────
+  release-guard:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      - run: flutter pub get
+      - name: Stub Firebase config (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => android;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+          }
+          DART
+          cat > android/app/google-services.json <<'JSON'
+          {"project_info":{"project_number":"1","project_id":"demo-nag","storage_bucket":"demo-nag.appspot.com"},
+           "client":[{"client_info":{"mobilesdk_app_id":"1:1:android:1","android_client_info":{"package_name":"com.thanhbk.photobooking"}},
+           "api_key":[{"current_key":"ci"}],"oauth_client":[],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],
+           "configuration_version":"1"}
+          JSON
+      # No --dart-define on purpose: the guard must hold without REAL_PAYMENTS.
+      # be#16: release builds refuse the committed debug keystore, so generate an ephemeral one for this CI guard.
+      - name: Build release APK with ephemeral CI keystore
+        env:
+          ANDROID_UPLOAD_STORE_FILE: ${{ runner.temp }}/ci-release-guard.jks
+          ANDROID_UPLOAD_STORE_PASSWORD: ci-guard-password
+          ANDROID_UPLOAD_KEY_ALIAS: ci-guard
+          ANDROID_UPLOAD_KEY_PASSWORD: ci-guard-password
+          NAME: ${{ needs.version.outputs.name }}
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          keytool -genkeypair -v -keystore "$ANDROID_UPLOAD_STORE_FILE" -storetype JKS \
+            -alias "$ANDROID_UPLOAD_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$ANDROID_UPLOAD_STORE_PASSWORD" -keypass "$ANDROID_UPLOAD_KEY_PASSWORD" \
+            -dname "CN=CI release guard"
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name="$NAME" --build-number="$NUMBER"
+          rm -f "$ANDROID_UPLOAD_STORE_FILE"
+      - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
+
+  # ── 3. iOS builds for the Simulator (#420) ──────────────────────
+  # No signing and no secrets: Secrets.xcconfig comes from the committed example, the Firebase
+  # options are a stub. Plugins come through Swift Package Manager (Flutter's default; every
+  # plugin ships a Package.swift), so there is no CocoaPods step.
+  ios-build:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.1, cache: true }
+      # Swift packages (firebase-ios-sdk and friends), cloned and unpacked. Flutter keeps them in
+      # build/ios/SourcePackages (xcodebuild -clonedSourcePackagesDirPath), not in DerivedData.
+      # Package.resolved holds the versions they were resolved to, so Xcode does not look for them again.
+      - name: Restore the Swift packages
+        id: spm
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            app_flutter/build/ios/SourcePackages
+            app_flutter/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            app_flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          key: spm-src-${{ runner.os }}-${{ hashFiles('app_flutter/pubspec.lock') }}
+          restore-keys: spm-src-${{ runner.os }}-
+      - run: flutter pub get
+      - name: Stub Firebase options and iOS secrets (real files are gitignored)
+        run: |
+          cat > lib/firebase_options.dart <<'DART'
+          import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => ios;
+            static const FirebaseOptions android = FirebaseOptions(apiKey: 'ci', appId: '1:1:android:1', messagingSenderId: '1', projectId: 'demo-nag');
+            static const FirebaseOptions ios = FirebaseOptions(apiKey: 'ci', appId: '1:1:ios:1', messagingSenderId: '1', projectId: 'demo-nag', iosBundleId: 'com.thanhbk.photobooking');
+          }
+          DART
+          cp ios/Flutter/Secrets.xcconfig.example ios/Flutter/Secrets.xcconfig
+      - run: xcodebuild -version
+      - name: Build for the iOS Simulator (no signing)
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=BASE_URL=http://127.0.0.1:8787
+      # Only develop saves: every PR can read its cache, and a copy per PR would push the others out of
+      # the repository's 10 GB.
+      - name: Save the Swift packages
+        if: github.ref == 'refs/heads/develop' && steps.spm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            app_flutter/build/ios/SourcePackages
+            app_flutter/ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            app_flutter/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          key: ${{ steps.spm.outputs.cache-primary-key }}
+
+  # ── 4. The release branch ────────────────────────────────────────
+  branch:
+    needs: [version, release-guard, ios-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Push release/v${{ needs.version.outputs.name }}
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts/ci/release-branch.sh "$NAME" "$NUMBER"
+          git push origin "HEAD:refs/heads/release/v$NAME"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...release/v$NAME?expand=1&title=release:%20v$NAME"
+          echo "::notice title=Release v$NAME::Open the PR into main: $url"
+          echo "### v$NAME (build $NUMBER)
+          [Open the PR into main]($url). Merge it with a merge commit; the tag and the release notes follow." >> "$GITHUB_STEP_SUMMARY"
