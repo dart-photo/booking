@@ -151,6 +151,7 @@ abstract final class AppIcons {
   static const IconData violation = Symbols.gpp_maybe_rounded;
   static const IconData help = Symbols.help_rounded;
   static const IconData car = Symbols.directions_car_rounded;
+  static const IconData motorbike = Symbols.two_wheeler_rounded;
   static const IconData checkroom = Symbols.checkroom_rounded;
   static const IconData addCircle = Symbols.add_circle_rounded;
   static const IconData supportAgent = Symbols.support_agent_rounded;

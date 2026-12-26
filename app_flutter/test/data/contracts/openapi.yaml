@@ -22224,6 +22224,14 @@ components:
           type: number
           minimum: 0
           maximum: 100000
+    InstantMeetAvatar:
+      type: string
+      description: How a person is drawn on the meeting map, as they chose it. `photo` is their profile photo.
+      enum:
+        - photo
+        - walk
+        - motorbike
+        - car
     InstantMeetPoint:
       type: object
       additionalProperties: false
@@ -22452,6 +22460,8 @@ components:
         - heightM
         - at
         - ageSeconds
+        - avatar
+        - avatarUrl
       properties:
         lat:
           type: number
@@ -22469,6 +22479,12 @@ components:
         ageSeconds:
           type: integer
           description: How old the point was when this answer was made, by the server clock; a phone clock may be wrong, so the app counts from this and not from `at`.
+        avatar:
+          $ref: "#/components/schemas/InstantMeetAvatar"
+        avatarUrl:
+          type: string
+          nullable: true
+          description: The profile photo, only with `avatar` = `photo`; null when there is none.
     InstantPresence:
       type: object
       description: The photographer's own Live Shutter row; only its owner reads it.
@@ -29251,6 +29267,10 @@ components:
           type: number
           nullable: true
           description: -100–1000.
+        avatar:
+          allOf:
+            - $ref: "#/components/schemas/InstantMeetAvatar"
+          description: Default `photo`.
     ShareInstantTrackRequest:
       type: object
       additionalProperties: false

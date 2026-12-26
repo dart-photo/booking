@@ -421,6 +421,8 @@ void main() {
       // An hour off the phone's clock: only the age counts.
       'at': '2026-12-01T01:05:00.000Z',
       'ageSeconds': 40,
+      'avatar': 'photo',
+      'avatarUrl': 'https://cdn.test/a.jpg',
     };
     final mock = MockApi({
       'GET /v1/instant/requests/req1/meet-point': (_) =>
@@ -432,6 +434,8 @@ void main() {
     await settle();
     expect(seen.single?.at, const MapPoint(lat: 10.78, lng: 106.7));
     expect(seen.single?.heightM, 4);
+    expect(seen.single?.avatarUrl, 'https://cdn.test/a.jpg');
+    expect(MeetAvatar.of('scooter'), MeetAvatar.photo);
     expect(
       seen.single?.seenAt,
       phone.subtract(const Duration(seconds: 40)),
@@ -458,8 +462,10 @@ void main() {
       at: const MapPoint(lat: 10.78, lng: 106.7),
       accuracyM: 5,
       seenAt: DateTime.utc(2026),
+      avatar: MeetAvatar.motorbike,
     );
     await repo.shareMeetPoint('req1', me);
+    expect(bodyOf(mock, 0), containsPair('avatar', 'motorbike'));
     status = 403;
     await repo.shareMeetPoint('req1', me);
     await repo.stopMeetPoint('req1');

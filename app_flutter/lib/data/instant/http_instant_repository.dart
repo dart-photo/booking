@@ -239,6 +239,7 @@ class HttpInstantRepository implements InstantRepository {
         'lng': me.at.lng,
         'accuracyM': me.accuracyM,
         'heightM': me.heightM,
+        'avatar': me.avatar.name,
       }),
     );
   }

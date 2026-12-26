@@ -9539,6 +9539,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get meetSettings => 'Mở Cài đặt';
 
   @override
+  String get meetAvatarTitle => 'Hình của bạn trên bản đồ';
+
+  @override
+  String meetAvatarBody(String name) {
+    return '$name cũng thấy hình này khi bạn chia sẻ vị trí.';
+  }
+
+  @override
+  String get meetAvatarPhoto => 'Ảnh đại diện';
+
+  @override
+  String get meetAvatarWalk => 'Người đi bộ';
+
+  @override
+  String get meetAvatarMotorbike => 'Xe máy';
+
+  @override
+  String get meetAvatarCar => 'Ô tô';
+
+  @override
   String get trackingArrived => 'Đã đến điểm hẹn';
 
   @override
