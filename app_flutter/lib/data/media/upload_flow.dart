@@ -16,11 +16,7 @@ typedef SettableMetadataLike = ({
 /// Return type of [put] in [uploadCompressed] when an uploader provides
 /// additional metadata like a Phase 2 file ID.
 class UploadPutResult {
-  const UploadPutResult({
-    required this.url,
-    this.storagePath,
-    this.fileId,
-  });
+  const UploadPutResult({required this.url, this.storagePath, this.fileId});
 
   final String url;
   final String? storagePath;
@@ -52,18 +48,25 @@ Stream<UploadEvent> uploadCompressed({
   late final StreamController<UploadEvent> controller;
   var cancelled = false;
   String? tempPath;
+  Future<void> deleting = Future<void>.value();
 
-  Future<void> cleanup() async {
-    final path = tempPath;
-    tempPath = null;
-    if (path == null) {
-      return;
-    }
+  Future<void> delete(String path) async {
     try {
       await deleteLocal(path);
     } on Object {
       // A leftover cache file is not worth failing the upload for.
     }
+  }
+
+  // Runs both when the upload ends and when the listener cancels (an error
+  // cancels a drained stream). The second caller waits for the first delete.
+  Future<void> cleanup() {
+    final path = tempPath;
+    if (path != null) {
+      tempPath = null;
+      deleting = delete(path);
+    }
+    return deleting;
   }
 
   Future<void> run() async {
