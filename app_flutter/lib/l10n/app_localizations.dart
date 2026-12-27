@@ -26882,6 +26882,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quá hạn, đã chờ {count} giờ'**
   String s23_overdueA11y(int count);
+
+  /// S23.09 heading above the queues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần làm'**
+  String get s2309_section;
+
+  /// S23.09 when the numbers were read, HH:mm Vietnamese time.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật lúc {time}'**
+  String s2309_updated(String time);
+
+  /// S23.09 when every queue is empty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn việc nào đang chờ'**
+  String get s2309_empty;
+
+  /// S23.09 last line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi trả, thuế và cấu hình làm trên dashboard.'**
+  String get s2309_foot;
+
+  /// S23.09 under the name; left is s23_waitHours or s23_waitMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{role} · đăng nhập còn {left}'**
+  String s2309_session(String role, String left);
+
+  /// S23.09 row; wait is s23_waitMinutes, s23_waitHours or s23_waitDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lâu nhất chờ {wait}'**
+  String s2309_oldest(String wait);
+
+  /// S23.09 row badge: how many items are overdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} quá hạn'**
+  String s2309_late(int count);
+
+  /// S23.09 row, screen reader text of the number.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} việc đang chờ'**
+  String s2309_openA11y(int count);
+
+  /// S23.09 row of an empty queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có việc chờ'**
+  String get s2309_none;
+
+  /// S23.09 row of a queue the server could not count; no number is shown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được'**
+  String get s2309_failed;
+
+  /// S23.09 staff role admin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản trị'**
+  String get s2309_roleAdmin;
+
+  /// S23.09 staff role finance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài chính'**
+  String get s2309_roleFinance;
+
+  /// S23.09 staff role support.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ'**
+  String get s2309_roleSupport;
+
+  /// S23.09 staff role sales.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kinh doanh'**
+  String get s2309_roleSales;
+
+  /// S23.06 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp thư'**
+  String get s23_queueInbox;
+
+  /// S23.05 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo'**
+  String get s23_queueReports;
+
+  /// S23.01 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại'**
+  String get s23_queueDisputes;
+
+  /// S23.07 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thưởng'**
+  String get s23_queueAwards;
+
+  /// S23.02 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi trả'**
+  String get s23_queuePayouts;
+
+  /// S23.03 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get s23_queueRefunds;
+
+  /// S23.04 name of the queue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh'**
+  String get s23_queueVerifications;
 }
 
 class _AppLocalizationsDelegate

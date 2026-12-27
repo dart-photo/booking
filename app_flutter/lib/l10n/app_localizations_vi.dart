@@ -15848,4 +15848,77 @@ class AppLocalizationsVi extends AppLocalizations {
   String s23_overdueA11y(int count) {
     return 'Quá hạn, đã chờ $count giờ';
   }
+
+  @override
+  String get s2309_section => 'Cần làm';
+
+  @override
+  String s2309_updated(String time) {
+    return 'Cập nhật lúc $time';
+  }
+
+  @override
+  String get s2309_empty => 'Không còn việc nào đang chờ';
+
+  @override
+  String get s2309_foot => 'Chi trả, thuế và cấu hình làm trên dashboard.';
+
+  @override
+  String s2309_session(String role, String left) {
+    return '$role · đăng nhập còn $left';
+  }
+
+  @override
+  String s2309_oldest(String wait) {
+    return 'Lâu nhất chờ $wait';
+  }
+
+  @override
+  String s2309_late(int count) {
+    return '$count quá hạn';
+  }
+
+  @override
+  String s2309_openA11y(int count) {
+    return '$count việc đang chờ';
+  }
+
+  @override
+  String get s2309_none => 'Không có việc chờ';
+
+  @override
+  String get s2309_failed => 'Chưa tải được';
+
+  @override
+  String get s2309_roleAdmin => 'Quản trị';
+
+  @override
+  String get s2309_roleFinance => 'Tài chính';
+
+  @override
+  String get s2309_roleSupport => 'Hỗ trợ';
+
+  @override
+  String get s2309_roleSales => 'Kinh doanh';
+
+  @override
+  String get s23_queueInbox => 'Hộp thư';
+
+  @override
+  String get s23_queueReports => 'Báo cáo';
+
+  @override
+  String get s23_queueDisputes => 'Khiếu nại';
+
+  @override
+  String get s23_queueAwards => 'Giải thưởng';
+
+  @override
+  String get s23_queuePayouts => 'Chi trả';
+
+  @override
+  String get s23_queueRefunds => 'Hoàn tiền';
+
+  @override
+  String get s23_queueVerifications => 'Xác minh';
 }

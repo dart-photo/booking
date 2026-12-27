@@ -33,6 +33,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../support/badges_world.dart';
 import '../../support/content_fixtures.dart';
 import '../../support/screen_host.dart';
+import '../../support/staff_world.dart';
 
 /// A signed-in user on S09.01 with in-memory posts, notifications and
 /// badges, and stub routes for every link of the tab.
@@ -909,6 +910,30 @@ void main() {
       await tester.scrollUntilVisible(_tile('w2'), 200, scrollable: _vertical);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (role, shown) in [
+    ('support', true),
+    ('creator', false),
+    (null, false),
+  ]) {
+    testWidgets('staff role $role: "Việc nội bộ" is '
+        '${shown ? 'there' : 'not there, and no staff call is made'}', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      final w = _World();
+      await w.init();
+      final staff = FakeStaffWorld(role: role, uid: w.uid);
+      await tester.pumpWidget(w.app(extra: staff.apiOverrides));
+      await tester.pumpAndSettle();
+      expect(staff.api.calls, contains('GET /v1/me/staff-role'));
+      expect(
+        find.text('Việc nội bộ'),
+        shown ? findsOneWidget : findsNothing,
+      );
+      expect(staff.staffCalls, shown ? ['GET /v1/staff/me'] : isEmpty);
     });
   }
 }

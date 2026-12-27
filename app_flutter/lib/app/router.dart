@@ -113,6 +113,7 @@ import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
+import 'package:photobooking/features/staff/staff_home_screen.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
@@ -362,8 +363,7 @@ List<RouteBase> staffRoutes(Ref ref) => [
   GoRoute(
     path: staffHomePath,
     redirect: (_, state) => staffGuard(ref, state),
-    builder: (_, _) =>
-        StaffGate(builder: (_) => const StaffPlaceholderScreen()),
+    builder: (_, _) => StaffGate(builder: (_) => const StaffHomeScreen()),
     routes: [
       for (final queue in StaffQueue.values)
         GoRoute(

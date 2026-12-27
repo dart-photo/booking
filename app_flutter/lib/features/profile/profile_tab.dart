@@ -15,6 +15,7 @@ import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
 import 'package:photobooking/features/awards/award_nudge.dart';
 import 'package:photobooking/features/profile/profile_posts_controller.dart';
 import 'package:photobooking/features/settings/settings_links.dart';
+import 'package:photobooking/features/staff/staff_entry_row.dart';
 
 /// S09.01 Hồ sơ: the user's own posts (all kinds, newest first) under a
 /// header row, the Thông báo row, counts and badges; photographers also get
@@ -197,6 +198,10 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                           )) ...[
                             gap,
                             const InternalViewpointsRow(),
+                          ],
+                          if (ref.watch(staffEntryVisibleProvider)) ...[
+                            gap,
+                            const StaffEntryRow(),
                           ],
                           if (setupOpen) ...[gap, const _SetupCard()],
                           if (isPhotographer) ...[
