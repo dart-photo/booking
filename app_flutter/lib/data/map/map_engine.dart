@@ -83,6 +83,7 @@ class MapMarker {
 class MapEngineController {
   void Function(MapCamera camera)? _move;
   Future<void> Function(GeoBounds bounds, EdgeInsets padding)? _fit;
+  void Function(MapPoint at)? _panTo;
   Future<void> Function(MapPoint at)? _zoomIn;
   Future<void> Function(bool tilted)? _setTilted;
   MapPoint? Function()? _center;
@@ -94,18 +95,23 @@ class MapEngineController {
   void attachScene({
     required void Function(MapCamera camera) move,
     required Future<void> Function(GeoBounds bounds, EdgeInsets padding) fit,
+    required void Function(MapPoint at) panTo,
     required Future<void> Function(MapPoint at) zoomIn,
     required Future<void> Function(bool tilted) setTilted,
     required MapPoint? Function() center,
   }) {
     _move = move;
     _fit = fit;
+    _panTo = panTo;
     _zoomIn = zoomIn;
     _setTilted = setTilted;
     _center = center;
   }
 
   void moveTo(MapCamera camera) => _move?.call(camera);
+
+  /// Centres the map on [at], keeping the user's zoom.
+  void panTo(MapPoint at) => _panTo?.call(at);
 
   /// Frames [bounds] inside [padding].
   Future<void> fit(
@@ -159,7 +165,8 @@ abstract class MapEngine {
   /// optional clusters, hillshade and tilt) framed on [initial]; the engine
   /// redraws whenever [scene] changes. [controller] is attached once the map
   /// is ready. [onTap] reports taps on a pin, a cluster or the bare map;
-  /// [onCameraIdle] the camera once it stops; [onMapError] as for [heatmap].
+  /// [onCameraIdle] the camera once it stops, [onUserMove] the user starting to
+  /// move the map by hand; [onMapError] as for [heatmap].
   /// With [interactive] false the map cannot be moved by the user.
   Widget scene({
     required MapScene scene,
@@ -168,6 +175,7 @@ abstract class MapEngine {
     MapEngineController? controller,
     ValueChanged<MapTap>? onTap,
     ValueChanged<MapViewport>? onCameraIdle,
+    VoidCallback? onUserMove,
     VoidCallback? onMapError,
   });
 }

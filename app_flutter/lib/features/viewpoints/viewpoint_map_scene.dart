@@ -4,8 +4,11 @@ import 'package:flutter/painting.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_scene.dart';
+import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/features/spots/spot_shape_scene.dart';
+import 'package:photobooking/features/viewpoints/nav/live_map_controller.dart';
+import 'package:photobooking/features/viewpoints/nav/nav_guide.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 
 /// Order of the S29.07 list (D13: pins are ignored by all three).
@@ -127,6 +130,117 @@ MapScene buildCustomerScene(
     clusterPins: true,
     hillshade: true,
     tilted: tilted,
+  );
+}
+
+/// The radius circle of a [spot] nobody has drawn yet (S29.07-bare), in place
+/// of borders, paths and viewpoints.
+MapScene buildBareScene(
+  Spot spot, {
+  required bool tilted,
+  required Color shapeColor,
+}) {
+  final center = MapPoint(lat: spot.lat, lng: spot.lng);
+  final radiusM = spot.radiusM.toDouble();
+  final ring = circleRing(center, radiusM);
+  return MapScene(
+    circles: [SceneCircle(center: center, radiusM: radiusM, color: shapeColor)],
+    lines: [
+      SceneLine(
+        id: 'radius:${spot.id}',
+        points: [...ring, ring.first],
+        color: shapeColor,
+        dashed: true,
+      ),
+    ],
+    pins: [
+      ScenePin(id: 'spot', at: center, label: spot.name, color: shapeColor),
+    ],
+    tilted: tilted,
+  );
+}
+
+/// [base] while the user is guided to [target]: only that pin, and the way
+/// there instead of the walking paths. [guide] null draws no way (no position
+/// yet, an approximate one, or arrived).
+MapScene buildNavScene(
+  MapScene base,
+  SpotViewpoints s,
+  NavTarget target,
+  NavGuide? guide, {
+  required Color shapeColor,
+}) => MapScene(
+  areas: base.areas,
+  blocks: base.blocks,
+  circles: base.circles,
+  lines: [
+    // The radius circle of a bare spot is its shape, not a path.
+    for (final line in base.lines)
+      if (line.id.startsWith('radius:')) line,
+    if (guide != null) ...[
+      if (guide.ahead.length >= 2)
+        SceneLine(id: 'nav:ahead', points: guide.ahead, color: shapeColor),
+      SceneLine(
+        id: 'nav:approach',
+        points: guide.approach,
+        color: shapeColor,
+        dashed: true,
+      ),
+    ],
+  ],
+  pins: [
+    switch (target) {
+      ViewpointNavTarget(:final viewpoint) => ScenePin(
+        id: viewpoint.id,
+        at: viewpoint.point,
+        label: pinLabel(viewpoint, floor: _floorOf(s, viewpoint)),
+        color: zoneColor(s, viewpoint.zoneId),
+      ),
+      SpotNavTarget() => ScenePin(
+        id: 'spot',
+        at: target.at,
+        label: target.name,
+        color: shapeColor,
+      ),
+    },
+  ],
+  clusterPins: base.clusterPins,
+  hillshade: base.hillshade,
+  tilted: base.tilted,
+);
+
+/// [base] with the user on it: a dot turned to where the phone points, or the
+/// area they are somewhere in while the position is only approximate.
+MapScene withMe(MapScene base, LiveMapState live) {
+  final me = live.me;
+  if (!live.live || me == null) return base;
+  return MapScene(
+    areas: base.areas,
+    lines: base.lines,
+    blocks: base.blocks,
+    circles: [
+      ...base.circles,
+      if (live.coarse)
+        SceneCircle(
+          center: me,
+          radiusM: live.fix!.accuracyM,
+          color: AppColors.mapSelf,
+        ),
+    ],
+    pins: [
+      ...base.pins,
+      ScenePin(
+        id: 'me',
+        at: me,
+        label: '',
+        color: AppColors.mapSelf,
+        style: PinStyle.gps,
+        headingDeg: live.headingDeg,
+      ),
+    ],
+    clusterPins: base.clusterPins,
+    hillshade: base.hillshade,
+    tilted: base.tilted,
   );
 }
 

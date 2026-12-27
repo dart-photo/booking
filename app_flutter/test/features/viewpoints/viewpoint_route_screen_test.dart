@@ -27,6 +27,13 @@ Future<(ViewpointsWorld, FakeExternalLauncher)> _pump(
         path: '/',
         builder: (_, _) => ViewpointRouteScreen(spotId: 's1', viewpointId: vp),
       ),
+      GoRoute(
+        path: '/spots/s1/map',
+        builder: (_, state) {
+          final q = state.uri.queryParameters;
+          return Text('page-map nav=${q['nav']} vp=${q['vp']}');
+        },
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -61,7 +68,7 @@ void main() {
       'cao nhất 1.419 m',
       '1.411 m',
       '© OpenStreetMap · OpenFreeMap',
-      'Mở trong app bản đồ',
+      'Chỉ đường',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
@@ -81,12 +88,25 @@ void main() {
     expect(scene.pins.last.label, '1.411 m');
   });
 
-  testWidgets('Mở trong app bản đồ opens the viewpoint in device maps', (
+  testWidgets('Chỉ đường, in the app: the map guides to the viewpoint', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.text('Chỉ đường'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('directions-in-app')));
+    await tester.pumpAndSettle();
+    expect(find.text('page-map nav=1 vp=vp_cauvang'), findsOneWidget);
+  });
+
+  testWidgets('Chỉ đường, Google Maps opens the viewpoint there', (
     tester,
   ) async {
     final (_, launcher) = await _pump(tester);
-    await tester.tap(find.text('Mở trong app bản đồ'));
-    await tester.pump();
+    await tester.tap(find.text('Chỉ đường'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('directions-maps')));
+    await tester.pumpAndSettle();
     expect(
       launcher.opened.single.toString(),
       'https://www.google.com/maps/dir/?api=1&destination=15.9983,107.9881',
@@ -98,7 +118,7 @@ void main() {
   ) async {
     await _pump(tester, vp: 'vp_debay');
     expect(find.text('Chưa có đường đi tới chỗ đứng này'), findsOneWidget);
-    expect(find.text('Mở trong app bản đồ'), findsNothing);
+    expect(find.text('Chỉ đường'), findsNothing);
   });
 
   test('a bare link falls back to the map, a disabled slice to the spot', () {

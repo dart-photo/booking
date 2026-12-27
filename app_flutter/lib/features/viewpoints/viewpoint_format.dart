@@ -9,6 +9,20 @@ import 'package:photobooking/l10n/app_localizations.dart';
 /// `1.411 m`.
 String formatMeters(num m) => '${NumberFormat('#,##0', 'vi').format(m)} m';
 
+/// The way left to walk: `240 m` (to 10 m from 100 m up), `1,2 km`, `18 km`.
+String navDistance(double m) =>
+    m < 995 ? '${_navMetres(m)} m' : '${_navKm(m)} km';
+
+/// [navDistance] with its unit written out, for a screen reader.
+String navDistanceSpoken(AppLocalizations l, double m) => m < 995
+    ? l.s2907_metres('${_navMetres(m)}')
+    : l.s2907_kilometres(_navKm(m));
+
+int _navMetres(double m) => m < 100 ? m.round() : (m / 10).round() * 10;
+
+String _navKm(double m) =>
+    NumberFormat(m < 9950 ? '#,##0.0' : '#,##0', 'vi').format(m / 1000);
+
 String bestTimeLabel(AppLocalizations l, BestTime t) => switch (t) {
   BestTime.sunrise => l.vpBestTime_sunrise,
   BestTime.morning => l.vpBestTime_morning,

@@ -5,6 +5,7 @@ import 'package:photobooking/core/theme/app_icons.dart';
 /// Meanings every mock `<symbol id="i-…">` and every old `Icons.*` use maps to.
 const _entries = <String, IconData>{
   'home': AppIcons.home,
+  'navigation': AppIcons.navigation,
   'explore': AppIcons.explore,
   'search': AppIcons.search,
   'add': AppIcons.add,

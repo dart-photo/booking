@@ -24537,6 +24537,162 @@ abstract class AppLocalizations {
   /// **'Vị trí của tôi'**
   String get s2907_myLocation;
 
+  /// S29.02-directions sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ đường tới {name}'**
+  String s2902_dirTitle(String name);
+
+  /// S29.02-directions: guide on S29.07.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dẫn đường trong app'**
+  String get s2902_dirInApp;
+
+  /// S29.02-directions: when to pick the app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp khi bạn đã ở gần, đi bộ quanh điểm chụp'**
+  String get s2902_dirInAppHint;
+
+  /// S29.02-directions and S29.07-nav-far: open Google Maps.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Google Maps'**
+  String get s2902_dirMaps;
+
+  /// S29.02-directions: when to pick Google Maps.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hợp khi còn xa, đi xe tới nơi'**
+  String get s2902_dirMapsHint;
+
+  /// S29.07-nav title, and the button that starts it.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dẫn đường'**
+  String get s2907_nav;
+
+  /// S29.07-nav close button label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng, dừng dẫn đường'**
+  String get s2907_navClose;
+
+  /// S29.07-nav button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng dẫn đường'**
+  String get s2907_navStop;
+
+  /// S29.07-nav button opening Google Maps to the target.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Maps'**
+  String get s2907_navMaps;
+
+  /// S29.07-nav-far.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn còn ở xa. Đi bằng Google Maps, tới gần thì mở lại dẫn đường trong app.'**
+  String get s2907_navFar;
+
+  /// S29.07-nav line: the 8-point direction and s2907_navPath or s2907_navStraight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hướng {direction} · {how}'**
+  String s2907_navToward(String direction, String how);
+
+  /// S29.07-nav: the distance follows the spot's walking path.
+  ///
+  /// In vi, this message translates to:
+  /// **'theo đường đi bộ'**
+  String get s2907_navPath;
+
+  /// S29.07-nav: the distance is the straight line.
+  ///
+  /// In vi, this message translates to:
+  /// **'theo đường chim bay'**
+  String get s2907_navStraight;
+
+  /// S29.07-nav while only approximate location is allowed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí gần đúng'**
+  String get s2907_navCoarse;
+
+  /// S29.07-nav before the first position.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tìm vị trí của bạn'**
+  String get s2907_navWaiting;
+
+  /// S29.07-nav, read by a screen reader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {distance}'**
+  String s2907_navLeft(String distance);
+
+  /// S29.07-nav, read by a screen reader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {distance}, hướng {direction}'**
+  String s2907_navLeftToward(String distance, String direction);
+
+  /// S29.07-nav, a distance read by a screen reader.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} mét'**
+  String s2907_metres(String n);
+
+  /// S29.07-nav, a distance read by a screen reader.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} ki-lô-mét'**
+  String s2907_kilometres(String n);
+
+  /// S29.07-arrived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã đến {name}'**
+  String s2907_arrived(String name);
+
+  /// S29.07-arrived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ vẫn hiện vị trí để bạn đi quanh.'**
+  String get s2907_arrivedHint;
+
+  /// S29.07-arrived primary button: back to S29.07-live.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get s2907_arrivedDone;
+
+  /// S29.07-arrived button: the viewpoint sheet S29.08.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chỗ đứng'**
+  String get s2907_arrivedView;
+
+  /// S29.07-live: from the user to the spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách bạn {distance} · hướng {direction}'**
+  String s2907_away(String distance, String direction);
+
+  /// S29.07-live while only approximate location is allowed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách bạn {distance} · vị trí gần đúng'**
+  String s2907_awayCoarse(String distance);
+
+  /// S29.07-bare: the spot has no border, path or viewpoint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lối đi và chỗ đứng. Vòng tròn là khu vực gần đúng.'**
+  String get s2907_bare;
+
   /// S29.08 tile label of an outdoor viewpoint's elevation.
   ///
   /// In vi, this message translates to:
@@ -24638,12 +24794,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} · {m}'**
   String s2908_start(String name, String m);
-
-  /// S29.08-route button opening the device maps app.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mở trong app bản đồ'**
-  String get s2908_openMaps;
 
   /// S29.08-route chart accessibility label.
   ///

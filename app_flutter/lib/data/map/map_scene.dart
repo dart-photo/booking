@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart' show Color, IconData;
 import 'package:photobooking/data/map/geo.dart';
 
 /// How a [ScenePin] is drawn: [dimmed] is faded, [draft] has an orange
-/// outline, [gps] is the collector's own position.
+/// outline, [gps] is the user's own position (never part of a cluster).
 enum PinStyle { normal, dimmed, draft, gps }
 
 /// The picture of a person's pin: a figure ([icon]), else their photo, else
@@ -29,7 +29,8 @@ class PinFace {
 }
 
 /// A labelled pin of a [MapScene]. With a [face] that picture replaces the dot. [extrudeM] draws a column of that height
-/// when the scene is tilted.
+/// when the scene is tilted. A [PinStyle.gps] pin with a [headingDeg] (degrees
+/// from north) shows the way the phone points.
 @immutable
 class ScenePin {
   const ScenePin({
@@ -40,6 +41,7 @@ class ScenePin {
     this.style = PinStyle.normal,
     this.extrudeM,
     this.face,
+    this.headingDeg,
   });
 
   final String id;
@@ -49,6 +51,7 @@ class ScenePin {
   final PinStyle style;
   final double? extrudeM;
   final PinFace? face;
+  final double? headingDeg;
 
   @override
   bool operator ==(Object other) =>
@@ -59,10 +62,12 @@ class ScenePin {
       other.color == color &&
       other.style == style &&
       other.extrudeM == extrudeM &&
-      other.face == face;
+      other.face == face &&
+      other.headingDeg == headingDeg;
 
   @override
-  int get hashCode => Object.hash(id, at, label, color, style, extrudeM, face);
+  int get hashCode =>
+      Object.hash(id, at, label, color, style, extrudeM, face, headingDeg);
 }
 
 /// A named polygon (a spot's area).
@@ -176,7 +181,7 @@ class SceneCircle {
 }
 
 /// The parts of a [MapScene] an engine sends to the map separately.
-enum SceneLayer { pins, areas, lines, circles, blocks }
+enum SceneLayer { pins, gps, areas, lines, circles, blocks }
 
 /// Everything a scene map draws; the engine redraws what changed
 /// ([changedFrom]). While [tilted] the user can turn and tilt it by hand.
@@ -202,14 +207,27 @@ class MapScene {
   final bool hillshade;
   final bool tilted;
 
+  /// The [pins] without the user's own position.
+  List<ScenePin> get placePins => [
+    for (final p in pins)
+      if (p.style != PinStyle.gps) p,
+  ];
+
+  /// The user's own position.
+  List<ScenePin> get gpsPins => [
+    for (final p in pins)
+      if (p.style == PinStyle.gps) p,
+  ];
+
   /// The layers whose content differs from [old] (all of them without one), so
   /// a person walking does not send the buildings again.
   Set<SceneLayer> changedFrom(MapScene? old) {
     if (old == null) return SceneLayer.values.toSet();
-    final pinsChanged = !listEquals(pins, old.pins);
+    final pinsChanged = !listEquals(placePins, old.placePins);
     bool column(ScenePin p) => p.extrudeM != null;
     return {
       if (pinsChanged) SceneLayer.pins,
+      if (!listEquals(gpsPins, old.gpsPins)) SceneLayer.gps,
       if (!listEquals(areas, old.areas)) SceneLayer.areas,
       if (!listEquals(lines, old.lines)) SceneLayer.lines,
       if (!listEquals(circles, old.circles)) SceneLayer.circles,

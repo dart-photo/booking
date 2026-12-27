@@ -667,7 +667,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           date: state.uri.queryParameters['date'],
         ),
       ),
-      // S29.07: the viewpoints map; the spot page while the slice is off.
+      // S29.07: the viewpoints map (`?vp=` opens a viewpoint, `?nav=1` guides
+      // to it or to the spot); the spot page while the slice is off.
       GoRoute(
         path: '/spots/:spotId/map',
         redirect: (_, state) => viewpointMapRedirect(
@@ -677,6 +678,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ViewpointMapScreen(
           spotId: state.pathParameters['spotId']!,
           focusViewpointId: state.uri.queryParameters['vp'],
+          navigate: state.uri.queryParameters['nav'] == '1',
         ),
       ),
       ...internalViewpointRoutes(ref),

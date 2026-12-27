@@ -23,6 +23,7 @@ class AppMap extends ConsumerWidget {
     this.controller,
     this.onTap,
     this.onCameraIdle,
+    this.onUserMove,
     this.onMapError,
   });
 
@@ -40,6 +41,7 @@ class AppMap extends ConsumerWidget {
   final MapEngineController? controller;
   final ValueChanged<MapTap>? onTap;
   final ValueChanged<MapViewport>? onCameraIdle;
+  final VoidCallback? onUserMove;
   final VoidCallback? onMapError;
 
   @override
@@ -61,6 +63,7 @@ class AppMap extends ConsumerWidget {
             controller: controller,
             onTap: onTap,
             onCameraIdle: onCameraIdle,
+            onUserMove: onUserMove,
             onMapError: onMapError,
           ),
         ),

@@ -32,6 +32,16 @@ void main() {
       );
     });
 
+    test('viewpointMapLink: the map, a viewpoint, guiding', () {
+      expect(viewpointMapLink('s1'), '/spots/s1/map');
+      expect(viewpointMapLink('s1', vp: 'v'), '/spots/s1/map?vp=v');
+      expect(viewpointMapLink('s1', nav: true), '/spots/s1/map?nav=1');
+      expect(
+        viewpointMapLink('s1', vp: 'v', nav: true),
+        '/spots/s1/map?nav=1&vp=v',
+      );
+    });
+
     test('spotCardStats → "3 thợ · 1 sự kiện sắp tới"', () {
       const entry = SpotEntry(
         spotId: 's1',

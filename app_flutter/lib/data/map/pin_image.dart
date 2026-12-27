@@ -62,6 +62,37 @@ Future<Uint8List> drawPinImage(
   }
 }
 
+/// The PNG of a beam of light in [color], fading upwards from the middle: laid
+/// under the user's dot and turned to where the phone points.
+Future<Uint8List> drawHeadingBeam(Color color) async {
+  const side = 72.0;
+  const center = Offset(side / 2, side / 2);
+  final reach = Rect.fromCircle(center: center, radius: side / 2);
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder)
+    ..scale(kPinImageRatio)
+    ..drawArc(
+      reach,
+      -math.pi / 2 - math.pi / 6,
+      math.pi / 3,
+      true,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color.withValues(alpha: 0.75), color.withValues(alpha: 0)],
+        ).createShader(reach),
+    );
+  final picture = recorder.endRecording();
+  final px = (side * kPinImageRatio).round();
+  final drawn = await picture.toImage(px, px);
+  try {
+    final data = await drawn.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  } finally {
+    drawn.dispose();
+    picture.dispose();
+  }
+}
+
 ImageProvider _cached(String url) => CachedNetworkImageProvider(url);
 
 void _drawText(Canvas canvas, Offset center, PinFace face) {

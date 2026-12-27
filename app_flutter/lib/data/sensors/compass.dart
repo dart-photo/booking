@@ -121,6 +121,9 @@ class FakeCompass implements CompassPort {
   final _heading = StreamController<int?>.broadcast();
   int listens = 0;
 
+  /// Whether anyone listens to [headings] now.
+  bool get listened => _heading.hasListener;
+
   void emit(int? deg) => _heading.add(deg);
 
   @override

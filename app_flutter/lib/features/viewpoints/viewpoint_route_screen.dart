@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/spots/spot_format.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/elevation_profile_chart.dart';
+import 'package:photobooking/features/viewpoints/nav/directions_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_paths.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_sheet.dart';
@@ -86,6 +86,19 @@ class _RouteBody extends ConsumerWidget {
   final SpotViewpoints data;
   final PublicViewpoint viewpoint;
   final SpotPath path;
+
+  /// Back to the map this was opened from, which then guides there; a new map
+  /// in place of this screen when it was opened by a link.
+  void _navigate(BuildContext context) {
+    if (!context.mounted) return;
+    if (context.canPop()) {
+      context.pop(true);
+    } else {
+      context.go(
+        viewpointMapLink(data.layout.spotId, vp: viewpoint.id, nav: true),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,13 +190,17 @@ class _RouteBody extends ConsumerWidget {
           ],
           const SizedBox(height: AppSpace.s4),
           AppButton.outline(
-            l.s2908_openMaps,
-            icon: const AppIcon(AppIcons.map, size: 16),
+            l.spotDirections,
+            icon: const AppIcon(AppIcons.directions, size: 16),
             size: AppButtonSize.small,
             onPressed: () => unawaited(
-              ref
-                  .read(externalLauncherProvider)
-                  .open(deviceMapsUri(viewpoint.point)),
+              openDirectionsTo(
+                context,
+                ref,
+                name: viewpoint.name,
+                at: viewpoint.point,
+                onInApp: () => _navigate(context),
+              ),
             ),
           ),
         ],

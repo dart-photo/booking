@@ -14463,6 +14463,105 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2907_myLocation => 'Vị trí của tôi';
 
   @override
+  String s2902_dirTitle(String name) {
+    return 'Chỉ đường tới $name';
+  }
+
+  @override
+  String get s2902_dirInApp => 'Dẫn đường trong app';
+
+  @override
+  String get s2902_dirInAppHint =>
+      'Hợp khi bạn đã ở gần, đi bộ quanh điểm chụp';
+
+  @override
+  String get s2902_dirMaps => 'Mở Google Maps';
+
+  @override
+  String get s2902_dirMapsHint => 'Hợp khi còn xa, đi xe tới nơi';
+
+  @override
+  String get s2907_nav => 'Dẫn đường';
+
+  @override
+  String get s2907_navClose => 'Đóng, dừng dẫn đường';
+
+  @override
+  String get s2907_navStop => 'Dừng dẫn đường';
+
+  @override
+  String get s2907_navMaps => 'Google Maps';
+
+  @override
+  String get s2907_navFar =>
+      'Bạn còn ở xa. Đi bằng Google Maps, tới gần thì mở lại dẫn đường trong app.';
+
+  @override
+  String s2907_navToward(String direction, String how) {
+    return 'Hướng $direction · $how';
+  }
+
+  @override
+  String get s2907_navPath => 'theo đường đi bộ';
+
+  @override
+  String get s2907_navStraight => 'theo đường chim bay';
+
+  @override
+  String get s2907_navCoarse => 'Vị trí gần đúng';
+
+  @override
+  String get s2907_navWaiting => 'Đang tìm vị trí của bạn';
+
+  @override
+  String s2907_navLeft(String distance) {
+    return 'Còn $distance';
+  }
+
+  @override
+  String s2907_navLeftToward(String distance, String direction) {
+    return 'Còn $distance, hướng $direction';
+  }
+
+  @override
+  String s2907_metres(String n) {
+    return '$n mét';
+  }
+
+  @override
+  String s2907_kilometres(String n) {
+    return '$n ki-lô-mét';
+  }
+
+  @override
+  String s2907_arrived(String name) {
+    return 'Bạn đã đến $name';
+  }
+
+  @override
+  String get s2907_arrivedHint => 'Bản đồ vẫn hiện vị trí để bạn đi quanh.';
+
+  @override
+  String get s2907_arrivedDone => 'Xong';
+
+  @override
+  String get s2907_arrivedView => 'Xem chỗ đứng';
+
+  @override
+  String s2907_away(String distance, String direction) {
+    return 'Cách bạn $distance · hướng $direction';
+  }
+
+  @override
+  String s2907_awayCoarse(String distance) {
+    return 'Cách bạn $distance · vị trí gần đúng';
+  }
+
+  @override
+  String get s2907_bare =>
+      'Chưa có lối đi và chỗ đứng. Vòng tròn là khu vực gần đúng.';
+
+  @override
   String get s2908_elevation => 'Độ cao';
 
   @override
@@ -14522,9 +14621,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String s2908_start(String name, String m) {
     return '$name · $m';
   }
-
-  @override
-  String get s2908_openMaps => 'Mở trong app bản đồ';
 
   @override
   String s2908_profileLabel(String start, String max, String end) {

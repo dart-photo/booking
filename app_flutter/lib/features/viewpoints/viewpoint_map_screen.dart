@@ -1,14 +1,17 @@
 // lib/features/viewpoints/viewpoint_map_screen.dart
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/clock/clock.dart';
+import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -18,21 +21,28 @@ import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/floor_rail.dart';
 import 'package:photobooking/features/viewpoints/internal/internal_map_layer.dart';
+import 'package:photobooking/features/viewpoints/nav/live_map_controller.dart';
+import 'package:photobooking/features/viewpoints/nav/nav_guide.dart';
+import 'package:photobooking/features/viewpoints/nav/nav_panel.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_list_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_scene.dart';
+import 'package:photobooking/features/viewpoints/viewpoint_paths.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_sheet.dart';
 
 /// S29.07: the viewpoints of one spot on a real map (borders and walking
-/// paths, zones, clustered pins, 3D, floors) with a draggable list. A collector (staff `creator` or
+/// paths, zones, clustered pins, 3D, floors) with a draggable list, the user's
+/// own live position and the way to the spot or a viewpoint
+/// ([LiveMapController]). A collector (staff `creator` or
 /// `admin`) gets the internal layer around it: draft pins, the offline queue
 /// strip, the list and the "Thêm chỗ đứng" button (S29.07-internal); nobody
-/// else reads a staff route here.
+/// else reads a staff route here. The internal map follows and guides nobody.
 class ViewpointMapScreen extends ConsumerStatefulWidget {
   const ViewpointMapScreen({
     super.key,
     required this.spotId,
     this.focusViewpointId,
+    this.navigate = false,
     this.internalLayerBuilder,
   });
 
@@ -42,14 +52,19 @@ class ViewpointMapScreen extends ConsumerStatefulWidget {
   final Widget Function(BuildContext context, SpotViewpoints data)?
   internalLayerBuilder;
 
-  /// Opens this viewpoint's sheet after the first frame (`?vp=`).
+  /// Opens this viewpoint's sheet after the first frame (`?vp=`), or guides to
+  /// it with [navigate].
   final String? focusViewpointId;
+
+  /// Starts guiding at once (`?nav=1`): to [focusViewpointId], else to the spot.
+  final bool navigate;
 
   @override
   ConsumerState<ViewpointMapScreen> createState() => _ViewpointMapScreenState();
 }
 
-class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
+class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen>
+    with WidgetsBindingObserver {
   static const _offlineGrace = Duration(seconds: 2);
 
   final _handle = MapEngineController();
@@ -61,17 +76,135 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   var _prompt = false;
   var _requesting = false;
   var _focused = false;
-  // What a location fix is for: the "Gần tôi" sort, or centring the map
-  // ("Vị trí của tôi").
+  // What a one-shot fix is for: the "Gần tôi" sort, or centring the internal
+  // map ("Vị trí của tôi" of a collector).
   var _fixForSort = false;
+
+  late final LiveMapController _live;
+  // The camera goes with the user until they move the map.
+  var _follow = true;
+  // The next position is framed anew, not only panned to.
+  var _aim = true;
+  MapPoint? _panned;
+  var _mapShown = false;
   var _graceOver = false;
   Timer? _grace;
+
+  static const _panStepM = 2.0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final provider = liveMapControllerProvider(widget.spotId);
+    ref.listenManual(provider, _onLive);
+    _live = ref.read(provider.notifier);
+    ref
+      ..listenManual(spotViewpointsProvider(widget.spotId), (_, next) {
+        if (next.value case final data?) _refreshTarget(data);
+      })
+      // The role may be known only after the guiding began.
+      ..listenManual(staffAccessProvider, (_, next) {
+        if (next.value?.isCollector ?? false) _live.stop();
+      });
+  }
 
   @override
   void dispose() {
     _grace?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _live.setForeground(false);
     super.dispose();
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // `inactive` is a passing state (a system dialog, the app switcher).
+    if (state == AppLifecycleState.inactive) return;
+    _live.setForeground(state == AppLifecycleState.resumed);
+  }
+
+  void _onLive(LiveMapState? old, LiveMapState now) {
+    if (now.arrived && !(old?.arrived ?? false)) {
+      unawaited(HapticFeedback.lightImpact());
+    }
+    if (now.fix != old?.fix) _followMe(now);
+  }
+
+  /// Takes the camera to the user: framed the first time, then only panned, so
+  /// their zoom stays.
+  void _followMe(LiveMapState s) {
+    final me = s.me;
+    if (!s.live || me == null || !_follow) return;
+    if (_aim) {
+      _aim = false;
+      _panned = me;
+      final target = s.target;
+      if (target != null && distanceM(me, target.at) > kNavFarM) {
+        // Both ends say more than the streets around the user.
+        _fit(boundsOfPoints([me, target.at]));
+      } else {
+        _handle.moveTo(MapCamera(lat: me.lat, lng: me.lng, zoom: 16));
+      }
+      return;
+    }
+    final from = _panned;
+    if (from != null && distanceM(from, me) < _panStepM) return;
+    _panned = me;
+    _handle.panTo(me);
+  }
+
+  void _unfollow() {
+    if (_follow) setState(() => _follow = false);
+  }
+
+  /// "Vị trí của tôi": follows the user, again after they moved the map.
+  void _locateMe({NavTarget? target}) {
+    setState(() {
+      _prompt = false;
+      _follow = true;
+    });
+    _aim = true;
+    unawaited(_live.start(target: target));
+    _followMe(ref.read(liveMapControllerProvider(widget.spotId)));
+  }
+
+  void _navigateTo(NavTarget target) {
+    if (mounted) _locateMe(target: target);
+  }
+
+  /// The camera fits the map when it has loaded, over anything asked before.
+  void _onCameraIdle(MapViewport _) {
+    if (_mapShown) return;
+    _mapShown = true;
+    if (_panned == null) return;
+    _aim = true;
+    _followMe(ref.read(liveMapControllerProvider(widget.spotId)));
+  }
+
+  static ViewpointNavTarget _toViewpoint(
+    SpotViewpoints data,
+    PublicViewpoint v,
+  ) => ViewpointNavTarget(v, path: pathTo(v, data.layout.paths));
+
+  /// A disk copy may lack the path or the borders the fresh copy has.
+  void _refreshTarget(SpotViewpoints data) {
+    final target = ref.read(liveMapControllerProvider(widget.spotId)).target;
+    switch (target) {
+      case null:
+        break;
+      case SpotNavTarget(:final spot):
+        _live.updateTarget(SpotNavTarget(spot, borders: data.borders));
+      case ViewpointNavTarget(:final viewpoint):
+        final v = data.viewpoints
+            .where((v) => v.id == viewpoint.id)
+            .firstOrNull;
+        if (v != null) _live.updateTarget(_toViewpoint(data, v));
+    }
+  }
+
+  void _openMaps(MapPoint at) =>
+      unawaited(ref.read(externalLauncherProvider).open(deviceMapsUri(at)));
 
   // The repository answers a failed fetch with the disk copy again, so a
   // copy that is still from disk after a short wait means offline.
@@ -101,10 +234,15 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     _fit(boundsOfPoints([for (final p in scene.pins) p.at]));
   }
 
-  /// Frames [bounds] clear of the title and the collapsed sheet.
+  /// Frames [bounds] clear of the title and the collapsed sheet, and stays
+  /// there.
   void _fit(GeoBounds? bounds) {
     if (bounds == null) return;
+    _unfollow();
     final size = MediaQuery.sizeOf(context);
+    // The panel of the guiding takes its own room, not the map's.
+    final navigating =
+        ref.read(liveMapControllerProvider(widget.spotId)).target != null;
     unawaited(
       _handle.fit(
         bounds,
@@ -112,7 +250,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
           48,
           140,
           48,
-          size.height * vpSheetCollapsed + 24,
+          navigating ? 48 : size.height * vpSheetCollapsed + 24,
         ),
       ),
     );
@@ -134,6 +272,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       ref.read(spotProvider(widget.spotId)).value,
       data,
       v,
+      onNavigate: () => _navigateTo(_toViewpoint(data, v)),
     ),
   );
 
@@ -154,6 +293,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
           _open(data, v);
         }
       case ClusterTapped(:final at):
+        _unfollow();
         unawaited(_handle.zoomIn(at));
       case MapTapped():
         break;
@@ -252,9 +392,17 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     }
   }
 
-  void _focus(SpotViewpoints data) {
+  void _focus(SpotViewpoints data, Spot? spot, {required bool internal}) {
+    if (_focused) return;
     final id = widget.focusViewpointId;
-    if (id == null || _focused) return;
+    if (id == null) {
+      if (!widget.navigate || internal || spot == null) return;
+      _focused = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _navigateTo(SpotNavTarget(spot, borders: data.borders)),
+      );
+      return;
+    }
     // A disk copy may predate the viewpoint; wait for a copy that has it.
     final v = data.viewpoints.where((v) => v.id == id).firstOrNull;
     if (v == null) return;
@@ -265,7 +413,11 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       if (data.layout.floors.any((f) => f.code == code)) {
         setState(() => _filter = MapFilter(floorCode: code));
       }
-      _open(data, v);
+      if (widget.navigate && !internal) {
+        _navigateTo(_toViewpoint(data, v));
+      } else {
+        _open(data, v);
+      }
     });
   }
 
@@ -273,70 +425,86 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final async = ref.watch(spotViewpointsProvider(widget.spotId));
-    final spotName = ref.watch(spotProvider(widget.spotId)).value?.name ?? '';
+    final spotAsync = ref.watch(spotProvider(widget.spotId));
+    final spot = spotAsync.value;
+    // Without a border, a path or a viewpoint the map needs the spot itself.
+    final loaded = async.value;
+    final bare =
+        loaded != null && loaded.viewpoints.isEmpty && !loaded.hasShape;
+    final live = ref.watch(liveMapControllerProvider(widget.spotId));
+    final guiding = live.target != null && !live.arrived;
     final isCollector =
         ref.watch(viewpointsEnabledProvider) &&
         ref.watch(staffAccessProvider).value?.isCollector == true;
     return ScreenCode(
       ScreenCodes.viewpointMap,
-      child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: AsyncView<SpotViewpoints?>(
-                value: async,
-                onRetry: () =>
-                    ref.invalidate(spotViewpointsProvider(widget.spotId)),
-                isEmpty: (d) =>
-                    d == null || (d.viewpoints.isEmpty && !d.hasShape),
-                empty: (_) => Center(child: Text(l.s2907_empty)),
-                skeleton: (_) => const Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpace.s4),
-                    child: ViewpointRowsSkeleton(),
+      child: PopScope(
+        // Closing stops the position at once, not after the screen slid away.
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) _live.setForeground(false);
+        },
+        child: Scaffold(
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: AsyncView<SpotViewpoints?>(
+                  value: bare && spot == null && spotAsync.isLoading
+                      ? const AsyncLoading()
+                      : async,
+                  onRetry: () =>
+                      ref.invalidate(spotViewpointsProvider(widget.spotId)),
+                  isEmpty: (d) => d == null || (bare && spot == null),
+                  empty: (_) => Center(child: Text(l.s2907_empty)),
+                  skeleton: (_) => const Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.all(AppSpace.s4),
+                      child: ViewpointRowsSkeleton(),
+                    ),
                   ),
+                  data: (context, data) {
+                    _watchOffline(data!.fromDisk);
+                    _focus(data, spot, internal: isCollector);
+                    return _body(
+                      context,
+                      data,
+                      spot,
+                      live,
+                      bare: bare,
+                      offline: data.fromDisk && (async.hasError || _graceOver),
+                      internal: isCollector,
+                    );
+                  },
                 ),
-                data: (context, data) {
-                  _watchOffline(data!.fromDisk);
-                  _focus(data);
-                  return _body(
-                    context,
-                    data,
-                    spotName,
-                    offline: data.fromDisk && (async.hasError || _graceOver),
-                    internal: isCollector,
-                  );
-                },
               ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.s3),
-                  child: Material(
-                    color: Theme.of(context).colorScheme.surface,
-                    shape: CircleBorder(
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.outline,
+              Positioned(
+                top: 0,
+                left: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.s3),
+                    child: Material(
+                      color: Theme.of(context).colorScheme.surface,
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                      ),
+                      child: IconButton(
+                        key: const Key('vp-back'),
+                        tooltip: guiding ? l.s2907_navClose : l.back,
+                        icon: AppIcon(guiding ? AppIcons.close : AppIcons.back),
+                        onPressed: () => context.canPop()
+                            ? context.pop()
+                            : context.go('/spots/${widget.spotId}'),
                       ),
                     ),
-                    child: IconButton(
-                      key: const Key('vp-back'),
-                      tooltip: l.back,
-                      icon: const AppIcon(AppIcons.back),
-                      onPressed: () => context.canPop()
-                          ? context.pop()
-                          : context.go('/spots/${widget.spotId}'),
-                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -345,7 +513,9 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
   Widget _body(
     BuildContext context,
     SpotViewpoints data,
-    String spotName, {
+    Spot? spot,
+    LiveMapState live, {
+    required bool bare,
     required bool offline,
     required bool internal,
   }) {
@@ -353,13 +523,33 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
     final size = MediaQuery.sizeOf(context);
     final floors = data.layout.floors;
     final floor = selectedFloor(data, _filter);
-    var scene = buildCustomerScene(
-      data,
-      _filter,
-      tilted: _tilted,
-      shapeColor: _shapeColor,
-      showPaths: _showPaths,
-    );
+    final target = live.target;
+    final guide = live.coarse || live.arrived ? null : live.guide;
+    var scene = bare
+        ? buildBareScene(spot!, tilted: _tilted, shapeColor: _shapeColor)
+        : buildCustomerScene(
+            data,
+            _filter,
+            tilted: _tilted,
+            shapeColor: _shapeColor,
+            showPaths: _showPaths,
+          );
+    if (target != null) {
+      scene = buildNavScene(
+        scene,
+        data,
+        target,
+        guide,
+        shapeColor: _shapeColor,
+      );
+    }
+    scene = withMe(scene, live);
+    final home = bare
+        ? GeoBounds.around(
+            MapPoint(lat: spot!.lat, lng: spot.lng),
+            spot.radiusM.toDouble(),
+          )
+        : shapeBounds(data)!;
     // Internal mode: the caller's drafts and waiting rows join the pins (the
     // server decides what a creator or admin may see; a failed read just
     // shows none).
@@ -376,6 +566,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       scene = MapScene(
         areas: scene.areas,
         lines: scene.lines,
+        circles: scene.circles,
         blocks: scene.blocks,
         pins: [
           ...scene.pins,
@@ -398,22 +589,26 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
       floors: floors,
     );
     // Internal mode has no list sheet: the queue strip and the primary button
-    // sit at the bottom instead (mock S29.07-internal).
+    // sit at the bottom instead (mock S29.07-internal). While guiding, the
+    // panel stands under the map, not over it.
     final sheetTop = internal
         ? internalMapDock
+        : target != null
+        ? 0.0
         : size.height * vpSheetCollapsed;
-    return Stack(
+    final map = Stack(
       children: [
         Positioned.fill(
           child: AppMap(
             scene: scene,
-            // Not null: the empty state covers a spot with nothing to draw.
-            initial: shapeBounds(data)!,
+            initial: home,
             credit: MapCredit.terrain,
             fullCredit: data.layout.attribution,
             attributionBottom: internal ? AppSpace.s5 : sheetTop + AppSpace.s1,
             controller: _handle,
             onTap: (t) => _onTap(data, t),
+            onCameraIdle: _onCameraIdle,
+            onUserMove: _unfollow,
           ),
         ),
         Positioned(
@@ -432,8 +627,12 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _TitlePill(
-                    name: spotName,
-                    suffix: internal
+                    name: target != null && !live.arrived
+                        ? l.s2907_nav
+                        : spot?.name ?? '',
+                    suffix: target != null
+                        ? null
+                        : internal
                         ? l.s2907_internalCount(data.viewpoints.length, drafts)
                         : floor != null
                         ? l.s2907_floorTitle(floor.name)
@@ -441,7 +640,10 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                         ? null
                         : l.s2907_count(data.viewpoints.length),
                   ),
-                  if (floors.isEmpty && data.layout.zones.isNotEmpty) ...[
+                  if (target == null &&
+                      !bare &&
+                      floors.isEmpty &&
+                      data.layout.zones.isNotEmpty) ...[
                     const SizedBox(height: AppSpace.s2),
                     _ZoneChips(
                       data: data,
@@ -449,7 +651,8 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                       onZone: (id) => _setFilter(data, MapFilter(zoneId: id)),
                     ),
                   ],
-                  if (data.layout.paths.any((p) => p.line.length >= 2)) ...[
+                  if (target == null &&
+                      data.layout.paths.any((p) => p.line.length >= 2)) ...[
                     const SizedBox(height: AppSpace.s2),
                     AppChip(
                       key: const Key('vp-paths'),
@@ -471,7 +674,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
             ),
           ),
         ),
-        if (floors.isNotEmpty)
+        if (floors.isNotEmpty && target == null)
           Positioned(
             right: AppSpace.s3,
             top: 0,
@@ -497,7 +700,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
             key: const Key('vp-recenter'),
             tooltip: l.s2907_recenter,
             icon: AppIcons.map,
-            onPressed: () => _fit(shapeBounds(data)),
+            onPressed: () => _fit(home),
           ),
         ),
         Positioned(
@@ -509,7 +712,10 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                 key: const Key('vp-my-location'),
                 tooltip: l.s2907_myLocation,
                 icon: AppIcons.myLocation,
-                onPressed: () => unawaited(_needLocation(sort: false)),
+                selected: live.live && _follow,
+                onPressed: internal
+                    ? () => unawaited(_needLocation(sort: false))
+                    : _locateMe,
               ),
               const SizedBox(height: AppSpace.s2),
               MapRoundButton(
@@ -522,18 +728,24 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
             ],
           ),
         ),
-        if (_prompt)
+        if (_prompt || live.blocked)
           Positioned(
             left: AppSpace.s3,
             right: AppSpace.s3,
             // Clear of the attribution line, which is always shown.
             bottom: sheetTop + AppSpace.s8,
             child: LocationPromptCard(
-              state: _requesting
+              state: _requesting || live.asking
                   ? LocationPromptState.requesting
                   : LocationPromptState.ask,
-              onAllow: () => unawaited(_allow()),
-              onLater: () => setState(() => _prompt = false),
+              onAllow: () => unawaited(_prompt ? _allow() : _live.allow()),
+              onLater: () {
+                if (_prompt) {
+                  setState(() => _prompt = false);
+                } else {
+                  _live.stop();
+                }
+              },
             ),
           ),
         if (internal)
@@ -542,7 +754,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
                 widget.internalLayerBuilder?.call(context, data) ??
                 InternalMapLayer(spotId: widget.spotId),
           )
-        else
+        else if (target == null)
           Positioned.fill(
             child: ViewpointListSheet(
               data: data,
@@ -551,8 +763,96 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen> {
               sort: _sort,
               onSort: (s) => unawaited(_sortBy(s)),
               onOpen: (v) => _open(data, v),
+              empty: spot != null && (bare || live.live)
+                  ? _SpotCard(
+                      spot: spot,
+                      live: live,
+                      bare: bare,
+                      onNavigate: () => _navigateTo(
+                        SpotNavTarget(spot, borders: data.borders),
+                      ),
+                    )
+                  : null,
             ),
           ),
+      ],
+    );
+    return Column(
+      children: [
+        // Always the first child: the map stays the same one when the panel
+        // comes.
+        Expanded(child: map),
+        if (target != null)
+          NavPanel(
+            state: live,
+            onMaps: () => _openMaps(target.at),
+            onStop: _live.stop,
+            onDone: _live.clearTarget,
+            onViewpoint: switch (target) {
+              ViewpointNavTarget(:final viewpoint) => () {
+                _live.clearTarget();
+                _open(data, viewpoint);
+              },
+              SpotNavTarget() => null,
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// S29.07-live and -bare: the sheet of a spot without viewpoints, with how far
+/// it is and the button that guides there.
+class _SpotCard extends StatelessWidget {
+  const _SpotCard({
+    required this.spot,
+    required this.live,
+    required this.bare,
+    required this.onNavigate,
+  });
+
+  final Spot spot;
+  final LiveMapState live;
+  final bool bare;
+  final VoidCallback onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final me = live.me;
+    final at = MapPoint(lat: spot.lat, lng: spot.lng);
+    final distance = me == null ? null : navDistance(distanceM(me, at));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          spot.name,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          distance == null
+              ? (bare ? l.s2907_bare : l.s2907_empty)
+              : live.coarse
+              ? l.s2907_awayCoarse(distance)
+              : l.s2907_away(
+                  distance,
+                  headingLabel(l, bearingDeg(me!, at).round()).toLowerCase(),
+                ),
+          key: const Key('vp-list-empty'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: context.mutedForeground,
+          ),
+        ),
+        const SizedBox(height: AppSpace.s3),
+        AppButton.primary(
+          l.s2907_nav,
+          key: const Key('vp-navigate'),
+          icon: const AppIcon(AppIcons.nearMe, size: 18),
+          onPressed: onNavigate,
+        ),
       ],
     );
   }

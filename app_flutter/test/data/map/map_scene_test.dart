@@ -73,6 +73,23 @@ void main() {
       });
     });
 
+    test('the user moving or turning redraws only their own pin', () {
+      ScenePin me(double lat, [double? heading]) => ScenePin(
+        id: 'me',
+        at: MapPoint(lat: lat, lng: 2),
+        label: '',
+        color: color,
+        style: PinStyle.gps,
+        headingDeg: heading,
+      );
+      MapScene at(ScenePin me) => MapScene(pins: [pin('a', 4), me]);
+      expect(at(me(1)).changedFrom(at(me(1))), isEmpty);
+      expect(at(me(2)).changedFrom(at(me(1))), {SceneLayer.gps});
+      expect(at(me(1, 90)).changedFrom(at(me(1))), {SceneLayer.gps});
+      expect(at(me(1)).placePins.map((p) => p.id), ['p']);
+      expect(at(me(1)).gpsPins.map((p) => p.id), ['me']);
+    });
+
     test('a pin drawn as a column redraws the blocks too', () {
       expect(
         MapScene(pins: [pin('a')]).changedFrom(MapScene(pins: [pin('a', 4)])),
