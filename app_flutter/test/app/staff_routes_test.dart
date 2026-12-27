@@ -15,7 +15,7 @@ import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/staff/back_office_access.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
-import 'package:photobooking/features/staff/staff_scaffold.dart';
+import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 import '../data/http/mock_api.dart';

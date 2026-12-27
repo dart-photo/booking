@@ -17,6 +17,7 @@ export 'package:photobooking/core/l10n_ext.dart';
 export 'package:photobooking/core/month_groups.dart';
 export 'package:photobooking/core/package_meta.dart';
 export 'package:photobooking/core/phone.dart';
+export 'package:photobooking/core/platform/secure_screen.dart';
 export 'package:photobooking/core/review_meta.dart';
 export 'package:photobooking/core/screen_codes.dart';
 export 'package:photobooking/core/text_fold.dart';

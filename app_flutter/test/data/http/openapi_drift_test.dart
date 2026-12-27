@@ -91,6 +91,40 @@ final viewpointPaths = {
   ViewpointPaths.staffElevation,
 };
 
+/// Every path [StaffPaths] builds, with ids filled in.
+final staffPaths = {
+  StaffPaths.me,
+  StaffPaths.queues,
+  StaffPaths.supportCounts,
+  StaffPaths.supportThreads,
+  StaffPaths.supportThread('id1'),
+  StaffPaths.supportAssign('id1'),
+  StaffPaths.supportReply('id1'),
+  StaffPaths.supportNotes('id1'),
+  StaffPaths.supportClose('id1'),
+  StaffPaths.reports,
+  StaffPaths.report('id1'),
+  StaffPaths.reportContext('id1'),
+  StaffPaths.reportDecide('id1'),
+  StaffPaths.disputes,
+  StaffPaths.disputeCounts,
+  StaffPaths.dispute('id1'),
+  StaffPaths.awards,
+  StaffPaths.awardCounts,
+  StaffPaths.award('id1'),
+  StaffPaths.awardReview('id1'),
+  StaffPaths.payouts,
+  StaffPaths.payoutCounts,
+  StaffPaths.payout('id1'),
+  StaffPaths.payoutHold('id1'),
+  StaffPaths.refunds,
+  StaffPaths.refundCounts,
+  StaffPaths.refund('id1'),
+  StaffPaths.verifications,
+  StaffPaths.verificationCounts,
+  StaffPaths.fileUrls,
+};
+
 /// The hand-written client against the booking-be contract (snapshot in
 /// test/data/contracts/openapi.yaml): if the contract changes, this fails
 /// until the app follows.
@@ -419,9 +453,24 @@ void main() {
         ApiPaths.qrLoginApprove('id1'),
         ApiPaths.qrLoginReject('id1'),
         ...viewpointPaths,
-        StaffPaths.me,
+        ...staffPaths,
       },
       {for (final (_, p) in apiOperations) fill(p)},
+    );
+  });
+
+  test('every StaffPaths member is compared above', () {
+    // A path added to the class but not to [staffPaths] would go unchecked.
+    final members = RegExp(r'^  static ', multiLine: true).allMatches(
+      File('lib/data/staff/staff_paths.dart').readAsStringSync(),
+    );
+    expect(staffPaths, hasLength(members.length));
+  });
+
+  test('a report target key is one path segment', () {
+    expect(
+      StaffPaths.reportDecide('message:c/1~m?2'),
+      '/v1/staff/reports/message%3Ac%2F1~m%3F2/decide',
     );
   });
 

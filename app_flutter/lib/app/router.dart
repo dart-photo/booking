@@ -113,7 +113,7 @@ import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
-import 'package:photobooking/features/staff/staff_scaffold.dart';
+import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
 import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';

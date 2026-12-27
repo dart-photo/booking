@@ -26570,6 +26570,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bạn làm việc này trên dashboard nhé.'**
   String get s2309_soonBody;
+
+  /// S23 banner when the server cannot be reached; nothing is saved on the phone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mất mạng. Có mạng lại mới xử lý được.'**
+  String get s23_offline;
+
+  /// S23 title of the card for work that is not in the app; text, not a button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làm trên dashboard'**
+  String get s23_dashboardOnly;
+
+  /// S23 default label of the reason field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do (chỉ nhân viên thấy)'**
+  String get s23_reasonLabel;
+
+  /// S23 under the reason field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {min} đến {max} ký tự'**
+  String s23_reasonHelp(int min, int max);
+
+  /// S23 counter of the reason field.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count}/{max}'**
+  String s23_reasonCount(int count, int max);
+
+  /// S23 how long an item has waited, under an hour.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} phút'**
+  String s23_waitMinutes(int count);
+
+  /// S23 how long an item has waited, under two days.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ'**
+  String s23_waitHours(int count);
+
+  /// S23 how long an item has waited, from two days on.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ngày'**
+  String s23_waitDays(int count);
+
+  /// S23 red label of an overdue item, always in hours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ {count} giờ'**
+  String s23_overdue(int count);
+
+  /// S23 screen reader text of the overdue label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn, đã chờ {count} giờ'**
+  String s23_overdueA11y(int count);
 }
 
 class _AppLocalizationsDelegate

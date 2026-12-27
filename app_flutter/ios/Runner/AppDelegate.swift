@@ -12,5 +12,19 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // lib/core/platform/secure_screen.dart; SceneDelegate draws the cover.
+    let secureScreen = FlutterMethodChannel(
+      name: "photobooking/secure_screen",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    secureScreen.setMethodCallHandler { call, result in
+      guard call.method == "setSecure" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      SceneDelegate.isSecure = call.arguments as? Bool ?? false
+      result(nil)
+    }
   }
 }

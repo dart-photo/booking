@@ -159,7 +159,6 @@ class _CachedPhotoState extends State<_CachedPhoto> {
 
 /// The failed-load tile: the whole tile is the tap target (so it works in
 /// boxes under 48 dp) and one "Thử lại" button node for screen readers.
-@visibleForTesting
 class PhotoRetryTile extends StatelessWidget {
   const PhotoRetryTile({super.key, required this.fill, required this.onRetry});
 
