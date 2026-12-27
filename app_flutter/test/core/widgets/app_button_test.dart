@@ -54,6 +54,29 @@ void main() {
     });
   }
 
+  for (final size in [AppButtonSize.small, AppButtonSize.xsmall]) {
+    testWidgets('${size.name}: a screen reader gets the 48dp target', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: AppButton.outline('Xem thêm', size: size, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      expect(
+        tester.getSemantics(find.text('Xem thêm')),
+        isSemantics(label: 'Xem thêm', isButton: true, hasTapAction: true),
+      );
+      semantics.dispose();
+    });
+  }
+
   testWidgets('xsmall is not stretched in a wide parent; small is', (
     tester,
   ) async {

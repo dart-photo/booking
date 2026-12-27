@@ -34,6 +34,9 @@ import 'package:photobooking/data/studio/studio_providers.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
 import '../support/studio_world.dart' show FakeStudioRepository;
 import '../support/fake_organizer_repository.dart';
+import '../support/staff_app.dart';
+import '../support/staff_desks.dart';
+import '../support/staff_world.dart';
 
 Future<void> _show(WidgetTester tester, Widget screen) async {
   SharedPreferences.setMockInitialValues({});
@@ -99,4 +102,54 @@ void main() {
       expect(find.text(code), findsOneWidget);
     });
   }
+
+  // S23 in the app, over its real routes. S23.08 and S23.10 on are web only.
+  final report = Uri.encodeComponent(StaffDesks.reportKey);
+  final staffCases = <(String, String)>[
+    (ScreenCodes.staffHome, ''),
+    (ScreenCodes.staffDisputes, '/disputes'),
+    (
+      '${ScreenCodes.staffDisputes}.detail',
+      '/disputes/${StaffDesks.disputeId}',
+    ),
+    (ScreenCodes.staffPayouts, '/payouts'),
+    ('${ScreenCodes.staffPayouts}.detail', '/payouts/${StaffDesks.payoutId}'),
+    (ScreenCodes.staffManualRefunds, '/refunds'),
+    (
+      '${ScreenCodes.staffManualRefunds}.detail',
+      '/refunds/${StaffDesks.refundId}',
+    ),
+    (ScreenCodes.staffVerifications, '/verifications'),
+    (ScreenCodes.staffReports, '/reports'),
+    ('${ScreenCodes.staffReports}.detail', '/reports/$report'),
+    (ScreenCodes.staffSupportInbox, '/inbox'),
+    (
+      '${ScreenCodes.staffSupportInbox}.chat',
+      '/inbox/${StaffDesks.helpThread}',
+    ),
+    (ScreenCodes.staffAwardReviews, '/awards'),
+  ];
+  for (final (code, path) in staffCases) {
+    testWidgets('$code is shown on /internal/staff$path', (tester) async {
+      final w = FakeStaffWorld(role: 'admin');
+      StaffDesks(w);
+      await pumpStaffApp(
+        tester,
+        w,
+        '/internal/staff$path',
+        showScreenCodes: true,
+      );
+      expect(find.text(code), findsOneWidget);
+    });
+  }
+
+  testWidgets('S23.09.locked is shown on the staff lock', (tester) async {
+    await pumpStaffApp(
+      tester,
+      FakeStaffWorld()..stepUp = true,
+      '/internal/staff',
+      showScreenCodes: true,
+    );
+    expect(find.text('${ScreenCodes.staffHome}.locked'), findsOneWidget);
+  });
 }

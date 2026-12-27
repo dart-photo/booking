@@ -119,20 +119,23 @@ class AppButton extends StatelessWidget {
     // Visual height follows the size; the outer box restores the 48dp target
     // (outside the gradient, which a padded Material target would stretch).
     final cb = loading ? null : onPressed;
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      excludeFromSemantics: true,
-      onTap: cb,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: AppSpace.s12,
-          minWidth: AppSpace.s12,
-        ),
-        child: Align(
-          alignment: tapAlignment,
-          widthFactor: size == AppButtonSize.xsmall ? 1 : null,
-          heightFactor: 1,
-          child: button,
+    // Merged, so that a screen reader gets that target too, not the visual.
+    return MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTap: cb,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppSpace.s12,
+            minWidth: AppSpace.s12,
+          ),
+          child: Align(
+            alignment: tapAlignment,
+            widthFactor: size == AppButtonSize.xsmall ? 1 : null,
+            heightFactor: 1,
+            child: button,
+          ),
         ),
       ),
     );

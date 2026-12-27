@@ -50,7 +50,8 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    // Scrolls when large text needs more than there is, like `EmptyState`.
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpace.s6),
       child: Column(
         mainAxisSize: MainAxisSize.min,

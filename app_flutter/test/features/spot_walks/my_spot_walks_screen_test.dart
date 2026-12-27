@@ -456,8 +456,7 @@ void main() {
         brightness: brightness,
       );
       expect(tester.takeException(), isNull);
-      // AppButton.xsmall has a 48 dp hit area around a smaller semantics box, so
-      // the tap target guideline cannot measure it.
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));
     });

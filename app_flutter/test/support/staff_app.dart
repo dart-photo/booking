@@ -33,6 +33,8 @@ Future<GoRouter> pumpStaffApp(
   FakeStaffWorld world,
   String location, {
   double textScale = 1,
+  Brightness brightness = Brightness.dark,
+  bool showScreenCodes = false,
 }) async {
   final container = ProviderContainer(overrides: world.overrides);
   addTearDown(container.dispose);
@@ -42,14 +44,16 @@ Future<GoRouter> pumpStaffApp(
       container: container,
       child: MaterialApp.router(
         routerConfig: router,
-        theme: buildDarkTheme(),
+        theme: brightness == Brightness.dark
+            ? buildDarkTheme()
+            : buildLightTheme(),
         locale: const Locale('vi'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+          child: ScreenCodeScope(visible: showScreenCodes, child: child!),
         ),
       ),
     ),
