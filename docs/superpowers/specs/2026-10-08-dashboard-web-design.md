@@ -22,6 +22,7 @@
 | # | Quyết định | Nguồn |
 |---|---|---|
 | D1 | Dashboard là một ứng dụng Next.js (App Router, TypeScript strict) ở `apps/dashboard/` của repo booking-be (D11), dùng cho staff và chủ studio. Trả lời câu hỏi mở 22 của spec chính: web nội bộ riêng, không phải chế độ staff trong app. | #83, chủ dự án 2026-10-08 |
+| D1b | **Sửa một phần D1: app có chế độ xử lý nhanh cho staff trên điện thoại** (`/internal/staff…`, S23.01–S23.07 và S23.09). Dashboard vẫn là công cụ chính. Trên điện thoại chỉ có: hộp thư (nhận, trả lời, ghi chú, đóng), báo cáo (bỏ qua, gỡ, gỡ và khoá 7/30 ngày), khiếu nại (xem, trao đổi, xin bằng chứng), giải thưởng (duyệt, cần bổ sung, từ chối), chi trả (xem, tạm giữ), hoàn tiền và xác minh (chỉ xem). **Vẫn chỉ ở web:** duyệt chi, tiếp tục / chạy lại chi, gửi lại hoàn, ghi nhận hoàn thủ công, thả / hoàn / chia khiếu nại, khoá hẳn, mở khoá, thu hồi giải thưởng, mở / duyệt / thu hồi xác minh, duyệt lần hai, chuyển khoản chưa khớp, cấu hình, đổi vai trò, thiết lập TOTP lần đầu. Trên điện thoại, `finance` chỉ thấy chi trả và hoàn tiền; `sales` chỉ thấy hội thoại trợ giúp. Mock: khung S23 trong `docs/design/ui-mock.html`. | #444, chủ dự án (TonyH) duyệt 2026-12-27 |
 | D2 | **Trình duyệt không gọi Firestore hay Storage.** Mọi dữ liệu qua lớp server của Next.js (BFF). BFF **đọc** bằng Firebase Admin SDK qua các interface đọc, **ghi** bằng cách gọi callable của Cloud Functions với ID token của chính người dùng. BFF không tự ghi Firestore. | chủ dự án 2026-10-08 (hướng B) |
 | D3 | **Phase 1.5 chạy local với emulator**, không deploy. Chủ dự án tắt mọi thứ cần gói Blaze (2026-10-09, công tắc `BLAZE_ENABLED` trong `firebase-deploy.yml`, `docs/FIREBASE-SETUP.md` §10). Khi bật Blaze: deploy lên **Firebase App Hosting**, region `asia-southeast1`, cùng project với Functions (§9). Phase 2 chuyển sang VPS cùng Go (#92, #98). | chủ dự án 2026-10-08, 2026-10-09 |
 | D4 | Vai trò staff: `admin`, `finance`, `support`, `sales` (claim `staffRole`, mỗi người một vai trò). Trả lời câu hỏi mở 18. | chủ dự án 2026-10-08 |
@@ -43,7 +44,7 @@
 3. Mọi quyết định của staff truy lại được: ai, lúc nào, lý do.
 4. Sang phase 2 chỉ phải thay lớp đọc và địa chỉ gọi ghi của BFF, không viết lại màn hình.
 
-**Ngoài phạm vi:** khách hàng và thành viên studio trên web; trang công khai; giao diện điện thoại cho staff; cổng thanh toán, ngân hàng, VNeID thật (vẫn là cổng giả như Phase 1); Go backend (phase 2).
+**Ngoài phạm vi:** khách hàng và thành viên studio trên web; trang công khai; giao diện điện thoại cho staff trên web (bản app giới hạn: D1b); cổng thanh toán, ngân hàng, VNeID thật (vẫn là cổng giả như Phase 1); Go backend (phase 2).
 
 ## 2. Kiến trúc
 
@@ -322,7 +323,7 @@ staff_approvals/{ulid}
 
   S23.01–S23.07 có route web khi spec ticket của chúng chốt (ví dụ `/staff/payouts`). Mã mới cho màn staff còn lại lấy tiếp từ S23.12 theo thứ tự viết spec ticket.
 - Studio: use case mới **S28 · Studio trên web**; mã S28.yy do spec #167 và #169 cấp.
-- Dashboard có `src/lib/screen-codes.ts` riêng (không thêm vào `lib/core/screen_codes.dart` của app). Mỗi trang bọc `<ScreenCode code="S23.09">`; bật Debug (`?debug=1`, chỉ ở môi trường dev) thì hiện nhãn mã ở góc trên trái như app.
+- Dashboard có `src/lib/screen-codes.ts` riêng (không thêm vào `lib/core/screen_codes.dart` của app; app có mã riêng cho bản điện thoại S23.01–S23.07 và S23.09, D1b). Mỗi trang bọc `<ScreenCode code="S23.09">`; bật Debug (`?debug=1`, chỉ ở môi trường dev) thì hiện nhãn mã ở góc trên trái như app.
 
 ## 7. Màn khung
 
