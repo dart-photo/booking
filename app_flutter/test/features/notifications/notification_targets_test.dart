@@ -58,6 +58,8 @@ const _accepted = [
   '/internal/viewpoints',
   '/internal/viewpoints/01J/edit',
   '/internal/viewpoints/01J/review',
+  // S29.16 my contributions (be#161)
+  '/me/spot-walks',
   // A ticket's pass_ready / entry_day_closed (final fix A-I3)
   '/bookings?tab=events',
 ];
@@ -192,6 +194,7 @@ void main() {
       '/bookings?tab=archive',
       '/bookings?tab=events&tab=events',
       '/bookings?tab=events&highlight=r1',
+      '/me/spot-walks?x=1',
     ]) {
       expect(safeTarget(t), isNull, reason: t);
     }

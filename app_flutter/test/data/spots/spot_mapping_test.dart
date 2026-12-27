@@ -56,6 +56,41 @@ void main() {
       expect(spot?.stats.providersWeekend, 2);
     });
 
+    test('what a walk may add: border, path, and who made the spot', () {
+      Spot read(Map<String, dynamic> extra) =>
+          spotFromMap('s1', {'name': 'A', 'status': 'active', ...extra})!;
+      final ring = [
+        {'lat': 1.0, 'lng': 2.0},
+        {'lat': 1.0, 'lng': 2.1},
+        {'lat': 1.1, 'lng': 2.1},
+      ];
+
+      final old = read({});
+      expect(old.walkNeeded, isFalse);
+      expect(old.hasBorder, isFalse);
+      expect(old.hasPath, isFalse);
+      expect(old.fromCommunity, isFalse);
+
+      expect(read({'walkNeeded': true}).walkNeeded, isTrue);
+      expect(read({'borders': [ring]}).hasBorder, isTrue);
+      expect(read({'borders': <Object?>[], 'outline': ring}).hasBorder, isTrue);
+      expect(read({'borders': <Object?>[], 'outline': null}).hasBorder, isFalse);
+      expect(
+        read({
+          'walkingPaths': [
+            {'id': 'p1', 'name': 'Lối đi', 'line': ring},
+          ],
+        }).hasPath,
+        isTrue,
+      );
+      expect(read({'walkingPaths': <Object?>[]}).hasPath, isFalse);
+      expect(read({'origin': 'walk'}).fromCommunity, isTrue);
+      expect(read({'origin': 'staff'}).fromCommunity, isFalse);
+      expect(read({'walkNeeded': true}), isNot(old));
+      expect(read({}), old);
+      expect(read({}).hashCode, old.hashCode);
+    });
+
     test('archived status → archived true', () {
       final map = {
         'name': 'Spot Cũ',

@@ -137,17 +137,20 @@ class ApiClient {
     String? idempotencyKey,
   }) => _send('GET', path, query: query, idempotencyKey: idempotencyKey);
 
+  /// [timeout] replaces the client's own for this call (a large body).
   Future<Object?> post(
     String path,
     Map<String, Object?> body, {
     Map<String, String>? query,
     String? idempotencyKey,
+    Duration? timeout,
   }) => _send(
     'POST',
     path,
     body: body,
     query: query,
     idempotencyKey: idempotencyKey,
+    timeout: timeout,
   );
 
   Future<Object?> put(
@@ -242,6 +245,7 @@ class ApiClient {
     Map<String, Object?>? body,
     Map<String, String>? query,
     String? idempotencyKey,
+    Duration? timeout,
   }) async {
     var res = await _once(
       method,
@@ -249,6 +253,7 @@ class ApiClient {
       body: body,
       query: query,
       idempotencyKey: idempotencyKey,
+      timeout: timeout,
       forceRefresh: false,
     );
     if (res.statusCode == 401) {
@@ -258,6 +263,7 @@ class ApiClient {
         body: body,
         query: query,
         idempotencyKey: idempotencyKey,
+        timeout: timeout,
         forceRefresh: true,
       );
     }
@@ -287,7 +293,9 @@ class ApiClient {
     String? idempotencyKey,
     required bool forceRefresh,
     Map<String, String>? extraHeaders,
+    Duration? timeout,
   }) async {
+    final limit = timeout ?? this.timeout;
     final token = await tokens.token(forceRefresh: forceRefresh);
     if (token == null) {
       throw const ApiException(401, ApiException.unauthenticated);
@@ -308,8 +316,8 @@ class ApiClient {
       req.body = jsonEncode(body);
     }
     try {
-      final streamed = await _http.send(req).timeout(timeout);
-      return await http.Response.fromStream(streamed).timeout(timeout);
+      final streamed = await _http.send(req).timeout(limit);
+      return await http.Response.fromStream(streamed).timeout(limit);
     } on TimeoutException {
       throw const ApiException(0, ApiException.network);
     } on http.ClientException {

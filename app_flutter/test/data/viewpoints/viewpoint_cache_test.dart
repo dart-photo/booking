@@ -30,6 +30,11 @@ void main() {
     expect(File('${root.path}/viewpoints_cache/s1.json').existsSync(), isTrue);
   });
 
+  test('walkNeeded survives the disk copy', () async {
+    await cache.write('s1', {...spotViewpointsJson(), 'walkNeeded': true});
+    expect((await cache.read('s1'))!.walkNeeded, isTrue);
+  });
+
   test('a torn temp file is ignored', () async {
     await cache.write('s1', spotViewpointsJson());
     File('${root.path}/viewpoints_cache/s2.json.tmp')

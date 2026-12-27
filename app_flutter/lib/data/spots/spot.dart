@@ -84,6 +84,10 @@ class Spot {
     this.managedBy,
     this.access,
     this.openHours,
+    this.walkNeeded = false,
+    this.hasBorder = false,
+    this.hasPath = false,
+    this.fromCommunity = false,
   });
 
   final String id;
@@ -111,6 +115,21 @@ class Spot {
 
   /// Opening hours (Vietnam `HH:mm`); null = not known.
   final OpenHours? openHours;
+
+  /// The spot still lacks a border or a walking path, so a recorded walk may
+  /// complete it (be#161). This and the two facts below come only with a
+  /// single spot; false when the API does not say.
+  final bool walkNeeded;
+
+  /// A border is drawn around the spot.
+  final bool hasBorder;
+
+  /// A walking path is drawn inside the spot.
+  final bool hasPath;
+
+  /// A user's recorded walk made the spot ("Do cộng đồng thêm"); nobody is
+  /// named.
+  final bool fromCommunity;
 
   bool get isManaged => managedBy != null;
 
@@ -144,10 +163,14 @@ class Spot {
           stats == other.stats &&
           managedBy == other.managedBy &&
           access == other.access &&
-          openHours == other.openHours;
+          openHours == other.openHours &&
+          walkNeeded == other.walkNeeded &&
+          hasBorder == other.hasBorder &&
+          hasPath == other.hasPath &&
+          fromCommunity == other.fromCommunity;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     name,
     city,
@@ -166,7 +189,11 @@ class Spot {
     managedBy,
     access,
     openHours,
-  );
+    walkNeeded,
+    hasBorder,
+    hasPath,
+    fromCommunity,
+  ]);
 }
 
 @immutable
@@ -446,6 +473,8 @@ class SpotDay {
   int get hashCode => Object.hash(scheduleId, day, Object.hashAll(taken));
 }
 
+bool _notEmpty(Object? list) => list is List && list.isNotEmpty;
+
 /// Converts a spot document (Firestore, with `point` as `{lat, lng}`) or the API's
 /// `Spot` to [Spot]. Returns null if the map is null or the status is unknown.
 Spot? spotFromMap(String id, Map<String, dynamic>? d) {
@@ -524,6 +553,10 @@ Spot? spotFromMap(String id, Map<String, dynamic>? d) {
         : null,
     access: spotAccessFromMap(d['access']),
     openHours: openHoursFromMap(d['openHours']),
+    walkNeeded: d['walkNeeded'] == true,
+    hasBorder: _notEmpty(d['borders']) || d['outline'] != null,
+    hasPath: _notEmpty(d['walkingPaths']),
+    fromCommunity: d['origin'] == 'walk',
   );
 }
 

@@ -144,6 +144,12 @@ abstract final class ApiPaths {
   static String spotSave(String id) => '${spot(id)}/save';
   static const savedSpots = '/v1/me/saved-spots';
   static const savedSpotsCheck = '/v1/me/saved-spots/check';
+  // be#161, be#162: my recorded walks and the fee rewards they earn.
+  static const spotWalks = '/v1/spot-walks';
+  static const mySpotWalks = '/v1/me/spot-walks';
+  static String mySpotWalk(String id) =>
+      '$mySpotWalks/${Uri.encodeComponent(id)}';
+  static const myFeeRewards = '/v1/me/fee-rewards';
   static const exploreCatalog = '/v1/discovery/explore';
   static const photographerSummaries = '/v1/discovery/photographers';
   static const freeThisWeek = '/v1/discovery/free-this-week';
@@ -592,6 +598,11 @@ const apiOperations = <(String, String)>[
   ('DELETE', '/v1/spots/{spotId}/save'),
   ('GET', '/v1/me/saved-spots'),
   ('GET', '/v1/me/saved-spots/check'),
+  ('POST', '/v1/spot-walks'),
+  ('GET', '/v1/me/spot-walks'),
+  ('GET', '/v1/me/spot-walks/{walkId}'),
+  ('DELETE', '/v1/me/spot-walks/{walkId}'),
+  ('GET', '/v1/me/fee-rewards'),
   ('GET', '/v1/discovery/explore'),
   ('GET', '/v1/discovery/photographers'),
   ('GET', '/v1/discovery/free-this-week'),

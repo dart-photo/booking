@@ -67,6 +67,19 @@ void main() {
     );
   });
 
+  test('walkNeeded is read and kept by copyWith; absent is false', () {
+    final now = DateTime.utc(2026, 12, 1);
+    final v = spotViewpointsFromJson({
+      ...spotViewpointsJson(),
+      'walkNeeded': true,
+    }, now);
+    expect(v.walkNeeded, isTrue);
+    expect(v.copyWith(fromDisk: true).walkNeeded, isTrue);
+    final old = spotViewpointsFromJson(spotViewpointsJson(), now);
+    expect(old.walkNeeded, isFalse);
+    expect(old, isNot(v));
+  });
+
   group('spotViewpointsFromJson', () {
     test('reads zones, floors, a profiled path and viewpoints with photos', () {
       final v = spotViewpointsFromJson(spotViewpointsJson(), _now);

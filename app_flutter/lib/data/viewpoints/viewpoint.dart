@@ -285,6 +285,7 @@ class SpotViewpoints with _Value {
     required this.fetchedAt,
     this.borders = const [],
     this.architecture = const [],
+    this.walkNeeded = false,
     this.fromDisk = false,
   });
 
@@ -298,6 +299,10 @@ class SpotViewpoints with _Value {
 
   /// The buildings inside the borders as open rings (be#181), for maps only.
   final List<List<MapPoint>> architecture;
+
+  /// The spot still lacks a border or a path, so a recorded walk may complete
+  /// it (be#161).
+  final bool walkNeeded;
 
   /// Whether a map has a border or a walking path to draw.
   bool get hasShape =>
@@ -313,6 +318,7 @@ class SpotViewpoints with _Value {
     fetchedAt: fetchedAt,
     borders: borders,
     architecture: architecture,
+    walkNeeded: walkNeeded,
     fromDisk: fromDisk ?? this.fromDisk,
   );
 
@@ -323,6 +329,7 @@ class SpotViewpoints with _Value {
     fetchedAt,
     borders,
     architecture,
+    walkNeeded,
     fromDisk,
   ];
 }

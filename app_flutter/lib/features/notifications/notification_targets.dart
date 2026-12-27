@@ -52,6 +52,7 @@ String? safeTarget(String raw) {
     case ['bookings'] ||
         ['notifications'] ||
         ['me', 'awards'] ||
+        ['me', 'spot-walks'] ||
         ['work', 'earnings'] ||
         ['work', 'earnings', 'account'] ||
         ['work', 'instant'] ||
