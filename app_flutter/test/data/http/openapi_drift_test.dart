@@ -23,6 +23,8 @@ import 'package:photobooking/data/qr_login/qr_login.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/partner/partner.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
+import 'package:photobooking/data/spot_walks/http_consent_repository.dart';
+import 'package:photobooking/data/spot_walks/walk_consent.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
 import 'package:photobooking/data/staff/staff_paths.dart';
 import 'package:photobooking/data/spots/spot.dart';
@@ -250,6 +252,7 @@ void main() {
         ApiPaths.spotWalks,
         ApiPaths.mySpotWalks,
         ApiPaths.mySpotWalk('id1'),
+        ApiPaths.spotWalksConsent,
         ApiPaths.myFeeRewards,
         ApiPaths.exploreCatalog,
         ApiPaths.photographerSummaries,
@@ -1582,6 +1585,33 @@ void main() {
     expect(
       checkinSettingsBody(true).keys.toSet(),
       (settings['properties'] as YamlMap).keys.toSet(),
+    );
+  });
+
+  test('snapshot has the walk consent operation (be#224)', () {
+    const call = ('PUT', '/v1/me/consents/spot-walks');
+    expect(apiOperations, contains(call));
+    final op = (paths[call.$2] as YamlMap)['put'] as YamlMap;
+    expect(op['operationId'], 'putSpotWalksConsent');
+    final schema = resolve(schemas['SpotWalksConsent']);
+    final props = schema['properties'] as YamlMap;
+    // The body is exactly the contract's.
+    expect(
+      spotWalksConsentBody(
+        granted: true,
+        version: walkConsentVersion,
+        decidedAt: DateTime.utc(2026, 12, 27),
+      ).keys.toSet(),
+      props.keys.toSet(),
+    );
+    final version = props['version'] as YamlMap;
+    expect(
+      walkConsentVersion,
+      matches(RegExp(version['pattern'] as String)),
+    );
+    expect(
+      walkConsentVersion.length,
+      lessThanOrEqualTo(version['maxLength'] as int),
     );
   });
 

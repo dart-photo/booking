@@ -27,6 +27,7 @@ import 'package:photobooking/features/spot_walks/walk_collector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/spot_walks/track/walk_path.dart';
+import '../../support/fake_consent_repository.dart';
 import '../../support/fake_spot_repository.dart';
 import '../../support/fake_spot_walks_repository.dart';
 
@@ -97,6 +98,7 @@ class _World {
       authRepositoryProvider.overrideWithValue(auth),
       spotWalksEnabledProvider.overrideWithValue(true),
       spotWalksRepositoryProvider.overrideWithValue(walks),
+      consentRepositoryProvider.overrideWithValue(FakeConsentRepository()),
       spotRepositoryProvider.overrideWithValue(spots),
     ],
   );

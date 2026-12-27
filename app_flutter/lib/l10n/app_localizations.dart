@@ -13462,6 +13462,108 @@ abstract class AppLocalizations {
   /// **'Tài khoản đang chờ xoá, không tạo bản sao mới được.'**
   String get privacyExportPending;
 
+  /// S22.03-map: privacyExportBody while spotWalks is on.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ, đặt lịch, vé, thanh toán, bài đăng, đánh giá, tin nhắn bạn đã gửi, bản góp đường đi và lịch sử đồng ý, trong một tệp JSON.'**
+  String get privacyExportBodyWalks;
+
+  /// S22.03-map section heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ'**
+  String get privacyMap;
+
+  /// S22.03-map switch: collecting walks while a map is open.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp đường đi khi dùng bản đồ'**
+  String get privacyWalks;
+
+  /// S22.03-map switch, second line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi vị trí khi bản đồ đang mở để định hướng và nâng cao trải nghiệm bản đồ điểm chụp. Bạn luôn bấm \"Gửi\" trước khi đường đi rời máy.'**
+  String get privacyWalksBody;
+
+  /// S22.03-map: what switching off does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt thì ngừng ghi ngay, xoá bản chưa gửi trên máy và xoá đường đi thô của các bản đã có kết quả. Bản đang chờ duyệt xoá ở \"Đóng góp của tôi\".'**
+  String get privacyWalksOff;
+
+  /// S29.07-consent heading. A change of meaning on this screen needs a new walkConsentVersion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp đường đi khi dùng bản đồ?'**
+  String get s2907_consentTitle;
+
+  /// S29.07-consent; {what} is s2907_consentWhat in bold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu bạn đồng ý, DartBooking ghi {what} của bạn khi bản đồ điểm chụp, bản đồ tìm nhau hoặc dẫn đường đang mở, để định hướng và nâng cao trải nghiệm bản đồ điểm chụp.'**
+  String s2907_consentBody(String what);
+
+  /// S29.07-consent: the data collected.
+  ///
+  /// In vi, this message translates to:
+  /// **'vị trí chính xác và thời điểm di chuyển'**
+  String get s2907_consentWhat;
+
+  /// S29.07-consent point 1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi nằm trên máy tới khi bạn bấm \"Gửi\". Bản chưa gửi tự xoá sau 7 ngày.'**
+  String get s2907_consentOnPhone;
+
+  /// S29.07-consent point 2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi khi đã đóng bản đồ, khi app chạy nền hoặc khi bạn đã đăng xuất.'**
+  String get s2907_consentWhen;
+
+  /// S29.07-consent point 3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đã gửi: nhân viên có thẩm quyền có thể xem để kiểm tra; đường đi thô xoá sau 30 ngày kể từ khi có kết quả. Tên bạn và giờ bạn đi không công khai, không chia sẻ cho bên quảng cáo.'**
+  String get s2907_consentSent;
+
+  /// S29.07-consent point 4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt bất cứ lúc nào ở Cài đặt → Quyền riêng tư. Không đồng ý vẫn dùng được bản đồ, dẫn đường và đặt lịch.'**
+  String get s2907_consentOff;
+
+  /// S29.07-consent link to the published policy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách quyền riêng tư'**
+  String get s2907_consentPolicy;
+
+  /// S29.07-consent: no app could open the link.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa mở được chính sách, thử lại sau.'**
+  String get s2907_consentPolicyError;
+
+  /// S29.07-consent button, same kind and size as s2907_consentYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đồng ý'**
+  String get s2907_consentNo;
+
+  /// S29.07-consent button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get s2907_consentYes;
+
+  /// S29.07-consent Back button, read aloud: leaving is no answer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại, chưa chọn'**
+  String get s2907_consentBack;
+
   /// No description provided for @studioMembersTitle.
   ///
   /// In vi, this message translates to:

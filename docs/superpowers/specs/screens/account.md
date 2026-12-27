@@ -231,10 +231,10 @@ Màn: S05.05, S01.03, S01.05, S09.01, S09.02, S03.02, S01.04, S09.03. Quy ước
 - **Thông tin**: `/settings/privacy` · cả hai · sub‑project 6 · mới (kế hoạch S22, #205)
 - **Mục đích**: tuỳ chọn ẩn hồ sơ khỏi tìm kiếm/gợi ý (chỉ thợ), tải bản sao dữ liệu cá nhân, và lối vào xoá tài khoản.
 - **Điểm vào → ra**: Cài đặt (S09.02) → "Quyền riêng tư & dữ liệu".
-- **Bố cục**: Back + "Quyền riêng tư & dữ liệu"; mục "Hồ sơ" (chỉ thợ ảnh): công tắc ẩn hồ sơ; mục "Dữ liệu của bạn": tạo và tải bản sao JSON (lưu 7 ngày, cooldown 24h); nút chữ đỏ "Xoá tài khoản" ở đáy dẫn tới S22.02.
-- **Dữ liệu**: `photographers/{uid}.hiddenFromDiscovery`, `requestDataExport`, `users/{uid}/private/dataExport`.
+- **Bố cục**: Back + "Quyền riêng tư & dữ liệu"; mục "Hồ sơ" (chỉ thợ ảnh): công tắc ẩn hồ sơ; mục "Bản đồ" (mock `#S22.03-map`, mọi vai trò, chỉ khi `spotWalks.enabled`): công tắc "Góp đường đi khi dùng bản đồ", bật thì qua S29.07-consent, tắt có hiệu lực ngay và không hỏi thêm; mục "Dữ liệu của bạn": tạo và tải bản sao JSON (lưu 7 ngày, cooldown 24h); nút chữ đỏ "Xoá tài khoản" ở đáy dẫn tới S22.02.
+- **Dữ liệu**: `photographers/{uid}.hiddenFromDiscovery`, `requestDataExport`, `users/{uid}/private/dataExport`; lựa chọn góp đường đi nằm trên máy (`walkConsent.<uid>`) và gửi lên `PUT /v1/me/consents/spot-walks` (be#224), mất mạng thì gửi lại lần mở sau.
 - **Trạng thái**: đang tạo bản sao → "Đang tạo bản sao…"; đã có bản sao → nút "Tải xuống" kèm hạn dùng.
-- **Chuỗi**: `privacyTitle`, `privacyProfile`, `privacyHide`, `privacyHideBody`, `privacyData`, `privacyExport`, `privacyExportBody`, `privacyExportCreate`, `privacyExportCreating`, `privacyExportReady`, `privacyExportDownload`, `privacyExportCooldown`, `privacyExportLimit`, `privacyExportFailed`, `privacyDelete`.
+- **Chuỗi**: `privacyTitle`, `privacyProfile`, `privacyHide`, `privacyHideBody`, `privacyData`, `privacyExport`, `privacyExportBody`, `privacyExportCreate`, `privacyExportCreating`, `privacyExportReady`, `privacyExportDownload`, `privacyExportCooldown`, `privacyExportLimit`, `privacyExportFailed`, `privacyDelete`, `privacyMap`, `privacyWalks`, `privacyWalksBody`, `privacyWalksOff`, `privacyExportBodyWalks`.
 - **Chấp nhận**: thợ ẩn hồ sơ vẫn nhận đặt lịch qua link cũ; tải dữ liệu giới hạn 1 lần / 24 giờ.
 
 ---

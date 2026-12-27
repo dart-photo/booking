@@ -19,6 +19,8 @@ import 'package:photobooking/data/spot_walks/spot_walk.dart';
 import 'package:photobooking/data/spot_walks/spot_walks_repository.dart';
 import 'package:photobooking/data/spot_walks/track/walk_track.dart';
 
+Future<bool> _nothingToSync(String uid) async => true;
+
 double _defaultRandom() => math.Random().nextDouble();
 
 /// The user deleted the walk while it was being sent.
@@ -41,6 +43,7 @@ class WalkSyncEngine extends QueueRunner<WalkItem> {
     required this._files,
     required WalkQueueStore store,
     required this._currentUser,
+    this._consentSynced = _nothingToSync,
     super.now,
     this._random = _defaultRandom,
     super.resumes,
@@ -52,6 +55,10 @@ class WalkSyncEngine extends QueueRunner<WalkItem> {
   final QueueFileApi _files;
   final WalkQueueStore _store;
   final AuthUser? Function() _currentUser;
+
+  /// Whether the server has the latest answer of a uid to collecting walks;
+  /// tries to send it first. No walk goes before it.
+  final Future<bool> Function(String uid) _consentSynced;
   final double Function() _random;
 
   /// The user pressed "Gửi" on [item], confirming that the place is public.
@@ -116,6 +123,11 @@ class WalkSyncEngine extends QueueRunner<WalkItem> {
     }
 
     try {
+      checkOwner();
+      if (!await _consentSynced(uid)) {
+        // Waits like a walk without a network.
+        throw const ApiException(0, ApiException.network);
+      }
       final photo = item!.photo;
       if (item!.step == WalkItemStep.photo) {
         if (photo != null) {
