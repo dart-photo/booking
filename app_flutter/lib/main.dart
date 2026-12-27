@@ -25,6 +25,7 @@ import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/passes/pass_providers.dart';
 import 'package:photobooking/data/push/push_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
+import 'package:photobooking/features/instant_work/presence_tracker.dart';
 import 'package:photobooking/features/notifications/push_open_handler.dart';
 import 'package:photobooking/features/startup/config_error_screen.dart';
 import 'package:photobooking/features/settings/button_style_controller.dart';
@@ -127,6 +128,9 @@ class _Root extends ConsumerWidget {
     ref.watch(passCacheGuardProvider);
     // A tap on a push opens its target (marks the inbox row read first).
     ref.watch(pushOpenHandlerProvider);
+    // be#193: follows an online photographer's position on every screen; only
+    // kept alive here (a rebuild per fix would be waste).
+    ref.listen(presenceTrackerProvider, (_, _) {});
     return ViewpointSyncHost(
       child: SpotWalkHost(
         child: MyApp(

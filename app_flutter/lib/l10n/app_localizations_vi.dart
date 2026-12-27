@@ -10000,6 +10000,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get jobStepShoot => 'Bắt đầu chụp · Hoàn thành';
 
   @override
+  String get presenceWaitingTitle => 'Đang sẵn sàng nhận việc';
+
+  @override
+  String get presenceWaitingBody =>
+      'Vị trí của bạn được dùng để tìm việc chụp ngay ở gần.';
+
+  @override
+  String get presenceIdleTitle => 'Vẫn muốn nhận việc?';
+
+  @override
+  String get presenceIdleBody =>
+      'Mở app để tiếp tục. Sau 10 phút, trạng thái Sẵn sàng sẽ tự tắt.';
+
+  @override
   String get jobLocationNote =>
       'Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.';
 

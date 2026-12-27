@@ -1,5 +1,5 @@
 // Test world for the photographer side of Chụp ngay (S14.01, S06.01 card,
-// heartbeat): a fake repository, a fake location, a clock the test moves.
+// position tracker): a fake repository, a fake location, a clock the test moves.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,7 @@ import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/instant_work/instant_job_screen.dart';
 import 'package:photobooking/features/instant_work/live_shutter_screen.dart';
 import 'package:photobooking/features/instant_work/offer_screen.dart';
+import 'package:photobooking/features/instant_work/presence_tracker.dart';
 
 import 'fake_instant_repository.dart';
 import 'fake_push.dart';
@@ -57,6 +58,7 @@ LiveShutterState presenceOf({
   ({String id, String name})? currentSpot,
   int? priceListVersion = 1,
   DateTime? heartbeatAt,
+  String? activeRequestId,
 }) => LiveShutterState(
   online: online,
   helpReady: helpReady,
@@ -64,6 +66,7 @@ LiveShutterState presenceOf({
   currentSpot: currentSpot,
   priceListVersion: priceListVersion,
   heartbeatAt: heartbeatAt,
+  activeRequestId: activeRequestId,
 );
 
 class InstantWorld {
@@ -101,6 +104,8 @@ class InstantWorld {
     instantRepositoryProvider.overrideWithValue(repository ?? repo),
     externalLauncherProvider.overrideWithValue(launcher),
     instantEnabledProvider.overrideWithValue(enabled),
+    // The signed-in photographer, without a sign-in.
+    presenceAccountProvider.overrideWithValue(enabled ? 'me' : null),
     locationRepositoryProvider.overrideWithValue(location),
     clockProvider.overrideWithValue(() => clock.now),
     ...grantedNotificationPermissionUnless(extra),

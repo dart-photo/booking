@@ -114,7 +114,8 @@ abstract class InstantRepository {
     bool? borderOnly,
   });
 
-  /// Direct write of the own presence position (rules: ≥ 60 s apart).
+  /// Direct write of the own presence position (≥ 60 s apart). Throws
+  /// `not_eligible` when too soon or no longer online.
   Future<void> heartbeat({
     required double lat,
     required double lng,
@@ -139,7 +140,8 @@ abstract class InstantRepository {
     bool force = false,
   });
 
-  /// Direct write of the own track point (rules: en route, ≥ 15 s apart).
+  /// Direct write of the own track point (≥ 15 s apart). Throws
+  /// `not_eligible` when too soon or no longer en route.
   Future<void> shareTrack(
     String requestId, {
     required double lat,

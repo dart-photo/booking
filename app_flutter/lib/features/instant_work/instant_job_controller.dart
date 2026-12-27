@@ -1,19 +1,18 @@
-// S14.03: the assigned photographer's job — start of the route, the track
-// while en route (Decision 11), the arrival check and the job steps. Every
-// state change is a callable (`updateInstantJob`); the only direct write is
-// the track point, through [RouteTracker].
+// S14.03: the assigned photographer's job — start of the route, the arrival
+// check and the job steps. Every state change is a callable
+// (`updateInstantJob`); the track while en route is the [PresenceTracker]'s.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
+import 'package:photobooking/data/location/fix_source.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
-import 'package:photobooking/features/instant_work/route_tracker.dart';
+import 'package:photobooking/features/instant_work/presence_tracker.dart';
 
 /// Domain `INSTANT.ARRIVE_RADIUS_M`: "Đã đến" within 200 m of the meet point.
 const kArriveRadiusM = 200.0;
@@ -83,7 +82,8 @@ final class ArrivalNoFix extends ArrivalOutcome {
 class InstantJobUi {
   const InstantJobUi({this.fix, this.permission, this.busy});
 
-  /// The latest fix (route samples, or the arrival's GPS fix). In memory only.
+  /// The latest fix (the tracker's on the route, or the arrival's GPS fix).
+  /// In memory only.
   final LocationFix? fix;
 
   /// Null until checked; anything but granted shows `jobLocationNeeded`.
@@ -109,26 +109,23 @@ class InstantJobUi {
 }
 
 /// Owns one S14.03: starts the route on the first fix while `assigned`,
-/// shares the track only while `en_route` and the app is in the foreground,
-/// and runs the job actions. Calls rethrow their error for the screen's toast.
+/// shows the [PresenceTracker]'s latest fix and runs the job actions. Calls
+/// rethrow their error for the screen's toast.
 class InstantJobController extends Notifier<InstantJobUi> {
   InstantJobController(this.requestId);
 
   final String requestId;
 
-  RouteTracker? _tracker;
   bool _foreground = true;
   bool _startingRoute = false;
 
   /// Retries `start_route` while the request stays `assigned`.
   Timer? _routeRetry;
 
-  /// An arrival is in flight or done: no track may start again.
+  /// An arrival is in flight or done: no route may start again.
   bool _arriving = false;
   bool _arrived = false;
 
-  /// The point `start_route` sent: the server wrote it as the first track point.
-  LocationFix? _routeFix;
   InstantStatus? _status;
 
   @override
@@ -136,15 +133,33 @@ class InstantJobController extends Notifier<InstantJobUi> {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     ref.onDispose(() {
-      _tracker?.stop();
       _routeRetry?.cancel();
     });
+    ref.listen(presenceTrackerProvider, _onTracker);
     ref.listen<AsyncValue<InstantRequest?>>(
       instantRequestProvider(requestId),
       (_, next) => _onRequest(next.value),
       fireImmediately: true,
     );
-    return const InstantJobUi();
+    final tracker = ref.read(presenceTrackerProvider);
+    return InstantJobUi(
+      fix: tracker.mode?.isRoute ?? false ? tracker.lastFix : null,
+    );
+  }
+
+  PresenceTracker get _tracker => ref.read(presenceTrackerProvider.notifier);
+
+  void _onTracker(PresenceTrackerState? was, PresenceTrackerState now) {
+    final fix = now.lastFix;
+    if (fix != null &&
+        !identical(fix, was?.lastFix) &&
+        (now.mode?.isRoute ?? false)) {
+      state = state.copyWith(fix: fix);
+    }
+    // The permission went: check, so the screen says so.
+    if (now.stopped == FixStop.permission && was?.stopped != now.stopped) {
+      unawaited(_follow());
+    }
   }
 
   LocationRepository get _location => ref.read(locationRepositoryProvider);
@@ -154,14 +169,14 @@ class InstantJobController extends Notifier<InstantJobUi> {
     unawaited(_follow());
   }
 
-  /// Puts the route and the track where the status says.
+  /// Starts the route when the status asks for it, and checks the permission
+  /// it needs.
   Future<void> _follow() async {
     final status = _status;
     final routing =
         _foreground &&
         (status == InstantStatus.assigned || status == InstantStatus.enRoute);
     if (!routing) {
-      _tracker?.stop();
       _cancelRouteRetry();
       return;
     }
@@ -169,7 +184,6 @@ class InstantJobController extends Notifier<InstantJobUi> {
     if (!ref.mounted) return;
     if (permission != LocationPermissionStatus.granted) {
       // Revoked mid-route too: no stale position on the map or the button.
-      _tracker?.stop();
       _cancelRouteRetry();
       state = state.copyWith(permission: permission, clearFix: true);
       return;
@@ -179,27 +193,8 @@ class InstantJobController extends Notifier<InstantJobUi> {
     }
     if (_status == InstantStatus.assigned) {
       await _startRoute();
-    } else if (_status == InstantStatus.enRoute &&
-        _foreground &&
-        !_arriving &&
-        !_arrived) {
+    } else {
       _cancelRouteRetry();
-      final tracker = _tracker ??= RouteTracker(
-        location: _location,
-        repo: ref.read(instantRepositoryProvider),
-        requestId: requestId,
-        now: ref.read(clockProvider),
-        onFix: (fix) {
-          if (ref.mounted) state = state.copyWith(fix: fix);
-        },
-        // Maybe the permission went: check, so the screen says so.
-        onNoFix: () {
-          if (ref.mounted) unawaited(_follow());
-        },
-      );
-      final sent = _routeFix;
-      _routeFix = null;
-      tracker.start(sent: sent);
     }
   }
 
@@ -232,7 +227,7 @@ class InstantJobController extends Notifier<InstantJobUi> {
       }
       state = state.copyWith(fix: fix);
       // Set first: the en_route snapshot may arrive before the call returns.
-      _routeFix = fix;
+      _tracker.routeStarted(requestId, fix);
       await ref
           .read(instantRepositoryProvider)
           .updateJob(
@@ -241,7 +236,6 @@ class InstantJobController extends Notifier<InstantJobUi> {
             location: (lat: fix.lat, lng: fix.lng, accuracyM: fix.accuracyM),
           );
     } on Object catch (e) {
-      _routeFix = null;
       debugPrint('instant start_route failed: ${instantErrorCodeOf(e)}');
       if (ref.mounted) _retryRouteLater();
     } finally {
@@ -249,8 +243,8 @@ class InstantJobController extends Notifier<InstantJobUi> {
     }
   }
 
-  /// App to the background: no fixes, no track; back: resume (Decision 10's
-  /// foreground-only rule, no background location).
+  /// App to the background: no `start_route`; back: the permission is checked
+  /// again and the route goes on.
   void setForeground(bool foreground) {
     if (foreground == _foreground) return;
     _foreground = foreground;
@@ -271,6 +265,7 @@ class InstantJobController extends Notifier<InstantJobUi> {
       debugPrint('instant location request failed: ${e.runtimeType}');
     }
     if (!ref.mounted) return;
+    _tracker.retry();
     await _follow();
   }
 
@@ -380,7 +375,9 @@ class InstantJobController extends Notifier<InstantJobUi> {
           force: force,
         );
     // Arrival ends the sharing at once (the server deletes the track).
-    if (action == InstantJobAction.arrive) _tracker?.stop();
+    if (action == InstantJobAction.arrive && ref.mounted) {
+      _tracker.routeEnded(requestId);
+    }
   }
 }
 

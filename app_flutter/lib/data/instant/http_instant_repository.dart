@@ -17,8 +17,9 @@ import 'package:photobooking/data/map/meet.dart';
 
 /// `InstantRepository` over the booking-be API (#57). Every state change is a
 /// call; the two position writes are `PUT` calls the server rate-limits (one
-/// heartbeat a minute, one track point every 15 s), and a `not_eligible`
-/// answer to one of them means "skip this sample", not a failure. A request,
+/// heartbeat a minute, one track point every 15 s) and refuses with
+/// `not_eligible`, which leaves as an error too: the `PresenceTracker` then
+/// reads its state again. A request,
 /// a track and a user's own instant state live on the topics of
 /// [InstantTopics]; an event says "something changed" and the read is fetched
 /// again. Failures leave as [InstantError] with the server's `code` (an
@@ -345,8 +346,8 @@ class HttpInstantRepository implements InstantRepository {
     );
   }
 
-  /// A position write: the server's rate limit answers `not_eligible` (too
-  /// soon, offline, not en route any more); the sample is skipped.
+  /// A meeting-map write: the server's rate limit answers `not_eligible` (too
+  /// soon, not en route any more); the sample is skipped.
   Future<void> _position(Future<Object?> Function() write) async {
     try {
       await _guard(write);
@@ -362,7 +363,7 @@ class HttpInstantRepository implements InstantRepository {
     required double accuracyM,
   }) async {
     if (uid == null) throw const InstantError('permission_denied');
-    await _position(
+    await _guard(
       () => api.put(ApiPaths.instantHeartbeat, {
         'lat': lat,
         'lng': lng,
@@ -437,7 +438,7 @@ class HttpInstantRepository implements InstantRepository {
   }) async {
     if (uid == null) throw const InstantError('permission_denied');
     if (!_validId(requestId)) throw const InstantError('invalid_argument');
-    await _position(
+    await _guard(
       () => api.put(ApiPaths.instantTrack(requestId), {
         'lat': lat,
         'lng': lng,

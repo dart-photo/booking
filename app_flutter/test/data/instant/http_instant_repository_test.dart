@@ -402,7 +402,7 @@ void main() {
     );
   });
 
-  test('shareTrack rethrows an error other than not_eligible', () async {
+  test('shareTrack rethrows a permission error', () async {
     final mock = MockApi({
       'PUT /v1/instant/requests/req1/track': (_) =>
           (403, apiError('permission_denied')),
@@ -546,13 +546,16 @@ void main() {
     });
   });
 
-  test('heartbeat not_eligible is swallowed; other refusals are not', () async {
+  test('heartbeat refusals leave as errors, not_eligible too', () async {
     var code = 'not_eligible';
     final mock = MockApi({
       'PUT /v1/instant/presence/heartbeat': (_) => (409, apiError(code)),
     });
     final repo = make(mock);
-    await repo.heartbeat(lat: 10.7, lng: 106.7, accuracyM: 30);
+    await expectLater(
+      repo.heartbeat(lat: 10.7, lng: 106.7, accuracyM: 30),
+      throwsA(const InstantError('not_eligible')),
+    );
     expect(
       contract.validate('HeartbeatInstantPresenceRequest', bodyOf(mock, 0)),
       isEmpty,
@@ -564,17 +567,20 @@ void main() {
     );
   });
 
-  test('shareTrack not_eligible is swallowed and sends heading', () async {
+  test('shareTrack sends heading; not_eligible leaves as an error', () async {
     final mock = MockApi({
       'PUT /v1/instant/requests/req1/track': (_) =>
           (409, apiError('not_eligible')),
     });
-    await make(mock).shareTrack(
-      'req1',
-      lat: 10.7,
-      lng: 106.7,
-      accuracyM: 12,
-      heading: 90,
+    await expectLater(
+      make(mock).shareTrack(
+        'req1',
+        lat: 10.7,
+        lng: 106.7,
+        accuracyM: 12,
+        heading: 90,
+      ),
+      throwsA(const InstantError('not_eligible')),
     );
     expect(contract.validate('ShareInstantTrackRequest', bodyOf(mock, 0)), isEmpty);
     expect(bodyOf(mock, 0)['heading'], 90.0);
