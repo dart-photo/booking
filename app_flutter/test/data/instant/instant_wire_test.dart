@@ -144,6 +144,22 @@ void main() {
     expect(r.candidates, isEmpty);
   });
 
+  test("the discount is the customer's: absent on a photographer's copy, "
+      'it reads 0 (be#207)', () {
+    final customer = {..._wireRequest(), 'discountVnd': 69000};
+    expect(contract.validate('InstantRequest', customer), isEmpty);
+    final r = instantRequestFromJson(customer)!;
+    expect(r.discountVnd, 69000);
+    expect(r.amountVnd, 690000);
+    expect(r.paidVnd, 621000);
+
+    final photographer = _wireRequest()..remove('discountVnd');
+    expect(contract.validate('InstantRequest', photographer), isEmpty);
+    final job = instantRequestFromJson(photographer)!;
+    expect(job.discountVnd, 0);
+    expect(job.earningVnd, 690000);
+  });
+
   test('an unknown status or genre reads as absent', () {
     expect(
       instantRequestFromJson({..._wireRequest(), 'status': 'from_the_future'}),
@@ -303,6 +319,38 @@ void main() {
     expect(contact.phone, '+84903123456');
     expect(contact.allowZalo, isTrue);
     expect(contact.allowWhatsApp, isFalse);
+  });
+
+  test('a payment result carries its discount, also for S04.04', () {
+    Map<String, Object?> wire({int? discountVnd, required int amount}) => {
+      'kind': 'payment',
+      'amountVnd': 690000,
+      'discountVnd': ?discountVnd,
+      'instructions': {
+        'paymentId': 'pay1',
+        'subjectType': 'instant_request',
+        'subjectId': 'req1',
+        'method': 'bank_qr',
+        'amount': amount,
+        'expiresAt': _s(15),
+        'transferCode': 'PB 7K2M9Q',
+      },
+    };
+    final discounted = wire(discountVnd: 69000, amount: 621000);
+    expect(contract.validate('InstantInviteResult', discounted), isEmpty);
+    final r = instantInviteResultFromWire(discounted) as InstantPaymentNeeded;
+    expect(r.amountVnd, 690000);
+    expect(r.discountVnd, 69000);
+    expect(r.instructions.amount, 621000);
+    expect(r.instructions.discountVnd, 69000);
+
+    for (final none in [0, null]) {
+      final full = instantInviteResultFromWire(
+        wire(discountVnd: none, amount: 690000),
+      ) as InstantPaymentNeeded;
+      expect(full.discountVnd, 0);
+      expect(full.instructions.discountVnd, isNull);
+    }
   });
 
   test('the cancel quote and the invite result map', () {

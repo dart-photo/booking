@@ -187,6 +187,82 @@ void main() {
     expect(w.repo.callsOf('invite').last.args['expectedAmountVnd'], 720000);
   });
 
+  group('contribution discount (be#203)', () {
+    int preview(ProviderContainer c) =>
+        c.read(instantDiscountPreviewProvider('req1'));
+    Future<(ProviderContainer, ChooseController)> discounted(
+      InstantCustomerWorld w, {
+      InstantRequest? request,
+    }) async {
+      final (c, controller) = await _setUp(w, request: request);
+      c.read(instantDiscountPreviewProvider('req1').notifier).set(50000);
+      controller
+        ..like(instantCandidates[0])
+        ..done();
+      return (c, controller);
+    }
+
+    test('expectedAmountVnd is the price, not the discounted total', () async {
+      final w = InstantCustomerWorld();
+      final (_, controller) = await discounted(w);
+      await controller.send();
+      expect(w.repo.callsOf('invite').single.args['expectedAmountVnd'], 690000);
+    });
+
+    test('"Thanh toán tiếp" sends the price too', () async {
+      final w = InstantCustomerWorld();
+      final (_, controller) = await _setUp(
+        w,
+        request: customerRequestOf(
+          status: InstantStatus.pendingPayment,
+          pendingInviteIds: ['p1'],
+          payMethod: PayMethod.bankQr,
+        ).copyWith(discountVnd: 50000),
+      );
+      await controller.send();
+      expect(w.repo.callsOf('invite').single.args['expectedAmountVnd'], 690000);
+    });
+
+    test("the preview becomes the payment's discount", () async {
+      final w = InstantCustomerWorld();
+      final (c, controller) = await discounted(w);
+      w.repo.inviteResult = InstantPaymentNeeded(
+        instructions: instantInstructionsOf(amount: 660000),
+        amountVnd: 690000,
+        discountVnd: 30000,
+      );
+      await controller.send();
+      expect(preview(c), 30000);
+    });
+
+    test('a changed price drops the preview of the old one', () async {
+      final w = InstantCustomerWorld();
+      final (c, controller) = await discounted(w);
+      w.repo.inviteResult = const InstantPriceChanged(amountVnd: 720000);
+      await controller.send();
+      expect(preview(c), 0);
+    });
+
+    test('instantDiscountOf: the payment over the preview, none once '
+        'committed', () {
+      final choosing = customerRequestOf();
+      expect(instantDiscountOf(choosing, preview: 50000), 50000);
+      expect(
+        instantDiscountOf(choosing.copyWith(discountVnd: 30000), preview: 50000),
+        30000,
+      );
+      final pending = customerRequestOf(status: InstantStatus.pendingPayment);
+      expect(instantDiscountOf(pending, preview: 50000), 0);
+      expect(
+        instantDiscountOf(
+          customerRequestOf(committed: true).copyWith(discountVnd: 50000),
+          preview: 50000,
+        ),
+        0,
+      );
+    });
+  });
+
   test('a failed invite keeps the choice and records the error', () async {
     final w = InstantCustomerWorld();
     final (c, controller) = await _setUp(w);

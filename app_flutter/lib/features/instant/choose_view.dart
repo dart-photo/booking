@@ -1,7 +1,7 @@
 // S13.02 (`#S13.02`, `-summary`, `-round`, `-empty`): swipe through the
 // round's five suggestions, review who was chosen, then in the first round
-// pick the payment method and "Thanh toán {giá} và gửi lời mời" (S04.04 opens,
-// #202 Decisions 1–2), "Thanh toán tiếp" while that payment is open, "Gửi lời
+// pick the payment method and "Thanh toán {giá} và gửi lời mời" (net of a
+// contribution discount, be#203; S04.04 opens, #202 Decisions 1–2), "Thanh toán tiếp" while that payment is open, "Gửi lời
 // mời" in later rounds (the money is held); a round that ended without anyone,
 // and a first round with nobody around.
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +10,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
+import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/features/instant/choose_controller.dart';
 import 'package:photobooking/features/instant/customer_cancel_sheet.dart';
 import 'package:photobooking/features/instant/instant_icon_disc.dart';
 import 'package:photobooking/features/instant/instant_meta.dart';
 import 'package:photobooking/features/instant/instant_payment.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 /// "Đặt lịch thường" (Decision 13): Tìm thợ ảnh; the request stays open.
@@ -65,6 +67,10 @@ class ChooseView extends ConsumerWidget {
         ? (request.roundEnded || request.committed ? _Mode.round : _Mode.empty)
         : (s.summary ? _Mode.summary : _Mode.deck);
     final amount = s.amountVnd ?? request.amountVnd;
+    final discount = instantDiscountOf(
+      request,
+      preview: ref.watch(instantDiscountPreviewProvider(_id)),
+    );
 
     void back() {
       if (mode == _Mode.summary) {
@@ -179,9 +185,10 @@ class ChooseView extends ConsumerWidget {
                 pending: mode == _Mode.pending,
                 method: controller.methodOf(request),
                 amountVnd: amount,
+                discountVnd: discount,
                 onMethod: controller.setMethod,
                 onUnpick: controller.unpick,
-                onSend: () => _send(context, ref, controller),
+                onSend: () => _send(context, ref, controller, discount),
                 onMore: controller.more,
               ),
               _Mode.round => _RoundEnded(
@@ -223,6 +230,7 @@ class ChooseView extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     ChooseController controller,
+    int shownDiscountVnd,
   ) async {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -237,7 +245,13 @@ class ChooseView extends ConsumerWidget {
       // The first round: pay on S04.04; it comes back here once the request
       // has left `pending_payment`.
       case InstantPaymentNeeded() when context.mounted:
-        await openInstantPayment(context, ref, request.id, result);
+        await openInstantPayment(
+          context,
+          ref,
+          request.id,
+          result,
+          shownDiscountVnd: shownDiscountVnd,
+        );
       case InstantPriceChanged(:final amountVnd):
         say(l.choosePriceChanged(formatMoney(amountVnd)));
       // Nobody invited: the round ends here (the view stays). Some invited:
@@ -568,6 +582,7 @@ class _Summary extends StatelessWidget {
     required this.pending,
     required this.method,
     required this.amountVnd,
+    required this.discountVnd,
     required this.onMethod,
     required this.onUnpick,
     required this.onSend,
@@ -579,7 +594,10 @@ class _Summary extends StatelessWidget {
   final ChooseState state;
   final bool pending;
   final PayMethod method;
+
+  /// The price; the customer pays it less [discountVnd].
   final int amountVnd;
+  final int discountVnd;
   final ValueChanged<PayMethod> onMethod;
   final ValueChanged<String> onUnpick;
   final VoidCallback onSend;
@@ -597,6 +615,7 @@ class _Summary extends StatelessWidget {
     final busy = state.sending || state.fetching;
     // Not committed: no offer has gone out on paid money yet (#202).
     final firstRound = !request.committed;
+    final payVnd = amountVnd - discountVnd;
     final heading = theme.textTheme.titleSmall?.copyWith(
       fontWeight: FontWeight.w700,
     );
@@ -645,6 +664,20 @@ class _Summary extends StatelessWidget {
                   onChanged: onMethod,
                 ),
               ],
+              if (discountVnd > 0) ...[
+                const SizedBox(height: AppSpace.s4),
+                MoneyBreakdown(
+                  lines: [
+                    MoneyLine(label: l.payDetailPrice, vnd: amountVnd),
+                    ...discountLines(l, discountVnd),
+                    MoneyLine(
+                      label: l.bookDepositToday,
+                      vnd: payVnd,
+                      style: MoneyLineStyle.strong,
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpace.s3),
               EscrowNotice(text: l.chooseEscrow, maxLines: null),
             ],
@@ -659,7 +692,7 @@ class _Summary extends StatelessWidget {
                 pending
                     ? l.choosePayContinue
                     : firstRound
-                    ? l.choosePayAndInvite(formatMoney(amountVnd))
+                    ? l.choosePayAndInvite(formatMoney(payVnd))
                     : l.chooseInvite,
                 key: const Key('choose-invite'),
                 loading: state.sending,

@@ -97,6 +97,25 @@ void main() {
     }
   });
 
+  testWidgets('the money held is what was paid, net of a contribution discount '
+      '(be#203)', (tester) async {
+    final w = InstantCustomerWorld();
+    await pumpInstantFlow(
+      tester,
+      w,
+      request: _noMatch(method: PayMethod.momo).copyWith(discountVnd: 50000),
+    );
+    expect(find.textContaining('690.000₫'), findsNothing);
+    expect(
+      find.descendant(
+        of: _cancel,
+        matching: find.text('Huỷ yêu cầu và hoàn 640.000₫'),
+      ),
+      findsOneWidget,
+    );
+    await _end(tester, w);
+  });
+
   testWidgets('an unpaid no_match (every #140 backend run) shows no held line '
       'and "Huỷ yêu cầu" without an amount', (tester) async {
     final w = InstantCustomerWorld();

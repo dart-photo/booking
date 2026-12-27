@@ -37,6 +37,26 @@ final instantActiveRequestIdProvider = FutureProvider.autoDispose<String?>(
   (ref) => ref.watch(instantRepositoryProvider).myActiveRequestId(),
 );
 
+/// be#203: the contribution discount the server previewed for a request that
+/// has no payment yet. The request itself carries one only once a payment is
+/// open, so this lives in memory: after a restart it is 0 and S13.02 shows the
+/// full price until the payment says otherwise.
+final instantDiscountPreviewProvider =
+    NotifierProvider.family<InstantDiscountPreview, int, String>(
+      InstantDiscountPreview.new,
+    );
+
+class InstantDiscountPreview extends Notifier<int> {
+  InstantDiscountPreview(this.requestId);
+
+  final String requestId;
+
+  @override
+  int build() => 0;
+
+  void set(int discountVnd) => state = discountVnd;
+}
+
 /// The signed-in photographer's presence (S14.01, S06.01 card).
 final livePresenceProvider = StreamProvider.autoDispose<LiveShutterState?>(
   (ref) => ref.watch(instantRepositoryProvider).watchPresence(),

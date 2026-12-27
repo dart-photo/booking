@@ -181,10 +181,11 @@ void main() {
           'amountVnd': 690000,
           'round': 1,
           'candidateCount': 2,
+          'discountVnd': 50000,
         },
       ),
     });
-    final id = await make(mock).createRequest(
+    final created = await make(mock).createRequest(
       packageCode: 'p60',
       genre: InstantGenre.couple,
       lat: 10.77,
@@ -192,7 +193,7 @@ void main() {
       meetPointName: 'Tao Đàn',
       note: 'x',
     );
-    expect(id, 'req1');
+    expect(created, (requestId: 'req1', discountVnd: 50000));
     expect(mock.requests.single.headers['idempotency-key'], isNotEmpty);
     expect(contract.validate('CreateInstantRequest', bodyOf(mock, 0)), isEmpty);
     expect(bodyOf(mock, 0)['genre'], 'couple');

@@ -113,7 +113,7 @@ void instantRepositoryContract(
       // the create `conflict`.
       expect(await repo.myActiveRequestId(), isNull);
       final pkg = world.packages.first;
-      final id = await repo.createRequest(
+      final (requestId: id, :discountVnd) = await repo.createRequest(
         packageCode: pkg['code'] as String,
         genre: InstantGenre.portrait,
         lat: 10.7769,
@@ -121,6 +121,7 @@ void instantRepositoryContract(
         meetPointName: 'Công viên Tao Đàn',
       );
       expect(id, isNotEmpty);
+      expect(discountVnd, greaterThanOrEqualTo(0));
       expect(await repo.myActiveRequestId(), id);
       final created = await repo.watchRequest(id).first;
       expect(created?.status, InstantStatus.choosing);

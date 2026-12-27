@@ -74,6 +74,26 @@ void main() {
     await _end(tester, w);
   });
 
+  testWidgets('a contribution discount is not refunded: 1.000.000₫ less '
+      '100.000₫ gives back 900.000₫', (tester) async {
+    final w = InstantCustomerWorld();
+    await pumpInstantFlow(
+      tester,
+      w,
+      request: _closed(
+        InstantStatus.cancelledByCustomer,
+        paid: true,
+        method: PayMethod.momo,
+        feeVnd: 0,
+      ).copyWith(amountVnd: 1000000, discountVnd: 100000),
+    );
+    expect(
+      find.text('Hoàn 900.000₫ về MoMo. Tiền thường về trong vài phút.'),
+      findsOneWidget,
+    );
+    await _end(tester, w);
+  });
+
   testWidgets('cancelled unpaid: "Không có khoản tiền nào."', (tester) async {
     final w = InstantCustomerWorld();
     await pumpInstantFlow(

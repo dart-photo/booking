@@ -39,7 +39,8 @@ class NoMatchView extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(instantErrorText(l, error))));
     });
     final paid = request.paid;
-    final amount = formatMoney(request.amountVnd);
+    // The money held: net of a contribution discount (be#203).
+    final amount = formatMoney(request.paidVnd);
     return ScreenCode(
       ScreenCodes.instantNoMatch,
       child: AuroraBackground(

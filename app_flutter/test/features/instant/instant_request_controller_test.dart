@@ -49,6 +49,16 @@ void main() {
     expect(c.read(instantRequestControllerProvider).value!.busy, isTrue);
   });
 
+  test('the discount the server previewed is kept for S13.02', () async {
+    final w = InstantCustomerWorld();
+    w.repo.createdDiscountVnd = 50000;
+    final (c, ctl) = await _open(w);
+    _fill(c);
+    await ctl.submit();
+    expect(c.read(instantDiscountPreviewProvider('req_new')), 50000);
+    expect(c.read(instantDiscountPreviewProvider('other')), 0);
+  });
+
   test('leaving S13.01 while creating still resets the draft', () async {
     final w = InstantCustomerWorld();
     final (c, ctl) = await _open(w);

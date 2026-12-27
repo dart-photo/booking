@@ -989,7 +989,7 @@ class _SimRepository implements InstantRepository {
   Future<InstantConfig> config() => _call(() => sim.config);
 
   @override
-  Future<String> createRequest({
+  Future<InstantCreated> createRequest({
     required String packageCode,
     required InstantGenre genre,
     required double lat,
@@ -997,14 +997,17 @@ class _SimRepository implements InstantRepository {
     required String meetPointName,
     String? note,
   }) => _call(
-    () => sim._create(
-      uid: uid,
-      packageCode: packageCode,
-      genre: genre,
-      lat: lat,
-      lng: lng,
-      meetPointName: meetPointName,
-      note: note,
+    () => (
+      requestId: sim._create(
+        uid: uid,
+        packageCode: packageCode,
+        genre: genre,
+        lat: lat,
+        lng: lng,
+        meetPointName: meetPointName,
+        note: note,
+      ),
+      discountVnd: 0,
     ),
   );
 

@@ -135,7 +135,7 @@ class HttpInstantRepository implements InstantRepository {
   // ---- customer --------------------------------------------------------------
 
   @override
-  Future<String> createRequest({
+  Future<InstantCreated> createRequest({
     required String packageCode,
     required InstantGenre genre,
     required double lat,
@@ -153,7 +153,11 @@ class HttpInstantRepository implements InstantRepository {
     );
     final id = r['requestId'];
     if (id is! String || id.isEmpty) throw const InstantError('unknown');
-    return id;
+    final discount = r['discountVnd'];
+    return (
+      requestId: id,
+      discountVnd: discount is num ? discount.toInt() : 0,
+    );
   }
 
   @override
