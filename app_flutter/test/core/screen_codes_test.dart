@@ -4,6 +4,19 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/screen_codes.dart';
 
+/// Codes inside an app use case that exist only on the web dashboard (S23.08:
+/// dashboard login).
+const webOnlyCodes = {'S23.08'};
+
+/// Whether a code of the main spec's table is compiled into the app. S28 and
+/// S23.10 onwards belong to the web dashboard
+/// (2026-10-08-dashboard-web-design.md §6), which has its own screen-codes.ts.
+bool inApp(String c) {
+  if (c.startsWith('S28.')) return false;
+  if (!c.startsWith('S23.')) return true;
+  return int.parse(c.substring(4)) <= 9 && !webOnlyCodes.contains(c);
+}
+
 void main() {
   test('codes are Sxx.yy, sorted, unique, numbered from .01 without gaps in each use case', () {
     final codes = ScreenCodes.all;
@@ -27,7 +40,11 @@ void main() {
     ]);
     for (final e in byUseCase.entries) {
       expect(e.value, [
-        for (var i = 1; i <= e.value.length; i++) i,
+        for (var i = 1; i <= e.value.last; i++)
+          if (!webOnlyCodes.contains(
+            '${e.key}.${i.toString().padLeft(2, '0')}',
+          ))
+            i,
       ], reason: e.key);
     }
   });
@@ -39,17 +56,10 @@ void main() {
     // Only the code table in section 2; later sections have other S-tables.
     final start = spec.indexOf('## 2. Mã màn hình');
     final table = spec.substring(start, spec.indexOf('\n## ', start + 1));
-    // S28 and S23.08–S23.23 belong to the web dashboard (Phase 1.5,
-    // 2026-10-08-dashboard-web-design.md §6), which has its own screen-codes.ts
-    // rather than being compiled into the Flutter app.
     final inSpec = RegExp(
       r'^\| (S\d\d\.\d\d) \|',
       multiLine: true,
-    ).allMatches(table).map((m) => m.group(1)!).where((c) {
-      if (c.startsWith('S28.')) return false;
-      if (c.startsWith('S23.') && int.parse(c.substring(4)) > 7) return false;
-      return true;
-    }).toList();
+    ).allMatches(table).map((m) => m.group(1)!).where(inApp).toList();
     expect(inSpec, ScreenCodes.all);
   });
 
@@ -71,5 +81,37 @@ void main() {
     final mock = File('../docs/design/ui-mock.html').readAsStringSync();
     expect(mock, contains('id="S09.04"'));
     expect(mock, contains('data-code="S09.04"'));
+  });
+
+  test('the UI mock has the 13 in-app staff frames (S23, #444)', () {
+    expect(ScreenCodes.staffHome, 'S23.09');
+    final mock = File('../docs/design/ui-mock.html').readAsStringSync();
+    final frames = RegExp(
+      r'id="(S23\.\d\d-[a-z]+)"><div class="phone" data-code="(S23\.\d\d)"',
+    ).allMatches(mock).toList();
+    expect(frames.map((m) => m.group(1)), [
+      'S23.09-app',
+      'S23.09-locked',
+      'S23.06-app',
+      'S23.06-chat',
+      'S23.05-app',
+      'S23.05-detail',
+      'S23.05-act',
+      'S23.01-app',
+      'S23.07-app',
+      'S23.02-app',
+      'S23.02-hold',
+      'S23.03-app',
+      'S23.04-app',
+    ]);
+    for (final m in frames) {
+      expect(m.group(1), startsWith('${m.group(2)}-'));
+      expect(ScreenCodes.all, contains(m.group(2)));
+    }
+    final section = mock.substring(
+      mock.indexOf('<h2 id="S23">'),
+      mock.indexOf('<h2 id="S24">'),
+    );
+    expect(section, isNot(contains('chưa duyệt')));
   });
 }

@@ -146,6 +146,8 @@ abstract final class ScreenCodes {
   static const staffReports = 'S23.05';
   static const staffSupportInbox = 'S23.06';
   static const staffAwardReviews = 'S23.07';
+  // S23.08 (dashboard login) exists only on the web.
+  static const staffHome = 'S23.09';
   // S24 Portfolio album.
   static const albumDetail = 'S24.01';
   static const myAlbums = 'S24.02';
@@ -309,6 +311,7 @@ abstract final class ScreenCodes {
     staffReports,
     staffSupportInbox,
     staffAwardReviews,
+    staffHome,
     albumDetail,
     myAlbums,
     editAlbum,
