@@ -16447,4 +16447,345 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportTitleSpot => 'Báo cáo điểm chụp';
+
+  @override
+  String get s23_more => 'Xem thêm';
+
+  @override
+  String get s23_partial => 'Chưa tải được hết danh sách.';
+
+  @override
+  String s23_tab(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String s23_nameAmount(String name, String amount) {
+    return '$name · $amount';
+  }
+
+  @override
+  String s23_dateTime(String time, String date) {
+    return '$time $date';
+  }
+
+  @override
+  String get s23_status => 'Trạng thái';
+
+  @override
+  String get s23_createdAt => 'Tạo lúc';
+
+  @override
+  String s23_code(String code) {
+    return 'Mã lỗi: $code';
+  }
+
+  @override
+  String get s2302_tabApproval => 'Chờ duyệt';
+
+  @override
+  String get s2302_tabHold => 'Tạm giữ';
+
+  @override
+  String get s2302_tabFailed => 'Lỗi';
+
+  @override
+  String get s2302_emptyApproval => 'Không có khoản chi nào chờ duyệt';
+
+  @override
+  String get s2302_emptyHold => 'Không có khoản chi nào đang tạm giữ';
+
+  @override
+  String get s2302_emptyFailed => 'Không có khoản chi nào bị lỗi';
+
+  @override
+  String get s2302_noName => 'Người nhận chưa có tên';
+
+  @override
+  String get s2302_flagFirst => 'Lần chi đầu';
+
+  @override
+  String get s2302_flagName => 'Tên chờ đối chiếu';
+
+  @override
+  String get s2302_flagFailures => 'Lỗi nhiều lần';
+
+  @override
+  String get s2302_flagLocked => 'Vừa đổi tài khoản';
+
+  @override
+  String get s2302_flagSecond => 'Cần người thứ hai duyệt';
+
+  @override
+  String get s2302_dashboard =>
+      'Duyệt chi, tiếp tục và chạy lại cần so sánh kỹ và đăng nhập lại.';
+
+  @override
+  String get s2302_statusPending => 'Chờ chi';
+
+  @override
+  String get s2302_statusApproval => 'Chờ duyệt';
+
+  @override
+  String get s2302_statusHold => 'Tạm giữ';
+
+  @override
+  String get s2302_statusProcessing => 'Đang xử lý';
+
+  @override
+  String get s2302_statusPaid => 'Đã chi';
+
+  @override
+  String get s2302_statusFailed => 'Lỗi';
+
+  @override
+  String get s2302_statusOther => 'Không rõ';
+
+  @override
+  String get s2302_account => 'Tài khoản';
+
+  @override
+  String get s2302_flags => 'Lưu ý';
+
+  @override
+  String get s2302_holdReason => 'Lý do tạm giữ';
+
+  @override
+  String get s2302_holdFailures => 'Hệ thống tạm giữ sau nhiều lần chi lỗi';
+
+  @override
+  String get s2302_holdAccount => 'Tài khoản bị khoá hẳn';
+
+  @override
+  String get s2302_failure => 'Lỗi lần trước';
+
+  @override
+  String get s2302_failureGateway => 'Cổng thanh toán từ chối';
+
+  @override
+  String get s2302_failureBank => 'Ngân hàng từ chối';
+
+  @override
+  String s2302_items(int count) {
+    return 'Các khoản ($count)';
+  }
+
+  @override
+  String s2302_item(int index) {
+    return 'Khoản $index';
+  }
+
+  @override
+  String s2302_gross(String amount) {
+    return 'Gộp $amount';
+  }
+
+  @override
+  String s2302_fee(String amount) {
+    return 'hoa hồng $amount';
+  }
+
+  @override
+  String s2302_tax(String amount) {
+    return 'thuế $amount';
+  }
+
+  @override
+  String s2302_reward(String amount) {
+    return 'thưởng $amount';
+  }
+
+  @override
+  String get s2302_total => 'Tổng gộp';
+
+  @override
+  String get s2302_totalFee => 'Hoa hồng';
+
+  @override
+  String get s2302_totalTax => 'Thuế khấu trừ';
+
+  @override
+  String get s2302_totalNet => 'Thực nhận';
+
+  @override
+  String get s2302_hold => 'Tạm giữ';
+
+  @override
+  String s2302_holdTitle(String amount, String name) {
+    return 'Tạm giữ $amount của $name?';
+  }
+
+  @override
+  String s2302_holdTitleNoName(String amount) {
+    return 'Tạm giữ $amount?';
+  }
+
+  @override
+  String get s2302_holdBody =>
+      'Khoản này không được chi cho tới khi có người tiếp tục trên dashboard.';
+
+  @override
+  String get s2302_reasonName => 'Tên tài khoản không khớp';
+
+  @override
+  String get s2302_reasonFraud => 'Nghi gian lận';
+
+  @override
+  String get s2302_reasonDispute => 'Đang có khiếu nại';
+
+  @override
+  String get s2302_reasonOther => 'Khác';
+
+  @override
+  String get s2302_held => 'Đã tạm giữ';
+
+  @override
+  String get s2302_changed => 'Khoản này vừa đổi trạng thái';
+
+  @override
+  String get s2303_tabFailed => 'Lỗi';
+
+  @override
+  String get s2303_tabWaiting => 'Chờ lâu';
+
+  @override
+  String get s2303_emptyFailed => 'Không có khoản hoàn nào bị lỗi';
+
+  @override
+  String get s2303_emptyWaiting => 'Không có khoản hoàn nào chờ lâu';
+
+  @override
+  String get s2303_noName => 'Khách chưa rõ tên';
+
+  @override
+  String get s2303_dashboard => 'Gửi lại và ghi nhận hoàn thủ công.';
+
+  @override
+  String get s2303_awaiting => 'Khách chưa chọn tài khoản nhận';
+
+  @override
+  String get s2303_pending => 'Chưa có kết quả từ cổng thanh toán';
+
+  @override
+  String get s2303_done => 'Đã hoàn';
+
+  @override
+  String get s2303_failed => 'Hoàn lỗi';
+
+  @override
+  String get s2303_noDestination => 'Chưa có tài khoản nhận';
+
+  @override
+  String get s2303_subjectBooking => 'đơn chụp';
+
+  @override
+  String get s2303_subjectTicket => 'vé';
+
+  @override
+  String get s2303_subjectInstant => 'Chụp ngay';
+
+  @override
+  String get s2303_subjectTransfer => 'chuyển khoản chưa khớp';
+
+  @override
+  String get s2303_subjectVerification => 'phí xác minh';
+
+  @override
+  String get s2303_subject => 'Hoàn cho';
+
+  @override
+  String get s2303_amount => 'Số tiền';
+
+  @override
+  String s2303_percent(int percent) {
+    return '$percent% số đã trả';
+  }
+
+  @override
+  String get s2303_reason => 'Lý do';
+
+  @override
+  String get s2303_noReason => 'Không ghi lý do';
+
+  @override
+  String get s2303_reasonOverpaid => 'Khách chuyển thừa';
+
+  @override
+  String get s2303_reasonUnderpaid => 'Khách chuyển thiếu, khoản đã hết hạn';
+
+  @override
+  String get s2303_reasonLate => 'Chuyển khoản đến muộn';
+
+  @override
+  String get s2303_reasonExtra => 'Chuyển khoản trùng';
+
+  @override
+  String get s2303_reasonDraft => 'Đã trả nhưng đơn đã hết hạn';
+
+  @override
+  String get s2303_reasonProvider => 'Thợ không nhận đơn';
+
+  @override
+  String get s2303_reasonUnmatched => 'Chuyển khoản chưa khớp';
+
+  @override
+  String get s2303_failure => 'Lỗi';
+
+  @override
+  String get s2303_attempts => 'Số lần gửi';
+
+  @override
+  String s2303_attemptCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lần',
+      zero: 'Chưa gửi lần nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s2303_lastAttempt => 'Lần cuối';
+
+  @override
+  String get s2303_destination => 'Nơi nhận';
+
+  @override
+  String get s2304_tabIdentity => 'Danh tính';
+
+  @override
+  String get s2304_tabBusiness => 'Doanh nghiệp';
+
+  @override
+  String get s2304_emptyIdentity => 'Không có ai chờ xác minh danh tính';
+
+  @override
+  String get s2304_emptyBusiness =>
+      'Không có studio nào chờ xác minh doanh nghiệp';
+
+  @override
+  String get s2304_noName => 'Chưa có tên hiển thị';
+
+  @override
+  String s2304_attempt(int count) {
+    return 'lần $count';
+  }
+
+  @override
+  String get s2304_duplicate => 'Trùng tài khoản';
+
+  @override
+  String s2304_late(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Quá hạn · $hours giờ',
+      zero: 'Quá hạn · dưới 1 giờ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s2304_dashboard => 'Giấy tờ tuỳ thân không mở trên điện thoại.';
 }

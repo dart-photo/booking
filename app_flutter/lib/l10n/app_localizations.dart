@@ -27944,6 +27944,594 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Báo cáo điểm chụp'**
   String get reportTitleSpot;
+
+  /// S23 button under a queue: the next page.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get s23_more;
+
+  /// S23 a part of the queue could not be read; what is shown is not all.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được hết danh sách.'**
+  String get s23_partial;
+
+  /// S23 queue tab with the number of items.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {count}'**
+  String s23_tab(String name, int count);
+
+  /// S23 row title: who and how much.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {amount}'**
+  String s23_nameAmount(String name, String amount);
+
+  /// S23 an instant, HH:mm dd/MM Vietnamese time.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} {date}'**
+  String s23_dateTime(String time, String date);
+
+  /// S23 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get s23_status;
+
+  /// S23 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo lúc'**
+  String get s23_createdAt;
+
+  /// S23 the gateway's own code under an error, to quote to someone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã lỗi: {code}'**
+  String s23_code(String code);
+
+  /// S23.02 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2302_tabApproval;
+
+  /// S23.02 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ'**
+  String get s2302_tabHold;
+
+  /// S23.02 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get s2302_tabFailed;
+
+  /// S23.02 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chi nào chờ duyệt'**
+  String get s2302_emptyApproval;
+
+  /// S23.02 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chi nào đang tạm giữ'**
+  String get s2302_emptyHold;
+
+  /// S23.02 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản chi nào bị lỗi'**
+  String get s2302_emptyFailed;
+
+  /// S23.02 payee without a profile name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người nhận chưa có tên'**
+  String get s2302_noName;
+
+  /// S23.02 label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần chi đầu'**
+  String get s2302_flagFirst;
+
+  /// S23.02 label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chờ đối chiếu'**
+  String get s2302_flagName;
+
+  /// S23.02 label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi nhiều lần'**
+  String get s2302_flagFailures;
+
+  /// S23.02 label: the new account is still locked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa đổi tài khoản'**
+  String get s2302_flagLocked;
+
+  /// S23.02 label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần người thứ hai duyệt'**
+  String get s2302_flagSecond;
+
+  /// S23.02 body of the dashboard card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt chi, tiếp tục và chạy lại cần so sánh kỹ và đăng nhập lại.'**
+  String get s2302_dashboard;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ chi'**
+  String get s2302_statusPending;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get s2302_statusApproval;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ'**
+  String get s2302_statusHold;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý'**
+  String get s2302_statusProcessing;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get s2302_statusPaid;
+
+  /// S23.02 payout state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get s2302_statusFailed;
+
+  /// S23.02, S23.03 a state this app version does not know.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ'**
+  String get s2302_statusOther;
+
+  /// S23.02 detail label; the value has the last four digits only.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get s2302_account;
+
+  /// S23.02 detail label of the warnings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý'**
+  String get s2302_flags;
+
+  /// S23.02 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do tạm giữ'**
+  String get s2302_holdReason;
+
+  /// S23.02 hold reason of the system.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống tạm giữ sau nhiều lần chi lỗi'**
+  String get s2302_holdFailures;
+
+  /// S23.02 hold reason of the system.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản bị khoá hẳn'**
+  String get s2302_holdAccount;
+
+  /// S23.02 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi lần trước'**
+  String get s2302_failure;
+
+  /// S23.02, S23.03 the gateway refused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cổng thanh toán từ chối'**
+  String get s2302_failureGateway;
+
+  /// S23.02, S23.03 the bank refused the account.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng từ chối'**
+  String get s2302_failureBank;
+
+  /// S23.02 detail heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các khoản ({count})'**
+  String s2302_items(int count);
+
+  /// S23.02 one booking or ticket in the payout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản {index}'**
+  String s2302_item(int index);
+
+  /// S23.02 part of an item.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gộp {amount}'**
+  String s2302_gross(String amount);
+
+  /// S23.02 part of an item.
+  ///
+  /// In vi, this message translates to:
+  /// **'hoa hồng {amount}'**
+  String s2302_fee(String amount);
+
+  /// S23.02 part of an item.
+  ///
+  /// In vi, this message translates to:
+  /// **'thuế {amount}'**
+  String s2302_tax(String amount);
+
+  /// S23.02 part of an item: a reward paid by the platform.
+  ///
+  /// In vi, this message translates to:
+  /// **'thưởng {amount}'**
+  String s2302_reward(String amount);
+
+  /// S23.02 totals label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng gộp'**
+  String get s2302_total;
+
+  /// S23.02 totals label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa hồng'**
+  String get s2302_totalFee;
+
+  /// S23.02 totals label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuế khấu trừ'**
+  String get s2302_totalTax;
+
+  /// S23.02 totals label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực nhận'**
+  String get s2302_totalNet;
+
+  /// S23.02 button on the detail and red button in the sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ'**
+  String get s2302_hold;
+
+  /// S23.02-hold sheet title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ {amount} của {name}?'**
+  String s2302_holdTitle(String amount, String name);
+
+  /// S23.02-hold sheet title, payee without a name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ {amount}?'**
+  String s2302_holdTitleNoName(String amount);
+
+  /// S23.02-hold sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản này không được chi cho tới khi có người tiếp tục trên dashboard.'**
+  String get s2302_holdBody;
+
+  /// S23.02-hold reason chip; also fills the reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên tài khoản không khớp'**
+  String get s2302_reasonName;
+
+  /// S23.02-hold reason chip; also fills the reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghi gian lận'**
+  String get s2302_reasonFraud;
+
+  /// S23.02-hold reason chip; also fills the reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang có khiếu nại'**
+  String get s2302_reasonDispute;
+
+  /// S23.02-hold reason chip; fills nothing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get s2302_reasonOther;
+
+  /// S23.02 after a hold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạm giữ'**
+  String get s2302_held;
+
+  /// S23.02 the payout could not be held any more.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản này vừa đổi trạng thái'**
+  String get s2302_changed;
+
+  /// S23.03 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get s2303_tabFailed;
+
+  /// S23.03 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ lâu'**
+  String get s2303_tabWaiting;
+
+  /// S23.03 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản hoàn nào bị lỗi'**
+  String get s2303_emptyFailed;
+
+  /// S23.03 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản hoàn nào chờ lâu'**
+  String get s2303_emptyWaiting;
+
+  /// S23.03 customer without a name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách chưa rõ tên'**
+  String get s2303_noName;
+
+  /// S23.03 body of the dashboard card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại và ghi nhận hoàn thủ công.'**
+  String get s2303_dashboard;
+
+  /// S23.03 state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách chưa chọn tài khoản nhận'**
+  String get s2303_awaiting;
+
+  /// S23.03 state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có kết quả từ cổng thanh toán'**
+  String get s2303_pending;
+
+  /// S23.03 state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn'**
+  String get s2303_done;
+
+  /// S23.03 state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn lỗi'**
+  String get s2303_failed;
+
+  /// S23.03 failure, and an empty destination.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản nhận'**
+  String get s2303_noDestination;
+
+  /// S23.03 what was paid for.
+  ///
+  /// In vi, this message translates to:
+  /// **'đơn chụp'**
+  String get s2303_subjectBooking;
+
+  /// S23.03 what was paid for.
+  ///
+  /// In vi, this message translates to:
+  /// **'vé'**
+  String get s2303_subjectTicket;
+
+  /// S23.03 what was paid for.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ngay'**
+  String get s2303_subjectInstant;
+
+  /// S23.03 what was paid for.
+  ///
+  /// In vi, this message translates to:
+  /// **'chuyển khoản chưa khớp'**
+  String get s2303_subjectTransfer;
+
+  /// S23.03 what was paid for.
+  ///
+  /// In vi, this message translates to:
+  /// **'phí xác minh'**
+  String get s2303_subjectVerification;
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn cho'**
+  String get s2303_subject;
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get s2303_amount;
+
+  /// S23.03 under the amount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}% số đã trả'**
+  String s2303_percent(int percent);
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do'**
+  String get s2303_reason;
+
+  /// S23.03 refund without a reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi lý do'**
+  String get s2303_noReason;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách chuyển thừa'**
+  String get s2303_reasonOverpaid;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách chuyển thiếu, khoản đã hết hạn'**
+  String get s2303_reasonUnderpaid;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoản đến muộn'**
+  String get s2303_reasonLate;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoản trùng'**
+  String get s2303_reasonExtra;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trả nhưng đơn đã hết hạn'**
+  String get s2303_reasonDraft;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ không nhận đơn'**
+  String get s2303_reasonProvider;
+
+  /// S23.03 reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoản chưa khớp'**
+  String get s2303_reasonUnmatched;
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get s2303_failure;
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lần gửi'**
+  String get s2303_attempts;
+
+  /// S23.03 how many times it was sent.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =0{Chưa gửi lần nào} other{{count} lần}}'**
+  String s2303_attemptCount(int count);
+
+  /// S23.03 detail label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần cuối'**
+  String get s2303_lastAttempt;
+
+  /// S23.03 detail label; the value has the last four digits only.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi nhận'**
+  String get s2303_destination;
+
+  /// S23.04 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh tính'**
+  String get s2304_tabIdentity;
+
+  /// S23.04 tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Doanh nghiệp'**
+  String get s2304_tabBusiness;
+
+  /// S23.04 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ai chờ xác minh danh tính'**
+  String get s2304_emptyIdentity;
+
+  /// S23.04 empty tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có studio nào chờ xác minh doanh nghiệp'**
+  String get s2304_emptyBusiness;
+
+  /// S23.04 provider without a name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tên hiển thị'**
+  String get s2304_noName;
+
+  /// S23.04 which submission this is.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần {count}'**
+  String s2304_attempt(int count);
+
+  /// S23.04 warning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trùng tài khoản'**
+  String get s2304_duplicate;
+
+  /// S23.04 red label: hours past the 24-hour target.
+  ///
+  /// In vi, this message translates to:
+  /// **'{hours, plural, =0{Quá hạn · dưới 1 giờ} other{Quá hạn · {hours} giờ}}'**
+  String s2304_late(int hours);
+
+  /// S23.04 body of the dashboard card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giấy tờ tuỳ thân không mở trên điện thoại.'**
+  String get s2304_dashboard;
 }
 
 class _AppLocalizationsDelegate

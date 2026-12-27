@@ -8,6 +8,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/staff/back_office_access.dart';
+import 'package:photobooking/data/staff/staff_payout.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
@@ -116,8 +117,13 @@ import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
+import 'package:photobooking/features/staff/payouts/staff_payout_screen.dart';
+import 'package:photobooking/features/staff/payouts/staff_payouts_screen.dart';
+import 'package:photobooking/features/staff/refunds/staff_refund_screen.dart';
+import 'package:photobooking/features/staff/refunds/staff_refunds_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/staff_home_screen.dart';
+import 'package:photobooking/features/staff/verifications/staff_verifications_screen.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
@@ -350,6 +356,30 @@ String? staffGuard(Ref ref, GoRouterState state, {StaffQueue? queue}) {
   };
 }
 
+Widget _staffQueueScreen(StaffQueue queue, GoRouterState state) =>
+    switch (queue) {
+      StaffQueue.inbox => const StaffInboxScreen(),
+      StaffQueue.payouts => StaffPayoutsScreen(
+        tab: StaffPayoutTab.fromCode(state.uri.queryParameters['tab']),
+      ),
+      StaffQueue.refunds => const StaffRefundsScreen(),
+      StaffQueue.verifications => const StaffVerificationsScreen(),
+      _ => const StaffPlaceholderScreen(),
+    };
+
+Widget _staffItemScreen(StaffQueue queue, GoRouterState state) => switch (queue) {
+  StaffQueue.inbox => StaffThreadScreen(
+    threadId: state.pathParameters['id']!,
+    draft: switch (state.extra) {
+      final String draft => draft,
+      _ => null,
+    },
+  ),
+  StaffQueue.payouts => StaffPayoutScreen(id: state.pathParameters['id']!),
+  StaffQueue.refunds => StaffRefundScreen(id: state.pathParameters['id']!),
+  _ => const StaffPlaceholderScreen(),
+};
+
 /// S23 in the app: `/internal/staff` and one route per [StaffQueue], each
 /// with its item page (verification papers are never opened on the phone, so
 /// that queue has none). A gate of its own, apart from the S29 one.
@@ -377,12 +407,9 @@ List<RouteBase> staffRoutes(Ref ref) => [
         GoRoute(
           path: queue.name,
           redirect: (_, state) => staffGuard(ref, state, queue: queue),
-          builder: (_, _) => StaffGate(
+          builder: (_, state) => StaffGate(
             queue: queue,
-            builder: (_) => switch (queue) {
-              StaffQueue.inbox => const StaffInboxScreen(),
-              _ => const StaffPlaceholderScreen(),
-            },
+            builder: (_) => _staffQueueScreen(queue, state),
           ),
           routes: [
             if (queue != StaffQueue.verifications)
@@ -391,16 +418,7 @@ List<RouteBase> staffRoutes(Ref ref) => [
                 redirect: (_, state) => staffGuard(ref, state, queue: queue),
                 builder: (_, state) => StaffGate(
                   queue: queue,
-                  builder: (_) => switch (queue) {
-                    StaffQueue.inbox => StaffThreadScreen(
-                      threadId: state.pathParameters['id']!,
-                      draft: switch (state.extra) {
-                        final String draft => draft,
-                        _ => null,
-                      },
-                    ),
-                    _ => const StaffPlaceholderScreen(),
-                  },
+                  builder: (_) => _staffItemScreen(queue, state),
                 ),
               ),
           ],
