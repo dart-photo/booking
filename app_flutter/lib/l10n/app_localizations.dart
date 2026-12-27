@@ -28532,6 +28532,456 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giấy tờ tuỳ thân không mở trên điện thoại.'**
   String get s2304_dashboard;
+
+  /// S23.05 tab of open reports while their number is not known.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở'**
+  String get s2305_tabOpen;
+
+  /// S23.05 tab of open reports.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở · {count}'**
+  String s2305_tabOpenCount(int count);
+
+  /// S23.05 tab of the reports decided in the last 30 days.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý'**
+  String get s2305_tabHandled;
+
+  /// S23.05 empty open tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có báo cáo nào đang mở'**
+  String get s2305_emptyOpen;
+
+  /// S23.05 empty handled tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có báo cáo nào được xử lý trong 30 ngày qua'**
+  String get s2305_emptyHandled;
+
+  /// S23.05 under a list with more pages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm'**
+  String get s2305_more;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người dùng'**
+  String get s2305_typeUser;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết'**
+  String get s2305_typePost;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn'**
+  String get s2305_typeMessage;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự kiện'**
+  String get s2305_typeEvent;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc đăng'**
+  String get s2305_typeJob;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin tuyển'**
+  String get s2305_typeRecruitPost;
+
+  /// S23.05 kind of reported content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa điểm'**
+  String get s2305_typeSpot;
+
+  /// S23.05 kind of reported content this app does not know.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung'**
+  String get s2305_typeUnknown;
+
+  /// S23.05 a post or message and whose it is.
+  ///
+  /// In vi, this message translates to:
+  /// **'{type} của {name}'**
+  String s2305_typeOf(String type, String name);
+
+  /// S23.05-detail title.
+  ///
+  /// In vi, this message translates to:
+  /// **'{type} bị báo'**
+  String s2305_detailTitle(String type);
+
+  /// S23.05 how many people reported it.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người báo'**
+  String s2305_reporters(int count);
+
+  /// S23.05 row, second line; reason is the one most people gave.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người báo · {reason}'**
+  String s2305_summary(int count, String reason);
+
+  /// S23.05 row of the handled tab, dd/MM.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý {date}'**
+  String s2305_handledOn(String date);
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lừa đảo'**
+  String get s2305_reasonScam;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quấy rối'**
+  String get s2305_reasonHarassment;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Spam'**
+  String get s2305_reasonSpam;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhạy cảm'**
+  String get s2305_reasonInappropriate;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh lấy cắp'**
+  String get s2305_reasonStolen;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giả mạo'**
+  String get s2305_reasonImpersonation;
+
+  /// S23.05 short reason of a lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản giả'**
+  String get s2305_reasonFake;
+
+  /// S23.05 short reason of a report or lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get s2305_reasonOther;
+
+  /// S23.05-detail over the content, dd/MM HH:mm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo lần đầu {time}'**
+  String s2305_reportedAt(String time);
+
+  /// S23.05-detail when the report kept no text or photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có trích nội dung'**
+  String get s2305_noExcerpt;
+
+  /// S23.05-detail screen reader text of the photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh của nội dung bị báo'**
+  String get s2305_photo;
+
+  /// S23.05-detail when the content was deleted or taken down.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung này không còn trong ứng dụng'**
+  String get s2305_gone;
+
+  /// S23.05-detail over the content as it is now, when it changed after the report.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung hiện tại'**
+  String get s2305_now;
+
+  /// S23.05-detail loads the messages around the reported one; every look is logged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem 5 tin trước và sau'**
+  String get s2305_context;
+
+  /// S23.05-detail heading of the loaded messages.
+  ///
+  /// In vi, this message translates to:
+  /// **'5 tin trước và sau'**
+  String get s2305_contextTitle;
+
+  /// S23.05-detail mark on the reported message among the others.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin bị báo'**
+  String get s2305_contextReported;
+
+  /// S23.05-detail in place of a removed message.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn đã bị gỡ'**
+  String get s2305_contextRemoved;
+
+  /// S23.05-detail in place of a photo message.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi ảnh'**
+  String get s2305_contextImage;
+
+  /// S23.05-detail in place of a location message.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi vị trí'**
+  String get s2305_contextLocation;
+
+  /// S23.05-detail sender or reporter whose account is gone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản không còn'**
+  String get s2305_contextUnknownSender;
+
+  /// S23.05-detail label of the owner's account.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get s2305_account;
+
+  /// S23.05-detail when the content has no known owner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ tài khoản'**
+  String get s2305_accountGone;
+
+  /// S23.05-detail owner and age of the account.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · tạo {days} ngày trước'**
+  String s2305_accountAge(String name, int days);
+
+  /// S23.05-detail owner whose account is younger than a day.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · tạo hôm nay'**
+  String s2305_accountToday(String name);
+
+  /// S23.05-detail note under the owner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác minh'**
+  String get s2305_verified;
+
+  /// S23.05-detail note under the owner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh'**
+  String get s2305_notVerified;
+
+  /// S23.05-detail label: how often the account was dealt with.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý'**
+  String get s2305_prior;
+
+  /// S23.05-detail how often the account was dealt with.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần'**
+  String s2305_priorCount(int count);
+
+  /// S23.05-detail when the owner is locked without an end.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bị khoá'**
+  String get s2305_locked;
+
+  /// S23.05-detail when the owner is locked, dd/MM.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bị khoá tới {date}'**
+  String s2305_lockedUntil(String date);
+
+  /// S23.05-detail mark on a reporter whose account is younger than 7 days.
+  ///
+  /// In vi, this message translates to:
+  /// **'tài khoản mới'**
+  String get s2305_newAccount;
+
+  /// S23.05-detail of a handled report, dd/MM HH:mm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý lúc {time}'**
+  String s2305_decided(String time);
+
+  /// S23.05-detail text of the dashboard card for an event.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ sự kiện làm trên dashboard.'**
+  String get s2305_eventDashboard;
+
+  /// S23.05-detail text of the dashboard card for an unknown kind.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ứng dụng chưa xử lý được loại nội dung này.'**
+  String get s2305_unknownDashboard;
+
+  /// S23.05-detail button that opens the reason for dismissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get s2305_dismiss;
+
+  /// S23.05-detail main button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý vi phạm'**
+  String get s2305_act;
+
+  /// S23.05-act heading and button when dismissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua báo cáo'**
+  String get s2305_dismissTitle;
+
+  /// S23.05-act what dismissing does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung vẫn hiện như cũ.'**
+  String get s2305_dismissBody;
+
+  /// S23.05-act heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý vi phạm của {name}'**
+  String s2305_actTitle(String name);
+
+  /// S23.05-act choice and red button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ nội dung'**
+  String get s2305_takedown;
+
+  /// S23.05-act choice and red button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ và khoá {days} ngày'**
+  String s2305_takedownLock(int days);
+
+  /// S23.05-act choice and red button for a reported user.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá {days} ngày'**
+  String s2305_lock(int days);
+
+  /// S23.05-act what a lock does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng được tài khoản trong {days} ngày'**
+  String s2305_lockBody(int days);
+
+  /// S23.05-act what taking down a message does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn không còn hiện với hai bên'**
+  String get s2305_takedownMessage;
+
+  /// S23.05-act what taking down a post does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài không còn trên bảng tin và hồ sơ'**
+  String get s2305_takedownPost;
+
+  /// S23.05-act what taking down a job or recruit post does.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin được đóng, các báo giá hoặc đơn đang chờ cũng đóng'**
+  String get s2305_takedownListing;
+
+  /// S23.05-act over the reasons of a lock.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do khoá'**
+  String get s2305_lockReason;
+
+  /// S23.05 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua báo cáo'**
+  String get s2305_doneDismiss;
+
+  /// S23.05 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ nội dung'**
+  String get s2305_doneTakedown;
+
+  /// S23.05 toast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ và khoá {days} ngày'**
+  String s2305_doneTakedownLock(int days);
+
+  /// S23.05 toast for a reported user.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khoá {days} ngày'**
+  String s2305_doneLock(int days);
+
+  /// S23.05-act when the owner may not be locked from the phone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản này xử lý trên dashboard'**
+  String get s2305_accountDashboard;
+
+  /// S23 when someone else was first or the item is gone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa được xử lý'**
+  String get s23_handledElsewhere;
+
+  /// S23 when the server says the item is not for this action.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc này làm trên dashboard.'**
+  String get s23_notEligible;
+
+  /// S23 button of an item that is gone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về danh sách'**
+  String get s23_backToList;
+
+  /// S23 closes an action sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get s23_cancel;
 }
 
 class _AppLocalizationsDelegate

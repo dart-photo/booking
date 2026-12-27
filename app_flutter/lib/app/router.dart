@@ -121,6 +121,8 @@ import 'package:photobooking/features/staff/payouts/staff_payout_screen.dart';
 import 'package:photobooking/features/staff/payouts/staff_payouts_screen.dart';
 import 'package:photobooking/features/staff/refunds/staff_refund_screen.dart';
 import 'package:photobooking/features/staff/refunds/staff_refunds_screen.dart';
+import 'package:photobooking/features/staff/reports/staff_report_screen.dart';
+import 'package:photobooking/features/staff/reports/staff_reports_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/staff_home_screen.dart';
 import 'package:photobooking/features/staff/verifications/staff_verifications_screen.dart';
@@ -359,6 +361,7 @@ String? staffGuard(Ref ref, GoRouterState state, {StaffQueue? queue}) {
 Widget _staffQueueScreen(StaffQueue queue, GoRouterState state) =>
     switch (queue) {
       StaffQueue.inbox => const StaffInboxScreen(),
+      StaffQueue.reports => const StaffReportsScreen(),
       StaffQueue.payouts => StaffPayoutsScreen(
         tab: StaffPayoutTab.fromCode(state.uri.queryParameters['tab']),
       ),
@@ -377,6 +380,9 @@ Widget _staffItemScreen(StaffQueue queue, GoRouterState state) => switch (queue)
   ),
   StaffQueue.payouts => StaffPayoutScreen(id: state.pathParameters['id']!),
   StaffQueue.refunds => StaffRefundScreen(id: state.pathParameters['id']!),
+  StaffQueue.reports => StaffReportScreen(
+    targetKey: state.pathParameters['id']!,
+  ),
   _ => const StaffPlaceholderScreen(),
 };
 

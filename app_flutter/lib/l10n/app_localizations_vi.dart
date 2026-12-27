@@ -16788,4 +16788,268 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2304_dashboard => 'Giấy tờ tuỳ thân không mở trên điện thoại.';
+
+  @override
+  String get s2305_tabOpen => 'Đang mở';
+
+  @override
+  String s2305_tabOpenCount(int count) {
+    return 'Đang mở · $count';
+  }
+
+  @override
+  String get s2305_tabHandled => 'Đã xử lý';
+
+  @override
+  String get s2305_emptyOpen => 'Không có báo cáo nào đang mở';
+
+  @override
+  String get s2305_emptyHandled =>
+      'Chưa có báo cáo nào được xử lý trong 30 ngày qua';
+
+  @override
+  String get s2305_more => 'Tải thêm';
+
+  @override
+  String get s2305_typeUser => 'Người dùng';
+
+  @override
+  String get s2305_typePost => 'Bài viết';
+
+  @override
+  String get s2305_typeMessage => 'Tin nhắn';
+
+  @override
+  String get s2305_typeEvent => 'Sự kiện';
+
+  @override
+  String get s2305_typeJob => 'Việc đăng';
+
+  @override
+  String get s2305_typeRecruitPost => 'Tin tuyển';
+
+  @override
+  String get s2305_typeSpot => 'Địa điểm';
+
+  @override
+  String get s2305_typeUnknown => 'Nội dung';
+
+  @override
+  String s2305_typeOf(String type, String name) {
+    return '$type của $name';
+  }
+
+  @override
+  String s2305_detailTitle(String type) {
+    return '$type bị báo';
+  }
+
+  @override
+  String s2305_reporters(int count) {
+    return '$count người báo';
+  }
+
+  @override
+  String s2305_summary(int count, String reason) {
+    return '$count người báo · $reason';
+  }
+
+  @override
+  String s2305_handledOn(String date) {
+    return 'Xử lý $date';
+  }
+
+  @override
+  String get s2305_reasonScam => 'Lừa đảo';
+
+  @override
+  String get s2305_reasonHarassment => 'Quấy rối';
+
+  @override
+  String get s2305_reasonSpam => 'Spam';
+
+  @override
+  String get s2305_reasonInappropriate => 'Nhạy cảm';
+
+  @override
+  String get s2305_reasonStolen => 'Ảnh lấy cắp';
+
+  @override
+  String get s2305_reasonImpersonation => 'Giả mạo';
+
+  @override
+  String get s2305_reasonFake => 'Tài khoản giả';
+
+  @override
+  String get s2305_reasonOther => 'Khác';
+
+  @override
+  String s2305_reportedAt(String time) {
+    return 'Báo lần đầu $time';
+  }
+
+  @override
+  String get s2305_noExcerpt => 'Không có trích nội dung';
+
+  @override
+  String get s2305_photo => 'Ảnh của nội dung bị báo';
+
+  @override
+  String get s2305_gone => 'Nội dung này không còn trong ứng dụng';
+
+  @override
+  String get s2305_now => 'Nội dung hiện tại';
+
+  @override
+  String get s2305_context => 'Xem 5 tin trước và sau';
+
+  @override
+  String get s2305_contextTitle => '5 tin trước và sau';
+
+  @override
+  String get s2305_contextReported => 'Tin bị báo';
+
+  @override
+  String get s2305_contextRemoved => 'Tin nhắn đã bị gỡ';
+
+  @override
+  String get s2305_contextImage => 'Đã gửi ảnh';
+
+  @override
+  String get s2305_contextLocation => 'Đã gửi vị trí';
+
+  @override
+  String get s2305_contextUnknownSender => 'Tài khoản không còn';
+
+  @override
+  String get s2305_account => 'Tài khoản';
+
+  @override
+  String get s2305_accountGone => 'Không rõ tài khoản';
+
+  @override
+  String s2305_accountAge(String name, int days) {
+    return '$name · tạo $days ngày trước';
+  }
+
+  @override
+  String s2305_accountToday(String name) {
+    return '$name · tạo hôm nay';
+  }
+
+  @override
+  String get s2305_verified => 'Đã xác minh';
+
+  @override
+  String get s2305_notVerified => 'Chưa xác minh';
+
+  @override
+  String get s2305_prior => 'Đã xử lý';
+
+  @override
+  String s2305_priorCount(int count) {
+    return '$count lần';
+  }
+
+  @override
+  String get s2305_locked => 'Đang bị khoá';
+
+  @override
+  String s2305_lockedUntil(String date) {
+    return 'Đang bị khoá tới $date';
+  }
+
+  @override
+  String get s2305_newAccount => 'tài khoản mới';
+
+  @override
+  String s2305_decided(String time) {
+    return 'Đã xử lý lúc $time';
+  }
+
+  @override
+  String get s2305_eventDashboard => 'Gỡ sự kiện làm trên dashboard.';
+
+  @override
+  String get s2305_unknownDashboard =>
+      'Ứng dụng chưa xử lý được loại nội dung này.';
+
+  @override
+  String get s2305_dismiss => 'Bỏ qua';
+
+  @override
+  String get s2305_act => 'Xử lý vi phạm';
+
+  @override
+  String get s2305_dismissTitle => 'Bỏ qua báo cáo';
+
+  @override
+  String get s2305_dismissBody => 'Nội dung vẫn hiện như cũ.';
+
+  @override
+  String s2305_actTitle(String name) {
+    return 'Xử lý vi phạm của $name';
+  }
+
+  @override
+  String get s2305_takedown => 'Gỡ nội dung';
+
+  @override
+  String s2305_takedownLock(int days) {
+    return 'Gỡ và khoá $days ngày';
+  }
+
+  @override
+  String s2305_lock(int days) {
+    return 'Khoá $days ngày';
+  }
+
+  @override
+  String s2305_lockBody(int days) {
+    return 'Không dùng được tài khoản trong $days ngày';
+  }
+
+  @override
+  String get s2305_takedownMessage => 'Tin nhắn không còn hiện với hai bên';
+
+  @override
+  String get s2305_takedownPost => 'Bài không còn trên bảng tin và hồ sơ';
+
+  @override
+  String get s2305_takedownListing =>
+      'Tin được đóng, các báo giá hoặc đơn đang chờ cũng đóng';
+
+  @override
+  String get s2305_lockReason => 'Lý do khoá';
+
+  @override
+  String get s2305_doneDismiss => 'Đã bỏ qua báo cáo';
+
+  @override
+  String get s2305_doneTakedown => 'Đã gỡ nội dung';
+
+  @override
+  String s2305_doneTakedownLock(int days) {
+    return 'Đã gỡ và khoá $days ngày';
+  }
+
+  @override
+  String s2305_doneLock(int days) {
+    return 'Đã khoá $days ngày';
+  }
+
+  @override
+  String get s2305_accountDashboard => 'Tài khoản này xử lý trên dashboard';
+
+  @override
+  String get s23_handledElsewhere => 'Vừa được xử lý';
+
+  @override
+  String get s23_notEligible => 'Việc này làm trên dashboard.';
+
+  @override
+  String get s23_backToList => 'Về danh sách';
+
+  @override
+  String get s23_cancel => 'Huỷ';
 }
