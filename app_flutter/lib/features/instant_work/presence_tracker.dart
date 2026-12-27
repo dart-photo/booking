@@ -17,6 +17,7 @@ import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/location/fix_source.dart';
 import 'package:photobooking/data/location/foreground_fix_source.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/location/native_fix_source.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/instant_work/presence_policy.dart';
@@ -28,11 +29,24 @@ const kIdlePromptAfter = Duration(hours: 4);
 /// Without an answer, Live Shutter goes off this long after the question.
 const kIdleOffAfter = Duration(minutes: 10);
 
+/// Below this battery level, not charging, a waiting photographer is told once.
+const kLowBatteryPct = 15;
+
 /// While moving, a fix closer than this to the previous one did not move.
 const _stillM = 50.0;
 
 /// The OS service that works with the screen off; null on a build without it.
-final backgroundFixSourceProvider = Provider<FixSource?>((_) => null);
+final backgroundFixSourceProvider = Provider<FixSource?>((_) {
+  if (defaultTargetPlatform != TargetPlatform.android) return null;
+  final l = _l10n;
+  return NativeFixSource(
+    stopLabel: l.presenceStop,
+    channelName: l.presenceChannelName,
+  );
+});
+
+/// No `BuildContext` here; the app has one locale.
+AppLocalizations get _l10n => lookupAppLocalizations(const Locale('vi'));
 
 /// Whether the server lets this platform use the OS service (`GET /v1/config`).
 final backgroundLocationEnabledProvider = Provider<bool>((_) {
@@ -157,6 +171,9 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
   DateTime? _awaySince;
   DateTime? _promptedAt;
 
+  /// Told about the low battery; reset when the device is plugged in.
+  bool _batteryPrompted = false;
+
   @override
   PresenceTrackerState build() {
     _building = true;
@@ -241,6 +258,7 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
     _need = null;
     _next = null;
     _promptedAt = null;
+    _batteryPrompted = false;
     _resetSent();
   }
 
@@ -408,9 +426,8 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
     _set(PresenceTrackerState(mode: mode, lastFix: _now.lastFix));
     final notice = _notice(mode);
     _command(
-      () => running
-          ? _source.setMode(mode, notice)
-          : _source.start(mode, notice),
+      () =>
+          running ? _source.setMode(mode, notice) : _source.start(mode, notice),
     );
   }
 
@@ -428,6 +445,7 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
       final mode = _need!.route ? _routeMode(fix) : _waitMode(fix);
       _set(PresenceTrackerState(mode: _now.mode, lastFix: fix));
       _follow(mode);
+      _checkBattery(fix);
       _next = fix;
     }
     if (!_draining) unawaited(_drain());
@@ -588,6 +606,28 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
     return false;
   }
 
+  /// Suggests switching off on a low battery, once until it is plugged in.
+  /// Only a suggestion: nothing goes off by itself, and a job is left alone.
+  void _checkBattery(LocationFix fix) {
+    if (fix.charging == true) _batteryPrompted = false;
+    final pct = fix.batteryPct;
+    if (_batteryPrompted ||
+        _need!.route ||
+        pct == null ||
+        pct >= kLowBatteryPct ||
+        fix.charging != false) {
+      return;
+    }
+    _batteryPrompted = true;
+    final l = _l10n;
+    _command(
+      () => _source.prompt(
+        title: l.presenceBatteryTitle,
+        body: l.presenceBatteryBody,
+      ),
+    );
+  }
+
   Future<void> _goOffline() async {
     final uid = _uid;
     try {
@@ -630,18 +670,11 @@ class PresenceTracker extends Notifier<PresenceTrackerState> {
     );
   }
 
-  /// No `BuildContext` here; the app has one locale.
-  static AppLocalizations get _l10n =>
-      lookupAppLocalizations(const Locale('vi'));
-
   static FixNotice _notice(FixMode mode) {
     final l = _l10n;
     return mode.isRoute
-        ? FixNotice(title: l.jobTitleEnRoute, body: l.jobLocationNote)
-        : FixNotice(
-            title: l.presenceWaitingTitle,
-            body: l.presenceWaitingBody,
-          );
+        ? FixNotice(title: l.presenceRouteTitle, body: l.jobLocationNote)
+        : FixNotice(title: l.presenceWaitingTitle, body: l.presenceWaitingBody);
   }
 }
 

@@ -66,6 +66,9 @@ dependencies:
   sensors_plus: 7.1.1
   firebase_app_check: ^0.5.3
   google_mobile_ads: ^9.3.0
+  # be#193: the app's own location service for an available photographer.
+  presence_location:
+    path: packages/presence_location
 
 dev_dependencies:
   flutter_test:

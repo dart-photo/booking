@@ -279,22 +279,31 @@ void main() {
     test('Android asks for foreground location only (fine for S29.09)', () {
       final manifest = File('android/app/src/main/AndroidManifest.xml')
           .readAsStringSync();
+      final plugin = File(
+        'packages/presence_location/android/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
       expect(manifest, contains('ACCESS_COARSE_LOCATION'));
       expect(manifest, contains('ACCESS_FINE_LOCATION'));
-      for (final banned in ['ACCESS_BACKGROUND_LOCATION']) {
-        expect(manifest, isNot(contains(banned)), reason: banned);
+      for (final m in [manifest, plugin]) {
+        expect(m, isNot(contains('ACCESS_BACKGROUND_LOCATION')));
       }
-      // The foreground-service permission may only appear to be removed
-      // (geolocator_android merges it in; we strip it on purpose).
-      final fgs = RegExp(r'<[^>]*FOREGROUND_SERVICE_LOCATION[^>]*>')
-          .allMatches(manifest);
-      for (final m in fgs) {
-        expect(
-          m.group(0),
-          contains('tools:node="remove"'),
-          reason: 'FOREGROUND_SERVICE_LOCATION must only be removed',
-        );
-      }
+      // be#193: the only location service is the one of an available
+      // photographer, in the plugin. The app manifest neither declares nor
+      // removes its permission (a "remove" would strip the plugin's too).
+      expect(manifest, isNot(contains('FOREGROUND_SERVICE_LOCATION')));
+      expect(manifest, isNot(contains('foregroundServiceType="')));
+      expect(
+        plugin,
+        contains(
+          '<uses-permission '
+          'android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>',
+        ),
+      );
+      final services = RegExp(r'<service[^>]*>').allMatches(plugin);
+      final service = services.single.group(0)!;
+      expect(service, contains('android:name=".PresenceLocationService"'));
+      expect(service, contains('android:foregroundServiceType="location"'));
+      expect(service, contains('android:exported="false"'));
     });
 
     test('Android keeps the service geolocator streams through', () {

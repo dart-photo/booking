@@ -1,0 +1,19 @@
+name: presence_location
+description: Position of an available photographer while the screen is off (be#193).
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.thanhbk.presence_location
+        pluginClass: PresenceLocationPlugin
