@@ -107,6 +107,7 @@ import 'package:photobooking/features/shell/tab_shell.dart';
 import 'package:photobooking/features/skills/skills_screen.dart';
 import 'package:photobooking/features/studio/my_studio_screen.dart';
 import 'package:photobooking/features/studio/studio_members_screen.dart';
+import 'package:photobooking/features/spot_walks/my_spot_walks_screen.dart';
 import 'package:photobooking/features/spot_walks/walk_review_screen.dart';
 import 'package:photobooking/features/spots/checkin_timeline_screen.dart';
 import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
@@ -1043,6 +1044,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           uid: state.pathParameters['uid']!,
           albumId: state.pathParameters['albumId']!,
         ),
+      ),
+      // S29.16: also while recording is off, so walks left on the phone can
+      // still be sent or deleted.
+      GoRoute(
+        path: '/me/spot-walks',
+        builder: (_, _) => const MySpotWalksScreen(),
       ),
       // S29.12 (be#64): my timeline, and another user's when it is public.
       GoRoute(

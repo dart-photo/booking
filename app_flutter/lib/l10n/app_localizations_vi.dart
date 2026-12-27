@@ -16323,4 +16323,128 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2306_keep => 'Để sau';
+
+  @override
+  String get s2916_title => 'Đóng góp của tôi';
+
+  @override
+  String s2916_entryPending(int n) {
+    return '$n bản chưa gửi xong trên máy này';
+  }
+
+  @override
+  String get s2916_stCandidate => 'Chưa gửi';
+
+  @override
+  String get s2916_stQueued => 'Chờ mạng';
+
+  @override
+  String get s2916_stNeedsFix => 'Cần sửa';
+
+  @override
+  String get s2916_stPausedAuth => 'Chờ đăng nhập lại';
+
+  @override
+  String get s2916_stProcessing => 'Đang xử lý';
+
+  @override
+  String get s2916_stNeedsReview => 'Đang kiểm tra';
+
+  @override
+  String get s2916_stPublished => 'Đã lên bản đồ';
+
+  @override
+  String get s2916_stRejected => 'Không đạt';
+
+  @override
+  String get s2916_stRemoved => 'Đã gỡ';
+
+  @override
+  String get s2916_kindNew => 'Điểm mới';
+
+  @override
+  String get s2916_kindFill => 'Bổ sung';
+
+  @override
+  String get s2916_kindBorder => 'Sửa ranh giới';
+
+  @override
+  String get s2916_unnamed => 'Điểm chưa đặt tên';
+
+  @override
+  String s2916_meta(String kind, String detail) {
+    return '$kind · $detail';
+  }
+
+  @override
+  String s2916_expires(int n) {
+    return 'Tự xoá sau $n ngày';
+  }
+
+  @override
+  String get s2916_rewardRevoked => 'Lần giảm giá của điểm này đã thu lại.';
+
+  @override
+  String get s2916_openSpot => 'Xem điểm';
+
+  @override
+  String get s2916_openMap => 'Mở bản đồ';
+
+  @override
+  String get s2916_menu => 'Tuỳ chọn';
+
+  @override
+  String s2916_rewardTitle(int n) {
+    return 'Bạn có $n lần giảm giá';
+  }
+
+  @override
+  String get s2916_rewardBody =>
+      'Mỗi lần bằng phí nền tảng của một đơn, tự trừ ở đơn đặt lịch kế tiếp.';
+
+  @override
+  String get s2916_rewardFeeOff =>
+      'Dùng được khi ứng dụng bắt đầu thu phí. Không hết hạn.';
+
+  @override
+  String get s2916_emptyTitle => 'Bạn chưa góp đường đi nào.';
+
+  @override
+  String get s2916_emptyBody =>
+      'Mở bản đồ điểm chụp và đi bộ quanh đó; khi có đoạn dùng được, app sẽ hỏi bạn.';
+
+  @override
+  String get s2916_enable => 'Bật góp đường đi';
+
+  @override
+  String get s2916_sentError => 'Chưa tải được phần đã gửi. Thử lại';
+
+  @override
+  String get s2916_moreError => 'Không tải thêm được. Thử lại';
+
+  @override
+  String get s2902_walkNoPath => 'Nơi này chưa có đường đi trên bản đồ';
+
+  @override
+  String get s2902_walkNoBorder => 'Nơi này chưa có ranh giới trên bản đồ';
+
+  @override
+  String get s2902_walkNoBoth =>
+      'Nơi này chưa có ranh giới và đường đi trên bản đồ';
+
+  @override
+  String get s2902_walkBody =>
+      'Mở bản đồ khi đi quanh đây, app sẽ giúp bạn bổ sung.';
+
+  @override
+  String get s2902_walkOpen => 'Mở bản đồ';
+
+  @override
+  String get s2902_community => 'Do cộng đồng thêm';
+
+  @override
+  String get s2902_report => 'Báo sai thông tin';
+
+  @override
+  String get reportTitleSpot => 'Báo cáo điểm chụp';
 }

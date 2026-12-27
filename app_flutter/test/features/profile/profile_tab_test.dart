@@ -24,6 +24,9 @@ import 'package:photobooking/data/photographer/photographer_setup_providers.dart
 import 'package:photobooking/data/photographer/public_profile.dart';
 import 'package:photobooking/data/photographer/public_profile_providers.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
+import 'package:photobooking/data/spot_walks/spot_walk.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/user/user_repository.dart';
 import 'package:photobooking/features/profile/profile_tab.dart';
@@ -123,6 +126,7 @@ class _World {
           '/me/saved',
           '/me/followers',
           '/me/checkins',
+          '/me/spot-walks',
         ])
           GoRoute(path: p, builder: stub),
       ],
@@ -934,6 +938,54 @@ void main() {
         shown ? findsOneWidget : findsNothing,
       );
       expect(staff.staffCalls, shown ? ['GET /v1/staff/me'] : isEmpty);
+    });
+  }
+
+  for (final (enabled, walks, shown) in [
+    (true, 0, true),
+    (true, 2, true),
+    (false, 2, true),
+    (false, 0, false),
+  ]) {
+    testWidgets('S09.01: spotWalks ${enabled ? 'on' : 'off'}, $walks walks on '
+        'the phone: "Đóng góp của tôi" is ${shown ? 'there' : 'hidden'}', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      final at = DateTime.utc(2026, 12, 27);
+      await _open(
+        tester,
+        extra: [
+          spotWalksEnabledProvider.overrideWithValue(enabled),
+          localWalksProvider.overrideWith(
+            (ref, uid) => Stream.value([
+              for (var i = 0; i < walks; i++)
+                WalkItem(
+                  clientId: 'w$i',
+                  ownerUid: uid,
+                  createdAt: at,
+                  nextAttemptAt: at,
+                  kind: SpotWalkKind.newSpot,
+                  state: WalkItemState.candidate,
+                  lengthM: 500,
+                  source: WalkSource.spotMap,
+                ),
+            ]),
+          ),
+        ],
+      );
+      expect(
+        find.text('Đóng góp của tôi'),
+        shown ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('$walks bản chưa gửi xong trên máy này'),
+        walks > 0 ? findsOneWidget : findsNothing,
+      );
+      if (!shown) return;
+      await tester.tap(find.byKey(const Key('open-my-spot-walks')));
+      await tester.pumpAndSettle();
+      expect(find.text('stub /me/spot-walks'), findsOneWidget);
     });
   }
 }

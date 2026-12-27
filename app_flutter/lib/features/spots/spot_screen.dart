@@ -15,6 +15,7 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
+import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/spots/spot_rules.dart';
@@ -23,6 +24,8 @@ import 'package:photobooking/features/discovery/book_entry.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
 import 'package:photobooking/features/organizer/organizer_routes.dart';
 import 'package:photobooking/features/explore/event_routes.dart';
+import 'package:photobooking/features/safety/report_sheet.dart';
+import 'package:photobooking/features/spot_walks/walk_needed_card.dart';
 import 'package:photobooking/features/spots/slot_pick_sheet.dart';
 import 'package:photobooking/features/spots/spot_format.dart';
 import 'package:photobooking/features/spots/spot_posts_controller.dart';
@@ -319,6 +322,16 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                             fontSize: 13,
                           ),
                         ),
+                        if (spot.fromCommunity) ...[
+                          const SizedBox(height: AppSpace.s1),
+                          Text(
+                            l.s2902_community,
+                            key: const Key('spot-community'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 6),
                         if (spot.seasonMonths.isNotEmpty) ...[
                           if (inSeason(spot.seasonMonths, currentMonth))
@@ -496,6 +509,8 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                           ],
                         ),
                         ),
+                        // S29.02-walk
+                        WalkNeededCard(spot: spot),
                       ],
                     ),
                   ),
@@ -720,6 +735,28 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
                     empty: (_) => const SizedBox.shrink(),
                     data: (context, posts) =>
                         _photosBlock(context, spot: spot, posts: posts),
+                  ),
+                ),
+
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.s5),
+                    child: Center(
+                      child: TextButton(
+                        key: const Key('spot-report'),
+                        onPressed: () => unawaited(
+                          showReportSheet(
+                            context,
+                            target: ReportTarget.spot(
+                              spotId: spot.id,
+                              name: spot.name,
+                              coverUrl: spot.cover?.url,
+                            ),
+                          ),
+                        ),
+                        child: Text(l.s2902_report),
+                      ),
+                    ),
                   ),
                 ),
 

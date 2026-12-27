@@ -37,6 +37,7 @@ class MemoryWalkStore extends WalkQueueStore {
 
   final items = <String, WalkItem>{};
   final tracks = <String, WalkTrack>{};
+  final _removed = StreamController<void>.broadcast(sync: true);
 
   bool _editable(String id) => items[id]?.state.isEditable ?? false;
 
@@ -54,6 +55,18 @@ class MemoryWalkStore extends WalkQueueStore {
     for (final i in items.values)
       if (i.ownerUid == uid) i,
   ];
+
+  /// The items now and after each [remove].
+  @override
+  Stream<List<WalkItem>> watch(String uid) => Stream.multi((out) {
+    void emit() => out.add([
+      for (final i in items.values)
+        if (i.ownerUid == uid) i,
+    ]);
+    emit();
+    final sub = _removed.stream.listen((_) => emit());
+    out.onCancel = sub.cancel;
+  });
 
   @override
   Future<bool> saveDraft(WalkItem item) async {
@@ -86,7 +99,10 @@ class MemoryWalkStore extends WalkQueueStore {
   }
 
   @override
-  Future<void> remove(String clientId) async => items.remove(clientId);
+  Future<void> remove(String clientId) async {
+    items.remove(clientId);
+    _removed.add(null);
+  }
 }
 
 class _Areas implements AreaRepository {
@@ -131,6 +147,7 @@ class WalkWorld {
   final auth = FakeAuthRepository(initialUser: const AuthUser(uid: walkUid));
   List<AreaOption> areas = const [farArea, nearArea];
   DateTime now = walkStart;
+  bool enabled = true;
 
   MemoryWalkStore get memory => store as MemoryWalkStore;
 
@@ -204,7 +221,7 @@ class WalkWorld {
     sharedPreferencesProvider.overrideWithValue(prefs),
     clockProvider.overrideWithValue(() => now),
     authRepositoryProvider.overrideWithValue(auth),
-    spotWalksEnabledProvider.overrideWithValue(true),
+    spotWalksEnabledProvider.overrideWithValue(enabled),
     spotWalksRepositoryProvider.overrideWithValue(walks),
     queueFileApiProvider.overrideWithValue(files),
     spotRepositoryProvider.overrideWithValue(spots),

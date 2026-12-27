@@ -23,6 +23,9 @@ class FakeSpotWalksRepository implements SpotWalksRepository {
   SpotWalkPage get page => _page;
   set page(SpotWalkPage value) => _pages.add(_page = value);
 
+  /// Changes [page] without telling the listeners.
+  set quietPage(SpotWalkPage value) => _page = value;
+
   MyFeeRewards _myRewards = const MyFeeRewards(
     available: 0,
     grantedThisMonth: 0,
@@ -43,6 +46,16 @@ class FakeSpotWalksRepository implements SpotWalksRepository {
   Object? deleteError;
   Object? lookupError;
 
+  /// What a new [watchMine] listener hears instead of [page] while set.
+  Object? watchError;
+  Object? moreError;
+
+  /// [minePage] answers once it completes.
+  Completer<void>? moreGate;
+
+  /// The cursors [minePage] was asked for.
+  final cursors = <String>[];
+
   final submits = <({Map<String, Object?> body, String clientId})>[];
   final deletes = <String>[];
   final lookups = <MapPoint>[];
@@ -55,16 +68,22 @@ class FakeSpotWalksRepository implements SpotWalksRepository {
       });
 
   @override
-  Stream<SpotWalkPage> watchMine(String uid) =>
-      _live(() => _page, _pages.stream);
+  Stream<SpotWalkPage> watchMine(String uid) => switch (watchError) {
+    final error? => Stream.error(error),
+    null => _live(() => _page, _pages.stream),
+  };
 
   @override
   Stream<MyFeeRewards> watchRewards(String uid) =>
       _live(() => _myRewards, _rewards.stream);
 
   @override
-  Future<SpotWalkPage> minePage({required String after}) async =>
-      laterPages[after] ?? const SpotWalkPage(items: []);
+  Future<SpotWalkPage> minePage({required String after}) async {
+    cursors.add(after);
+    await moreGate?.future;
+    if (moreError case final error?) throw error;
+    return laterPages[after] ?? const SpotWalkPage(items: []);
+  }
 
   @override
   Future<SpotWalk> submit(

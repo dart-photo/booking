@@ -29,7 +29,7 @@ class ReportSheet extends ConsumerWidget {
 
   final ReportTarget target;
 
-  static const _reasonsInOrder = [
+  static const _allReasons = [
     ReportReason.spam,
     ReportReason.scam,
     ReportReason.harassment,
@@ -39,12 +39,24 @@ class ReportSheet extends ConsumerWidget {
     ReportReason.other,
   ];
 
+  /// A place cannot scam, harass or pose as somebody.
+  static const _spotReasons = [
+    ReportReason.inappropriate,
+    ReportReason.stolenPhotos,
+    ReportReason.spam,
+    ReportReason.other,
+  ];
+
+  List<ReportReason> get _reasonsInOrder =>
+      target.type == ReportTargetType.spot ? _spotReasons : _allReasons;
+
   String _titleFor(AppLocalizations l) {
     return switch (target.type) {
       ReportTargetType.user => l.reportTitleUser(target.ownerName ?? ''),
       ReportTargetType.post => l.reportTitlePost,
       ReportTargetType.message => l.reportTitleMessage,
       ReportTargetType.event => l.reportTitleEvent,
+      ReportTargetType.spot => l.reportTitleSpot,
     };
   }
 

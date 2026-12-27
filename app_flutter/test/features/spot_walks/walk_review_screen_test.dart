@@ -440,7 +440,8 @@ void main() {
 
     testWidgets('published meanwhile: it stays, and says why', (tester) async {
       w.walks.deleteError = const ApiException(409, 'conflict');
-      expect(await ask(tester), isEmpty);
+      expect(await ask(tester), [false]);
+      expect(find.text('Xoá đóng góp'), findsNothing);
       expect(
         find.text('Bản ghi này đã lên bản đồ nên không xoá được.'),
         findsOneWidget,
