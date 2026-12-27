@@ -118,6 +118,12 @@ abstract final class AppIcons {
   static const IconData instant = Symbols.bolt_rounded;
   static const IconData ticket = Symbols.confirmation_number_rounded;
   static const IconData award = Symbols.workspace_premium_rounded;
+
+  /// S23.09 "Giải thưởng" (mock `emoji_events`).
+  static const IconData trophy = Symbols.emoji_events_rounded;
+
+  /// S23.09 "Khiếu nại" (mock `gavel`).
+  static const IconData gavel = Symbols.gavel_rounded;
   static const IconData medal = Symbols.military_tech_rounded;
   static const IconData verified = Symbols.verified_rounded;
   static const IconData work = Symbols.work_rounded;

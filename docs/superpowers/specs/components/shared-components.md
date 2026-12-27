@@ -645,6 +645,8 @@ Quyết định 2026-10-06: một bộ icon duy nhất là **Material Symbols Ro
 | `AppIcons.volumeOff` | `volume_off` | (mới, chưa có trong mock) | — |
 | `AppIcons.delete` | `delete` | (mới, chưa có trong mock) | `Icons.delete_outline` |
 | `AppIcons.personRemove` | `person_remove` | (mới, chưa có trong mock) | — |
+| `AppIcons.trophy` | `emoji_events` | `emoji_events` (S23.09) | — |
+| `AppIcons.gavel` | `gavel` | `gavel` (S23.09) | — |
 | `AppIcons.flag` | `flag` | (mới, chưa có trong mock) | `Icons.flag_outlined` |
 | `AppIcons.car` | `directions_car` | `directions_car` (có trong mock) | — |
 | `AppIcons.checkroom` | `checkroom` | `checkroom` (có trong mock) | — |
