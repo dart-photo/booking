@@ -39,16 +39,18 @@ class _CountingGateway implements LocationGateway {
   }
 
   @override
-  Future<({double lat, double lng, double accuracyM})> position(
+  Future<({double lat, double lng, double accuracyM, bool mocked})> position(
     Duration timeout, {
     required bool highAccuracy,
   }) async {
     final p = await lowAccuracyPosition(timeout);
-    return (lat: p.lat, lng: p.lng, accuracyM: 50.0);
+    return (lat: p.lat, lng: p.lng, accuracyM: 50.0, mocked: false);
   }
 
   @override
-  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  Stream<
+    ({double lat, double lng, double accuracyM, DateTime? at, bool mocked})
+  >
   positionStream({required bool highAccuracy}) => const Stream.empty();
 
   @override
@@ -245,6 +247,33 @@ void main() {
       // The port and its fake.
       expect('Stream<LocationFix> watchFixes'.allMatches(src).length, 2);
       expect('Stream<'.allMatches(src).length, 2);
+    });
+
+    test('collecting walks never asks for a position itself (be#198)', () {
+      // The maps hand it the fixes they read anyway: no extra GPS.
+      final files = [
+        for (final dir in ['lib/features/spot_walks', 'lib/data/spot_walks'])
+          for (final f in Directory(dir).listSync(recursive: true))
+            if (f is File && f.path.endsWith('.dart')) f,
+      ];
+      expect(
+        files.map((f) => f.path.replaceAll(r'\', '/')),
+        contains('lib/features/spot_walks/walk_collector.dart'),
+      );
+      for (final file in files) {
+        final src = file.readAsStringSync();
+        for (final banned in [
+          'LocationRepository',
+          'locationRepositoryProvider',
+          'watchFixes',
+          'currentFix',
+          'currentPosition',
+          'currentApproxLocation',
+          'geolocator',
+        ]) {
+          expect(src, isNot(contains(banned)), reason: '${file.path}: $banned');
+        }
+      }
     });
 
     test('Android asks for foreground location only (fine for S29.09)', () {
