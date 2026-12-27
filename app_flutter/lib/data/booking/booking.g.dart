@@ -264,6 +264,7 @@ _Booking _$BookingFromJson(Map<String, dynamic> json) => _Booking(
   status: $enumDecode(_$BookingStatusEnumMap, json['status']),
   deposit: (json['deposit'] as num).toInt(),
   remaining: (json['remaining'] as num).toInt(),
+  discountVnd: (json['discountVnd'] as num?)?.toInt(),
   escrowStatus: $enumDecodeNullable(
     _$EscrowStatusEnumMap,
     json['escrowStatus'],
@@ -378,6 +379,7 @@ Map<String, dynamic> _$BookingToJson(_Booking instance) => <String, dynamic>{
   'status': _$BookingStatusEnumMap[instance.status]!,
   'deposit': instance.deposit,
   'remaining': instance.remaining,
+  'discountVnd': instance.discountVnd,
   'escrowStatus': _$EscrowStatusEnumMap[instance.escrowStatus],
   'depositRefunded': instance.depositRefunded,
   'depositProvider': instance.depositProvider,

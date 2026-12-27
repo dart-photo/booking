@@ -149,6 +149,7 @@ class BookingFlowState {
     this.takenDays = const {},
     this.priceChanged = false,
     this.bookingId,
+    this.discountVnd,
     this.paymentId,
     this.addons = const [],
     this.picks = const {},
@@ -192,6 +193,11 @@ class BookingFlowState {
   final Set<String> takenDays;
   final bool priceChanged;
   final String? bookingId;
+
+  /// be#202: the contribution discount of the draft [bookingId] as the server
+  /// last answered it; null before a draft or without one. Never computed
+  /// here, and dropped together with [bookingId].
+  final int? discountVnd;
   final String? paymentId;
 
   /// Every active add-on of the photographer (S04.01), as last loaded.
@@ -394,6 +400,7 @@ class BookingFlowState {
     bool? priceChanged,
     String? bookingId,
     bool? clearBookingId,
+    int? discountVnd,
     String? paymentId,
     List<ServiceAddon>? addons,
     Map<String, int>? picks,
@@ -427,6 +434,9 @@ class BookingFlowState {
       takenDays: takenDays ?? this.takenDays,
       priceChanged: priceChanged ?? this.priceChanged,
       bookingId: clearBookingId == true ? null : (bookingId ?? this.bookingId),
+      discountVnd: clearBookingId == true
+          ? null
+          : (discountVnd ?? this.discountVnd),
       paymentId: paymentId ?? this.paymentId,
       addons: addons ?? this.addons,
       picks: picks ?? this.picks,

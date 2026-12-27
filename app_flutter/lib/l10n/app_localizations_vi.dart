@@ -15573,4 +15573,38 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsWebLoginBody =>
       'Quét mã QR trên máy tính để vào dashboard';
+
+  @override
+  String moneyOff(String amount) {
+    return 'trừ $amount';
+  }
+
+  @override
+  String get discountLine => 'Giảm giá đóng góp điểm chụp';
+
+  @override
+  String payDiscountNote(String amount) {
+    return 'Đã giảm $amount nhờ đóng góp điểm chụp';
+  }
+
+  @override
+  String get payDetailPrice => 'Giá';
+
+  @override
+  String get totalChangedTitle => 'Tổng tiền vừa thay đổi';
+
+  @override
+  String get totalChangedBody => 'Kiểm tra lại trước khi thanh toán.';
+
+  @override
+  String get totalChangedBefore => 'Tổng trước đó';
+
+  @override
+  String get totalChangedAfter => 'Tổng mới';
+
+  @override
+  String get totalChangedAccept => 'Đồng ý';
+
+  @override
+  String get totalChangedKeep => 'Để sau';
 }

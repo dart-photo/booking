@@ -64,6 +64,13 @@ class FakeBookingRepository implements BookingRepository {
   final fakeConfirms = <String>[];
   final fakeConfirmKinds = <FakeTransferKind>[];
 
+  /// be#202: the price of the drafts [createBooking] makes, the contribution
+  /// discount they preview, and the one [createPayment] keeps (the preview's
+  /// unless [paymentDiscount] is set).
+  int draftDeposit = 1000000;
+  int? draftDiscount;
+  int? Function(int? preview)? paymentDiscount;
+
   /// When true, [createPayment] returns before the booking stream shows the new
   /// checkout (a slow snapshot); [releaseCheckoutUpdates] delivers it.
   bool deferCheckoutUpdates = false;
@@ -321,8 +328,9 @@ class FakeBookingRepository implements BookingRepository {
       place: place,
       note: note,
       status: BookingStatus.draft,
-      deposit: 1000000,
+      deposit: draftDeposit,
       remaining: 0,
+      discountVnd: draftDiscount,
       spotScheduleId: spotScheduleId,
       slotOfferId: slotOfferId,
       entry: entry == null
@@ -358,13 +366,18 @@ class FakeBookingRepository implements BookingRepository {
         : 'pay_${bookingId}_$attempt';
     _paymentBooking[paymentId] = bookingId;
     final isQr = method == PayMethod.bankQr;
+    final preview = b?.discountVnd;
+    final discount = paymentDiscount == null
+        ? preview
+        : paymentDiscount!(preview);
     final checkout = BookingCheckout(
       paymentId: paymentId,
       method: method,
-      amount: b?.deposit ?? 1000000,
+      amount: (b?.deposit ?? 1000000) - (discount ?? 0),
       expiresAt: _clock().toUtc().add(const Duration(minutes: 15)),
       transferCode: 'PB 7F3K2Q',
       attempt: attempt,
+      discountVnd: discount,
       qrPayload: isQr ? fakeQrPayload : null,
       bankName: isQr ? 'BIDV' : null,
       accountMasked: isQr ? '9624 •••• 3812' : null,

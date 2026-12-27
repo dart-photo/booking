@@ -280,4 +280,16 @@ void main() {
       expect(find.byKey(const Key('book-entry')), findsOneWidget);
     });
   }
+
+  testWidgets('with a contribution discount the tickets keep their line: '
+      'price + tickets − discount (be#202)', (tester) async {
+    final bookings = await _open(tester);
+    bookings.draftDiscount = 49000;
+    await _tap(tester, find.text('Thanh toán 630.000₫'));
+    expect(bookings.paymentCalls, isEmpty);
+    expect(find.text('Vé vào cửa × 2'), findsOneWidget);
+    expect(find.text('140.000₫'), findsWidgets);
+    expect(find.text('\u221249.000₫'), findsOneWidget);
+    expect(find.text('Thanh toán 581.000₫'), findsOneWidget);
+  });
 }

@@ -16,6 +16,7 @@ import 'package:photobooking/features/booking/steps/service_step.dart';
 import 'package:photobooking/features/discovery/book_entry.dart';
 import 'package:photobooking/features/money/normalisation_screen.dart'
     show normalisationPath;
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/payment/open_payment.dart';
 import 'package:photobooking/features/payment/pay_subject.dart';
 
@@ -98,6 +99,8 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
           instructions: checkout.toInstructions(),
           replace: true,
         );
+      case ConfirmTotal():
+        unawaited(_confirmTotal(outcome));
       case NeedPhone():
         final state = ref.read(bookingFlowControllerProvider(widget.args));
         final date = state.day != null ? parseDayKey(state.day!) : null;
@@ -114,6 +117,21 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
       case NeedNormalisation():
         context.push(normalisationPath);
     }
+  }
+
+  /// be#202: the total changed on the way to payment; S04.04 opens only when
+  /// the customer accepts it.
+  Future<void> _confirmTotal(ConfirmTotal outcome) async {
+    final ok = await confirmNewTotal(
+      context,
+      before: outcome.before,
+      after: outcome.after,
+    );
+    if (!mounted) return;
+    final controller = ref.read(
+      bookingFlowControllerProvider(widget.args).notifier,
+    );
+    ok ? controller.confirmTotal(outcome) : controller.declineTotal(outcome);
   }
 
   /// "Đã bỏ … vì không áp dụng cho gói này", shown once per package change.

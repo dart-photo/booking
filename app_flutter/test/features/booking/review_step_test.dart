@@ -717,4 +717,114 @@ void main() {
     // #430: a booking at a spot takes no backups.
     expect(find.text('Thợ dự phòng (tuỳ chọn)'), findsNothing);
   });
+
+  group('S04.03-reward (be#202)', () {
+    FakeBookingRepository discounted() => FakeBookingRepository()
+      ..draftDeposit = 1500000
+      ..draftDiscount = 150000;
+
+    Future<void> tapPay(WidgetTester tester, String amount) async {
+      final pay = find.widgetWithText(AppButton, 'Thanh toán $amount');
+      await tester.ensureVisible(pay);
+      await tester.tap(pay);
+      // S04.04 has looping loaders: bounded frames.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('the first tap shows the discount and the new total, the second '
+        'opens S04.04', (tester) async {
+      final repo = discounted();
+      await navigateToReviewStep(tester, bookings: repo);
+      expect(find.text('Giảm giá đóng góp điểm chụp'), findsNothing);
+
+      await tapPay(tester, '1.500.000₫');
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(repo.paymentCalls, isEmpty);
+      final lines = tester
+          .widget<MoneyBreakdown>(find.byType(MoneyBreakdown))
+          .lines;
+      expect(
+        [for (final l in lines) l.vnd],
+        [1500000, -150000, 1350000],
+      );
+      expect(lines[1].label, 'Giảm giá đóng góp điểm chụp');
+      expect(find.text('\u2212150.000₫'), findsOneWidget);
+
+      await tapPay(tester, '1.350.000₫');
+      expect(repo.paymentCalls, hasLength(1));
+      expect(find.byType(ReviewStep), findsNothing);
+      expect(find.text('1.350.000₫'), findsOneWidget);
+      expect(
+        find.text('Đã giảm 150.000₫ nhờ đóng góp điểm chụp'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the discount went to another order: "Tổng tiền vừa thay đổi"; '
+        '"Để sau" stays with the full price', (
+      tester,
+    ) async {
+      final repo = discounted()..paymentDiscount = (_) => 0;
+      await navigateToReviewStep(tester, bookings: repo);
+      await tapPay(tester, '1.500.000₫');
+      await tapPay(tester, '1.350.000₫');
+      expect(find.text('Tổng tiền vừa thay đổi'), findsOneWidget);
+      final lines = tester
+          .widget<MoneyBreakdown>(find.byType(MoneyBreakdown).last)
+          .lines;
+      expect(
+        [for (final l in lines) (l.label, l.vnd)],
+        [('Tổng trước đó', 1350000), ('Tổng mới', 1500000)],
+      );
+
+      await tester.tap(find.widgetWithText(AppButton, 'Để sau'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReviewStep), findsOneWidget);
+      expect(find.text('Giảm giá đóng góp điểm chụp'), findsNothing);
+
+      // The full price is on screen now: no second question.
+      await tapPay(tester, '1.500.000₫');
+      expect(find.byType(ReviewStep), findsNothing);
+      expect(repo.createCalls, hasLength(1));
+    });
+
+    testWidgets('"Đồng ý" opens S04.04 with the new total and no discount note', (
+      tester,
+    ) async {
+      final repo = discounted()..paymentDiscount = (_) => 0;
+      await navigateToReviewStep(tester, bookings: repo);
+      await tapPay(tester, '1.500.000₫');
+      await tapPay(tester, '1.350.000₫');
+      await tester.tap(find.widgetWithText(AppButton, 'Đồng ý'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(ReviewStep), findsNothing);
+      expect(find.text('1.500.000₫'), findsOneWidget);
+      expect(find.byKey(const Key('pay-discount-note')), findsNothing);
+    });
+
+    testWidgets('fits 320 dp at 1.3x, dark and light, the sheet too', (
+      tester,
+    ) async {
+      for (final brightness in Brightness.values) {
+        final repo = discounted()..paymentDiscount = (_) => 0;
+        await navigateToReviewStep(
+          tester,
+          bookings: repo,
+          brightness: brightness,
+          textScale: 1.3,
+          viewSize: const Size(320, 640),
+        );
+        await tapPay(tester, '1.500.000₫');
+        expect(tester.takeException(), isNull);
+        await tapPay(tester, '1.350.000₫');
+        expect(find.text('Tổng tiền vừa thay đổi'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  });
 }

@@ -249,5 +249,7 @@ int refundPercentAt(Booking b, DateTime now) =>
       actorRole: 'customer',
     );
 
+/// What a customer's cancel at [now] gives back: a share of what they paid,
+/// not of the price.
 int refundAmountAt(Booking b, DateTime now) =>
-    b.deposit * refundPercentAt(b, now) ~/ 100;
+    b.paidVnd * refundPercentAt(b, now) ~/ 100;

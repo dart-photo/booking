@@ -11,6 +11,7 @@ class PaymentInstructions {
     required this.expiresAt,
     required this.transferCode,
     this.attempt,
+    this.discountVnd,
     this.qrPayload,
     this.bankName,
     this.accountMasked,
@@ -21,7 +22,7 @@ class PaymentInstructions {
   final String paymentId;
   final PayMethod method;
 
-  /// Integer VND.
+  /// Integer VND, what the payer transfers (net of [discountVnd]).
   final int amount;
 
   /// UTC instant after which this payment expires.
@@ -31,6 +32,11 @@ class PaymentInstructions {
   final String transferCode;
 
   final int? attempt;
+
+  /// be#202: what a spot contribution reward took off; [amount] is already
+  /// net of it. Null without one.
+  final int? discountVnd;
+
   final String? qrPayload;
   final String? bankName;
   final String? accountMasked;
@@ -55,6 +61,7 @@ class PaymentInstructions {
           other.expiresAt == expiresAt &&
           other.transferCode == transferCode &&
           other.attempt == attempt &&
+          other.discountVnd == discountVnd &&
           other.qrPayload == qrPayload &&
           other.bankName == bankName &&
           other.accountMasked == accountMasked &&
@@ -69,6 +76,7 @@ class PaymentInstructions {
         expiresAt,
         transferCode,
         attempt,
+        discountVnd,
         qrPayload,
         bankName,
         accountMasked,
@@ -86,6 +94,7 @@ PaymentInstructions? paymentInstructionsFrom(Object? raw) {
   final amount = raw['amount'];
   final transferCode = raw['transferCode'];
   final attempt = raw['attempt'];
+  final discount = raw['discountVnd'];
   final expiresRaw = raw['expiresAt'];
   final expiresAt = switch (expiresRaw) {
     DateTime() => expiresRaw.toUtc(),
@@ -107,6 +116,7 @@ PaymentInstructions? paymentInstructionsFrom(Object? raw) {
     expiresAt: expiresAt,
     transferCode: transferCode,
     attempt: attempt is num ? attempt.toInt() : null,
+    discountVnd: discount is num ? discount.toInt() : null,
     qrPayload: text('qrPayload'),
     bankName: text('bankName'),
     accountMasked: text('accountMasked'),

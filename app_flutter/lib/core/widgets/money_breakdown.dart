@@ -1,6 +1,7 @@
 // lib/core/widgets/money_breakdown.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/format.dart';
+import 'package:photobooking/core/l10n_ext.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 import 'package:photobooking/core/widgets/app_skeleton.dart';
 
@@ -15,6 +16,9 @@ class MoneyLine {
   });
 
   final String label;
+
+  /// Negative for an amount taken off: `−150.000₫` in the "free" ink, read
+  /// "trừ 150.000₫".
   final int vnd;
   final MoneyLineStyle style;
 }
@@ -43,13 +47,29 @@ class MoneyBreakdown extends StatelessWidget {
       children: [
         for (var i = 0; i < lines.length; i++) ...[
           if (i > 0) const SizedBox(height: 4),
-          _buildRow(lines[i], fg: fg, fgSec: fgSec),
+          _buildRow(
+            lines[i],
+            fg: lines[i].vnd < 0
+                ? (dark ? AppColorsDark.freeInk : AppColors.freeInk)
+                : fg,
+            fgSec: fgSec,
+            // Looked up only for a row that needs it.
+            offLabel: lines[i].vnd < 0
+                ? context.l10n.moneyOff(formatMoney(lines[i].vnd.abs()))
+                : null,
+          ),
         ],
       ],
     );
   }
 
-  Widget _buildRow(MoneyLine line, {required Color fg, required Color fgSec}) {
+  Widget _buildRow(
+    MoneyLine line, {
+    required Color fg,
+    required Color fgSec,
+    String? offLabel,
+  }) {
+    final off = line.vnd < 0;
     final TextStyle labelStyle;
     final TextStyle numStyle;
 
@@ -102,12 +122,17 @@ class MoneyBreakdown extends StatelessWidget {
             child: Text(
               line.label,
               style: labelStyle,
-              maxLines: 1,
+              // The discount label is long: wrap it rather than cut it.
+              maxLines: off ? 2 : 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          Text(formatMoney(line.vnd), style: numStyle),
+          Text(
+            off ? formatMoneyOff(line.vnd) : formatMoney(line.vnd),
+            semanticsLabel: offLabel,
+            style: numStyle,
+          ),
         ],
       ),
     );

@@ -45,6 +45,21 @@ final class GoToPayment extends SubmitOutcome {
   final BookingCheckout checkout;
 }
 
+/// be#202: the payment is open but its total is not the one S04.03 showed
+/// (the reward went to another order meanwhile): the customer sees the new
+/// total first, then `confirmTotal` or `declineTotal`.
+final class ConfirmTotal extends SubmitOutcome {
+  const ConfirmTotal({
+    required this.before,
+    required this.after,
+    required this.payment,
+  });
+
+  final int before;
+  final int after;
+  final GoToPayment payment;
+}
+
 final class NeedPhone extends SubmitOutcome {
   const NeedPhone();
 }
@@ -342,6 +357,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       day: day,
       clearDay: day == null,
       clearStart: day != s.day,
+      clearBookingId: day != s.day,
       error: ctx.archived
           ? BookingErrorCode.spotArchived
           : (offer != null && day == null
@@ -358,6 +374,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
         start: first && day != null ? args.start : null,
         step: first && day != null ? BookingStep.review : null,
         priceChanged: !first && offer.price != s.priceVnd,
+        clearBookingId: offer.price != s.priceVnd,
         picks: const {},
         pickupName: '',
       );
@@ -406,6 +423,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
         serviceName: p.name,
         clearStart: p.durationMinutes != s.durationMinutes,
         picks: _fit(s.picks, s.addons, p.id).picks,
+        clearBookingId: true, // the draft was for another package
       );
     }
     if (id == null) return s;
@@ -619,6 +637,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
               priceVnd: s.priceVnd,
               dayPriced: true,
               priceChanged: true,
+              clearBookingId: true, // the draft has the old price
               durationMinutes: s.durationMinutes,
               serviceName: s.name,
             );
@@ -647,7 +666,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
     var after = before.copyWith(rules: list, rulesFailed: false);
     final was = before.rules == null ? null : before.packageVnd;
     if (was != null && after.packageVnd != was && after.serviceId != null) {
-      after = after.copyWith(priceChanged: true);
+      after = after.copyWith(priceChanged: true, clearBookingId: true);
     }
     state = after;
   }
@@ -665,6 +684,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       day: day,
       clearStart: clearStart,
       clearBackups: day != state.day,
+      clearBookingId: day != state.day,
     );
     final ctx = state.spot;
     if (ctx != null && !ctx.takenByDay.containsKey(day)) {
@@ -674,7 +694,12 @@ class BookingFlowController extends Notifier<BookingFlowState> {
 
   void selectStart(String start) {
     _userActed = true;
-    state = state.copyWith(start: start, clearBackups: start != state.start);
+    final changed = start != state.start;
+    state = state.copyWith(
+      start: start,
+      clearBackups: changed,
+      clearBookingId: changed,
+    );
   }
 
   void clearDay(String day, {required bool taken}) {
@@ -685,13 +710,19 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       clearStart: true,
       takenDays: takenDays,
       clearBackups: true,
+      clearBookingId: true,
     );
   }
 
   void setPlace(String name) {
     if (state.spot != null) return; // Decision 9: the place is the spot
     _userActed = true;
-    state = state.copyWith(placeName: name, clearBackups: name != state.placeName);
+    final changed = name != state.placeName;
+    state = state.copyWith(
+      placeName: name,
+      clearBackups: changed,
+      clearBookingId: changed,
+    );
   }
 
   /// #430 S04.03: picks [c] as a backup, or unpicks it. A pick past
@@ -700,23 +731,33 @@ class BookingFlowController extends Notifier<BookingFlowState> {
     final chosen = state.backups;
     final i = chosen.indexWhere((b) => b.photographer.id == c.photographer.id);
     if (i >= 0) {
-      state = state.copyWith(backups: [...chosen]..removeAt(i));
+      state = state.copyWith(
+        backups: [...chosen]..removeAt(i),
+        clearBookingId: true,
+      );
       return;
     }
     if (!state.backupsAllowed) return;
     if (chosen.length >= ref.read(bookingQueueConfigProvider).maxBackups) return;
-    state = state.copyWith(backups: [...chosen, c]);
+    state = state.copyWith(backups: [...chosen, c], clearBookingId: true);
   }
 
   void setNote(String note) {
     final truncated = note.characters.length > kNoteMaxLength
         ? note.characters.take(kNoteMaxLength).toString()
         : note;
-    state = state.copyWith(note: truncated);
+    state = state.copyWith(
+      note: truncated,
+      clearBookingId: truncated != state.note,
+    );
   }
 
   void setPhone(String? e164) {
-    state = state.copyWith(phone: e164, clearPhone: e164 == null);
+    state = state.copyWith(
+      phone: e164,
+      clearPhone: e164 == null,
+      clearBookingId: e164 != state.phone,
+    );
   }
 
   void setMethod(PayMethod m) {
@@ -740,7 +781,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
   /// "Vé vào cửa" switch (S04.03-entry).
   void setEntryOn(bool on) {
     if (state.busy) return;
-    state = state.copyWith(entryOn: on);
+    state = state.copyWith(entryOn: on, clearBookingId: on != state.entryOn);
   }
 
   /// The customer's count of [typeId]; the order (with the provider's
@@ -764,7 +805,7 @@ class BookingFlowController extends Notifier<BookingFlowState> {
     } else {
       picks[typeId] = count;
     }
-    state = state.copyWith(entryPicks: picks);
+    state = state.copyWith(entryPicks: picks, clearBookingId: true);
   }
 
   /// What `createBooking.entry` carries: the customer's picks for the
@@ -824,6 +865,10 @@ class BookingFlowController extends Notifier<BookingFlowState> {
     }
   }
 
+  /// "Thanh toán": creates the draft, then its payment. The server knows the
+  /// contribution discount (be#202) only once the draft exists: a draft with
+  /// one stops here so S04.03 shows it with the new total, and the next tap
+  /// pays that same draft. Without one, one tap does both.
   Future<void> submit() async {
     final s = state;
     if (s.busy || !s.canContinue) return;
@@ -853,40 +898,51 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       ];
       final repo = ref.read(bookingRepositoryProvider);
       final spot = s.spot;
-      final bookingId = s.bookingId ??
-          (await repo.createBooking(
-            photographerId: args.photographerId,
-            serviceId: s.serviceId!,
-            day: s.day!,
-            start: s.start!,
-            place: BookingPlace(
-              name: s.placeName.trim(),
-              lat: spot?.lat,
-              lng: spot?.lng,
-            ),
-            note: s.note.trim().isEmpty ? null : s.note.trim(),
-            // The price of the chosen day (a slot: its own price): the server
-            // prices the same day and answers `price_changed` on a mismatch.
-            expectedPrice: s.packageVnd!,
-            addons: picks,
-            pickup: s.needsPickup
-                ? BookingPlace(name: s.pickupName.trim())
-                : null,
-            expectedTotal: picks.isEmpty ? null : s.totalVnd,
-            spotScheduleId: spot?.schedule.id,
-            slotOfferId: spot?.offer?.id,
-            entry: _entryRequest(s),
-            backups: s.backupsAllowed
-                ? [
-                    for (final b in s.backups)
-                      (
-                        photographerId: b.photographer.id,
-                        serviceId: b.serviceId,
-                      ),
-                  ]
-                : const [],
-          ))
-              .id;
+      var bookingId = s.bookingId;
+      if (bookingId == null) {
+        final draft = await repo.createBooking(
+          photographerId: args.photographerId,
+          serviceId: s.serviceId!,
+          day: s.day!,
+          start: s.start!,
+          place: BookingPlace(
+            name: s.placeName.trim(),
+            lat: spot?.lat,
+            lng: spot?.lng,
+          ),
+          note: s.note.trim().isEmpty ? null : s.note.trim(),
+          // The price of the chosen day (a slot: its own price): the server
+          // prices the same day and answers `price_changed` on a mismatch.
+          expectedPrice: s.packageVnd!,
+          addons: picks,
+          pickup: s.needsPickup
+              ? BookingPlace(name: s.pickupName.trim())
+              : null,
+          expectedTotal: picks.isEmpty ? null : s.totalVnd,
+          spotScheduleId: spot?.schedule.id,
+          slotOfferId: spot?.offer?.id,
+          entry: _entryRequest(s),
+          backups: s.backupsAllowed
+              ? [
+                  for (final b in s.backups)
+                    (
+                      photographerId: b.photographer.id,
+                      serviceId: b.serviceId,
+                    ),
+                ]
+              : const [],
+        );
+        bookingId = draft.id;
+        final discount = draft.discountVnd ?? 0;
+        if (discount > 0) {
+          state = state.copyWith(
+            bookingId: bookingId,
+            discountVnd: discount,
+            phase: SubmitPhase.idle,
+          );
+          return;
+        }
+      }
 
       state = state.copyWith(bookingId: bookingId, phase: SubmitPhase.paying);
       final checkout = await repo.createPayment(
@@ -895,12 +951,34 @@ class BookingFlowController extends Notifier<BookingFlowState> {
       );
 
       state = state.copyWith(paymentId: checkout.paymentId, phase: SubmitPhase.done);
+      final payment = GoToPayment(bookingId: bookingId, checkout: checkout);
+      // Without a shown discount the total can only go down: one tap is enough.
+      final shown = s.discountVnd ?? 0;
+      final got = checkout.discountVnd ?? 0;
       _outcomesController.add(
-        GoToPayment(bookingId: bookingId, checkout: checkout),
+        shown > 0 && got != shown
+            ? ConfirmTotal(
+                before: checkout.amount + got - shown,
+                after: checkout.amount,
+                payment: payment,
+              )
+            : payment,
       );
     } catch (e) {
       _handleError(bookingErrorOf(e));
     }
+  }
+
+  /// The customer accepted the new total: on to S04.04.
+  void confirmTotal(ConfirmTotal outcome) =>
+      _outcomesController.add(outcome.payment);
+
+  /// The customer did not: S04.03 stays, now with the total the payment has.
+  void declineTotal(ConfirmTotal outcome) {
+    state = state.copyWith(
+      discountVnd: outcome.payment.checkout.discountVnd ?? 0,
+      phase: SubmitPhase.idle,
+    );
   }
 
   void _handleError(BookingErrorCode err) {

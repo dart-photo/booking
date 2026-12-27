@@ -251,10 +251,15 @@ DateTime? _eventAt(List<BookingEventRecord> events, BookingStatus status) {
 }
 
 /// The amount given back on a cancelled booking: the server's figure when it
-/// is set, else the refund percent recorded on the cancel.
-int _refunded(Booking b) =>
+/// is set, else the refund percent recorded on the cancel, of what the
+/// customer paid (a provider's view counts from the price, be#202).
+int _refunded(Booking b, {required bool customer}) =>
     b.depositRefunded ??
-    (b.cancel == null ? 0 : b.deposit * b.cancel!.refundPercent ~/ 100);
+    (b.cancel == null
+        ? 0
+        : (customer ? b.paidVnd : b.deposit) *
+              b.cancel!.refundPercent ~/
+              100);
 
 /// The 7 (or fewer + stopped) steps of Decision 2. Text comes from [l];
 /// times from [events].
@@ -272,6 +277,7 @@ List<TimelineStep> timelineSteps(
   const upcoming = TimelineStepState.upcoming;
 
   final s = b.status;
+  final isCustomer = photographerName != l.detailYou;
   final sentAt =
       _eventAt(events, BookingStatus.requested) ??
       b.depositPaidAt ??
@@ -283,7 +289,7 @@ List<TimelineStep> timelineSteps(
     title: l.timelineSent,
     subtitle: l.timelineSentDetail(
       _when(sentAt, now, l),
-      formatMoney(b.deposit),
+      formatMoney(isCustomer ? b.paidVnd : b.deposit),
     ),
     state: done,
   );
@@ -321,7 +327,6 @@ List<TimelineStep> timelineSteps(
         )
       : TimelineStep(title: l.timelineShoot, state: st);
 
-  final isCustomer = photographerName != l.detailYou;
   final roundNum = b.deliveryRound > 0 ? b.deliveryRound : 1;
   String? deliverySubtitle;
   switch (s) {
@@ -417,7 +422,7 @@ List<TimelineStep> timelineSteps(
       title: switch (s) {
         BookingStatus.declined => l.timelineDeclined,
         BookingStatus.expired => l.timelineExpired,
-        _ => l.timelineCancelled(formatMoney(_refunded(b))),
+        _ => l.timelineCancelled(formatMoney(_refunded(b, customer: isCustomer))),
       },
       state: TimelineStepState.stopped,
     );

@@ -12,6 +12,7 @@ class BookingCheckout {
     required this.expiresAt,
     required this.transferCode,
     required this.attempt,
+    this.discountVnd,
     this.qrPayload,
     this.bankName,
     this.accountMasked,
@@ -22,7 +23,7 @@ class BookingCheckout {
   final String paymentId;
   final PayMethod method;
 
-  /// Integer VND, the full price.
+  /// Integer VND, what the customer transfers (net of [discountVnd]).
   final int amount;
 
   /// UTC instant after which this QR / link no longer counts.
@@ -33,6 +34,11 @@ class BookingCheckout {
 
   /// 1 for the first QR, 2 after "Tạo QR mới" and so on (at most 3).
   final int attempt;
+
+  /// be#202: what a spot contribution reward took off; [amount] is already
+  /// net of it. 0 when the draft previewed a discount this
+  /// payment could not keep. Null without one.
+  final int? discountVnd;
 
   /// VietQR (EMVCo) text to draw as a QR code; bank transfers only.
   final String? qrPayload;
@@ -61,6 +67,7 @@ class BookingCheckout {
         expiresAt: expiresAt,
         transferCode: transferCode,
         attempt: attempt,
+        discountVnd: discountVnd,
         qrPayload: qrPayload,
         bankName: bankName,
         accountMasked: accountMasked,
@@ -77,6 +84,7 @@ class BookingCheckout {
       other.expiresAt == expiresAt &&
       other.transferCode == transferCode &&
       other.attempt == attempt &&
+      other.discountVnd == discountVnd &&
       other.qrPayload == qrPayload &&
       other.bankName == bankName &&
       other.accountMasked == accountMasked &&
@@ -91,6 +99,7 @@ class BookingCheckout {
     expiresAt,
     transferCode,
     attempt,
+    discountVnd,
     qrPayload,
     bankName,
     accountMasked,

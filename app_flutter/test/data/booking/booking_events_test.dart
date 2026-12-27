@@ -71,6 +71,17 @@ void main() {
       expect(start, DateTime.utc(2026, 10, 20, 2, 0));
       expect(endsAtOf(b), DateTime.utc(2026, 10, 20, 4, 0));
 
+      // be#202: a refund is a share of what was paid, not of the price.
+      final off = b.copyWith(deposit: 1000000, discountVnd: 100000);
+      expect(
+        refundAmountAt(off, start.subtract(const Duration(hours: 48))),
+        900000,
+      );
+      expect(
+        refundAmountAt(off, start.subtract(const Duration(hours: 24))),
+        450000,
+      );
+
       // 48 hours before start -> 100%
       final t48h = start.subtract(const Duration(hours: 48));
       expect(refundPercentAt(b, t48h), 100);

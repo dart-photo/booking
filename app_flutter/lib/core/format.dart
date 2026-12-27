@@ -9,6 +9,10 @@ String formatDistance(double km) {
   return '${rounded.toStringAsFixed(1).replaceAll('.', ',')} km';
 }
 
+/// `−150.000₫`: [vnd] taken off, whatever its sign, with a real minus sign
+/// (U+2212). [formatMoney] knows no negative amounts.
+String formatMoneyOff(int vnd) => '\u2212${formatMoney(vnd.abs())}';
+
 /// `1.500.000₫`; with [short] `1,5M` / `250K` for small cards. Callers show
 /// the FreeTag for 0, never `0₫`.
 ///

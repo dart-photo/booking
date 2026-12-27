@@ -448,6 +448,154 @@ void main() {
       expect(repo.paymentCalls, [(bookingId: 'booking_1', method: PayMethod.momo)]);
     });
 
+    group('contribution discount (be#202)', () {
+      FakeBookingRepository discounted() => FakeBookingRepository()
+        ..draftDeposit = 1500000
+        ..draftDiscount = 150000;
+
+      test('a draft without a discount (or with 0) pays in one tap', () async {
+        for (final discount in [null, 0]) {
+          final repo = FakeBookingRepository()..draftDiscount = discount;
+          final container = makeContainer(bookings: repo);
+          addTearDown(container.dispose);
+          final outcomes = <SubmitOutcome>[];
+          final ctrl = await readyToPay(container, outcomes);
+          await ctrl.submit();
+          await pumpEventQueue();
+          expect(repo.createCalls, hasLength(1));
+          expect(repo.paymentCalls, hasLength(1));
+          expect(outcomes.single, isA<GoToPayment>());
+        }
+      });
+
+      test('a draft with one stops to show it; the second tap pays the same '
+          'draft', () async {
+        final repo = discounted();
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final outcomes = <SubmitOutcome>[];
+        final ctrl = await readyToPay(container, outcomes);
+
+        await ctrl.submit();
+        await pumpEventQueue();
+        var state = container.read(bookingFlowControllerProvider(args));
+        expect(repo.paymentCalls, isEmpty);
+        expect(outcomes, isEmpty);
+        expect(state.phase, SubmitPhase.idle);
+        expect(state.discountVnd, 150000);
+        expect(state.bookingId, 'booking_1');
+        expect(state.canContinue, isTrue);
+
+        // The method is chosen with the payment: it keeps the draft.
+        ctrl.setMethod(PayMethod.momo);
+        await ctrl.submit();
+        await pumpEventQueue();
+        state = container.read(bookingFlowControllerProvider(args));
+        expect(repo.createCalls, hasLength(1));
+        expect(repo.paymentCalls, [
+          (bookingId: 'booking_1', method: PayMethod.momo),
+        ]);
+        final go = outcomes.single as GoToPayment;
+        expect(go.checkout.amount, 1350000);
+      });
+
+      test('the discount is gone at payment: the new total is confirmed first; '
+          'declining stays with the full price', () async {
+        // 0 or absent: both mean the payment has none.
+        for (final kept in [0, null]) {
+          final repo = discounted()..paymentDiscount = (_) => kept;
+          final container = makeContainer(bookings: repo);
+          addTearDown(container.dispose);
+          final outcomes = <SubmitOutcome>[];
+          final ctrl = await readyToPay(container, outcomes);
+          await ctrl.submit();
+          await ctrl.submit();
+          await pumpEventQueue();
+
+          final ask = outcomes.single as ConfirmTotal;
+          expect(ask.before, 1350000);
+          expect(ask.after, 1500000);
+          expect(
+            container.read(bookingFlowControllerProvider(args)).busy,
+            isTrue,
+          );
+
+          ctrl.declineTotal(ask);
+          final state = container.read(bookingFlowControllerProvider(args));
+          expect(state.busy, isFalse);
+          expect(state.discountVnd, 0);
+          expect(state.bookingId, 'booking_1');
+
+          // The full price was shown this time: no second question.
+          await ctrl.submit();
+          await pumpEventQueue();
+          expect(outcomes, hasLength(2));
+          expect(outcomes.last, isA<GoToPayment>());
+          expect(repo.createCalls, hasLength(1));
+        }
+      });
+
+      test('accepting the new total goes on with the payment already open',
+          () async {
+        final repo = discounted()..paymentDiscount = (_) => 0;
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final outcomes = <SubmitOutcome>[];
+        final ctrl = await readyToPay(container, outcomes);
+        await ctrl.submit();
+        await ctrl.submit();
+        await pumpEventQueue();
+        ctrl.confirmTotal(outcomes.single as ConfirmTotal);
+        await pumpEventQueue();
+        expect((outcomes.last as GoToPayment).checkout.amount, 1500000);
+        expect(repo.paymentCalls, hasLength(1));
+      });
+
+      test('a failed payment keeps the draft and its discount', () async {
+        final repo = discounted();
+        final container = makeContainer(bookings: repo);
+        addTearDown(container.dispose);
+        final ctrl = await readyToPay(container, []);
+        await ctrl.submit();
+        repo.nextPaymentError = BookingErrorCode.network;
+        await ctrl.submit();
+        final state = container.read(bookingFlowControllerProvider(args));
+        expect(state.bookingId, 'booking_1');
+        expect(state.discountVnd, 150000);
+      });
+
+      test('changing what the draft was made of drops it and its discount; '
+          'the same value does not', () async {
+        final changes = <String, void Function(BookingFlowController)>{
+          'package': (c) => c.selectService(package2),
+          'day': (c) => c.selectDay('2026-10-06'),
+          'start': (c) => c.selectStart('10:00'),
+          'place': (c) => c.setPlace('Studio B'),
+          'note': (c) => c.setNote('Có bé 2 tuổi'),
+          'phone': (c) => c.setPhone('+84987654321'),
+          'tickets': (c) => c.setEntryOn(false),
+        };
+        for (final MapEntry(key: name, value: change) in changes.entries) {
+          final repo = discounted();
+          final container = makeContainer(bookings: repo);
+          addTearDown(container.dispose);
+          final ctrl = await readyToPay(container, []);
+          await ctrl.submit();
+          ctrl
+            ..selectDay('2026-10-05')
+            ..selectStart('09:00')
+            ..setPlace('Studio A')
+            ..setNote('');
+          var state = container.read(bookingFlowControllerProvider(args));
+          expect(state.discountVnd, 150000, reason: name);
+          change(ctrl);
+          state = container.read(bookingFlowControllerProvider(args));
+          expect(state.bookingId, isNull, reason: name);
+          expect(state.discountVnd, isNull, reason: name);
+        }
+      });
+    });
+
     test('GoToPayment carries the booking id and the checkout', () async {
       final repo = FakeBookingRepository();
       final container = makeContainer(bookings: repo);

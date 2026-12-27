@@ -63,6 +63,33 @@ void main() {
     },
   );
 
+  testWidgets('a negative line reads "−150.000₫" with a real minus, and "trừ" '
+      'for a screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    const line = MoneyLine(label: 'Giảm giá đóng góp điểm chụp', vnd: -150000);
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        hostWidget(
+          const MoneyBreakdown(lines: [..._sampleLines, line]),
+          width: 320,
+          textScale: 1.3,
+          brightness: brightness,
+        ),
+      );
+      await tester.pumpAndSettle(); // the theme change animates
+      expect(tester.takeException(), isNull);
+      expect(find.text('\u2212150.000₫'), findsOneWidget);
+      expect(find.bySemanticsLabel('trừ 150.000₫'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('\u2212150.000₫')).style?.color,
+        brightness == Brightness.dark
+            ? AppColorsDark.freeInk
+            : AppColors.freeInk,
+      );
+    }
+    handle.dispose();
+  });
+
   testWidgets('renders cleanly at 320dp and 1.3x text in dark and light', (
     tester,
   ) async {

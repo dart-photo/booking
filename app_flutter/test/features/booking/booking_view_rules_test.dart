@@ -387,6 +387,30 @@ void main() {
       for (final x in s) x.state,
     ];
 
+    test('be#202: a cancelled booking counts the refund from what the customer '
+        'paid, for the photographer from the price', () {
+      final b = _b(BookingStatus.cancelled).copyWith(
+        deposit: 1000000,
+        discountVnd: 100000,
+        cancel: BookingCancel(by: 'customer', at: sentAt, refundPercent: 50),
+      );
+      String all(String name) => [
+        for (final s in timelineSteps(
+          b,
+          [_ev(BookingStatus.requested, sentAt)],
+          weekBefore,
+          l,
+          photographerName: name,
+        ))
+          '${s.title} ${s.subtitle ?? ''}',
+      ].join('|');
+      expect(all('Minh Trí'), allOf(contains(' 900.000₫'), contains('450.000₫')));
+      expect(
+        all(l.detailYou),
+        allOf(contains('1.000.000₫'), contains('500.000₫')),
+      );
+    });
+
     test('requested: step 1 done with time and deposit, step 2 current', () {
       final steps = timelineSteps(
         _b(BookingStatus.requested),
