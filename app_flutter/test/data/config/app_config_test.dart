@@ -49,6 +49,34 @@ void main() {
     },
   );
 
+  test('backgroundLocation is off unless the server says true', () {
+    AppConfig of(Object? section) => AppConfig.fromJson(
+      snapshotConfigJson()..['backgroundLocation'] = section,
+    );
+    expect(
+      of({'android': true, 'ios': false}).backgroundLocation,
+      const BackgroundLocationFlags(android: true),
+    );
+    for (final section in <Object?>[
+      null,
+      true,
+      {'android': 'true', 'ios': 1},
+    ]) {
+      expect(
+        of(section).backgroundLocation,
+        const BackgroundLocationFlags(),
+        reason: '$section',
+      );
+    }
+    // An older server, or a config cached before the section existed.
+    expect(
+      AppConfig.fromJson(
+        snapshotConfigJson()..remove('backgroundLocation'),
+      ).backgroundLocation,
+      const BackgroundLocationFlags(),
+    );
+  });
+
   test('version 2 is a FormatException', () {
     expect(
       () => AppConfig.fromJson(snapshotConfigJson()..['version'] = 2),

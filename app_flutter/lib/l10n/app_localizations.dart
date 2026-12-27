@@ -17043,6 +17043,30 @@ abstract class AppLocalizations {
   /// **'Bắt đầu chụp · Hoàn thành'**
   String get jobStepShoot;
 
+  /// No description provided for @presenceWaitingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang sẵn sàng nhận việc'**
+  String get presenceWaitingTitle;
+
+  /// No description provided for @presenceWaitingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí của bạn được dùng để tìm việc chụp ngay ở gần.'**
+  String get presenceWaitingBody;
+
+  /// No description provided for @presenceIdleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn muốn nhận việc?'**
+  String get presenceIdleTitle;
+
+  /// No description provided for @presenceIdleBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app để tiếp tục. Sau 10 phút, trạng thái Sẵn sàng sẽ tự tắt.'**
+  String get presenceIdleBody;
+
   /// No description provided for @jobLocationNote.
   ///
   /// In vi, this message translates to:

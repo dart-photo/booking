@@ -20,6 +20,7 @@ class AppConfig {
     required this.taxonomy,
     required this.uploadPurposes,
     required this.money,
+    this.backgroundLocation = const BackgroundLocationFlags(),
     this.extra = const {},
   });
 
@@ -43,6 +44,7 @@ class AppConfig {
     'taxonomy',
     'upload',
     'money',
+    'backgroundLocation',
   };
 
   final int version;
@@ -55,6 +57,7 @@ class AppConfig {
   final Map<String, List<ConfigOption>> taxonomy;
   final List<UploadPurposeSpec> uploadPurposes;
   final MoneyPolicy money;
+  final BackgroundLocationFlags backgroundLocation;
 
   /// Top-level sections this build does not model (for example `monetization`,
   /// registered by later backend clusters).
@@ -103,6 +106,9 @@ class AppConfig {
               ).map((e) => UploadPurposeSpec.fromJson(_map(e, 'purpose'))),
             ),
       money: MoneyPolicy.fromJson(_map(m['money'], 'money')),
+      backgroundLocation: BackgroundLocationFlags.fromJson(
+        m['backgroundLocation'],
+      ),
       extra: Map.unmodifiable({
         for (final e in m.entries)
           if (!_coreKeys.contains(e.key)) e.key: e.value,
@@ -124,6 +130,7 @@ class AppConfig {
         'purposes': [for (final p in uploadPurposes) p.toJson()],
       },
     'money': money.toJson(),
+    'backgroundLocation': backgroundLocation.toJson(),
     ...extra,
   };
 
@@ -471,6 +478,35 @@ class MoneyPolicy {
 
   @override
   int get hashCode => jsonEncode(toJson()).hashCode;
+}
+
+/// be#193: whether an online photographer's position may be followed with the
+/// screen off, per platform. Off unless the server says `true`: a wrong or
+/// missing section must never switch it on, nor stop the app from starting.
+@immutable
+class BackgroundLocationFlags {
+  const BackgroundLocationFlags({this.android = false, this.ios = false});
+
+  factory BackgroundLocationFlags.fromJson(Object? json) => json is Map
+      ? BackgroundLocationFlags(
+          android: json['android'] == true,
+          ios: json['ios'] == true,
+        )
+      : const BackgroundLocationFlags();
+
+  final bool android;
+  final bool ios;
+
+  Map<String, Object?> toJson() => {'android': android, 'ios': ios};
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackgroundLocationFlags &&
+      other.android == android &&
+      other.ios == ios;
+
+  @override
+  int get hashCode => Object.hash(android, ios);
 }
 
 Map<String, Object?> _map(Object? v, String what) {

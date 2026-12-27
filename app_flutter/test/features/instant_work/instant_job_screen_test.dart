@@ -27,7 +27,9 @@ InstantWorld _world({
     location: FakeLocationRepository(status: permission, position: position)
       ..accuracyM = accuracyM,
   );
-  w.repo.emitRequest('req1', request ?? jobRequestOf('req1'));
+  w.repo
+    ..emitPresence(presenceOf(online: true, activeRequestId: 'req1'))
+    ..emitRequest('req1', request ?? jobRequestOf('req1'));
   return w;
 }
 

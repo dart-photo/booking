@@ -11,7 +11,6 @@ import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/explore/explore_badge.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/instant_work/instant_offer_listener.dart';
-import 'package:photobooking/features/instant_work/live_shutter_heartbeat.dart';
 import 'package:photobooking/features/shell/tab_badges.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
@@ -26,19 +25,16 @@ class TabShell extends ConsumerWidget {
     final specs = tabsFor(role);
     final badges = ref.watch(tabBadgesProvider);
     final l = context.l10n;
-    // Decision 10: a photographer's presence heartbeat and offer listener
-    // while the app is open (only once Chụp ngay is on, so nothing is
-    // listened to before).
+    // Decision 10: a photographer's offer listener while the app is open (only
+    // once Chụp ngay is on, so nothing is listened to before). Their position
+    // is the `PresenceTracker`'s, kept above the router.
     final instant =
         role == UserRole.photographer && ref.watch(instantEnabledProvider);
     return AuroraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         // Always in the tree, so turning it on never moves the shell.
-        body: LiveShutterHeartbeat(
-          enabled: instant,
-          child: InstantOfferListener(enabled: instant, child: shell),
-        ),
+        body: InstantOfferListener(enabled: instant, child: shell),
         bottomNavigationBar: DecoratedBox(
           // Mock `.tabs`: 1px hairline above the bar.
           decoration: BoxDecoration(

@@ -6924,6 +6924,10 @@
     }
   },
   "jobStepShoot": "Bắt đầu chụp · Hoàn thành",
+  "presenceWaitingTitle": "Đang sẵn sàng nhận việc",
+  "presenceWaitingBody": "Vị trí của bạn được dùng để tìm việc chụp ngay ở gần.",
+  "presenceIdleTitle": "Vẫn muốn nhận việc?",
+  "presenceIdleBody": "Mở app để tiếp tục. Sau 10 phút, trạng thái Sẵn sàng sẽ tự tắt.",
   "jobLocationNote": "Vị trí của bạn chỉ chia sẻ với khách trong lúc đang đến. Tới nơi là dừng.",
   "jobLocationNeeded": "Cho phép dùng vị trí để chia sẻ đường đi với khách.",
   "jobLocationAllow": "Cho phép",

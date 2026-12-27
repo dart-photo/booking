@@ -5696,6 +5696,32 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /v1/me/consents/spot-walks:
+    put:
+      operationId: putSpotWalksConsent
+      summary: Record the caller's answer to collecting walks, or its withdrawal (be#224)
+      description: |
+        Each new decision is kept as its own record. A repeat with the same `granted`, `version` and `decidedAt` stores
+        nothing and answers the same, so it is safe to retry. Works whether or not `spotWalks` is enabled in the config.
+        `granted: false` also deletes at once the raw track of the caller's walks that already have a result; places on the
+        map and rewards stay, and walks still processing or waiting for review are not touched.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotWalksConsent"
+      responses:
+        "200":
+          description: The recorded decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotWalksConsent"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /v1/me/data-exports:
     post:
       operationId: requestDataExport
@@ -13225,7 +13251,8 @@ paths:
         A non-admin may only take a thread themselves or release it (else `staff_forbidden`); an assignee who is not an
         active staff member whose role may read the inbox (`support.view_help`, and on a dispute thread
         `support.view_dispute`) is `invalid_argument`. A closed thread is `not_eligible`. A dispute thread needs
-        `support.view_dispute` from the caller too.
+        `support.view_dispute` from the caller too. With `expectedAssigneeId`, a thread someone else holds by now is 409
+        `conflict` (checked after the permission and the closed state).
       requestBody:
         required: true
         content:
@@ -13247,6 +13274,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/staff/support/threads/{id}/close:
     parameters:
       - name: id
@@ -15767,6 +15796,8 @@ components:
           $ref: "#/components/schemas/BookingQueueConfig"
         ads:
           $ref: "#/components/schemas/AdsPolicy"
+        backgroundLocation:
+          $ref: "#/components/schemas/ConfigBackgroundLocation"
     AppealViolationRequest:
       type: object
       additionalProperties: false
@@ -16356,6 +16387,15 @@ components:
           nullable: true
           maxLength: 128
           description: A staff uid, or null to release.
+        expectedAssigneeId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 128
+          description: |
+            Optional: the assignee the caller saw, null for nobody. When someone else holds the thread by now the answer is 409
+            `conflict` and nothing changes; a thread already assigned as asked is a success, so a retry is safe. Left out, the
+            last caller wins.
     AssignSupportThreadResponse:
       type: object
       additionalProperties: false
@@ -18713,6 +18753,20 @@ components:
           type: number
         lng:
           type: number
+    ConfigBackgroundLocation:
+      type: object
+      additionalProperties: false
+      description: |
+        be#193 (instant module): whether the app may offer a Chụp ngay photographer to keep sending their position with the
+        screen off, per platform (`app_config` key `backgroundLocation`). Off when the server has no value.
+      required:
+        - android
+        - ios
+      properties:
+        android:
+          type: boolean
+        ios:
+          type: boolean
     ConfigBank:
       type: object
       additionalProperties: false
@@ -26783,6 +26837,12 @@ components:
       pattern: ^[A-Za-z0-9_-]{43}$
     QueueCard:
       type: object
+      description: |
+        One staff queue (S23.09): `open` items, how many are `late`, and the oldest one's instant. `id` is one of
+        `payouts_waiting`, `transfers_open`, `refunds_failed`, `money_approvals`, `verifications_identity`,
+        `verifications_business`, `awards_pending`, `reports_open`, `recruit_flags_new`, `support_awaiting` (threads waiting for
+        staff, late after 12 h; a role without `support.view_dispute` counts help threads only) and `disputes_open` (late after
+        72 h; needs `dispute.view`). New ids may be added: skip the ones you do not know.
       additionalProperties: false
       required:
         - id
@@ -30806,6 +30866,28 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/LatLng"
+    SpotWalksConsent:
+      type: object
+      additionalProperties: false
+      required:
+        - granted
+        - version
+        - decidedAt
+      properties:
+        granted:
+          type: boolean
+          description: "true: agreed; false: refused or withdrawn"
+        version:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: ^[A-Za-z0-9._-]+$
+          description: The version of the wording the user saw.
+          example: 2026-12-27
+        decidedAt:
+          type: string
+          format: date-time
+          description: When the user decided; at most 5 minutes in the future.
     SpotWeights:
       type: object
       additionalProperties: false

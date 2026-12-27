@@ -496,5 +496,9 @@
         "visibility": "public"
       }
     ]
+  },
+  "backgroundLocation": {
+    "android": false,
+    "ios": false
   }
 }
