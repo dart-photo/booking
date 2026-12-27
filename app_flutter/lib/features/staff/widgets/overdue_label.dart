@@ -56,7 +56,9 @@ class OverdueLabel extends ConsumerWidget {
 
   /// The server's instant (UTC).
   final DateTime since;
-  final Duration lateAfter;
+
+  /// Null for an item that has no target, so is never overdue.
+  final Duration? lateAfter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,7 +66,7 @@ class OverdueLabel extends ConsumerWidget {
     final theme = Theme.of(context);
     final waited = ref.watch(clockProvider)().difference(since);
     final hours = waited.inHours;
-    if (waited > lateAfter) {
+    if (lateAfter case final limit? when waited > limit) {
       return Semantics(
         label: l.s23_overdueA11y(hours),
         excludeSemantics: true,
