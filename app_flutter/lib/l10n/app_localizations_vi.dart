@@ -16175,4 +16175,152 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s23_queueVerifications => 'Xác minh';
+
+  @override
+  String get s23_forbidden => 'Bạn không có quyền làm việc này.';
+
+  @override
+  String get s23_handled => 'Vừa được xử lý';
+
+  @override
+  String get s23_busy => 'Thử lại sau ít phút';
+
+  @override
+  String get s2306_tabAwaiting => 'Chờ trả lời';
+
+  @override
+  String s2306_tabAwaitingCount(int count) {
+    return 'Chờ trả lời · $count';
+  }
+
+  @override
+  String get s2306_tabMine => 'Của tôi';
+
+  @override
+  String get s2306_tabClosed => 'Đã đóng';
+
+  @override
+  String get s2306_emptyAwaiting => 'Không còn ai chờ';
+
+  @override
+  String get s2306_emptyMine => 'Bạn chưa nhận hội thoại nào';
+
+  @override
+  String get s2306_emptyClosed => 'Chưa có hội thoại nào đã đóng';
+
+  @override
+  String get s2306_loadMore => 'Tải tiếp';
+
+  @override
+  String get s2306_help => 'Trợ giúp';
+
+  @override
+  String get s2306_dispute => 'Khiếu nại';
+
+  @override
+  String s2306_disputeName(String code) {
+    return 'Khiếu nại #$code';
+  }
+
+  @override
+  String get s2306_noName => 'Người dùng';
+
+  @override
+  String get s2306_customer => 'khách';
+
+  @override
+  String get s2306_provider => 'thợ';
+
+  @override
+  String get s2306_mine => 'Bạn đang xử lý';
+
+  @override
+  String get s2306_taken => 'Đã có người nhận';
+
+  @override
+  String get s2306_claim => 'Nhận xử lý';
+
+  @override
+  String get s2306_colleague => 'Đồng nghiệp khác';
+
+  @override
+  String s2306_heldBy(String name) {
+    return '$name đang xử lý hội thoại này. Bạn chỉ xem được.';
+  }
+
+  @override
+  String s2306_takenBy(String name) {
+    return '$name vừa nhận hội thoại này';
+  }
+
+  @override
+  String get s2306_ended => 'Hội thoại đã đóng';
+
+  @override
+  String get s2306_reopens => 'Hội thoại đã đóng. Trả lời sẽ mở lại.';
+
+  @override
+  String get s2306_replyHint => 'Trả lời với tên Hỗ trợ…';
+
+  @override
+  String get s2306_send => 'Gửi';
+
+  @override
+  String s2306_sentAs(String time) {
+    return 'Gửi với tên Hỗ trợ · $time';
+  }
+
+  @override
+  String get s2306_sending => 'Đang gửi…';
+
+  @override
+  String get s2306_notSent => 'Chưa gửi được';
+
+  @override
+  String get s2306_resend => 'Gửi lại';
+
+  @override
+  String s2306_newestOnly(int count) {
+    return 'Chỉ hiện $count tin gần nhất';
+  }
+
+  @override
+  String get s2306_noMessages => 'Chưa có tin nhắn';
+
+  @override
+  String get s2306_notes => 'Ghi chú nội bộ';
+
+  @override
+  String s2306_notesCount(int count) {
+    return 'Ghi chú nội bộ · $count';
+  }
+
+  @override
+  String get s2306_notesHidden => 'Khách không thấy';
+
+  @override
+  String get s2306_notesEmpty => 'Chưa có ghi chú';
+
+  @override
+  String get s2306_noteLabel => 'Ghi chú cho đồng nghiệp';
+
+  @override
+  String get s2306_noteSave => 'Lưu ghi chú';
+
+  @override
+  String s2306_noteBy(String name, String time) {
+    return '$name · $time';
+  }
+
+  @override
+  String get s2306_release => 'Nhả hội thoại';
+
+  @override
+  String get s2306_close => 'Đóng hội thoại';
+
+  @override
+  String get s2306_closeBody => 'Khách nhắn lại thì hội thoại tự mở lại.';
+
+  @override
+  String get s2306_keep => 'Để sau';
 }

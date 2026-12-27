@@ -19,6 +19,7 @@ class StaffScaffold extends ConsumerStatefulWidget {
     this.codeLabel,
     required this.title,
     this.error,
+    this.action,
     required this.body,
   });
 
@@ -32,6 +33,10 @@ class StaffScaffold extends ConsumerStatefulWidget {
   /// banner. A caller that already did that for an action passes it here only
   /// when it was offline.
   final Object? error;
+
+  /// Stands in for the "Nội bộ" mark, as the menu of S23.06-chat does in the
+  /// mock.
+  final Widget? action;
   final Widget body;
 
   @override
@@ -105,25 +110,26 @@ class _StaffScaffoldState extends ConsumerState<StaffScaffold> {
                       ),
                     ),
                   ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.s3,
-                        vertical: AppSpace.s1,
-                      ),
-                      child: Text(
-                        l.s2907_internal,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onPrimary,
-                          fontWeight: FontWeight.bold,
+                  widget.action ??
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.s3,
+                            vertical: AppSpace.s1,
+                          ),
+                          child: Text(
+                            l.s2907_internal,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
                   const SizedBox(width: AppSpace.s2),
                 ],
               ),
