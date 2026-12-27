@@ -102,6 +102,7 @@ class PayerPaymentRow {
     this.day,
     this.method,
     required this.amount,
+    this.discountVnd = 0,
     required this.status,
     required this.open,
     this.toPlatform = false,
@@ -134,8 +135,11 @@ class PayerPaymentRow {
   /// Null for legacy payments made before the method was recorded.
   final PayMethod? method;
 
-  /// What the customer sent, in VND.
+  /// What the customer sent, in VND (net of [discountVnd]).
   final int amount;
+
+  /// be#202: what a spot contribution reward took off the price; 0 = none.
+  final int discountVnd;
   final PayerRowStatus status;
 
   /// Money still held or on its way back.
@@ -223,6 +227,7 @@ PayerPaymentRow? payerRowFrom(String id, Map<String, dynamic>? data) {
     day: _strOrNull(data['day']),
     method: PayMethod.fromCode(_strOrNull(data['method'])),
     amount: _int(data['amount']),
+    discountVnd: _int(data['discountVnd']),
     status: status,
     open: data['open'] == true,
     toPlatform: data['toPlatform'] == true,

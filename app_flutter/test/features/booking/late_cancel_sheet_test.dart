@@ -353,4 +353,31 @@ void main() {
     expect(_sheet, findsNothing);
     expect(repo.cancelLateCalls, hasLength(1));
   });
+
+  testWidgets('without milestones the halves are of what was paid (be#202)', (
+    tester,
+  ) async {
+    final b = _lateBooking().copyWith(discountVnd: 100000);
+    final repo = RecordingBookingRepository()..seedBooking(b);
+    await tester.pumpWidget(
+      screenApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () => showLateCancelSheet(
+                context,
+                booking: b,
+                providerName: 'Lan Anh',
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        overrides: [bookingRepositoryProvider.overrideWithValue(repo)],
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    expect(_inSheet(find.text('700.000₫')), findsNWidgets(2));
+  });
 }

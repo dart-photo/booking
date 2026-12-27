@@ -27,6 +27,7 @@ PayerPaymentRow _row(
   PayerRowStatus status = PayerRowStatus.held,
   PayMethod? method = PayMethod.bankQr,
   int amount = 1500000,
+  int discountVnd = 0,
   DateTime? createdAt,
   String? day = '2026-10-12',
   String? photographerName = 'Minh Trí',
@@ -55,6 +56,7 @@ PayerPaymentRow _row(
   day: day,
   method: method,
   amount: amount,
+  discountVnd: discountVnd,
   status: status,
   open: open,
   toPlatform: toPlatform,
@@ -716,5 +718,45 @@ void main() {
     expect(tester.takeException(), isNull);
     await _tapRow(tester, 't1');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a discounted row still lists what was paid; opened, it shows '
+      'price, discount and paid (be#202)', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(
+      tester,
+      rows: [
+        _row('d', amount: 1350000, discountVnd: 150000),
+        _row('n', amount: 1200000),
+      ],
+    );
+    expect(_inRow('d', find.text('1,35M')), findsOneWidget);
+    expect(find.text('Giảm giá đóng góp điểm chụp'), findsNothing);
+
+    await _tapRow(tester, 'd');
+    for (final text in [
+      'Giá',
+      '1.500.000₫',
+      'Giảm giá đóng góp điểm chụp',
+      '\u2212150.000₫',
+      'Đã trả',
+      '1.350.000₫',
+    ]) {
+      expect(_inRow('d', find.text(text)), findsOneWidget, reason: text);
+    }
+    expect(
+      find.bySemanticsLabel(
+        RegExp('Giảm giá đóng góp điểm chụp, trừ 150.000₫'),
+      ),
+      findsOneWidget,
+    );
+
+    await _tapRow(tester, 'n');
+    expect(_inRow('n', find.text('Đã trả')), findsOneWidget);
+    expect(
+      _inRow('n', find.text('Giảm giá đóng góp điểm chụp')),
+      findsNothing,
+    );
+    semantics.dispose();
   });
 }

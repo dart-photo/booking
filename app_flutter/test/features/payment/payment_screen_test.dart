@@ -53,10 +53,13 @@ BookingCheckout _qr({
   String code = 'PB 7F3K2Q',
   int attempt = 1,
   String? bankAppsUrl = _bankAppsUrl,
+  int amount = 1500000,
+  int? discountVnd,
 }) => BookingCheckout(
   paymentId: 'pay_booking_1',
   method: PayMethod.bankQr,
-  amount: 1500000,
+  amount: amount,
+  discountVnd: discountVnd,
   expiresAt: expiresAt,
   transferCode: code,
   attempt: attempt,
@@ -70,10 +73,13 @@ BookingCheckout _wallet({
   required DateTime expiresAt,
   PayMethod method = PayMethod.momo,
   String? payUrl = _momoUrl,
+  int amount = 1500000,
+  int? discountVnd,
 }) => BookingCheckout(
   paymentId: 'pay_booking_1',
   method: method,
-  amount: 1500000,
+  amount: amount,
+  discountVnd: discountVnd,
   expiresAt: expiresAt,
   transferCode: 'PB 7F3K2Q',
   attempt: 1,
@@ -801,6 +807,71 @@ void main() {
       );
       await _settle(tester);
       expect(find.byType(PaymentScreen), findsOneWidget);
+    });
+  });
+
+  group('contribution discount (be#202)', () {
+    const note = 'Đã giảm 150.000₫ nhờ đóng góp điểm chụp';
+    BookingCheckout discountedQr(DateTime now) => _qr(
+      expiresAt: now.add(const Duration(minutes: 15)),
+      code: 'PB 9ZZ9ZZ',
+      amount: 1350000,
+      discountVnd: 150000,
+    );
+
+    testWidgets('the QR and the wallet show the net amount and the note', (
+      tester,
+    ) async {
+      for (final checkout in [
+        discountedQr,
+        (DateTime now) => _wallet(
+          expiresAt: now.add(const Duration(minutes: 15)),
+          amount: 1350000,
+          discountVnd: 150000,
+        ),
+      ]) {
+        await _pump(
+          tester,
+          checkout: checkout,
+          textScale: 1.3,
+          viewSize: const Size(320, 640),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('1.350.000₫'), findsOneWidget);
+        expect(find.text(note), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('without a discount there is no note', (tester) async {
+      await _pump(tester, checkout: _freshQr);
+      expect(find.byKey(const Key('pay-discount-note')), findsNothing);
+    });
+
+    testWidgets('a new QR that lost the discount asks first; "Đồng ý" stays on '
+        'the new QR', (tester) async {
+      final s = await _pump(tester, checkout: discountedQr);
+      await s.advance(tester, const Duration(minutes: 15));
+      await tester.tap(find.widgetWithText(AppButton, 'Tạo QR mới'));
+      await _settle(tester);
+      expect(find.text('Tổng tiền vừa thay đổi'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(AppButton, 'Đồng ý'));
+      await _settle(tester);
+      expect(find.text('Tổng tiền vừa thay đổi'), findsNothing);
+      expect(find.byType(PaymentScreen), findsOneWidget);
+      expect(find.text('PB 7F3K2Q'), findsOneWidget);
+      expect(find.text('1.500.000₫'), findsOneWidget);
+    });
+
+    testWidgets('"Để sau" leaves S04.04 with nothing paid', (tester) async {
+      final s = await _pump(tester, checkout: discountedQr);
+      await s.advance(tester, const Duration(minutes: 15));
+      await tester.tap(find.widgetWithText(AppButton, 'Tạo QR mới'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(AppButton, 'Để sau'));
+      await _settle(tester);
+      expect(s.handles.router.state.uri.toString(), '/home');
     });
   });
 }

@@ -120,7 +120,7 @@ Future<bool?> showStudioFaultCancelSheet(
             lines: [
               MoneyLine(
                 label: l10n.cancelYouGetBack,
-                vnd: booking.deposit,
+                vnd: booking.paidVnd,
                 style: MoneyLineStyle.strong,
               ),
             ],

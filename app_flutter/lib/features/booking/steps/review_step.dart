@@ -16,6 +16,7 @@ import 'package:photobooking/features/booking/booking_flow_controller.dart';
 import 'package:photobooking/features/booking/steps/backup_section.dart';
 import 'package:photobooking/features/entry/entry_rules.dart';
 import 'package:photobooking/features/money/free_orders_badge.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/photographer_profile/profile_providers.dart';
 
 class ReviewStep extends ConsumerStatefulWidget {
@@ -100,7 +101,9 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
           )
         : null;
     final entryVnd = quote != null && state.entryOn ? quote.amount : 0;
-    final payNow = (state.payVnd ?? 0) + entryVnd;
+    // S04.03-reward: the draft's discount, a figure of the server.
+    final payNow =
+        (state.payVnd ?? 0) + entryVnd - (state.discountVnd ?? 0);
     final addonLines = <MoneyLine>[
       for (final a in state.applicableAddons)
         if (state.picks[a.id] case final qty?)
@@ -263,6 +266,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
                                 label: l10n.s0403_entryLine(quote!.count),
                                 vnd: entryVnd,
                               ),
+                            ...discountLines(l10n, state.discountVnd),
                             MoneyLine(
                               label: l10n.bookDepositToday,
                               vnd: payNow,

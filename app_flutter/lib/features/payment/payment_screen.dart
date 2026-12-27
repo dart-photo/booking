@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_repository.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/payment/pay_subject.dart';
 import 'package:photobooking/features/payment/payment_controller.dart';
 import 'package:photobooking/features/payment/payment_snack.dart';
@@ -135,6 +136,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     setState(() => _renewing = true);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final shown = ref.read(paymentControllerProvider(widget.subject));
     try {
       final created = await ref
           .read(paymentControllerProvider(widget.subject).notifier)
@@ -152,6 +154,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       } else {
         setState(() => _created = created);
       }
+      if (widget.subject is BookingPay && shown is PayOpen && created != null) {
+        await _confirmRenewed(shown.instructions.amount, created.amount);
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -166,6 +171,16 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       };
       showPaymentSnack(messenger, text);
     }
+  }
+
+  /// be#202: a new QR prices the contribution discount again, so its total may
+  /// differ from the one shown. The old QR no longer counts: a customer who
+  /// does not accept the new total leaves with nothing paid.
+  Future<void> _confirmRenewed(int before, int after) async {
+    if (before == after || !mounted) return;
+    final ok = await confirmNewTotal(context, before: before, after: after);
+    if (ok || !mounted || _leaving) return;
+    context.go('/home');
   }
 
   Future<void> _check() async {

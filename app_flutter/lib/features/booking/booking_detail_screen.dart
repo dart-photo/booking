@@ -49,6 +49,7 @@ import 'package:photobooking/features/discovery/book_entry.dart';
 import 'package:photobooking/features/money/normalisation_screen.dart'
     show normalisationPath;
 import 'package:photobooking/features/notifications/notification_primer.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/payments/refund_account_sheet.dart';
 import 'package:photobooking/features/review/review_screen.dart';
 
@@ -262,7 +263,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         final cancelled = await showStudioFaultCancelSheet(context, booking: b);
         if (cancelled != true || !mounted) return;
         final refunded =
-            ref.read(bookingProvider(b.id)).value?.depositRefunded ?? b.deposit;
+            ref.read(bookingProvider(b.id)).value?.depositRefunded ?? b.paidVnd;
         _say(l10n.cancelDoneToast(formatMoney(refunded)));
         await openRefundAccountAfterCancel(context, ref, b);
       case DetailAction.reportProblem:
@@ -292,9 +293,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         if (!mounted) return;
         switch (outcome) {
           case LateCancelOutcome.cancelled:
-            final net = (b.deposit - (b.depositRefunded ?? 0)).clamp(
+            final net = (b.paidVnd - (b.depositRefunded ?? 0)).clamp(
               0,
-              b.deposit,
+              b.paidVnd,
             );
             final refunded =
                 ref
@@ -603,12 +604,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (paidToast) ...[
-            InlineToast(l10n.detailPaidToast(formatMoney(b.deposit))),
+            InlineToast(l10n.detailPaidToast(formatMoney(b.paidVnd))),
             const SizedBox(height: AppSpace.s3),
           ] else if (b.escrowStatus == EscrowStatus.held && !assignee) ...[
             EscrowNotice(
               text: customer
-                  ? l10n.escrowNoticeHeld(formatMoney(b.deposit))
+                  ? l10n.escrowNoticeHeld(formatMoney(b.paidVnd))
                   : l10n.escrowNoticeHeldPhotographer(formatMoney(b.deposit)),
             ),
             const SizedBox(height: AppSpace.s3),
@@ -685,6 +686,25 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           ],
           if (b.addons.isNotEmpty || b.pickup != null) ...[
             BookingAddonsBlock(booking: b),
+            const SizedBox(height: AppSpace.s4),
+          ],
+          // be#202: price, discount, paid. The customer's own: a provider
+          // never learns the booking had a discount.
+          if (customer && (b.discountVnd ?? 0) > 0) ...[
+            MoneyBreakdown(
+              key: const Key('detail-discount'),
+              lines: [
+                MoneyLine(label: l10n.payDetailPrice, vnd: b.deposit),
+                ...discountLines(l10n, b.discountVnd),
+                MoneyLine(
+                  label: b.status == BookingStatus.draft
+                      ? l10n.bookDepositToday
+                      : l10n.payDetailPaid,
+                  vnd: b.paidVnd,
+                  style: MoneyLineStyle.strong,
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpace.s4),
           ],
           if (b.shares.isNotEmpty) ...[

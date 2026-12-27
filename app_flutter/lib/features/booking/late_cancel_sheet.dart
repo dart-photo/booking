@@ -116,8 +116,8 @@ class _LateCancelBodyState extends ConsumerState<_LateCancelBody> {
     final ms =
         widget.milestones ??
         ref.watch(bookingMilestonesProvider(widget.booking.id)).value;
-    final net = (widget.booking.deposit - (widget.booking.depositRefunded ?? 0))
-        .clamp(0, widget.booking.deposit);
+    final net = (widget.booking.paidVnd - (widget.booking.depositRefunded ?? 0))
+        .clamp(0, widget.booking.paidVnd);
     final shootAmount = ms?.shootAmount ?? (net ~/ 2);
     final deliveryAmount = ms?.deliveryAmount ?? (net - (net ~/ 2));
 

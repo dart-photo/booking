@@ -7,6 +7,7 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking_status.dart';
 import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/payments/payment_instructions.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/payment/fake_transfer_sheet.dart';
 import 'package:photobooking/features/payment/payment_controller.dart';
 
@@ -89,6 +90,7 @@ class WalletWaitingView extends ConsumerWidget {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
+                DiscountNote(discountVnd: instructions.discountVnd),
                 const SizedBox(height: AppSpace.s2),
                 Wrap(
                   alignment: WrapAlignment.center,

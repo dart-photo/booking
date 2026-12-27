@@ -1442,4 +1442,90 @@ void main() {
       expect(find.text('Huỷ yêu cầu · hoàn 100%'), findsOneWidget);
     });
   });
+
+  group('contribution discount (be#202)', () {
+    Booking discounted({BookingStatus status = BookingStatus.requested}) =>
+        _booking(status: status).copyWith(
+          serviceSnapshot: const BookingServiceSnapshot(
+            name: 'Chân dung 2 giờ',
+            price: 1000000,
+            durationMinutes: 120,
+          ),
+          deposit: 1000000,
+          remaining: 0,
+          discountVnd: 100000,
+        );
+
+    testWidgets('the customer sees price, discount and paid, and 900.000₫ in '
+        'the notice and the timeline', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(discounted()),
+      );
+      await _settle(tester);
+      final block = find.byKey(const Key('detail-discount'));
+      for (final text in [
+        'Giá',
+        '1.000.000₫',
+        'Giảm giá đóng góp điểm chụp',
+        '\u2212100.000₫',
+        'Đã trả',
+        '900.000₫',
+      ]) {
+        expect(
+          find.descendant(of: block, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      expect(
+        find.text('Đã thanh toán 900.000₫, tiền được giữ an toàn'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('· 900.000₫'), findsOneWidget);
+      expect(find.textContaining('· 1.000.000₫'), findsNothing);
+    });
+
+    testWidgets('the paid toast says what was paid', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        path: '/b/b1?paid=1',
+        bookings: _repo(discounted()),
+      );
+      await _settle(tester);
+      expect(
+        find.text('Đã thanh toán 900.000₫, tiền được giữ an toàn.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the photographer of the same booking sees the price only', (
+      tester,
+    ) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailPhotographerUid,
+        bookings: _repo(discounted(), copy: testContactSnapshot),
+      );
+      await _settle(tester);
+      expect(find.byType(BookingDetailScreen), findsOneWidget);
+      expect(find.byKey(const Key('detail-discount')), findsNothing);
+      expect(find.textContaining('Giảm giá'), findsNothing);
+      expect(find.textContaining('100.000₫'), findsNothing);
+      expect(find.textContaining('900.000₫'), findsNothing);
+      expect(find.textContaining('1.000.000₫'), findsWidgets);
+    });
+
+    testWidgets('a booking without a discount has no such rows', (tester) async {
+      await pumpBookingDetail(
+        tester,
+        uid: detailCustomerUid,
+        bookings: _repo(_booking()),
+      );
+      await _settle(tester);
+      expect(find.byKey(const Key('detail-discount')), findsNothing);
+    });
+  });
 }

@@ -14,7 +14,8 @@ import 'package:photobooking/l10n/app_localizations.dart';
 /// S22.01 "Lịch sử thanh toán" at `/me/payments`: what the customer paid and
 /// where that money is now (held, refunding, refunded, released), one row per
 /// payment, newest first, grouped by month. Every figure comes from the
-/// server's rows and totals; the screen does no money arithmetic. There is no
+/// server's rows and totals; the screen only adds a discount back to show the
+/// price. There is no
 /// primary button: the screen only reads (Decision 15).
 class PaymentHistoryScreen extends ConsumerStatefulWidget {
   const PaymentHistoryScreen({super.key});
@@ -383,7 +384,8 @@ String _releasedLabel(AppLocalizations l, PayerPaymentRow row) {
   };
 }
 
-/// "Đã trả", one line per refund ("Hoàn về ví ZaloPay · đang xử lý",
+/// With a contribution discount (be#202) the price and the discount first;
+/// then "Đã trả", one line per refund ("Hoàn về ví ZaloPay · đang xử lý",
 /// "Hoàn về Vietcombank •••• 6789 · đã về") and, while money is on its way
 /// back, the bold "Sẽ nhận lại" with the server's refunding amount.
 List<EarningBreakdownLine> _breakdown(AppLocalizations l, PayerPaymentRow row) {
@@ -401,7 +403,19 @@ List<EarningBreakdownLine> _breakdown(AppLocalizations l, PayerPaymentRow row) {
     return l.payDetailRefund;
   }
 
+  final discount = row.discountVnd;
   return [
+    if (discount > 0) ...[
+      EarningBreakdownLine(
+        label: l.payDetailPrice,
+        value: formatMoney(row.amount + discount),
+      ),
+      EarningBreakdownLine(
+        label: l.discountLine,
+        value: formatMoneyOff(discount),
+        semanticsValue: l.moneyOff(formatMoney(discount)),
+      ),
+    ],
     EarningBreakdownLine(
       label: l.payDetailPaid,
       value: formatMoney(row.amount),

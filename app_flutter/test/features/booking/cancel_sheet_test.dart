@@ -16,7 +16,10 @@ import '../../support/fake_payments_repository.dart';
 /// Shoot on Monday 12/10 15:30–17:30 Vietnam = 08:30–10:30 UTC.
 final _startsAt = DateTime.utc(2026, 10, 12, 8, 30);
 
-Booking _booking({BookingStatus status = BookingStatus.accepted}) =>
+Booking _booking({
+  BookingStatus status = BookingStatus.accepted,
+  int? discountVnd,
+}) =>
     makeTestBooking(
       id: 'b1',
       status: status,
@@ -31,7 +34,7 @@ Booking _booking({BookingStatus status = BookingStatus.accepted}) =>
         durationMinutes: 120,
       ),
       place: const BookingPlace(name: 'Bến Bạch Đằng'),
-    );
+    ).copyWith(discountVnd: discountVnd);
 
 RecordingBookingRepository _repo({
   BookingStatus status = BookingStatus.accepted,
@@ -552,5 +555,23 @@ void main() {
       );
       expect(find.byKey(const Key('cancel-keep-tickets')), findsNothing);
     });
+  });
+
+  testWidgets('with a contribution discount the customer gets back a share of '
+      'what they paid (be#202)', (tester) async {
+    for (final (before, amount) in [
+      (const Duration(days: 3), '400.000₫'),
+      (const Duration(hours: 30), '200.000₫'),
+    ]) {
+      await _openCustomer(
+        tester,
+        now: _startsAt.subtract(before),
+        bookings: RecordingBookingRepository()
+          ..seedBooking(_booking(discountVnd: 50000))
+          ..seedContact('b1', testContactSnapshot),
+      );
+      expect(_inSheet(_refundLine(amount)), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

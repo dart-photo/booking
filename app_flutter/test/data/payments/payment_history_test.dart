@@ -3,13 +3,19 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
-import 'package:photobooking/data/payments/payment_history.dart' hide payerRowFrom;
+import 'package:photobooking/data/payments/payment_history.dart';
 import 'package:photobooking/data/payments/payments_repository.dart';
 
 import '../../support/fake_payments_repository.dart';
 
 void main() {
   group('payerRowFrom', () {
+    test('discountVnd is read beside the net amount; missing is 0', () {
+      final row = payerRowFrom('p1', {'amount': 900000, 'discountVnd': 100000})!;
+      expect(row.amount, 900000);
+      expect(row.discountVnd, 100000);
+      expect(payerRowFrom('p2', {'amount': 900000})!.discountVnd, 0);
+    });
 
     test('PaymentTotals parses held and refunding; missing is zero', () {
       final t = paymentTotalsFrom({'held': 1500000, 'refunding': 200000});

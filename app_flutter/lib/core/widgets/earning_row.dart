@@ -13,6 +13,7 @@ class EarningBreakdownLine {
     required this.label,
     required this.value,
     this.strong = false,
+    this.semanticsValue,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class EarningBreakdownLine {
   /// Already formatted, full (`1.395.000₫`).
   final String value;
   final bool strong;
+
+  /// Read by screen readers instead of [value] ("trừ 150.000₫").
+  final String? semanticsValue;
 }
 
 /// One money row of S06.05 (mock `.card`): title and date on the left, the
@@ -110,7 +114,7 @@ class EarningRow extends StatelessWidget {
         ?statusLabel,
         ?n,
         if (open)
-          for (final l in lines) '${l.label}, ${l.value}',
+          for (final l in lines) '${l.label}, ${l.semanticsValue ?? l.value}',
       ].join(', '),
       child: ExcludeSemantics(
         excluding: !controls,

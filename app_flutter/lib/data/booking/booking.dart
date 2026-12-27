@@ -270,6 +270,11 @@ abstract class Booking with _$Booking {
     required BookingStatus status,
     required int deposit,
     required int remaining,
+
+    /// be#202: the platform fee a spot contribution reward takes off
+    /// [deposit]: a preview on a draft, the payment's own afterwards; null
+    /// without one. Shown to the customer only, never on a provider's view.
+    int? discountVnd,
     EscrowStatus? escrowStatus,
     int? depositRefunded,
     String? depositProvider,
@@ -350,4 +355,11 @@ abstract class Booking with _$Booking {
 
   factory Booking.fromJson(Map<String, dynamic> json) =>
       _$BookingFromJson(json);
+}
+
+/// What the customer paid (or pays) for the booking itself: the price less
+/// the contribution discount. Customer views and refunds count from it;
+/// provider views keep [Booking.deposit].
+extension BookingPaid on Booking {
+  int get paidVnd => deposit - (discountVnd ?? 0);
 }

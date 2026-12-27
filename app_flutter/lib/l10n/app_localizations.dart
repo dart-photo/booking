@@ -26438,6 +26438,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quét mã QR trên máy tính để vào dashboard'**
   String get settingsWebLoginBody;
+
+  /// be#202: how a screen reader reads an amount taken off (shown as −150.000₫).
+  ///
+  /// In vi, this message translates to:
+  /// **'trừ {amount}'**
+  String moneyOff(String amount);
+
+  /// be#202 S04.03-reward, S05.02 (customer), S22.01: the contribution discount row.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm giá đóng góp điểm chụp'**
+  String get discountLine;
+
+  /// be#202 S04.04 line under the amount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giảm {amount} nhờ đóng góp điểm chụp'**
+  String payDiscountNote(String amount);
+
+  /// be#202 S05.02, S22.01: the price before the discount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá'**
+  String get payDetailPrice;
+
+  /// be#202 sheet when the total to pay is not the one shown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng tiền vừa thay đổi'**
+  String get totalChangedTitle;
+
+  /// be#202 total-changed sheet body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại trước khi thanh toán.'**
+  String get totalChangedBody;
+
+  /// be#202 total-changed sheet row.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng trước đó'**
+  String get totalChangedBefore;
+
+  /// be#202 total-changed sheet row.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng mới'**
+  String get totalChangedAfter;
+
+  /// be#202 total-changed sheet: go on with the new total.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get totalChangedAccept;
+
+  /// be#202 total-changed sheet: do not pay the new total.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get totalChangedKeep;
 }
 
 class _AppLocalizationsDelegate
