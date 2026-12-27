@@ -25761,6 +25761,444 @@ abstract class AppLocalizations {
   /// **'Ảnh chưa sẵn sàng'**
   String get s2911_photoPending;
 
+  /// be#200 S29.07-prompt title for a known spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vừa đi {length} quanh {spot}'**
+  String s2907_promptTitleFill(String length, String spot);
+
+  /// be#200 S29.07-prompt title for a place without a spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vừa đi {length} quanh một nơi chưa có trên bản đồ'**
+  String s2907_promptTitleNew(String length);
+
+  /// be#200 S29.07-prompt question for a known spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp lối đi này cho bản đồ?'**
+  String get s2907_promptBodyFill;
+
+  /// be#200 S29.07-prompt question for a place without a spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm tên và một ảnh?'**
+  String get s2907_promptBodyNew;
+
+  /// be#200 S29.07-prompt button: opens S29.15-fill.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại'**
+  String get s2907_promptReview;
+
+  /// be#200 S29.07-prompt main button for a new place: opens S29.15.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem và góp'**
+  String get s2907_promptOpen;
+
+  /// be#200 S29.15 title, new spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm điểm chụp mới'**
+  String get s2915_titleNew;
+
+  /// be#200 S29.15-fill title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung bản đồ'**
+  String get s2915_titleFill;
+
+  /// be#200 S29.15 close button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng, giữ lại để gửi sau'**
+  String get s2915_close;
+
+  /// be#200 S29.15 and S29.07-prompt: delete this walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get s2915_drop;
+
+  /// be#200 S29.15 and S29.07-prompt main button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get s2915_send;
+
+  /// be#200 Toast after a walk was queued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi. Kết quả sẽ báo ở Thông báo.'**
+  String get s2915_sent;
+
+  /// be#200 S29.15 empty state: sent, deleted or expired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi này không còn chờ bạn gửi.'**
+  String get s2915_gone;
+
+  /// be#200 S29.15 map for screen readers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn đường sẽ góp, {length}'**
+  String s2915_mapLabel(String length);
+
+  /// be#200 S29.15-fill chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ thêm: {parts}'**
+  String s2915_adds(String parts);
+
+  /// be#200 S29.15-fill chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên: {parts}'**
+  String s2915_keeps(String parts);
+
+  /// be#200 Part of s2915_adds.
+  ///
+  /// In vi, this message translates to:
+  /// **'đường đi {length}'**
+  String s2915_partPath(String length);
+
+  /// be#200 Part of s2915_keeps.
+  ///
+  /// In vi, this message translates to:
+  /// **'đường đi'**
+  String get s2915_partPathKept;
+
+  /// be#200 Part of s2915_adds and s2915_keeps.
+  ///
+  /// In vi, this message translates to:
+  /// **'ranh giới'**
+  String get s2915_partBorder;
+
+  /// be#200 Two parts in one chip.
+  ///
+  /// In vi, this message translates to:
+  /// **'{first}, {second}'**
+  String s2915_partsAnd(String first, String second);
+
+  /// be#200 S29.15-fill spot card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên, ảnh và mô tả giữ nguyên'**
+  String get s2915_spotKept;
+
+  /// be#200 S29.15-fill spot card when the spot has no photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên và mô tả giữ nguyên'**
+  String get s2915_spotKeptNoPhoto;
+
+  /// be#200 S29.15-fill: somebody completed the spot meanwhile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi này vừa có đủ dữ liệu'**
+  String get s2915_complete;
+
+  /// be#200 S29.15 empty photo box.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get s2915_photoAdd;
+
+  /// be#200 S29.15-fill empty photo box.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh bìa (tuỳ chọn)'**
+  String get s2915_photoAddOptional;
+
+  /// be#200 S29.15 button on the photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ảnh'**
+  String get s2915_photoChange;
+
+  /// be#200 S29.15 photo for screen readers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh bìa'**
+  String get s2915_photoLabel;
+
+  /// be#200 S29.15 under the photo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh này không dùng được. Chọn ảnh khác nhé.'**
+  String get s2915_photoBad;
+
+  /// be#200 S29.15 field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên điểm'**
+  String get s2915_name;
+
+  /// be#200 S29.15 under the name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ 3 đến 60 ký tự'**
+  String get s2915_nameHint;
+
+  /// be#200 S29.15 field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vực'**
+  String get s2915_area;
+
+  /// be#200 S29.15 field while it holds the suggestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vực · gợi ý theo vị trí'**
+  String get s2915_areaSuggested;
+
+  /// be#200 S29.15 area without a suggestion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khu vực'**
+  String get s2915_areaPick;
+
+  /// be#200 S29.15 opens the description.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mô tả (tuỳ chọn)'**
+  String get s2915_descriptionAdd;
+
+  /// be#200 S29.15 field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả'**
+  String get s2915_description;
+
+  /// be#200 S29.15 required tick, new spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây là nơi công cộng, ai cũng vào được.'**
+  String get s2915_public;
+
+  /// be#200 S29.15-fill and S29.07-prompt, next to the send button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi gửi, bạn xác nhận đây là nơi công cộng, ai cũng vào được.'**
+  String get s2915_publicBySending;
+
+  /// be#200 S29.15 note, new spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản đồ chỉ hiện ranh giới, lối đi và ảnh bìa, ghi \"Do cộng đồng thêm\". Tên bạn và giờ bạn đi không hiện.'**
+  String get s2915_privacyNew;
+
+  /// be#200 S29.15-fill note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên bạn và giờ bạn đi không hiện trên bản đồ.'**
+  String get s2915_privacyFill;
+
+  /// be#200 S29.15-trim header.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đoạn gửi'**
+  String get s2915_trim;
+
+  /// be#200 S29.15-trim: cut off the start.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ {length} đầu'**
+  String s2915_trimHead(String length);
+
+  /// be#200 S29.15-trim: cut off the end.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ {length} cuối'**
+  String s2915_trimTail(String length);
+
+  /// be#200 S29.15-trim handle for screen readers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm đầu'**
+  String get s2915_trimStart;
+
+  /// be#200 S29.15-trim handle for screen readers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm cuối'**
+  String get s2915_trimEnd;
+
+  /// be#200 S29.15-trim button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thêm 10 m đầu'**
+  String get s2915_trimHeadMore;
+
+  /// be#200 S29.15-trim button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy lại 10 m đầu'**
+  String get s2915_trimHeadLess;
+
+  /// be#200 S29.15-trim button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thêm 10 m cuối'**
+  String get s2915_trimTailMore;
+
+  /// be#200 S29.15-trim button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lấy lại 10 m cuối'**
+  String get s2915_trimTailLess;
+
+  /// be#200 S29.15-trim note.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần đã cắt không bao giờ được gửi.'**
+  String get s2915_trimNote;
+
+  /// be#200 S29.15-trim: nothing useful left.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn còn lại quá ngắn để vẽ bản đồ'**
+  String get s2915_tooShort;
+
+  /// be#200 S29.15 and S29.07-prompt reward line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Được đăng thì bạn có một lần giảm giá.'**
+  String get s2915_reward;
+
+  /// be#200 Added to s2915_reward while the platform takes no fee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng được khi ứng dụng bắt đầu thu phí.'**
+  String get s2915_rewardFeeOff;
+
+  /// be#200 S29.15 and S29.07-prompt: monthly cap reached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này bạn đã nhận đủ lần giảm giá. Bạn vẫn góp được.'**
+  String get s2915_rewardFull;
+
+  /// be#200 S29.15-delete title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá đóng góp này?'**
+  String get s2915_deleteTitle;
+
+  /// be#200 S29.15-delete, walk still on the phone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi {length} sẽ bị xoá khỏi máy. Không lấy lại được.'**
+  String s2915_deleteLocal(String length);
+
+  /// be#200 S29.15-delete, walk already sent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi, ảnh và thông tin đã gửi sẽ bị xoá.'**
+  String get s2915_deleteSent;
+
+  /// be#200 S29.15-delete red button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá đóng góp'**
+  String get s2915_deleteGo;
+
+  /// be#200 S29.15-delete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ lại'**
+  String get s2915_deleteKeep;
+
+  /// be#200 S29.15-delete refused by the server.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản ghi này đã lên bản đồ nên không xoá được.'**
+  String get s2915_deletePublished;
+
+  /// be#200 needsFix phone_required.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần số điện thoại để gửi đường đi.'**
+  String get s2915_errPhone;
+
+  /// be#200 needsFix not_eligible.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính năng đang tạm tắt. Bản ghi vẫn còn trên máy.'**
+  String get s2915_errOff;
+
+  /// be#200 needsFix not_found.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm chụp này không còn.'**
+  String get s2915_errSpotGone;
+
+  /// be#200 needsFix on one field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần này chưa hợp lệ. Sửa lại rồi gửi nhé.'**
+  String get s2915_errField;
+
+  /// be#200 needsFix, any other reason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được đường đi này. Kiểm tra lại rồi gửi nhé.'**
+  String get s2915_errOther;
+
+  /// be#200 SpotWalkReason too_short.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi quá ngắn để vẽ bản đồ.'**
+  String get s2916_reasonTooShort;
+
+  /// be#200 SpotWalkReason poor_gps.
+  ///
+  /// In vi, this message translates to:
+  /// **'GPS không đủ chính xác.'**
+  String get s2916_reasonPoorGps;
+
+  /// be#200 SpotWalkReason not_walking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đoạn này không giống đường đi bộ.'**
+  String get s2916_reasonNotWalking;
+
+  /// be#200 SpotWalkReason too_large.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khu vực đã đi quá rộng cho một điểm chụp.'**
+  String get s2916_reasonTooLarge;
+
+  /// be#200 SpotWalkReason outside_area.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi nằm ngoài khu của điểm chụp.'**
+  String get s2916_reasonOutsideArea;
+
+  /// be#200 SpotWalkReason already_exists.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi này đã có trên bản đồ.'**
+  String get s2916_reasonAlreadyExists;
+
+  /// be#200 SpotWalkReason content_not_allowed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên, mô tả hoặc ảnh không phù hợp.'**
+  String get s2916_reasonContent;
+
+  /// be#200 SpotWalkReason not_public_place.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây không phải nơi công cộng.'**
+  String get s2916_reasonNotPublic;
+
+  /// be#200 SpotWalkReason other.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi này không dùng được cho bản đồ.'**
+  String get s2916_reasonOther;
+
   /// S07.02 tag of a studio group chat row, with the member count.
   ///
   /// In vi, this message translates to:

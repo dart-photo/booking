@@ -23,6 +23,9 @@ enum WalkItemState {
 
   /// The user has not asked to send it.
   bool get isUnsent => this == unresolved || this == candidate;
+
+  /// The walk waits for the user, who may still change it.
+  bool get isEditable => this == candidate || this == needsFix;
 }
 
 /// The next sub-step of sending.

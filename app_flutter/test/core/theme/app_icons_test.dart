@@ -40,6 +40,8 @@ const _entries = <String, IconData>{
   'chevron': AppIcons.chevron,
   'chevronLeft': AppIcons.chevronLeft,
   'expandMore': AppIcons.expandMore,
+  'expandLess': AppIcons.expandLess,
+  'cut': AppIcons.cut,
   'visibility': AppIcons.visibility,
   'visibilityOff': AppIcons.visibilityOff,
   'place': AppIcons.place,

@@ -47,6 +47,8 @@ abstract final class AppIcons {
   static const IconData chevron = Symbols.chevron_right_rounded;
   static const IconData chevronLeft = Symbols.chevron_left_rounded;
   static const IconData expandMore = Symbols.expand_more_rounded;
+  static const IconData expandLess = Symbols.expand_less_rounded;
+  static const IconData cut = Symbols.content_cut_rounded;
   static const IconData visibility = Symbols.visibility_rounded;
   static const IconData visibilityOff = Symbols.visibility_off_rounded;
   static const IconData block = Symbols.block_rounded;

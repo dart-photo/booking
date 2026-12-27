@@ -655,3 +655,5 @@ Quyết định 2026-10-06: một bộ icon duy nhất là **Material Symbols Ro
 | `AppIcons.lightbulb` | `lightbulb` | (mới, chưa có trong mock) | `Icons.lightbulb_rounded` |
 | `AppIcons.eventBusy` | `event_busy` | (mới, chưa có trong mock) | `Icons.event_busy_rounded` |
 | `AppIcons.timer` | `timer` | (mới, chưa có trong mock) | `Icons.timer_rounded` |
+| `AppIcons.cut` | `content_cut` | `content_cut` (S29.15) | `Icons.content_cut_rounded` |
+| `AppIcons.expandLess` | `expand_less` | `expand_less` (S29.15) | `Icons.expand_less_rounded` |
