@@ -9,6 +9,7 @@ import 'package:photobooking/data/checkins/checkin_providers.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/notifications/notification_providers.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/content/saved_follow_providers.dart';
 import 'package:photobooking/features/viewpoints/internal/internal_entry.dart';
@@ -193,6 +194,8 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                             gap,
                             const _CheckinTimelineRow(),
                           ],
+                          if (profile != null)
+                            _MySpotWalksRow(uid: profile.uid),
                           if (ref.watch(
                             internalViewpointsRowVisibleProvider,
                           )) ...[
@@ -764,6 +767,33 @@ class _CheckinTimelineRow extends StatelessWidget {
       icon: AppIcons.pinDrop,
       title: context.l10n.s2912_entry,
       path: '/me/checkins',
+    );
+  }
+}
+
+/// S09.01: "Đóng góp của tôi" opens S29.16. Walks left on this phone keep it
+/// there while recording is off, so they can still be sent or deleted.
+class _MySpotWalksRow extends ConsumerWidget {
+  const _MySpotWalksRow({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waiting = ref.watch(localWalksProvider(uid)).value?.length ?? 0;
+    if (waiting == 0 && !ref.watch(spotWalksEnabledProvider)) {
+      return const SizedBox.shrink();
+    }
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s3),
+      child: _LinkRow(
+        key: const Key('open-my-spot-walks'),
+        icon: AppIcons.directionsWalk,
+        title: l.s2916_title,
+        sub: waiting == 0 ? null : l.s2916_entryPending(waiting),
+        path: '/me/spot-walks',
+      ),
     );
   }
 }

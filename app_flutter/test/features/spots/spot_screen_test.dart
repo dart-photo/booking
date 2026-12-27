@@ -13,6 +13,7 @@ import 'package:photobooking/data/events/event_summary.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/safety/safety_providers.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/spots/spot_signal_sender.dart';
@@ -60,6 +61,10 @@ Spot _spot({
     providersWeek: 3,
     providersWeekend: 2,
   ),
+  bool walkNeeded = false,
+  bool hasBorder = false,
+  bool hasPath = false,
+  bool fromCommunity = false,
 }) =>
     Spot(
       id: id,
@@ -77,6 +82,10 @@ Spot _spot({
       hidden: hidden,
       archived: archived,
       stats: stats,
+      walkNeeded: walkNeeded,
+      hasBorder: hasBorder,
+      hasPath: hasPath,
+      fromCommunity: fromCommunity,
     );
 
 SpotSchedule _schedule({
@@ -1750,5 +1759,141 @@ void main() {
         expect(find.byKey(const Key('spot-entry')), findsOneWidget);
       });
     }
+  });
+
+  group('S29.02-walk, the community label and the report (be#201)', () {
+    late FakeSafetyRepository safety;
+
+    Future<void> open(
+      WidgetTester tester,
+      Spot spot, {
+      bool enabled = true,
+      Size size = const Size(390, 3000),
+      double textScale = 1,
+    }) async {
+      final world = await _makeWorld();
+      safety = FakeSafetyRepository();
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/spots/:spotId',
+            builder: (_, state) =>
+                SpotScreen(spotId: state.pathParameters['spotId']!),
+            routes: [
+              GoRoute(
+                path: 'map',
+                builder: (_, state) =>
+                    Scaffold(body: Text('stub ${state.uri}')),
+              ),
+            ],
+          ),
+        ],
+        initialLocation: '/spots/spot1',
+      );
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        screenRouterApp(
+          router: router,
+          textScale: textScale,
+          overrides: [
+            ...world.overrides,
+            spotRepositoryProvider.overrideWithValue(
+              FakeSpotRepository()..seedSpot(spot),
+            ),
+            safetyRepositoryProvider.overrideWithValue(safety),
+            spotWalksEnabledProvider.overrideWithValue(enabled),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final card = find.byKey(const Key('walk-needed'));
+
+    for (final (border, path, title) in [
+      (true, false, 'Nơi này chưa có đường đi trên bản đồ'),
+      (false, true, 'Nơi này chưa có ranh giới trên bản đồ'),
+      (false, false, 'Nơi này chưa có ranh giới và đường đi trên bản đồ'),
+    ]) {
+      testWidgets('border: $border, path: $path says what is missing', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          _spot(walkNeeded: true, hasBorder: border, hasPath: path),
+        );
+        expect(find.text(title), findsOneWidget);
+        expect(
+          find.text('Mở bản đồ khi đi quanh đây, app sẽ giúp bạn bổ sung.'),
+          findsOneWidget,
+        );
+        final y = tester.getTopLeft(card).dy;
+        expect(tester.getTopLeft(find.text('Chỉ đường')).dy, lessThan(y));
+        expect(
+          y,
+          lessThan(tester.getTopLeft(find.text('Thợ nhận chụp ở đây')).dy),
+        );
+      });
+    }
+
+    testWidgets('"Mở bản đồ" guides to the spot on S29.07', (tester) async {
+      await open(tester, _spot(walkNeeded: true));
+      await tester.tap(find.byKey(const Key('walk-needed-open')));
+      await tester.pumpAndSettle();
+      expect(find.text('stub /spots/spot1/map?nav=1'), findsOneWidget);
+    });
+
+    testWidgets('no card while the feature is off', (tester) async {
+      await open(tester, _spot(walkNeeded: true), enabled: false);
+      expect(card, findsNothing);
+    });
+
+    testWidgets('no card when the server needs no walk', (tester) async {
+      await open(tester, _spot());
+      expect(card, findsNothing);
+      expect(find.text('Do cộng đồng thêm'), findsNothing);
+    });
+
+    testWidgets('a spot a user added says so', (tester) async {
+      await open(tester, _spot(fromCommunity: true));
+      expect(find.text('Do cộng đồng thêm'), findsOneWidget);
+    });
+
+    testWidgets('"Báo sai thông tin" reports the spot, blocking nobody', (
+      tester,
+    ) async {
+      await open(tester, _spot(fromCommunity: true));
+      await tester.tap(find.text('Báo sai thông tin'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tester.tap(find.text('Nội dung nhạy cảm, không phù hợp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-submit')));
+      await tester.pumpAndSettle();
+      final draft = safety.reportCalls.single;
+      expect(
+        draft.target,
+        ReportTarget.spot(
+          spotId: 'spot1',
+          name: 'Hồ Tây',
+          coverUrl: 'https://img.test/cover.jpg',
+        ),
+      );
+      expect(draft.reason, ReportReason.inappropriate);
+      expect(draft.block, isFalse);
+    });
+
+    testWidgets('the card fits 320 dp at text scale 1.3', (tester) async {
+      await open(
+        tester,
+        _spot(walkNeeded: true, fromCommunity: true),
+        size: const Size(320, 3000),
+        textScale: 1.3,
+      );
+      expect(card, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

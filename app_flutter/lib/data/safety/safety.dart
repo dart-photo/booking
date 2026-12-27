@@ -59,7 +59,7 @@ class BlockedUser {
   int get hashCode => Object.hash(userId, displayName, avatarUrl, blockedAt);
 }
 
-enum ReportTargetType { user, post, message, event }
+enum ReportTargetType { user, post, message, event, spot }
 
 enum ReportReason {
   spam('spam'),
@@ -163,6 +163,20 @@ class ReportTarget {
       ownerId: hostId,
       ownerName: hostName,
       excerpt: title,
+      thumbUrl: coverUrl,
+    );
+  }
+
+  /// A photo spot. It has no owner to block, also when a user added it.
+  factory ReportTarget.spot({
+    required String spotId,
+    required String name,
+    String? coverUrl,
+  }) {
+    return ReportTarget(
+      type: ReportTargetType.spot,
+      id: spotId,
+      excerpt: name,
       thumbUrl: coverUrl,
     );
   }

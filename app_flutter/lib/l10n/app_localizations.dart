@@ -27722,6 +27722,228 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get s2306_keep;
+
+  /// be#201 S29.16 title, and its row in Hồ sơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng góp của tôi'**
+  String get s2916_title;
+
+  /// be#201 Hồ sơ row: walks still on the phone.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} bản chưa gửi xong trên máy này'**
+  String s2916_entryPending(int n);
+
+  /// be#201 S29.16 status: waits for the user.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi'**
+  String get s2916_stCandidate;
+
+  /// be#201 S29.16 status: waits for the network.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ mạng'**
+  String get s2916_stQueued;
+
+  /// be#201 S29.16 status: the server refused the content.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần sửa'**
+  String get s2916_stNeedsFix;
+
+  /// be#201 S29.16 status: the session ended before it was sent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ đăng nhập lại'**
+  String get s2916_stPausedAuth;
+
+  /// be#201 S29.16 status.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý'**
+  String get s2916_stProcessing;
+
+  /// be#201 S29.16 status.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra'**
+  String get s2916_stNeedsReview;
+
+  /// be#201 S29.16 status.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lên bản đồ'**
+  String get s2916_stPublished;
+
+  /// be#201 S29.16 status.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đạt'**
+  String get s2916_stRejected;
+
+  /// be#201 S29.16 status.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ'**
+  String get s2916_stRemoved;
+
+  /// be#201 S29.16 kind of a walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm mới'**
+  String get s2916_kindNew;
+
+  /// be#201 S29.16 kind of a walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get s2916_kindFill;
+
+  /// be#201 S29.16 kind of a walk (refine_border).
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ranh giới'**
+  String get s2916_kindBorder;
+
+  /// be#201 S29.16 row of a new spot without a name yet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm chưa đặt tên'**
+  String get s2916_unnamed;
+
+  /// be#201 S29.16 row line: kind and length or date.
+  ///
+  /// In vi, this message translates to:
+  /// **'{kind} · {detail}'**
+  String s2916_meta(String kind, String detail);
+
+  /// be#201 S29.16 days left before an unsent walk is deleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự xoá sau {n} ngày'**
+  String s2916_expires(int n);
+
+  /// be#201 S29.16 removed walk whose reward was taken back.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần giảm giá của điểm này đã thu lại.'**
+  String get s2916_rewardRevoked;
+
+  /// be#201 S29.16 opens the spot that already covers the place.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem điểm'**
+  String get s2916_openSpot;
+
+  /// be#201 S29.16 rejected fill: opens the map of the spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ'**
+  String get s2916_openMap;
+
+  /// be#201 S29.16 row menu tooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn'**
+  String get s2916_menu;
+
+  /// be#201 S29.16 reward card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có {n} lần giảm giá'**
+  String s2916_rewardTitle(int n);
+
+  /// be#201 S29.16 reward card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần bằng phí nền tảng của một đơn, tự trừ ở đơn đặt lịch kế tiếp.'**
+  String get s2916_rewardBody;
+
+  /// be#201 S29.16-feeoff reward card.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng được khi ứng dụng bắt đầu thu phí. Không hết hạn.'**
+  String get s2916_rewardFeeOff;
+
+  /// be#201 S29.16-empty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa góp đường đi nào.'**
+  String get s2916_emptyTitle;
+
+  /// be#201 S29.16-empty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ điểm chụp và đi bộ quanh đó; khi có đoạn dùng được, app sẽ hỏi bạn.'**
+  String get s2916_emptyBody;
+
+  /// be#201 S29.16-empty: opens the switch in S22.03.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật góp đường đi'**
+  String get s2916_enable;
+
+  /// be#201 S29.16 the sent walks did not load; tap to retry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được phần đã gửi. Thử lại'**
+  String get s2916_sentError;
+
+  /// be#201 S29.16 the next page did not load; tap to retry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải thêm được. Thử lại'**
+  String get s2916_moreError;
+
+  /// be#201 S29.02-walk title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi này chưa có đường đi trên bản đồ'**
+  String get s2902_walkNoPath;
+
+  /// be#201 S29.02-walk title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi này chưa có ranh giới trên bản đồ'**
+  String get s2902_walkNoBorder;
+
+  /// be#201 S29.02-walk title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi này chưa có ranh giới và đường đi trên bản đồ'**
+  String get s2902_walkNoBoth;
+
+  /// be#201 S29.02-walk body.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ khi đi quanh đây, app sẽ giúp bạn bổ sung.'**
+  String get s2902_walkBody;
+
+  /// be#201 S29.02-walk button, opens S29.07.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bản đồ'**
+  String get s2902_walkOpen;
+
+  /// be#201 S29.02 label of a spot made from a user walk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Do cộng đồng thêm'**
+  String get s2902_community;
+
+  /// be#201 S29.02 text action, opens the report sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo sai thông tin'**
+  String get s2902_report;
+
+  /// be#201 S20 report sheet title for a photo spot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo điểm chụp'**
+  String get reportTitleSpot;
 }
 
 class _AppLocalizationsDelegate

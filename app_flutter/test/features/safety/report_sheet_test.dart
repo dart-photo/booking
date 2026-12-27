@@ -1,12 +1,17 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/http/wire.dart';
+import 'package:photobooking/data/safety/http_safety_repository.dart';
 import 'package:photobooking/data/safety/safety.dart';
 import 'package:photobooking/data/safety/safety_providers.dart';
 import 'package:photobooking/features/safety/report_sheet.dart';
 
+import '../../data/http/mock_api.dart';
 import '../../support/fake_safety_repository.dart';
 import '../../support/screen_host.dart';
 
@@ -138,6 +143,89 @@ void main() {
 
       expect(find.text('Báo cáo sự kiện'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing);
+    });
+
+    group('a photo spot', () {
+      Future<void> open(WidgetTester tester) async {
+        await pumpHost(
+          tester,
+          Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => showReportSheet(
+                ctx,
+                target: ReportTarget.spot(
+                  spotId: 'sp1',
+                  name: 'Hồ Tây',
+                  coverUrl: 'https://img.test/c.jpg',
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('four reasons in order, and nobody to block', (tester) async {
+        await open(tester);
+        expect(find.text('Báo cáo điểm chụp'), findsOneWidget);
+        expect(
+          tester.widget<ReasonPicker>(find.byType(ReasonPicker)).reasons,
+          [
+            'Nội dung nhạy cảm, không phù hợp',
+            'Ảnh lấy cắp, vi phạm bản quyền',
+            'Spam hoặc quảng cáo',
+            'Lý do khác',
+          ],
+        );
+        expect(find.byType(CheckboxListTile), findsNothing);
+        expect(find.textContaining('Chặn'), findsNothing);
+      });
+
+      testWidgets('"Lý do khác" needs a description, then sends it', (
+        tester,
+      ) async {
+        await open(tester);
+        await tester.tap(find.text('Lý do khác'));
+        await tester.pumpAndSettle();
+        final submit = find.byKey(const Key('report-submit'));
+        expect(tester.widget<AppButton>(submit).onPressed, isNull);
+        await tester.enterText(find.byType(TextField).last, 'Sai địa chỉ rồi');
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(submit);
+        await tester.tap(submit);
+        await tester.pumpAndSettle();
+        final draft = repo.reportCalls.single;
+        expect(draft.target.type, ReportTargetType.spot);
+        expect(draft.target.id, 'sp1');
+        expect(draft.reason, ReportReason.other);
+        expect(draft.block, isFalse);
+      });
+
+      test('the request names the spot and has no blockUser', () async {
+        Map<String, Object?>? body;
+        final api = MockApi({
+          'POST ${ApiPaths.reports}': (r) {
+            body = jsonDecode(r.body) as Map<String, Object?>;
+            return (
+              201,
+              {'reportId': 'r1', 'duplicate': false, 'blocked': false},
+            );
+          },
+        });
+        await HttpSafetyRepository(api: api.api()).report(
+          ReportDraft(
+            target: ReportTarget.spot(spotId: 'sp1', name: 'Hồ Tây'),
+            reason: ReportReason.inappropriate,
+          ),
+        );
+        expect(body, {
+          'type': 'spot',
+          'targetId': 'sp1',
+          'reason': 'inappropriate',
+        });
+      });
     });
 
     testWidgets(
