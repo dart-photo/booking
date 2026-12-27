@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
+import 'package:photobooking/features/payment/discount_lines.dart';
 import 'package:photobooking/features/payment/open_payment.dart';
 import 'package:photobooking/features/payment/pay_subject.dart';
 
@@ -30,7 +31,7 @@ PayMethod instantPayMethodOf(InstantRequest r, PayMethod? picked) =>
 /// again with the choice waiting in `pending_payment` ([r]'s
 /// `pendingInviteIds`). The server reuses the open payment of the same amount
 /// and method, or closes it and opens a new one; nobody is invited before it
-/// is paid.
+/// is paid. `expectedAmountVnd` is the price, not the discounted total.
 Future<InstantInviteResult> inviteInstantAgain(
   InstantRepository repo,
   InstantRequest r, {
@@ -45,14 +46,29 @@ Future<InstantInviteResult> inviteInstantAgain(
 
 /// S04.04 for [requestId] with the instructions `inviteInstant` answered: the
 /// VietQR, or the wallet (its `payUrl` is launched with real payments).
+/// be#203: a payment that got less than the discount the customer saw
+/// ([shownDiscountVnd]; the reward went to another order meanwhile) costs more
+/// than the button said, so they accept the new total first. Declining leaves
+/// the payment open ("Thanh toán tiếp").
 Future<void> openInstantPayment(
   BuildContext context,
   WidgetRef ref,
   String requestId,
-  InstantPaymentNeeded result,
-) => openPayment(
-  context,
-  ref,
-  subject: InstantPay(requestId),
-  instructions: result.instructions,
-);
+  InstantPaymentNeeded result, {
+  required int shownDiscountVnd,
+}) async {
+  if (result.discountVnd < shownDiscountVnd) {
+    final ok = await confirmNewTotal(
+      context,
+      before: result.amountVnd - shownDiscountVnd,
+      after: result.instructions.amount,
+    );
+    if (!ok || !context.mounted) return;
+  }
+  await openPayment(
+    context,
+    ref,
+    subject: InstantPay(requestId),
+    instructions: result.instructions,
+  );
+}

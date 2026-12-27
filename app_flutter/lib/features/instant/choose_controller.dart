@@ -88,6 +88,17 @@ class ChooseState {
 List<InstantCandidate> roundCandidates(InstantRequest r) =>
     r.candidates.take(kInstantRoundSize).toList();
 
+/// The contribution discount S13.02 shows on [r] (be#203): the one of its
+/// payment, or before there is a payment the [preview]. None once the offers
+/// went out: later rounds pay nothing more.
+int instantDiscountOf(InstantRequest r, {required int preview}) {
+  if (r.committed) return 0;
+  if (r.status == InstantStatus.pendingPayment || r.discountVnd > 0) {
+    return r.discountVnd;
+  }
+  return preview;
+}
+
 class ChooseController extends Notifier<ChooseState> {
   ChooseController(this.requestId);
 
@@ -220,10 +231,25 @@ class ChooseController extends Notifier<ChooseState> {
               requestId,
               photographerIds: state.liked,
               skipped: state.skipped,
+              // The price, never the discounted total: the server compares it
+              // with the price and would answer `price_changed`.
               expectedAmountVnd: state.amountVnd ?? r.amountVnd,
               payMethod: r.committed ? null : methodOf(r),
             );
       if (!ref.mounted) return result;
+      // The preview follows the server: what the payment got, and nothing for
+      // a price it was not quoted on (be#203).
+      final preview = ref.read(
+        instantDiscountPreviewProvider(requestId).notifier,
+      );
+      switch (result) {
+        case InstantPaymentNeeded(:final discountVnd):
+          preview.set(discountVnd);
+        case InstantPriceChanged():
+          preview.set(0);
+        case InstantInvited():
+          break;
+      }
       state = switch (result) {
         InstantPriceChanged(:final amountVnd) => state.copyWith(
           sending: false,

@@ -7,6 +7,10 @@ import 'package:photobooking/data/map/meet.dart';
 /// A position sent with a call (`{lat, lng, accuracyM}`).
 typedef InstantLocation = ({double lat, double lng, double accuracyM});
 
+/// A new request, and the contribution discount its first payment would get
+/// (be#203): a preview, nothing is reserved before the payment; 0 = none.
+typedef InstantCreated = ({String requestId, int discountVnd});
+
 /// Port of Chụp ngay (S13–S14). Every state change is a callable; the only
 /// direct writes are the photographer's own heartbeat and track point.
 /// Calls throw [InstantError] (server `details.code`, or `network`).
@@ -18,8 +22,8 @@ abstract class InstantRepository {
 
   // ---- customer (used by the companion plan) -------------------------------
 
-  /// `createInstantRequest`; returns the new request id.
-  Future<String> createRequest({
+  /// `createInstantRequest`.
+  Future<InstantCreated> createRequest({
     required String packageCode,
     required InstantGenre genre,
     required double lat,

@@ -1,7 +1,7 @@
 // `#S13.08-done`: every way a Chụp ngay request ends other than a completed
 // shoot (Decision 4) — cancelled by the customer, expired before any invite
 // (`abandoned`), or reported absent by the photographer. Money lines use what
-// the server wrote on the request (`amountVnd − feeVnd`, `refundPercent`);
+// the server wrote on the request (`paidVnd − feeVnd`, `refundPercent`);
 // an unpaid request (every #140 one) has no money to speak of.
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +28,7 @@ class ClosedView extends StatelessWidget {
   /// nothing was paid or nothing comes back.
   int? get _refundVnd {
     if (!request.paid) return null;
-    final refund = request.amountVnd - (request.feeVnd ?? 0);
+    final refund = request.paidVnd - (request.feeVnd ?? 0);
     return refund > 0 ? refund : null;
   }
 

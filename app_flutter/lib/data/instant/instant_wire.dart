@@ -89,7 +89,8 @@ InstantParty? _party(Object? v) {
 
 /// `InstantRequest` of the contract; null when its status or genre is unknown
 /// to this build. The photographer's copy has `payMethod` and
-/// `paymentDeadlineAt` null and no candidates, offers or pending invites.
+/// `paymentDeadlineAt` null, no candidates, offers or pending invites, and no
+/// `discountVnd`.
 InstantRequest? instantRequestFromJson(Object? json) {
   final d = _obj(json);
   final status = InstantStatus.fromCode(_code(d['status']));
@@ -114,6 +115,8 @@ InstantRequest? instantRequestFromJson(Object? json) {
     ),
     areaLabel: _str(d['areaLabel']),
     amountVnd: _int(d['amountVnd']),
+    // Absent on the photographer's copy (be#207): reads 0.
+    discountVnd: _int(d['discountVnd']),
     earningVnd: _int(d['earningVnd']),
     platformFeeBp: _int(d['platformFeeBp']),
     arrivedCancelPhotographerPercent: _int(
@@ -289,12 +292,19 @@ InstantCancelQuote instantCancelQuoteFromWire(Object? json) {
 /// `unknown` error.
 InstantInviteResult instantInviteResultFromWire(Object? json) {
   final d = _map(json);
+  final discountVnd = _int(d['discountVnd']);
   return switch (d['kind']) {
     'payment' => InstantPaymentNeeded(
+      // The contract has the discount next to the instructions, not in them;
+      // S04.04 reads it from there ("Đã giảm …").
       instructions:
-          paymentInstructionsFrom(d['instructions']) ??
+          paymentInstructionsFrom({
+            ..._map(d['instructions']),
+            if (discountVnd > 0) 'discountVnd': discountVnd,
+          }) ??
           (throw const InstantError('unknown')),
       amountVnd: _int(d['amountVnd']),
+      discountVnd: discountVnd,
     ),
     'invited' => InstantInvited(
       invited: _strings(d['invited']),

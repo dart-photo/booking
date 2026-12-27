@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/features/instant/choose_view.dart';
+import 'package:photobooking/features/instant/instant_draft.dart';
+import 'package:photobooking/features/instant/instant_request_screen.dart';
 
 import '../../support/instant_customer_world.dart';
 import '../../support/meta_finders.dart';
@@ -387,6 +390,158 @@ void main() {
       expect(router.state.uri.toString(), '/instant/req1/pay');
     },
   );
+
+  group('contribution discount (be#203)', () {
+    const label = 'Giảm giá đóng góp điểm chụp';
+    const changed = 'Tổng tiền vừa thay đổi';
+
+    /// Creates `req1` on S13.01 (the server previews [preview]), likes the
+    /// first person and opens the summary.
+    Future<GoRouter> toSummary(
+      WidgetTester tester,
+      InstantCustomerWorld world, {
+      int preview = 50000,
+      Size viewSize = const Size(390, 844),
+      double textScale = 1.0,
+      Brightness brightness = Brightness.dark,
+    }) async {
+      world.repo
+        ..createdRequestId = 'req1'
+        ..createdDiscountVnd = preview
+        ..emitRequest('req1', customerRequestOf());
+      final router = await pumpInstantCustomer(
+        tester,
+        world,
+        viewSize: viewSize,
+        textScale: textScale,
+        brightness: brightness,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(InstantRequestScreen)),
+      );
+      container.read(instantDraftProvider.notifier).setMeetPointName('Cổng');
+      await tester.pump();
+      await _tap(tester, find.byKey(const Key('instant-see-matches')));
+      expect(router.state.uri.toString(), '/instant/req1');
+      await _swipe(tester, [true]);
+      await _tap(tester, _done);
+      return router;
+    }
+
+    InstantPaymentNeeded payment(int discountVnd) => InstantPaymentNeeded(
+      instructions: instantInstructionsOf(amount: 690000 - discountVnd),
+      amountVnd: 690000,
+      discountVnd: discountVnd,
+    );
+
+    Finder button(String text) =>
+        find.descendant(of: _invite, matching: find.text(text));
+
+    testWidgets('the previewed discount: price, discount row and the button '
+        'with the net total', (tester) async {
+      final world = InstantCustomerWorld()..repo.inviteResult = payment(50000);
+      final router = await toSummary(tester, world);
+      final lines = tester
+          .widget<MoneyBreakdown>(find.byType(MoneyBreakdown))
+          .lines;
+      expect(
+        [for (final l in lines) (l.label, l.vnd)],
+        [('Giá', 690000), (label, -50000), ('Thanh toán 100%', 640000)],
+      );
+      expect(button('Thanh toán 640.000₫ và gửi lời mời'), findsOneWidget);
+
+      // The same discount: straight to S04.04, and the price goes out.
+      await _tap(tester, _invite);
+      expect(find.text(changed), findsNothing);
+      expect(router.state.uri.toString(), '/instant/req1/pay');
+      expect(
+        world.repo.callsOf('invite').single.args['expectedAmountVnd'],
+        690000,
+      );
+    });
+
+    testWidgets('the app was reopened (no preview): the full price, and a '
+        'larger discount opens S04.04 without a question', (tester) async {
+      final world = InstantCustomerWorld()..repo.inviteResult = payment(50000);
+      final router = await pumpInstantFlow(tester, world);
+      await _swipe(tester, [true]);
+      await _tap(tester, _done);
+      expect(find.byType(MoneyBreakdown), findsNothing);
+      expect(button('Thanh toán 690.000₫ và gửi lời mời'), findsOneWidget);
+
+      await _tap(tester, _invite);
+      expect(find.text(changed), findsNothing);
+      expect(router.state.uri.toString(), '/instant/req1/pay');
+      expect(find.text('640.000₫'), findsOneWidget);
+    });
+
+    testWidgets('the discount went to another order: the new total is '
+        'confirmed first; "Để sau" stays', (tester) async {
+      final world = InstantCustomerWorld()..repo.inviteResult = payment(0);
+      final router = await toSummary(tester, world);
+      await _tap(tester, _invite);
+      expect(find.text(changed), findsOneWidget);
+      expect(router.state.uri.toString(), '/instant/req1');
+      final lines = tester
+          .widget<MoneyBreakdown>(find.byType(MoneyBreakdown).last)
+          .lines;
+      expect(
+        [for (final l in lines) (l.label, l.vnd)],
+        [('Tổng trước đó', 640000), ('Tổng mới', 690000)],
+      );
+
+      await _tap(tester, find.widgetWithText(AppButton, 'Để sau'));
+      expect(router.state.uri.toString(), '/instant/req1');
+      expect(find.text(label), findsNothing);
+      expect(button('Thanh toán 690.000₫ và gửi lời mời'), findsOneWidget);
+
+      // The full price is on screen now: no second question.
+      await _tap(tester, _invite);
+      expect(find.text(changed), findsNothing);
+      expect(router.state.uri.toString(), '/instant/req1/pay');
+    });
+
+    testWidgets('"Đồng ý" opens S04.04 with the new total', (tester) async {
+      final world = InstantCustomerWorld()..repo.inviteResult = payment(30000);
+      final router = await toSummary(tester, world);
+      await _tap(tester, _invite);
+      await _tap(tester, find.widgetWithText(AppButton, 'Đồng ý'));
+      expect(router.state.uri.toString(), '/instant/req1/pay');
+      expect(find.text('660.000₫'), findsOneWidget);
+    });
+
+    testWidgets("pending_payment shows the payment's own discount", (
+      tester,
+    ) async {
+      await pumpInstantFlow(
+        tester,
+        InstantCustomerWorld(),
+        request: customerRequestOf(
+          status: InstantStatus.pendingPayment,
+          pendingInviteIds: ['p1'],
+          payMethod: PayMethod.bankQr,
+        ).copyWith(discountVnd: 50000),
+      );
+      expect(find.text(label), findsOneWidget);
+      expect(find.text('640.000₫'), findsOneWidget);
+      expect(button('Thanh toán tiếp'), findsOneWidget);
+    });
+
+    testWidgets('fits 320dp at 1.3× text', (tester) async {
+      for (final brightness in Brightness.values) {
+        await toSummary(
+          tester,
+          InstantCustomerWorld(),
+          viewSize: const Size(320, 640),
+          textScale: 1.3,
+          brightness: brightness,
+        );
+        await tester.ensureVisible(find.text(label));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
 
   testWidgets('cards show the tomato meta, never a star', (tester) async {
     await pumpInstantFlow(tester, InstantCustomerWorld());

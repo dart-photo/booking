@@ -258,6 +258,8 @@ abstract class InstantMeetPoint with _$InstantMeetPoint {
 /// `refundPercent` and `feeVnd` 0.
 @freezed
 abstract class InstantRequest with _$InstantRequest {
+  const InstantRequest._();
+
   const factory InstantRequest({
     required String id,
     required String customerId,
@@ -272,6 +274,11 @@ abstract class InstantRequest with _$InstantRequest {
     required InstantMeetPoint meetPoint,
     @Default('') String areaLabel,
     @Default(0) int amountVnd,
+
+    /// be#203: what a spot contribution reward takes off [amountVnd], on the
+    /// open or paid payment; 0 = none. Sent to the customer only: always 0 on
+    /// a photographer's copy (be#207).
+    @Default(0) int discountVnd,
     @Default(0) int earningVnd,
     @Default(0) int platformFeeBp,
     @Default(0) int arrivedCancelPhotographerPercent,
@@ -313,6 +320,11 @@ abstract class InstantRequest with _$InstantRequest {
     DateTime? searchDeadlineAt,
     DateTime? paymentDeadlineAt,
   }) = _InstantRequest;
+
+  /// What the customer paid (or pays): the price less the contribution
+  /// discount. Customer views only; the photographer's [earningVnd] and the
+  /// `expectedAmountVnd` of an invite stay on the price.
+  int get paidVnd => amountVnd - discountVnd;
 }
 
 /// `instant_offers/{uid}/offers/{id}`: area and distance only, never the
@@ -417,9 +429,18 @@ final class InstantPaymentNeeded extends InstantInviteResult {
   const InstantPaymentNeeded({
     required this.instructions,
     required this.amountVnd,
+    this.discountVnd = 0,
   });
+
+  /// Its `amount` is what the customer transfers: [amountVnd] less
+  /// [discountVnd].
   final PaymentInstructions instructions;
+
+  /// The price.
   final int amountVnd;
+
+  /// be#203: the contribution discount this payment got; 0 = none.
+  final int discountVnd;
 }
 
 /// The offers went out to [invited]; [unavailable] were busy, offline or gated.

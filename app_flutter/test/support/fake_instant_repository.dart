@@ -83,6 +83,9 @@ class FakeInstantRepository implements InstantRepository {
 
   InstantConfig configValue;
   String createdRequestId = 'req_new';
+
+  /// The discount `createRequest` previews (be#203).
+  int createdDiscountVnd = 0;
   InstantInviteResult inviteResult = const InstantInvited(
     invited: [],
     unavailable: [],
@@ -193,7 +196,7 @@ class FakeInstantRepository implements InstantRepository {
   }
 
   @override
-  Future<String> createRequest({
+  Future<InstantCreated> createRequest({
     required String packageCode,
     required InstantGenre genre,
     required double lat,
@@ -209,7 +212,7 @@ class FakeInstantRepository implements InstantRepository {
       'meetPointName': meetPointName,
       'note': note,
     });
-    return createdRequestId;
+    return (requestId: createdRequestId, discountVnd: createdDiscountVnd);
   }
 
   @override

@@ -16887,7 +16887,7 @@ components:
           nullable: true
     Booking:
       description: |
-        A booking as one viewer may read it. Never a phone number (contact: `getBookingContact`). Which fields are present depends on the viewer: `checkout` and `refundAccountNeeded` only for the customer (the provider and a confirmed assignee also read the deposit, remaining, escrow status and deposit-refund fields), the assignment log only for the studio and its assignee, and a studio booking whose collaborator offer is still pending shows the customer no assignee. A pending collaborator reads no booking at all.
+        A booking as one viewer may read it. Never a phone number (contact: `getBookingContact`). Which fields are present depends on the viewer: `checkout`, `refundAccountNeeded` and `discountVnd` only for the customer (the provider and a confirmed assignee also read the deposit, remaining, escrow status and deposit-refund fields), the assignment log only for the studio and its assignee, and a studio booking whose collaborator offer is still pending shows the customer no assignee. A pending collaborator reads no booking at all.
       type: object
       additionalProperties: false
       required:
@@ -16951,7 +16951,7 @@ components:
           type: integer
           minimum: 0
           description: |
-            be#162. The platform fee a spot contribution reward takes off `deposit` (the price): the payment's own once one is opened, a preview on a draft (nothing reserved). The customer pays `deposit − discountVnd`. Absent = none.
+            be#162. The platform fee a spot contribution reward takes off `deposit` (the price): the payment's own once one is opened, a preview on a draft (nothing reserved). The customer pays `deposit − discountVnd`. Absent = none. be#207: sent to the customer only; the provider, assignee and partner never receive it, even when there is one.
         escrowStatus:
           type: string
           maxLength: 32
@@ -22652,7 +22652,7 @@ components:
     InstantRequest:
       type: object
       description: |
-        Read by the request's customer (everything) and by its assigned photographer (the job: no candidates, offers, pending invites, pay method or payment deadline). `excludedIds` is the server's and is never sent.
+        Read by the request's customer (everything) and by its assigned photographer (the job: no candidates, offers, pending invites, pay method, payment deadline or `discountVnd`). `excludedIds` is the server's and is never sent.
       additionalProperties: false
       required:
         - id
@@ -22668,7 +22668,6 @@ components:
         - meetPoint
         - areaLabel
         - amountVnd
-        - discountVnd
         - earningVnd
         - platformFeeBp
         - arrivedCancelPhotographerPercent
@@ -22734,7 +22733,7 @@ components:
           type: integer
           minimum: 0
           description: |
-            be#162. The platform fee a spot contribution reward takes off `amountVnd` (the price): the open or paid payment's own. The customer pays `amountVnd − discountVnd`; `earningVnd` stays the price's. 0 = none.
+            be#162. The platform fee a spot contribution reward takes off `amountVnd` (the price): the open or paid payment's own. The customer pays `amountVnd − discountVnd`; `earningVnd` stays the price's. 0 = none. be#207: always sent to the customer, never to the photographer (absent). Staff read it on `StaffInstantRequest`.
         earningVnd:
           type: integer
         platformFeeBp:

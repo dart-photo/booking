@@ -229,7 +229,7 @@ class InstantRequestController extends AsyncNotifier<InstantRequestView> {
         return const InstantSubmitNeedsPhone();
       }
       final note = draft.note.trim();
-      final id = await ref
+      final created = await ref
           .read(instantRepositoryProvider)
           .createRequest(
             packageCode: package.code,
@@ -239,11 +239,14 @@ class InstantRequestController extends AsyncNotifier<InstantRequestView> {
             meetPointName: name,
             note: note.isEmpty ? null : note,
           );
+      ref
+          .read(instantDiscountPreviewProvider(created.requestId).notifier)
+          .set(created.discountVnd);
       ref.read(instantDraftProvider.notifier).reset();
       // Home (kept alive by the tab shell) now resumes this request.
       ref.invalidate(instantActiveRequestIdProvider);
       // Stays busy: the screen leaves for the request.
-      return InstantSubmitCreated(id);
+      return InstantSubmitCreated(created.requestId);
     } on Object catch (e) {
       final kind = InstantError(instantErrorCodeOf(e)).kind;
       switch (kind) {
