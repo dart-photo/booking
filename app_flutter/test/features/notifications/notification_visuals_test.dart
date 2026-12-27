@@ -102,6 +102,8 @@ final Map<String, _Visual> _contract = {
   // S29 viewpoints (#362, be#80).
   'viewpoint_approved': (AppIcons.place, NotificationTone.success),
   'viewpoint_rejected': (AppIcons.place, NotificationTone.danger),
+  // S23.09 (be#219): staff queues have work that is due.
+  'staff_queue_due': (AppIcons.listAlt, NotificationTone.action),
 };
 
 /// Every key of `NOTIFICATION_TYPES` in packages/domain/src/notification.ts
@@ -198,6 +200,7 @@ const _serverTypes = [
   'spot_weekend_providers',
   'viewpoint_approved',
   'viewpoint_rejected',
+  'staff_queue_due',
   'chat_message',
 ];
 

@@ -11,6 +11,8 @@
 /// The viewpoint targets of be#80 are part of the hand-copied set:
 /// `/spots/<id>/map`, `/spots/<id>/map?vp=<id>`, `/internal/viewpoints`,
 /// `/internal/viewpoints/<id>/edit` and `/internal/viewpoints/<id>/review`.
+/// So is the `staff_queue_due` target of be#219: `/internal/staff` (S23.09)
+/// alone, never a queue or an item under it.
 ///
 /// Returns the path to push, or null when [raw] is not allowlisted.
 String? safeTarget(String raw) {
@@ -65,7 +67,8 @@ String? safeTarget(String raw) {
         ['settings', 'violations'] ||
         ['organizer', 'spots', 'claim'] ||
         ['organizer', 'gate-staff'] ||
-        ['internal', 'viewpoints']:
+        ['internal', 'viewpoints'] ||
+        ['internal', 'staff']:
       return plain();
     case ['b', final seg] ||
         ['chat', final seg] ||

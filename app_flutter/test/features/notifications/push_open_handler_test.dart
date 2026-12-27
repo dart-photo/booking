@@ -12,6 +12,7 @@ Future<(NotificationsWorld, GoRouter)> _mount(
   WidgetTester tester, {
   PushOpen? initial,
   bool signedIn = true,
+  String location = '/home',
 }) async {
   final world = NotificationsWorld();
   await world.init();
@@ -22,9 +23,10 @@ Future<(NotificationsWorld, GoRouter)> _mount(
   Widget stub(BuildContext _, GoRouterState s) =>
       Scaffold(body: Text('stub ${s.uri}'));
   final router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: location,
     routes: [
       for (final p in [
+        '/splash',
         '/home',
         '/b/:id',
         '/chat/:id',
@@ -142,6 +144,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('stub /work/instant/offer/o2'), findsOneWidget);
 
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('stub /home'), findsOneWidget);
+  });
+
+  testWidgets('a push that starts the app waits for the splash to end, then '
+      'opens on top of the app (be#219)', (tester) async {
+    final (world, router) = await _mount(
+      tester,
+      initial: const PushOpen(target: '/b/abc', notificationId: 'n1'),
+      location: '/splash',
+    );
+    // The profile is there, the router has not moved on yet.
+    expect(find.text('stub /splash'), findsOneWidget);
+    expect(world.fake.calls, isEmpty);
+
+    router.go('/home');
+    await tester.pumpAndSettle();
+    expect(find.text('stub /b/abc'), findsOneWidget);
+    expect(world.fake.calls, ['markRead:n1']);
+
+    // A redirect refresh keeps it, and Back returns to the app.
+    router.refresh();
+    await tester.pumpAndSettle();
+    expect(find.text('stub /b/abc'), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
     expect(find.text('stub /home'), findsOneWidget);
