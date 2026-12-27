@@ -7,12 +7,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/location/fix_source.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/instant_work/presence_tracker.dart';
+import 'package:photobooking/features/spot_walks/walk_collector.dart';
 
 /// Domain `INSTANT.ARRIVE_RADIUS_M`: "Đã đến" within 200 m of the meet point.
 const kArriveRadiusM = 200.0;
@@ -128,14 +132,24 @@ class InstantJobController extends Notifier<InstantJobUi> {
 
   InstantStatus? _status;
 
+  /// Takes the tracker's fixes while this map is open, the app in front and
+  /// the route followed.
+  WalkFeed? _walk;
+  DateTime? _walkFrom;
+
   @override
   InstantJobUi build() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     ref.onDispose(() {
       _routeRetry?.cancel();
+      _closeWalk();
     });
     ref.listen(presenceTrackerProvider, _onTracker);
+    // Agreed, or agreed again, with the map open.
+    ref.listen(walkCollectAllowedProvider, (_, _) {
+      if (_walk != null) _openWalk();
+    });
     ref.listen<AsyncValue<InstantRequest?>>(
       instantRequestProvider(requestId),
       (_, next) => _onRequest(next.value),
@@ -149,11 +163,49 @@ class InstantJobController extends Notifier<InstantJobUi> {
 
   PresenceTracker get _tracker => ref.read(presenceTrackerProvider.notifier);
 
+  /// Opened before the last one closes, so both are one walk; S13.09 over
+  /// this screen shares it and goes first.
+  void _openWalk() {
+    final before = _walk;
+    _walk = ref
+        .read(walkCollectorProvider.notifier)
+        .open('instant:$requestId', WalkSource.jobRoute);
+    _walkFrom = ref.read(clockProvider)();
+    unawaited(before?.close());
+  }
+
+  void _closeWalk() {
+    unawaited(_walk?.close());
+    _walk = null;
+  }
+
+  void _syncWalk() {
+    final following =
+        _foreground &&
+        (_status == InstantStatus.assigned ||
+            _status == InstantStatus.enRoute) &&
+        (ref.read(presenceTrackerProvider).mode?.isRoute ?? false);
+    if (!following) {
+      _closeWalk();
+    } else if (_walk == null) {
+      _openWalk();
+    }
+  }
+
+  /// The tracker may follow with the screen locked: what was taken before
+  /// this map was in front is not part of the walk.
+  void _addToWalk(LocationFix fix) {
+    if (fix.at?.isBefore(_walkFrom!) ?? false) return;
+    _walk?.add(fix);
+  }
+
   void _onTracker(PresenceTrackerState? was, PresenceTrackerState now) {
+    _syncWalk();
     final fix = now.lastFix;
     if (fix != null &&
         !identical(fix, was?.lastFix) &&
         (now.mode?.isRoute ?? false)) {
+      if (_walk != null) _addToWalk(fix);
       state = state.copyWith(fix: fix);
     }
     // The permission went: check, so the screen says so.
@@ -166,6 +218,7 @@ class InstantJobController extends Notifier<InstantJobUi> {
 
   void _onRequest(InstantRequest? r) {
     _status = r?.status;
+    _syncWalk();
     unawaited(_follow());
   }
 
@@ -248,6 +301,7 @@ class InstantJobController extends Notifier<InstantJobUi> {
   void setForeground(bool foreground) {
     if (foreground == _foreground) return;
     _foreground = foreground;
+    _syncWalk();
     unawaited(_follow());
   }
 

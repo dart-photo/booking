@@ -2,7 +2,8 @@
 //
 // S29.07: the user's own position and direction on the spot map, and what they
 // are guided to. Read only after the user asked for it, while the map is open
-// and the app is in front; it never leaves the device.
+// and the app is in front. It stays on the device; with the user's consent the
+// walk collector keeps the same fixes for them to send.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -11,7 +12,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/sensors/compass.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
+import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/spot_walks/walk_collector.dart';
 import 'package:photobooking/features/viewpoints/nav/nav_guide.dart';
 
 /// Positions and directions reach the screen at most this often, together.
@@ -134,6 +139,11 @@ class LiveMapController extends Notifier<LiveMapState> {
   double? _nextHeading;
   bool _foreground = true;
 
+  /// Takes the fixes shown here, from the first start to the stop; it rests
+  /// with the position.
+  WalkFeed? _walk;
+  Spot? _spot;
+
   /// Names the running start; a stop or a newer one ends it.
   int _run = 0;
 
@@ -141,11 +151,39 @@ class LiveMapController extends Notifier<LiveMapState> {
 
   @override
   LiveMapState build() {
-    ref.onDispose(_halt);
+    // Agreed, or agreed again, with the map open.
+    ref.listen(walkCollectAllowedProvider, (_, _) {
+      if (_walk != null) _openWalk();
+    });
+    ref.onDispose(() {
+      _halt();
+      _closeWalk();
+    });
     return const LiveMapState();
   }
 
   bool _ended(int run) => !ref.mounted || run != _run;
+
+  /// The spot the map is about, once it is read: what the walk is for.
+  void setSpot(Spot spot) {
+    if (_spot != null) return;
+    _spot = spot;
+    if (_walk != null) _openWalk();
+  }
+
+  /// Opened before the last one closes, so both are one walk.
+  void _openWalk() {
+    final before = _walk;
+    _walk = ref
+        .read(walkCollectorProvider.notifier)
+        .open('spot:$spotId', WalkSource.spotMap, target: _spot);
+    unawaited(before?.close());
+  }
+
+  void _closeWalk() {
+    unawaited(_walk?.close());
+    _walk = null;
+  }
 
   /// Shows the user's position, guiding them to [target] when given. Without
   /// the permission it only says so ([LiveMapState.blocked]): the OS is asked
@@ -223,6 +261,7 @@ class LiveMapController extends Notifier<LiveMapState> {
   void stop() {
     _run++;
     _halt();
+    _closeWalk();
     state = const LiveMapState();
   }
 
@@ -249,6 +288,8 @@ class LiveMapController extends Notifier<LiveMapState> {
       onDone: () => unawaited(_lost()),
     );
     if (!state.coarse) {
+      // An approximate position says nothing about the way walked.
+      if (_walk == null) _openWalk();
       _headings = ref
           .read(compassProvider)
           .headings()
@@ -262,6 +303,7 @@ class LiveMapController extends Notifier<LiveMapState> {
     unawaited(_headings?.cancel());
     _fixes = null;
     _headings = null;
+    _walk?.pause();
     for (final t in [_relisten, _staleness, _pause]) {
       t?.cancel();
     }
@@ -282,6 +324,7 @@ class LiveMapController extends Notifier<LiveMapState> {
       _relisten = Timer(kLiveRetryEvery, _listen);
       _awaitFix();
     } else {
+      _closeWalk();
       state = state.copyWith(live: false, permission: status);
     }
   }
@@ -293,6 +336,7 @@ class LiveMapController extends Notifier<LiveMapState> {
 
   void _onFix(LocationFix fix) {
     if (!state.coarse && fix.accuracyM > kLiveUsableM) return;
+    _walk?.add(fix);
     _awaitFix();
     _nextFix = fix;
     _show();

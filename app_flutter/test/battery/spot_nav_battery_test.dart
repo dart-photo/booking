@@ -2,15 +2,21 @@
 // open it, guiding draws at most a frame a second, and stopping ends it all.
 import 'dart:io';
 
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/sensors/compass.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
+import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/viewpoints/nav/live_map_controller.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 
 import '../support/fake_spot_repository.dart';
+import '../support/fake_walk_collector.dart';
 import '../support/idle.dart';
 import '../support/nav_world.dart';
 import '../support/screen_host.dart';
@@ -31,6 +37,64 @@ void main() {
       'lib/features/viewpoints/internal/capture_screen.dart',
       'lib/features/viewpoints/nav/live_map_controller.dart',
     ]);
+  });
+
+  test('the walk collector asks for no position itself (be#226)', () {
+    for (final f in Directory('lib/features/spot_walks').listSync()) {
+      final code = (f as File).readAsStringSync();
+      for (final asks in [
+        'locationRepositoryProvider',
+        'fixSourceProvider',
+        'watchFixes',
+        'currentFix',
+        'Geolocator',
+      ]) {
+        expect(code, isNot(contains(asks)), reason: f.path);
+      }
+    }
+  });
+
+  test('keeping the walk on S29.07 costs no position request', () {
+    ({int watches, int fixes, int kept}) run({required bool keeping}) =>
+        fakeAsync((async) {
+          final location = FakeLocationRepository(
+            status: LocationPermissionStatus.granted,
+          );
+          final walks = FakeWalks(allowed: keeping);
+          final container = ProviderContainer(
+            overrides: [
+              locationRepositoryProvider.overrideWithValue(location),
+              compassProvider.overrideWithValue(FakeCompass()),
+              ...walks.overrides,
+            ],
+          );
+          final map = liveMapControllerProvider('s1');
+          container.listen(map, (_, _) {});
+          final live = container.read(map.notifier)..start();
+          async.flushMicrotasks();
+          for (var i = 0; i < 60; i++) {
+            if (i == 30) {
+              live
+                ..setForeground(false)
+                ..setForeground(true);
+            }
+            location.emit(navFix(navPoint(north: i * 2)));
+            async.elapse(const Duration(seconds: 1));
+          }
+          final kept = walks.collector.feeds.expand((f) => f.fixes).length;
+          container.dispose();
+          return (
+            watches: location.watchCalls,
+            fixes: location.fixCalls,
+            kept: kept,
+          );
+        });
+    final without = run(keeping: false);
+    final keeping = run(keeping: true);
+    expect(without.kept, 0);
+    expect(keeping.kept, 60);
+    expect(keeping.watches, without.watches);
+    expect(keeping.fixes, without.fixes);
   });
 
   testWidgets('guided and standing still: a frame a second at most; stopped, '

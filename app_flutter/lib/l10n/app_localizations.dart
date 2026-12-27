@@ -13564,6 +13564,18 @@ abstract class AppLocalizations {
   /// **'Quay lại, chưa chọn'**
   String get s2907_consentBack;
 
+  /// Chip on the maps of S29.07, S13.09 and S14.03 while the walk is being kept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang góp đường đi'**
+  String get walkCollecting;
+
+  /// walkCollecting, read by a screen reader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang góp đường đi, mở công tắc trong Quyền riêng tư'**
+  String get walkCollectingA11y;
+
   /// No description provided for @studioMembersTitle.
   ///
   /// In vi, this message translates to:

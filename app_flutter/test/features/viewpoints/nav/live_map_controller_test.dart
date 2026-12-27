@@ -4,19 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/sensors/compass.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/viewpoints/nav/live_map_controller.dart';
 import 'package:photobooking/features/viewpoints/nav/nav_guide.dart';
 
+import '../../../support/fake_walk_collector.dart';
 import '../../../support/nav_world.dart';
 
 class _World {
-  _World(this.async, {bool granted = true}) {
+  _World(this.async, {bool granted = true, bool collecting = false})
+    : walks = FakeWalks(allowed: collecting) {
     if (granted) location.status = LocationPermissionStatus.granted;
     container = ProviderContainer(
       overrides: [
         locationRepositoryProvider.overrideWithValue(location),
         compassProvider.overrideWithValue(compass),
+        ...walks.overrides,
       ],
     );
     addTearDown(container.dispose);
@@ -27,6 +31,7 @@ class _World {
   }
 
   final FakeAsync async;
+  final FakeWalks walks;
   final location = FakeLocationRepository();
   final compass = FakeCompass();
   final updates = <LiveMapState>[];
@@ -36,6 +41,14 @@ class _World {
   LiveMapController get c =>
       container.read(liveMapControllerProvider('s1').notifier);
   LiveMapState get s => container.read(liveMapControllerProvider('s1'));
+  List<FakeWalkFeed> get feeds => walks.collector.feeds;
+
+  /// The switch in S22.03 (or the consent screen).
+  void allow(bool on) {
+    container.read(walks.allowed.notifier).set(on);
+    async.elapse(Duration.zero);
+  }
+
   bool get reading => location.watched || compass.listened;
 
   void start([NavTarget? target]) {
@@ -59,11 +72,17 @@ class _World {
   }
 }
 
-void _test(String name, void Function(_World w) body, {bool granted = true}) =>
-    test(
-      name,
-      () => fakeAsync((async) => body(_World(async, granted: granted))),
-    );
+void _test(
+  String name,
+  void Function(_World w) body, {
+  bool granted = true,
+  bool collecting = false,
+}) => test(
+  name,
+  () => fakeAsync(
+    (async) => body(_World(async, granted: granted, collecting: collecting)),
+  ),
+);
 
 void main() {
   final spot = SpotNavTarget(navSpot(radiusM: 50));
@@ -296,5 +315,88 @@ void main() {
     w.start();
     w.fix(accuracyM: 900);
     expect(w.s.fix, isNull);
+  });
+
+  group('the walk collector', () {
+    _test(
+      'gets the fixes the map uses, from the one stream',
+      collecting: true,
+      (w) {
+        w.start();
+        w.c.setSpot(spot.spot);
+        w.fix(east: 10);
+        w.fix(east: 20); // Not shown yet, but walked.
+        w.fix(accuracyM: 900); // No position to walk by.
+        final feed = w.walks.collector.openFeeds.single;
+        expect(feed.session, 'spot:s1');
+        expect(feed.source, WalkSource.spotMap);
+        expect(feed.target, spot.spot);
+        expect(feed.fixes, hasLength(2));
+        w.async.elapse(const Duration(seconds: 1));
+        expect(identical(feed.fixes.last, w.s.fix), isTrue);
+        expect(w.location.watchCalls, 1);
+      },
+    );
+
+    _test('rests in the background and goes on with the same walk', (w) {
+      w.c.setSpot(spot.spot);
+      w.start(spot);
+      final feed = w.feeds.single;
+      w.c.setForeground(false);
+      expect(feed.pauses, 1);
+      expect(feed.closed, isFalse);
+      w.c.setForeground(true);
+      w.fix();
+      expect(w.feeds, hasLength(1));
+      expect(feed.fixes, hasLength(1));
+      // The end of the guiding is not the end of the map.
+      w.c.clearTarget();
+      expect(feed.closed, isFalse);
+    }, collecting: true);
+
+    _test('ends with the position: stop, no permission, a closed map', (w) {
+      w.start(spot);
+      w.c.stop();
+      expect(w.feeds.single.closed, isTrue);
+
+      w.start();
+      w.location.status = LocationPermissionStatus.denied;
+      w.location.emitError(StateError('off'));
+      w.async.flushMicrotasks();
+      expect(w.feeds, hasLength(2));
+      expect(w.feeds.last.closed, isTrue);
+
+      w.location.status = LocationPermissionStatus.granted;
+      w.start();
+      expect(w.feeds, hasLength(3));
+      w.screen.close();
+      w.async.elapse(Duration.zero);
+      expect(w.feeds.last.closed, isTrue);
+    }, collecting: true);
+
+    _test('switched on with the map open it begins; off, the map goes on', (w) {
+      w.start(spot);
+      w.fix();
+      expect(w.feeds, isEmpty);
+      w.allow(true);
+      w.fix(east: 10);
+      expect(w.feeds.single.fixes, hasLength(1));
+      w.allow(false);
+      expect(w.feeds.single.closed, isTrue);
+      w.fix(east: 20);
+      expect(w.feeds.single.fixes, hasLength(1));
+      expect(w.s.live, isTrue);
+      expect(w.s.target, spot);
+      expect(w.location.watchCalls, 1);
+    });
+
+    _test('an approximate position is no walk', (w) {
+      w.location
+        ..preciseNow = false
+        ..preciseAfterAsk = false;
+      w.start(spot);
+      w.fix(accuracyM: 3000);
+      expect(w.feeds, isEmpty);
+    }, collecting: true);
   });
 }

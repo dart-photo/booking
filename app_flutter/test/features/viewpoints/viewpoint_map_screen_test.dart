@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,8 @@ import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/map/map_scene.dart';
 import 'package:photobooking/data/sensors/compass.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
+import 'package:photobooking/data/spot_walks/walk_consent.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -22,7 +25,9 @@ import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 
+import '../../support/fake_consent_repository.dart';
 import '../../support/fake_spot_repository.dart';
+import '../../support/fake_walk_collector.dart';
 import '../../support/nav_world.dart';
 import '../../support/screen_host.dart';
 import '../../support/viewpoints_world.dart';
@@ -74,6 +79,7 @@ Future<ViewpointsWorld> _pump(
   Size size = const Size(390, 844),
   double textScale = 1.0,
   Brightness brightness = Brightness.dark,
+  List<Override> extra = const [],
 }) async {
   final w = world ?? ViewpointsWorld();
   final spots = FakeSpotRepository();
@@ -94,6 +100,10 @@ Future<ViewpointsWorld> _pump(
           focusViewpointId: vp,
           navigate: navigate,
         ),
+      ),
+      GoRoute(
+        path: '/settings/privacy',
+        builder: (_, _) => const Scaffold(body: Text('privacy')),
       ),
     ],
   );
@@ -118,6 +128,7 @@ Future<ViewpointsWorld> _pump(
         externalLauncherProvider.overrideWithValue(
           launcher ?? FakeExternalLauncher(),
         ),
+        ...extra,
       ],
     ),
   );
@@ -732,6 +743,145 @@ void main() {
           expect(tester.takeException(), isNull, reason: '$north');
         }
         expect(find.textContaining('Bạn đã đến'), findsOneWidget);
+      });
+    }
+  });
+
+  group('keeping the walk (be#226)', () {
+    const title = 'Góp đường đi khi dùng bản đồ?';
+    final chip = find.byKey(const Key('walk-collect'));
+    final locate = find.byKey(const Key('vp-my-location'));
+    late FakeWalks walks;
+
+    setUp(() => walks = FakeWalks());
+
+    Future<ViewpointsWorld> pump(
+      WidgetTester tester, {
+      bool enabled = true,
+      bool navigate = false,
+      ViewpointsWorld? world,
+    }) => _pump(
+      tester,
+      world: world,
+      navigate: navigate,
+      extra: [
+        spotWalksEnabledProvider.overrideWithValue(enabled),
+        consentRepositoryProvider.overrideWithValue(FakeConsentRepository()),
+        walks.collectorOverride,
+      ],
+    );
+
+    Future<void> tap(WidgetTester tester, Finder at) async {
+      await tester.tap(at);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the consent comes before the position is asked for; agreed, '
+        'the walk is kept and the chip leads to the switch', (tester) async {
+      final w = await pump(tester);
+      await tap(tester, locate);
+      expect(find.text(title), findsOneWidget);
+      expect(w.location.statusCalls, 0);
+      expect(w.location.requestCalls, 0);
+
+      await tap(tester, find.byKey(const Key('walk-consent-yes')));
+      expect(find.text(title), findsNothing);
+      // Not allowed yet by the OS: its card, no chip.
+      expect(chip, findsNothing);
+      await tap(tester, find.text('Cho phép'));
+      expect(w.location.watchCalls, 1);
+      expect(walks.collector.feed.session, 'spot:s1');
+      expect(walks.collector.feed.target?.id, 's1');
+      expect(find.text('Đang góp đường đi'), findsOneWidget);
+      expect(tester.getSize(chip).height, greaterThanOrEqualTo(48));
+
+      await tap(tester, chip);
+      expect(find.text('privacy'), findsOneWidget);
+    });
+
+    testWidgets('refused: guided all the same, nothing kept, not asked again', (
+      tester,
+    ) async {
+      final w = await pump(tester, navigate: true, world: _granted());
+      expect(find.text(title), findsOneWidget);
+      expect(w.location.watchCalls, 0);
+      await tap(tester, find.byKey(const Key('walk-consent-no')));
+      expect(find.text('Dừng dẫn đường'), findsOneWidget);
+      expect(w.location.watchCalls, 1);
+      expect(walks.collector.feeds, isEmpty);
+      expect(chip, findsNothing);
+
+      await tap(tester, find.text('Dừng dẫn đường'));
+      await tap(tester, locate);
+      expect(find.text(title), findsNothing);
+      expect(w.location.watched, isTrue);
+    });
+
+    testWidgets('left without an answer: nothing starts, the next try asks', (
+      tester,
+    ) async {
+      final w = await pump(tester, navigate: true, world: _granted());
+      await tap(tester, find.byTooltip('Quay lại, chưa chọn'));
+      expect(find.text('Dừng dẫn đường'), findsNothing);
+      expect(w.location.watchCalls, 0);
+      await tap(tester, locate);
+      expect(find.text(title), findsOneWidget);
+    });
+
+    testWidgets('walks off: guided without a question', (tester) async {
+      final w = await pump(
+        tester,
+        enabled: false,
+        navigate: true,
+        world: _granted(),
+      );
+      expect(find.text('Dừng dẫn đường'), findsOneWidget);
+      expect(w.location.watchCalls, 1);
+    });
+
+    testWidgets('nobody signed in: guided without a question', (tester) async {
+      final w = _granted();
+      await w.auth.signOut();
+      await pump(tester, navigate: true, world: w);
+      expect(find.text('Dừng dẫn đường'), findsOneWidget);
+      expect(w.location.watchCalls, 1);
+      expect(walks.collector.feeds, isEmpty);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('the chip covers neither buttons nor the attribution at '
+          '320 dp and 1.3, ${brightness.name}; off, it is gone', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          world: _granted(),
+          size: const Size(320, 640),
+          textScale: 1.3,
+          brightness: brightness,
+          extra: walks.overrides,
+        );
+        await tap(tester, locate);
+        expect(tester.takeException(), isNull);
+        final at = tester.getRect(chip);
+        expect(at.right, lessThanOrEqualTo(320));
+        for (final other in [
+          'map-attribution',
+          'vp-my-location',
+          'vp-recenter',
+          'vp-tilt',
+        ]) {
+          expect(
+            at.overlaps(tester.getRect(find.byKey(Key(other)))),
+            isFalse,
+            reason: other,
+          );
+        }
+        ProviderScope.containerOf(tester.element(chip))
+            .read(walks.allowed.notifier)
+            .set(false);
+        await tester.pumpAndSettle();
+        expect(find.text('Đang góp đường đi'), findsNothing);
       });
     }
   });

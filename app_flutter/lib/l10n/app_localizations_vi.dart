@@ -7842,6 +7842,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2907_consentBack => 'Quay lại, chưa chọn';
 
   @override
+  String get walkCollecting => 'Đang góp đường đi';
+
+  @override
+  String get walkCollectingA11y =>
+      'Đang góp đường đi, mở công tắc trong Quyền riêng tư';
+
+  @override
   String get studioMembersTitle => 'Thành viên';
 
   @override

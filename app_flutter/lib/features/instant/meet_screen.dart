@@ -23,6 +23,7 @@ import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/instant/meet_avatar.dart';
 import 'package:photobooking/features/instant/meet_controller.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
+import 'package:photobooking/features/spot_walks/walk_collect_chip.dart';
 import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -264,13 +265,21 @@ class _MeetScreenState extends ConsumerState<MeetScreen>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  MapRoundButton(
-                    key: const Key('meet-back'),
-                    tooltip: l.back,
-                    icon: AppIcons.back,
-                    onPressed: _back,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MapRoundButton(
+                          key: const Key('meet-back'),
+                          tooltip: l.back,
+                          icon: AppIcons.back,
+                          onPressed: _back,
+                        ),
+                        const SizedBox(height: AppSpace.s1),
+                        const WalkCollectChip(),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
                   Column(
                     children: [
                       MapRoundButton(

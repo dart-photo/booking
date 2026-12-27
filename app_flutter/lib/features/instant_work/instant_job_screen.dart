@@ -20,6 +20,7 @@ import 'package:photobooking/features/instant/meet_screen.dart';
 import 'package:photobooking/features/instant_work/instant_copy.dart';
 import 'package:photobooking/features/instant_work/instant_job_controller.dart';
 import 'package:photobooking/features/instant_work/provider_cancel_sheet.dart';
+import 'package:photobooking/features/spot_walks/walk_collect_chip.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 /// Where the job screen goes when the request is no longer this photographer's.
@@ -328,18 +329,36 @@ class _InstantJobScreenState extends ConsumerState<InstantJobScreen>
     final km = fix == null ? null : metresToMeetPoint(r, fix) / 1000;
     final contact = ref.watch(instantCustomerContactProvider(r.id));
     final body = <Widget>[
-      MapPreview(
-        key: const Key('job-map'),
-        height: 150,
-        route: fix != null,
-        pins: [
-          MapPin(
-            lat: r.meetPoint.lat,
-            lng: r.meetPoint.lng,
-            label: r.customerName,
+      Stack(
+        children: [
+          MapPreview(
+            key: const Key('job-map'),
+            height: 150,
+            route: fix != null,
+            pins: [
+              MapPin(
+                lat: r.meetPoint.lat,
+                lng: r.meetPoint.lng,
+                label: r.customerName,
+              ),
+              if (fix != null)
+                MapPin(
+                  lat: fix.lat,
+                  lng: fix.lng,
+                  label: l.mapPinYou,
+                  self: true,
+                ),
+            ],
           ),
-          if (fix != null)
-            MapPin(lat: fix.lat, lng: fix.lng, label: l.mapPinYou, self: true),
+          const PositionedDirectional(
+            top: 0,
+            start: AppSpace.s2,
+            end: AppSpace.s2,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WalkCollectChip(),
+            ),
+          ),
         ],
       ),
       const SizedBox(height: AppSpace.s3),

@@ -12,6 +12,7 @@ import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/map/meet.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
@@ -21,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_map_engine.dart';
 import '../../support/fake_viewpoints_repository.dart';
+import '../../support/fake_walk_collector.dart';
 import '../../support/instant_customer_world.dart';
 import '../../support/instant_work_world.dart';
 import '../../support/screen_host.dart';
@@ -40,10 +42,13 @@ InstantRequest _request([InstantStatus status = InstantStatus.arrived]) =>
     );
 
 class _World {
-  _World({LocationPermissionStatus status = LocationPermissionStatus.granted})
-    : base = InstantWorld(
-        location: FakeLocationRepository(status: status, position: taoDan),
-      );
+  _World({
+    LocationPermissionStatus status = LocationPermissionStatus.granted,
+    FakeWalks? walks,
+  }) : base = InstantWorld(
+         extra: [...?walks?.overrides],
+         location: FakeLocationRepository(status: status, position: taoDan),
+       );
 
   final InstantWorld base;
   final engine = FakeMapEngine();
@@ -539,7 +544,9 @@ void main() {
   testWidgets('a fix that is kilometres wide is no position', (tester) async {
     final w = _World();
     await w.pump(tester);
-    w.base.location.emit(const LocationFix(lat: 10.8, lng: 106.7, accuracyM: 2000));
+    w.base.location.emit(
+      const LocationFix(lat: 10.8, lng: 106.7, accuracyM: 2000),
+    );
     await settleInstant(tester);
     expect(w.engine.lastScene.pins.map((p) => p.id), ['meet']);
     await w.end(tester);
@@ -615,5 +622,98 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     }
+  });
+
+  group('keeping the walk (be#226)', () {
+    final chip = find.text('Đang góp đường đi');
+
+    testWidgets('the fixes on screen are kept, shared or not, and keeping '
+        'them shares nothing', (tester) async {
+      final walks = FakeWalks();
+      final w = _World(walks: walks);
+      await w.pump(tester);
+      await w.fix(tester);
+      final feed = walks.collector.feeds.single;
+      expect(feed.session, 'instant:req1');
+      expect(feed.source, WalkSource.meetMap);
+      expect(feed.fixes, hasLength(1));
+      expect(chip, findsOneWidget);
+      expect(w.count('shareMeetPoint'), 0);
+
+      await _tap(tester, 'meet-share');
+      await w.fix(tester, _near);
+      await _tap(tester, 'meet-stop');
+      await w.fix(tester);
+      expect(feed.fixes, hasLength(3));
+      expect(feed.closed, isFalse);
+      expect(w.base.location.watchCalls, 1);
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(feed.pauses, 1);
+      expect(feed.closed, isFalse);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settleInstant(tester);
+      await w.fix(tester);
+      expect(walks.collector.feeds, hasLength(1));
+      expect(feed.fixes, hasLength(4));
+
+      await w.end(tester);
+      expect(feed.closed, isTrue);
+    });
+
+    testWidgets('not agreed: no chip, no question, the map as before', (
+      tester,
+    ) async {
+      final walks = FakeWalks(allowed: false);
+      final w = _World(walks: walks);
+      await w.pump(tester);
+      await w.fix(tester);
+      expect(chip, findsNothing);
+      expect(find.text('Góp đường đi khi dùng bản đồ?'), findsNothing);
+      expect(walks.collector.feeds, isEmpty);
+      expect(w.engine.lastScene.pins.map((p) => p.id), ['me', 'meet']);
+      await w.end(tester);
+    });
+
+    testWidgets('location switched off ends the walk', (tester) async {
+      final walks = FakeWalks();
+      final w = _World(walks: walks);
+      await w.pump(tester);
+      w.base.location
+        ..status = LocationPermissionStatus.serviceOff
+        ..emitError(StateError('off'));
+      await settleInstant(tester);
+      expect(walks.collector.feed.closed, isTrue);
+      expect(chip, findsNothing);
+      await w.end(tester);
+    });
+
+    testWidgets('the chip covers no button and no panel at 320 dp and 1.3', (
+      tester,
+    ) async {
+      final w = _World(walks: FakeWalks());
+      await w.pump(tester, size: const Size(320, 640), textScale: 1.3);
+      expect(tester.takeException(), isNull);
+      final at = tester.getRect(find.byKey(const Key('walk-collect')));
+      for (final key in [
+        'meet-back',
+        'meet-tilt',
+        'meet-frame',
+        'meet-title',
+        'map-attribution',
+      ]) {
+        expect(
+          at.overlaps(tester.getRect(find.byKey(Key(key)))),
+          isFalse,
+          reason: key,
+        );
+      }
+      await w.end(tester);
+    });
   });
 }
