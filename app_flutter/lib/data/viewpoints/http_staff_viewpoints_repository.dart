@@ -1,5 +1,4 @@
 // lib/data/viewpoints/http_staff_viewpoints_repository.dart
-import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -8,22 +7,20 @@ import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/http/wire.dart';
 import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/media/http_queue_file_api.dart';
 import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/media/queue_file_api.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
 
 /// The collector API over HTTP (`/v1/staff/*`, `/v1/me/staff-role`, `/v1/files`).
 class HttpStaffViewpointsRepository implements StaffViewpointsRepository {
-  HttpStaffViewpointsRepository({
-    required this.api,
-    this.storeClient,
-    this.storeTimeout = const Duration(seconds: 120),
-  });
+  HttpStaffViewpointsRepository({required this.api, http.Client? storeClient})
+    : _files = HttpQueueFileApi(api, storeClient: storeClient);
 
   final ApiClient api;
-  final http.Client? storeClient;
-  final Duration storeTimeout;
+  final QueueFileApi _files;
 
   @override
   Future<MyStaffRole> myStaffRole() async =>
@@ -151,46 +148,18 @@ class HttpStaffViewpointsRepository implements StaffViewpointsRepository {
     ImagePurpose purpose = ImagePurpose.viewpointPhoto,
     required int sizeBytes,
     required String idempotencyKey,
-  }) async => fileTicketFromJson(
-    await api.post(ApiPaths.files, {
-      'purpose': purpose.code,
-      'contentType': 'image/jpeg',
-      'size': sizeBytes,
-    }, idempotencyKey: idempotencyKey),
+  }) => _files.createPhotoFile(
+    purpose: purpose,
+    sizeBytes: sizeBytes,
+    idempotencyKey: idempotencyKey,
   );
 
   @override
-  Future<int> postToStore(FileTicket ticket, File jpeg) async {
-    final request = http.MultipartRequest('POST', ticket.url);
-    request.fields.addAll(ticket.fields);
-    request.files.add(
-      http.MultipartFile(
-        'file',
-        jpeg.openRead(),
-        await jpeg.length(),
-        filename: 'image.jpg',
-      ),
-    );
-    final client = storeClient ?? http.Client();
-    try {
-      final res = await client.send(request).timeout(storeTimeout);
-      await res.stream.drain<void>().timeout(storeTimeout);
-      return res.statusCode;
-    } on TimeoutException {
-      throw const ApiException(0, ApiException.network);
-    } on http.ClientException {
-      throw const ApiException(0, ApiException.network);
-    } on SocketException {
-      throw const ApiException(0, ApiException.network);
-    } finally {
-      if (storeClient == null) client.close();
-    }
-  }
+  Future<int> postToStore(FileTicket ticket, File jpeg) =>
+      _files.postToStore(ticket, jpeg);
 
   @override
-  Future<FileState> completeFile(String fileId) async => fileStateFromJson(
-    await api.post(ApiPaths.fileComplete(fileId), const {}),
-  );
+  Future<FileState> completeFile(String fileId) => _files.completeFile(fileId);
 
   @override
   Future<void> deleteFile(String fileId) async {

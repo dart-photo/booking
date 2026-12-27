@@ -26,6 +26,7 @@ import 'package:photobooking/data/skills/photographer_skills.dart';
 import 'package:photobooking/data/skills/skills_providers.dart';
 import 'package:photobooking/data/skills/skills_repository.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/user/user_contact_providers.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
 import 'package:photobooking/data/user/user_profile.dart';
@@ -59,6 +60,7 @@ Future<Widget> _app({
   FakePublicProfileRepository? profiles,
   FakeViolationsRepository? violations,
   bool flags = false,
+  bool unsentWalks = false,
 }) async {
   Widget stub(BuildContext _, GoRouterState s) =>
       Scaffold(body: Text('stub ${s.uri}'));
@@ -116,6 +118,7 @@ Future<Widget> _app({
         violations ?? FakeViolationsRepository(),
       ),
       sharedPreferencesProvider.overrideWithValue(prefs),
+      hasUnsentWalksProvider.overrideWith((_, _) => unsentWalks),
       imagePickerProvider.overrideWithValue(picker ?? FakeImagePicker()),
       mediaUploaderProvider.overrideWithValue(uploader ?? FakeMediaUploader()),
       skillsRepositoryProvider.overrideWithValue(
@@ -792,6 +795,7 @@ void main() {
       FakeUserContactRepository? contacts,
       FakeSkillsRepository? skills,
       FakeDeviceRegistry? devices,
+      bool unsentWalks = false,
     }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -803,6 +807,7 @@ void main() {
           contacts: contacts,
           skills: skills,
           devices: devices,
+          unsentWalks: unsentWalks,
         ),
       );
       await tester.pumpAndSettle();
@@ -964,6 +969,30 @@ void main() {
 
       expect(auth.currentUser, isNotNull);
       expect(find.text('Bạn có chắc chắn muốn đăng xuất không?'), findsNothing);
+    });
+
+    testWidgets('the sign-out sheet warns only when a walk was not sent', (
+      tester,
+    ) async {
+      for (final unsent in [true, false]) {
+        final (auth, users) = await _signedIn();
+        await open(tester, auth, users, unsentWalks: unsent);
+        final btn = find.byKey(const Key('settings-sign-out'));
+        await tester.scrollUntilVisible(btn, 100);
+        await tester.ensureVisible(btn);
+        await tester.pumpAndSettle();
+        await tester.tap(btn);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Bạn có chắc chắn muốn đăng xuất không?'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Đường đi chưa gửi trên máy này sẽ bị xoá.'),
+          unsent ? findsOneWidget : findsNothing,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('confirming sign-out signs the user out', (tester) async {

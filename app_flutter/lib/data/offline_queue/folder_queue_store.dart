@@ -46,6 +46,10 @@ class FolderQueueStore<T extends QueueEntry> {
   /// The item on disk now, null when it is gone or unreadable.
   Future<T?> read(String clientId) => serial(() => _read(folderOf(clientId)));
 
+  /// [read] for a step that already runs inside [serial].
+  @protected
+  Future<T?> readInStep(String clientId) => _read(folderOf(clientId));
+
   /// The items of [uid], oldest first; unreadable folders are skipped.
   Future<List<T>> list(String uid) => _list((i) => i.ownerUid == uid);
 

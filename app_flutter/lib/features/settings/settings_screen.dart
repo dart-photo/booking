@@ -9,6 +9,7 @@ import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/collab/collab_repository.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/content/provider_type.dart';
 import 'package:photobooking/data/photographer/photographer_setup_providers.dart';
@@ -80,6 +81,9 @@ class SettingsScreen extends ConsumerWidget {
     final studioReady = ref.watch(studioRoutesReadyProvider);
     final isStaff = ref.watch(staffRoleProvider).value != null;
     final violations = ref.watch(myViolationsProvider).value;
+    final uid = ref.watch(authStateProvider).value?.uid;
+    // Watched here so the answer is ready when "Đăng xuất" is tapped.
+    final unsentWalks = uid != null && ref.watch(hasUnsentWalksProvider(uid));
     // While the mode switches, only the mode card reacts.
     final switching = ref.watch(roleSwitchControllerProvider).isLoading;
     // Here, not in the card: the card can scroll out and be disposed.
@@ -407,7 +411,11 @@ class SettingsScreen extends ConsumerWidget {
                             foregroundColor: theme.colorScheme.error,
                             minimumSize: const Size.fromHeight(36),
                           ),
-                          onPressed: () => _confirmSignOut(context, ref),
+                          onPressed: () => _confirmSignOut(
+                            context,
+                            ref,
+                            unsentWalks: unsentWalks,
+                          ),
                           child: Text(
                             l.signOut,
                             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -425,12 +433,18 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmSignOut(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool unsentWalks,
+  }) async {
     final l = context.l10n;
     await showConfirmSheet(
       context,
       title: l.signOut,
-      body: l.settingsSignOutConfirmBody,
+      body: unsentWalks
+          ? '${l.settingsSignOutConfirmBody}\n${l.settingsSignOutUnsentWalks}'
+          : l.settingsSignOutConfirmBody,
       confirmLabel: l.signOut,
       keepLabel: l.settingsSignOutKeep,
       danger: true,

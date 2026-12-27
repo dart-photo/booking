@@ -338,26 +338,6 @@ List<StaffMember> staffMembersFromJson(Object? json) => [
     }(),
 ];
 
-FileTicket fileTicketFromJson(Object? json) {
-  final j = _J(json);
-  final upload = _J(j.m['upload']);
-  final url = Uri.tryParse(upload.str('url'));
-  if (url == null || !url.hasScheme) _malformed();
-  final fields = upload.m['fields'];
-  if (fields is! Map) _malformed();
-  return FileTicket(
-    fileId: j.str('fileId'),
-    url: url,
-    fields: {
-      for (final e in fields.entries)
-        e.key.toString(): e.value is String ? e.value as String : _malformed(),
-    },
-  );
-}
-
-FileState fileStateFromJson(Object? json) =>
-    FileState.tryParse(_J(json).str('status')) ?? _malformed();
-
 // ── bodies
 
 List<Map<String, Object?>> _photos(List<PhotoRef> photos) => [
