@@ -26596,7 +26596,7 @@ components:
     PutSpotShapeRequest:
       type: object
       additionalProperties: false
-      description: be#175 replaces both lists. The first border is the main one; empty lists clear.
+      description: be#175 replaces the lists. The first border is the main one; empty lists clear.
       required:
         - baseUpdatedAt
         - borders
@@ -26609,6 +26609,12 @@ components:
         borders:
           type: array
           maxItems: 10
+          items:
+            $ref: "#/components/schemas/SpotRing"
+        architectureBorders:
+          type: array
+          maxItems: 10
+          description: be#181 the buildings, each inside the borders sent with it. Absent leaves the stored ones as they are.
           items:
             $ref: "#/components/schemas/SpotRing"
         paths:
@@ -29687,6 +29693,11 @@ components:
           description: be#175 every border of the spot, the main one first; empty when it has none. Only on `getSpot` and `staffGetSpot`.
           items:
             $ref: "#/components/schemas/SpotRing"
+        architectureBorders:
+          type: array
+          description: be#181 the buildings inside the borders, for drawing only, a booking may use the whole border. Empty when none is drawn. Only on `getSpot` and `staffGetSpot`.
+          items:
+            $ref: "#/components/schemas/SpotRing"
         walkingPaths:
           type: array
           description: be#175 the walking paths inside the spot; empty when it has none. Only on `getSpot` and `staffGetSpot`.
@@ -30430,12 +30441,13 @@ components:
     SpotShape:
       type: object
       additionalProperties: false
-      description: be#175 what a map draws of a spot. It has at least one border or one path.
+      description: be#175 what a map draws of a spot. It has at least one border, building or path.
       required:
         - spotId
         - name
         - point
         - borders
+        - architectureBorders
         - walkingPaths
       properties:
         spotId:
@@ -30446,6 +30458,11 @@ components:
           $ref: "#/components/schemas/LatLng"
         borders:
           type: array
+          items:
+            $ref: "#/components/schemas/SpotRing"
+        architectureBorders:
+          type: array
+          description: be#181 the buildings inside the borders, for drawing only.
           items:
             $ref: "#/components/schemas/SpotRing"
         walkingPaths:
@@ -30573,6 +30590,7 @@ components:
         - attribution
         - outline
         - borders
+        - architectureBorders
         - walkNeeded
       properties:
         spotId:
@@ -30586,6 +30604,11 @@ components:
         borders:
           type: array
           description: be#175 every border of the spot, the main one first; empty when it has none.
+          items:
+            $ref: "#/components/schemas/SpotRing"
+        architectureBorders:
+          type: array
+          description: be#181 the buildings inside the borders, for drawing only; empty when none is drawn.
           items:
             $ref: "#/components/schemas/SpotRing"
         walkNeeded:

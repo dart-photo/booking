@@ -13,7 +13,8 @@ enum ImagePurpose {
   portfolio('portfolio'),
   document('document'),
   claimProof('claim_proof'),
-  viewpointPhoto('viewpoint_photo');
+  viewpointPhoto('viewpoint_photo'),
+  spotPhoto('spot_photo');
 
   const ImagePurpose(this.code);
 
