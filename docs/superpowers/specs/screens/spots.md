@@ -124,7 +124,7 @@ Dữ liệu dùng chung: `spotRankingProvider(areaCode)` (một tài liệu `spo
 
 Spec: [`2026-12-01-viewpoints-field-collector-design.md`](../2026-12-01-viewpoints-field-collector-design.md) §9–§10. Bố cục, chữ và trạng thái của từng màn nằm ở chú thích mock (`docs/design/ui-mock.html`, khu S29); chuỗi, phân tích và tiêu chí chấp nhận chi tiết do plan của #362 viết.
 
-- **S29.02-viewpoints** · khối "Chỗ đứng chụp đẹp" trên S29.02: bản đồ thật nhỏ + thẻ cuộn ngang; chỉ chỗ đứng đã duyệt (`GET /v1/spots/{spotId}/viewpoints`). Bản đồ nhỏ vẽ ranh giới (màu primary, nền nhạt) và đường đi bộ (nét đứt) khi có (be#175). Có ranh giới hoặc đường đi nhưng chưa có chỗ đứng (**S29.02-shape**): tiêu đề `s2902_shapeTitle` "Bản đồ địa điểm", bản đồ nhỏ, hàng "Chỉ đường"; không có số đếm và thẻ. Không có gì: giữ bản đồ tĩnh cũ.
+- **S29.02-viewpoints** · khối "Chỗ đứng chụp đẹp" trên S29.02: bản đồ thật nhỏ + thẻ cuộn ngang; chỉ chỗ đứng đã duyệt (`GET /v1/spots/{spotId}/viewpoints`). Bản đồ nhỏ vẽ ranh giới (màu primary, nền nhạt) và đường đi bộ (nét đứt) khi có (be#175). Có ranh giới hoặc đường đi nhưng chưa có chỗ đứng (**S29.02-shape**): tiêu đề `s2902_shapeTitle` "Bản đồ địa điểm", bản đồ nhỏ, hàng "Chỉ đường"; không có số đếm và thẻ. Không có gì: giữ bản đồ tĩnh cũ, chạm → S29.07-bare.
 - **S29.07** · Bản đồ chỗ đứng (`/spots/:spotId/map`): `maplibre_gl` sau port `MapEngine`; khu và chip lọc khu, ghim ghi độ cao hoặc tầng (S29.07-floors), gom cụm, sheet danh sách. be#175: mọi ranh giới của điểm nằm dưới vùng khu, đường đi bộ nét đứt; chip `s2907_paths` "Đường đi bộ" ẩn/hiện đường, nút `s2907_recenter` "Về toàn cảnh địa điểm" đưa khung nhìn về vừa ranh giới, đường và chỗ đứng. **S29.07-shape**: chưa có chỗ đứng thì vẫn mở được, sheet chỉ có dòng `s2907_empty`. Điểm có tầng: giữ ranh giới, ẩn vùng khu. Bản sao ngoại tuyến cũ không có `borders` coi như điểm chưa có ranh giới. Biến thể **S29.07-internal** cho vai trò `creator`/`admin`: ghim nháp, dải hàng đợi, nút "Thêm chỗ đứng".
 - **S29.08** · Chỗ đứng (sheet): ảnh, độ cao/tầng, hướng chụp, giờ và tháng đẹp, vé, lối đi; "Tìm thợ chụp ở đây". **S29.08-route**: đường đi bộ với mặt cắt độ cao (60 mẫu server đã tính).
 - **S29.09** · Thêm / sửa chỗ đứng (nội bộ, `creator`/`admin`): GPS ≤ 15 m (kém hơn thì cảnh báo), la bàn, 1–6 ảnh JPEG ≤ 12 MB, hàng đợi ngoại tuyến với `clientId`; S29.09-more là phần mô tả và gửi.
@@ -139,15 +139,20 @@ Spec: [`../2026-12-12-checkin-heatmap-design.md`](../2026-12-12-checkin-heatmap-
 - **S29.12** · Dòng thời gian (`/me/checkins`, người khác: `/users/:uid/checkins`): danh sách nhóm năm → tháng hoặc bản đồ nối điểm theo thời gian; nhãn "Đúng mùa"; công tắc "Cho người khác xem dòng thời gian" (mặc định tắt); trống: "Bạn chưa có điểm chụp nào. Đăng bài gắn điểm để bắt đầu."
 - **S29.13** · Bản đồ mật độ (`/spots?view=map`, cùng màn S29.01): lớp nhiệt từ trong suốt đến token `accent`, chip 30 ngày / 90 ngày / 1 năm và "Đúng mùa"; zoom ≥ 15 hiện ghim điểm kèm ảnh bìa. Từ zoom 14 vẽ ranh giới và đường đi bộ của các điểm trong khung nhìn (`GET /v1/public/spots/shapes/14/{x}/{y}`, tối đa 9 ô quanh tâm, giữ 5 phút, tải sau cùng nhịp nghỉ 400 ms); trên lớp nhiệt, dưới ghim, không bắt chạm. Ô lỗi thì bỏ qua, không báo (be#175).
 
-## Người dùng ghi đường đi (S29.14–S29.16, #425)
+## Dẫn đường trong app và góp đường đi (S29.07, S29.15–S29.16, be#194)
 
-Spec: [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-design.md) §5, §8.5. Bố cục, chữ và trạng thái nằm ở chú thích mock (`docs/design/ui-mock.html`, đoạn "Người dùng ghi đường đi" trong khu S29); chuỗi `s2914_*`–`s2916_*`, phân tích và tiêu chí chấp nhận chi tiết do plan của #425 viết.
+Spec: [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-design.md) §5, §8.5, §10 (sửa 2026-12-27). Bố cục, chữ và trạng thái nằm ở chú thích mock (`docs/design/ui-mock.html`, đoạn "Dẫn đường trong app và góp đường đi cho bản đồ" trong khu S29); chuỗi `s2907_*`, `s2915_*`, `s2916_*`, phân tích và tiêu chí chấp nhận chi tiết do plan của be#194 viết. **S29.14 (ghi tay) và nút S29.01-add đã bỏ 2026-12-27, không dùng lại mã.**
 
-- **S29.01-add** · nút nổi "Thêm điểm chụp" (nền trung tính) ở cả Danh sách và Bản đồ; ẩn khi `spotWalks.enabled` tắt; chưa có số điện thoại hợp lệ thì mở S04.05 trước.
-- **S29.02-walk** · thẻ "Nơi này chưa có …" + "Bổ sung bản đồ nơi này", chỉ khi `walkNeeded`; S29.07 có cùng nút trong sheet.
-- **S29.14** · Ghi điểm mới (`/spots/walk`): trước khi ghi; **-fill** điểm đã có còn thiếu dữ liệu; **-full** điểm đã đủ, không ghi được; **-on** đang ghi (thu nhỏ vẫn ghi, có thanh "Đang ghi" trên các tab); **-paused**; **-resume** sheet khi app bị tắt giữa chừng.
-- **S29.15** · Xem lại (`/spots/walk/review`), 2 bước: cắt đầu cuối → **-info** (ảnh bìa, tên, mô tả, khu vực, ô nơi công cộng); **-fill** thay bước 2 khi bổ sung điểm đã có; **-delete** sheet xoá.
-- **S29.16** · Đóng góp của tôi (`/me/spot-walks`): số lần giảm giá, danh sách trạng thái; **-feeoff** khi app chưa thu phí; **-empty**.
+- **S29.02-walk** · thẻ "Nơi này chưa có …" + "Mở bản đồ" → S29.07, chỉ khi `walkNeeded` và `spotWalks.enabled`.
+- **S29.02-directions** · sheet của "Chỉ đường": "Dẫn đường trong app" hoặc "Mở Google Maps"; cũng mở từ S29.08 và S29.08-route với đích là chỗ đứng.
+- **S29.07-consent** · màn đồng ý, toàn màn hình, một lần trước lần dẫn đường đầu tiên và trước hộp thoại quyền vị trí; hai nút ngang nhau, không chọn sẵn; Back không phải là đồng ý. Phiên bản chữ `walkConsentVersion`; chữ cần luật sư duyệt trước khi bật (quy định D5–D8 ở `docs/legal/terms-and-help-notes.md`).
+- **S29.07-live** · vị trí trực tiếp có hướng, bản đồ đi theo; chip "Đang góp đường đi" (chỉ khi đang ghi) → S22.03-map.
+- **S29.07-nav** · dẫn đường: đích, khoảng cách, hướng, theo đường đi bộ hoặc "theo đường chim bay"; luôn có Google Maps. **-nav-far** còn xa; **-arrived** đã đến; **-bare** điểm chưa có ranh giới, đường đi và chỗ đứng (vòng bán kính). Dẫn đường không phụ thuộc `spotWalks.enabled` hay sự đồng ý.
+- **S29.07-prompt** · lời mời sau khi đóng S29.07, tối đa một lần mỗi ngày.
+- **S13.09-collect** · chip "Đang góp đường đi" ở màn Tìm nhau, độc lập với chia sẻ vị trí; S14.03 có cùng chip. Không có lời mời sau hai màn này.
+- **S22.03-map** · công tắc "Góp đường đi khi dùng bản đồ"; tắt thì ngừng ghi, xoá bản chưa gửi và đường đi thô của bản đã có kết quả; bật thì qua S29.07-consent.
+- **S29.15** · Xác nhận đường đi (`/spots/walk/review`), một bước: điểm mới (ảnh bìa, tên, khu vực, ô nơi công cộng); **-fill** bổ sung điểm đã có, một chạm "Gửi"; **-trim** "Sửa đoạn gửi" mở ra; **-delete** sheet xoá mở từ S29.16.
+- **S29.16** · Đóng góp của tôi (`/me/spot-walks`): số lần giảm giá, danh sách trạng thái ("Chưa gửi" kèm số ngày còn lại); **-feeoff** khi app chưa thu phí; **-empty** giải thích cách góp bằng bản đồ.
 - **S04.03-reward** · dòng "Giảm giá đóng góp điểm chụp" và tổng phải trả, số do server trả về.
 
 - **S29 viewpoints (#362)**: the strings and analytics events of S29.07–S29.11 live in the plan of #362 (in the GitHub issue); the Decision D17 copy (new strings not in the mock) is listed there for the owner.
