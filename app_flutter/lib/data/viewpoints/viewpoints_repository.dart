@@ -1,8 +1,8 @@
 // lib/data/viewpoints/viewpoints_repository.dart
-import 'dart:io';
-
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/media/queue_file_api.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 
 /// What every visitor sees: approved viewpoints of a spot (S29).
@@ -19,7 +19,7 @@ abstract interface class ViewpointsRepository {
 }
 
 /// The internal collector: draft, upload, submit, review.
-abstract interface class StaffViewpointsRepository {
+abstract interface class StaffViewpointsRepository implements QueueFileApi {
   /// `GET /v1/me/staff-role` (be#82, not staff-gated).
   Future<MyStaffRole> myStaffRole();
   Future<List<StaffMember>> staffMembers();
@@ -60,13 +60,13 @@ abstract interface class StaffViewpointsRepository {
 
   /// `PUT /v1/me`.
   Future<void> ensureProfile(AuthUser user);
+
+  /// Without a [purpose] the file is an `ImagePurpose.viewpointPhoto`.
+  @override
   Future<FileTicket> createPhotoFile({
+    ImagePurpose purpose,
     required int sizeBytes,
     required String idempotencyKey,
   });
-
-  /// HTTP status of the store POST.
-  Future<int> postToStore(FileTicket ticket, File jpeg);
-  Future<FileState> completeFile(String fileId);
   Future<void> deleteFile(String fileId);
 }

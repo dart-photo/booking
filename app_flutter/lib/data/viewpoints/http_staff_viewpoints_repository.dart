@@ -148,11 +148,12 @@ class HttpStaffViewpointsRepository implements StaffViewpointsRepository {
 
   @override
   Future<FileTicket> createPhotoFile({
+    ImagePurpose purpose = ImagePurpose.viewpointPhoto,
     required int sizeBytes,
     required String idempotencyKey,
   }) async => fileTicketFromJson(
     await api.post(ApiPaths.files, {
-      'purpose': ImagePurpose.viewpointPhoto.code,
+      'purpose': purpose.code,
       'contentType': 'image/jpeg',
       'size': sizeBytes,
     }, idempotencyKey: idempotencyKey),
