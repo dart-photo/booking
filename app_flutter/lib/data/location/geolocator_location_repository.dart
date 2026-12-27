@@ -16,7 +16,7 @@ abstract class LocationGateway {
 
   /// A fix with the platform's accuracy (`Position.accuracy`, metres).
   /// Throws on failure or timeout.
-  Future<({double lat, double lng, double accuracyM})> position(
+  Future<({double lat, double lng, double accuracyM, bool mocked})> position(
     Duration timeout, {
     required bool highAccuracy,
   });
@@ -30,7 +30,9 @@ abstract class LocationGateway {
   Future<void> requestTemporaryFullAccuracy(String purposeKey);
 
   /// The platform's position stream (no timeout; ends on cancel).
-  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  Stream<
+    ({double lat, double lng, double accuracyM, DateTime? at, bool mocked})
+  >
   positionStream({required bool highAccuracy});
 
   /// The system's location switch page.
@@ -73,7 +75,7 @@ class GeolocatorGateway implements LocationGateway {
   }
 
   @override
-  Future<({double lat, double lng, double accuracyM})> position(
+  Future<({double lat, double lng, double accuracyM, bool mocked})> position(
     Duration timeout, {
     required bool highAccuracy,
   }) async {
@@ -83,11 +85,18 @@ class GeolocatorGateway implements LocationGateway {
         timeLimit: timeout,
       ),
     );
-    return (lat: p.latitude, lng: p.longitude, accuracyM: p.accuracy);
+    return (
+      lat: p.latitude,
+      lng: p.longitude,
+      accuracyM: p.accuracy,
+      mocked: p.isMocked,
+    );
   }
 
   @override
-  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  Stream<
+    ({double lat, double lng, double accuracyM, DateTime? at, bool mocked})
+  >
   positionStream({required bool highAccuracy}) =>
       Geolocator.getPositionStream(
         locationSettings: LocationSettings(
@@ -102,6 +111,7 @@ class GeolocatorGateway implements LocationGateway {
           lng: p.longitude,
           accuracyM: p.accuracy,
           at: p.timestamp,
+          mocked: p.isMocked,
         ),
       );
 
@@ -205,7 +215,12 @@ class GeolocatorLocationRepository implements LocationRepository {
       final p = await _gateway
           .position(timeout, highAccuracy: highAccuracy)
           .timeout(timeout);
-      return LocationFix(lat: p.lat, lng: p.lng, accuracyM: p.accuracyM);
+      return LocationFix(
+        lat: p.lat,
+        lng: p.lng,
+        accuracyM: p.accuracyM,
+        mocked: p.mocked,
+      );
     } on Exception catch (_) {
       return null;
     }
@@ -222,6 +237,7 @@ class GeolocatorLocationRepository implements LocationRepository {
             lng: p.lng,
             accuracyM: p.accuracyM,
             at: p.at,
+            mocked: p.mocked,
           ),
         );
   }

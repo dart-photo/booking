@@ -51,6 +51,7 @@ class LocationFix {
     required this.lng,
     required this.accuracyM,
     this.at,
+    this.mocked = false,
   });
 
   final double lat;
@@ -60,6 +61,10 @@ class LocationFix {
   /// When the platform took the fix; null when it does not say (a one-shot
   /// fix is read as fresh).
   final DateTime? at;
+
+  /// The platform says a mock location app made the fix (Android; always
+  /// false where it cannot tell).
+  final bool mocked;
 
   @override
   String toString() => 'LocationFix(<redacted>)';

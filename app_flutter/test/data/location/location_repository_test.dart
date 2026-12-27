@@ -49,26 +49,29 @@ class _Gateway implements LocationGateway {
 
   /// What [position] reports; `positionError` and `hang` apply too.
   double accuracyM = 42;
+  bool mocked = false;
   bool? lastHighAccuracy;
 
   @override
-  Future<({double lat, double lng, double accuracyM})> position(
+  Future<({double lat, double lng, double accuracyM, bool mocked})> position(
     Duration timeout, {
     required bool highAccuracy,
   }) async {
     lastHighAccuracy = highAccuracy;
     final p = await lowAccuracyPosition(timeout);
-    return (lat: p.lat, lng: p.lng, accuracyM: accuracyM);
+    return (lat: p.lat, lng: p.lng, accuracyM: accuracyM, mocked: mocked);
   }
 
   final stream =
       StreamController<
-        ({double lat, double lng, double accuracyM, DateTime? at})
+        ({double lat, double lng, double accuracyM, DateTime? at, bool mocked})
       >.broadcast();
   bool? streamHighAccuracy;
 
   @override
-  Stream<({double lat, double lng, double accuracyM, DateTime? at})>
+  Stream<
+    ({double lat, double lng, double accuracyM, DateTime? at, bool mocked})
+  >
   positionStream({required bool highAccuracy}) {
     streamHighAccuracy = highAccuracy;
     return stream.stream;
@@ -287,6 +290,7 @@ void main() {
       expect(fix!.lat, 10.7769);
       expect(fix.lng, 106.7009);
       expect(fix.accuracyM, 42);
+      expect(fix.mocked, isFalse);
       expect(gateway.lastHighAccuracy, isFalse);
       expect(fix.toString(), isNot(contains('10.77')));
     });
@@ -294,9 +298,12 @@ void main() {
     test('highAccuracy asks the gateway for a GPS-grade fix', () async {
       final (repo, gateway, _) = await _make();
       gateway.raw = RawPermission.granted;
-      gateway.accuracyM = 8;
+      gateway
+        ..accuracyM = 8
+        ..mocked = true;
       final fix = await repo.currentFix(highAccuracy: true);
       expect(fix!.accuracyM, 8);
+      expect(fix.mocked, isTrue);
       expect(gateway.lastHighAccuracy, isTrue);
     });
 
@@ -322,12 +329,19 @@ void main() {
       final sub = repo.watchFixes().listen(got.add);
       await Future<void>.delayed(Duration.zero);
       final at = DateTime.utc(2026, 10, 1, 5, 0, 3);
-      gateway.stream.add((lat: 1.0, lng: 2.0, accuracyM: 7.0, at: at));
+      gateway.stream.add((
+        lat: 1.0,
+        lng: 2.0,
+        accuracyM: 7.0,
+        at: at,
+        mocked: true,
+      ));
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
       expect(got, hasLength(1));
       expect(got.single.accuracyM, 7);
       expect(got.single.at, at);
+      expect(got.single.mocked, isTrue);
       expect(gateway.streamHighAccuracy, isTrue);
     });
 
