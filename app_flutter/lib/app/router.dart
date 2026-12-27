@@ -7,6 +7,7 @@ import 'package:photobooking/data/account/account_providers.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
+import 'package:photobooking/data/staff/back_office_access.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/data/verification/verification.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_providers.dart';
@@ -111,6 +112,8 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/staff/staff_gate.dart';
+import 'package:photobooking/features/staff/staff_scaffold.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_controller.dart';
 import 'package:photobooking/features/viewpoints/internal/capture_screen.dart';
 import 'package:photobooking/features/viewpoints/internal/my_viewpoints_screen.dart';
@@ -316,6 +319,76 @@ List<RouteBase> internalViewpointRoutes(Ref ref) => [
   ),
 ];
 
+/// The guard of every `/internal/staff*` route (S23, #444). Anyone without a
+/// back-office role goes to Hồ sơ; a role without [queue] goes to S23.09; the
+/// answer still loading, or out of reach, waits on [staffWaitPath]. A locked
+/// access passes: `StaffGate` shows the lock instead of the screen, so the
+/// destination is kept.
+String? staffGuard(Ref ref, GoRouterState state, {StaffQueue? queue}) {
+  final access = backOfficeAccessFor(
+    ref.read(backOfficeAccessProvider),
+    ref.read(authStateProvider).value?.uid,
+  );
+  return switch (access) {
+    null || BackOfficeUnavailable() =>
+      '$staffWaitPath?from=${Uri.encodeQueryComponent(state.uri.toString())}',
+    BackOfficeNone() => AppTab.profile.path,
+    BackOfficeLocked() => null,
+    BackOfficeOpen(:final role) =>
+      queue == null || staffQueuesOf(role).contains(queue)
+          ? null
+          : staffHomePath,
+  };
+}
+
+/// S23 in the app: `/internal/staff` and one route per [StaffQueue], each
+/// with its item page (verification papers are never opened on the phone, so
+/// that queue has none). A gate of its own, apart from the S29 one.
+List<RouteBase> staffRoutes(Ref ref) => [
+  GoRoute(
+    path: staffWaitPath,
+    redirect: (_, state) {
+      final access = backOfficeAccessFor(
+        ref.read(backOfficeAccessProvider),
+        ref.read(authStateProvider).value?.uid,
+      );
+      if (access == null || access is BackOfficeUnavailable) return null;
+      return staffReturnPath(state.uri.queryParameters['from']) ??
+          AppTab.profile.path;
+    },
+    builder: (_, state) =>
+        StaffWaitScreen(from: state.uri.queryParameters['from']),
+  ),
+  GoRoute(
+    path: staffHomePath,
+    redirect: (_, state) => staffGuard(ref, state),
+    builder: (_, _) =>
+        StaffGate(builder: (_) => const StaffPlaceholderScreen()),
+    routes: [
+      for (final queue in StaffQueue.values)
+        GoRoute(
+          path: queue.name,
+          redirect: (_, state) => staffGuard(ref, state, queue: queue),
+          builder: (_, _) => StaffGate(
+            queue: queue,
+            builder: (_) => const StaffPlaceholderScreen(),
+          ),
+          routes: [
+            if (queue != StaffQueue.verifications)
+              GoRoute(
+                path: ':id',
+                redirect: (_, state) => staffGuard(ref, state, queue: queue),
+                builder: (_, _) => StaffGate(
+                  queue: queue,
+                  builder: (_) => const StaffPlaceholderScreen(),
+                ),
+              ),
+          ],
+        ),
+    ],
+  ),
+];
+
 /// Rebuilds GoRouter's redirect when auth or profile changes.
 class RouterNotifier extends ChangeNotifier {
   RouterNotifier(this.ref) {
@@ -324,6 +397,7 @@ class RouterNotifier extends ChangeNotifier {
     ref.listen(accountLockProvider, (_, _) => notifyListeners());
     // /internal/* waits for the staff role; redirect again when it arrives.
     ref.listen(staffAccessProvider, (_, _) => notifyListeners());
+    ref.listen(backOfficeAccessProvider, (_, _) => notifyListeners());
   }
   final Ref ref;
 
@@ -606,6 +680,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       ...internalViewpointRoutes(ref),
+      ...staffRoutes(ref),
       // S29.08-route: the walking path to one viewpoint (`?vp=`).
       GoRoute(
         path: '/spots/:spotId/map/route',

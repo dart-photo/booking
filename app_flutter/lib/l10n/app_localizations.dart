@@ -26498,6 +26498,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get totalChangedKeep;
+
+  /// S23.09 (#444) title of the in-app back office.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc nội bộ'**
+  String get s2309_title;
+
+  /// S23.09-locked heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đó là bạn'**
+  String get s2309_lockTitle;
+
+  /// S23.09-locked explanation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu khách hàng chỉ mở sau khi xác thực hai lớp. Việc này cần làm lại sau 12 giờ.'**
+  String get s2309_lockBody;
+
+  /// S23.09-locked main button: sign in again, then the TOTP code.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực để mở'**
+  String get s2309_lockGo;
+
+  /// S23.09-locked note in place of the button when no second factor is set up.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài xác thực hai lớp trên dashboard trước'**
+  String get s2309_lockEnrol;
+
+  /// S23 placeholder until the screen of the queue is built.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục này chưa mở trên điện thoại'**
+  String get s2309_soonTitle;
+
+  /// S23 placeholder, second line.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn làm việc này trên dashboard nhé.'**
+  String get s2309_soonBody;
 }
 
 class _AppLocalizationsDelegate

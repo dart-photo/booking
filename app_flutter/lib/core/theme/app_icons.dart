@@ -86,6 +86,9 @@ abstract final class AppIcons {
   static const IconData alternateEmail = Symbols.alternate_email_rounded;
   static const IconData lock = Symbols.lock_rounded;
   static const IconData lockReset = Symbols.lock_reset_rounded;
+
+  /// S23.09-locked (mock `shield_lock`).
+  static const IconData shieldLock = Symbols.shield_lock_rounded;
   static const IconData phone = Symbols.call_rounded;
   static const IconData payment = Symbols.credit_card_rounded;
   static const IconData wallet = Symbols.account_balance_wallet_rounded;
