@@ -89,6 +89,7 @@ class MapLibreMapEngine implements MapEngine {
     MapEngineController? controller,
     ValueChanged<MapTap>? onTap,
     ValueChanged<MapViewport>? onCameraIdle,
+    VoidCallback? onUserMove,
     VoidCallback? onMapError,
   }) => _MapLibreScene(
     styleUrl: styleUrl,
@@ -100,6 +101,7 @@ class MapLibreMapEngine implements MapEngine {
     controller: controller,
     onTap: onTap,
     onCameraIdle: onCameraIdle,
+    onUserMove: onUserMove,
     onMapError: onMapError,
   );
 }
@@ -659,6 +661,7 @@ class _MapLibreScene extends StatefulWidget {
     required this.controller,
     required this.onTap,
     required this.onCameraIdle,
+    required this.onUserMove,
     required this.onMapError,
   });
 
@@ -671,6 +674,7 @@ class _MapLibreScene extends StatefulWidget {
   final MapEngineController? controller;
   final ValueChanged<MapTap>? onTap;
   final ValueChanged<MapViewport>? onCameraIdle;
+  final VoidCallback? onUserMove;
   final VoidCallback? onMapError;
 
   @override
@@ -684,6 +688,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
   static const _lines = 'vp-lines';
   static const _circles = 'vp-circles';
   static const _pins = 'vp-pins';
+  static const _gps = 'vp-gps';
   static const _extrude = 'vp-extrude';
   static const _tappable = [
     'vp-cluster',
@@ -725,19 +730,6 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     widget.onMapError?.call();
   }
 
-  /// A circle of [radiusM] metres as a 64-gon.
-  static List<MapPoint> _circleRing(MapPoint c, double radiusM) {
-    final dLat = radiusM / GeoBounds.metersPerDegree;
-    final cos = math.max(math.cos(c.lat * math.pi / 180), 0.01);
-    return [
-      for (var i = 0; i < 64; i++)
-        MapPoint(
-          lat: c.lat + dLat * math.sin(2 * math.pi * i / 64),
-          lng: c.lng + dLat / cos * math.cos(2 * math.pi * i / 64),
-        ),
-    ];
-  }
-
   static List<MapPoint> _square(MapPoint c, double halfM) {
     final d = halfM / GeoBounds.metersPerDegree;
     final dLng = d / math.max(math.cos(c.lat * math.pi / 180), 0.01);
@@ -751,7 +743,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
 
   static Map<String, dynamic> _circlesJson(MapScene s) => _collection([
     for (final c in s.circles)
-      _feature(_polygon(_circleRing(c.center, c.radiusM)), {
+      _feature(_polygon(circleRing(c.center, c.radiusM)), {
         'color': _hex(c.color),
       }),
   ]);
@@ -791,8 +783,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     }
   }
 
-  Map<String, dynamic> _pinsJson(MapScene s) => _collection([
-    for (final p in s.pins)
+  Map<String, dynamic> _pinsJson(List<ScenePin> pins) => _collection([
+    for (final p in pins)
       _feature(
         {'type': 'Point', 'coordinates': _pt(p.at)},
         {
@@ -801,9 +793,35 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
           'color': _hex(p.color),
           'style': p.style.name,
           'face': ?_faces[(p.face, p.color)],
+          if (p.headingDeg != null) ...{
+            'heading': p.headingDeg,
+            'beam': ?_beams[p.color],
+          },
         },
       ),
   ]);
+
+  /// The pictures of the way the phone points, by colour.
+  final _beams = <Color, String>{};
+
+  /// Draws the beams [scene] needs; without one the dot still shows.
+  Future<void> _drawBeams(MapScene scene) async {
+    for (final p in scene.gpsPins) {
+      if (p.headingDeg == null || _beams.containsKey(p.color)) continue;
+      try {
+        final name = 'vp-beam-${_beams.length}';
+        await _map!.addImage(
+          name,
+          await drawHeadingBeam(p.color),
+          false,
+          kPinImageRatio,
+        );
+        _beams[p.color] = name;
+      } on Object catch (e) {
+        debugPrint('map heading picture failed: ${e.runtimeType}');
+      }
+    }
+  }
 
   /// The blocks, and a 6 m square around each pin that has an
   /// [ScenePin.extrudeM].
@@ -870,6 +888,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
         enableInteraction: false,
       );
       await _addPins(scene);
+      await _addGps(scene);
     } catch (_) {
       _fail();
       return;
@@ -889,7 +908,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     await map.addSource(
       _pins,
       GeojsonSourceProperties(
-        data: _pinsJson(scene),
+        data: _pinsJson(scene.placePins),
         cluster: scene.clusterPins,
         clusterRadius: 40,
         clusterMaxZoom: 17,
@@ -1003,6 +1022,60 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     );
   }
 
+  /// The user's own position in its own source: a cluster would swallow it, and
+  /// it moves without the pins being sent again. Takes no taps, so a viewpoint
+  /// under it can be opened.
+  Future<void> _addGps(MapScene scene) async {
+    final map = _map!;
+    await _drawBeams(scene);
+    await map.addGeoJsonSource(_gps, _pinsJson(scene.gpsPins));
+    await map.addSymbolLayer(
+      _gps,
+      'vp-gps-beam',
+      const SymbolLayerProperties(
+        iconImage: ['get', 'beam'],
+        iconRotate: ['get', 'heading'],
+        // Turns and tilts with the map, so it keeps pointing the right way.
+        iconRotationAlignment: 'map',
+        iconPitchAlignment: 'map',
+        iconAllowOverlap: true,
+        iconIgnorePlacement: true,
+      ),
+      filter: ['has', 'beam'],
+      enableInteraction: false,
+    );
+    await map.addCircleLayer(
+      _gps,
+      'vp-gps-dot',
+      CircleLayerProperties(
+        circleRadius: 9,
+        circleColor: ['get', 'color'],
+        circleStrokeWidth: 2,
+        circleStrokeColor: _hex(AppColors.surface),
+      ),
+      enableInteraction: false,
+    );
+    await map.addSymbolLayer(
+      _gps,
+      'vp-gps-label',
+      SymbolLayerProperties(
+        textField: ['get', 'label'],
+        textFont: _font,
+        textSize: 12,
+        textMaxWidth: 10,
+        textOffset: [
+          'literal',
+          [0, 1.4],
+        ],
+        textAnchor: 'top',
+        textColor: _hex(AppColors.foreground),
+        textHaloColor: _hex(AppColors.background),
+        textHaloWidth: 1.5,
+      ),
+      enableInteraction: false,
+    );
+  }
+
   @override
   void didUpdateWidget(_MapLibreScene old) {
     super.didUpdateWidget(old);
@@ -1031,7 +1104,11 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       _clustered = scene.clusterPins;
     } else if (_newFace || changed.contains(SceneLayer.pins)) {
       _newFace = false;
-      await map.setGeoJsonSource(_pins, _pinsJson(scene));
+      await map.setGeoJsonSource(_pins, _pinsJson(scene.placePins));
+    }
+    if (changed.contains(SceneLayer.gps)) {
+      await _drawBeams(scene);
+      await map.setGeoJsonSource(_gps, _pinsJson(scene.gpsPins));
     }
     if (changed.contains(SceneLayer.areas)) {
       await map.setGeoJsonSource(_areas, _areasJson(scene.areas));
@@ -1090,6 +1167,10 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     _map?.animateCamera(
       CameraUpdate.newLatLngZoom(LatLng(c.lat, c.lng), c.zoom),
     ),
+  );
+
+  void _panTo(MapPoint at) => unawaited(
+    _map?.animateCamera(CameraUpdate.newLatLng(LatLng(at.lat, at.lng))),
   );
 
   MapPoint? _centre() {
@@ -1191,6 +1272,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
         widget.controller?.attachScene(
           move: _move,
           fit: _fit,
+          panTo: _panTo,
           zoomIn: _zoomIn,
           setTilted: _tilt,
           center: _centre,
@@ -1198,6 +1280,9 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
       },
       onStyleLoadedCallback: () => unawaited(_onStyleLoaded()),
       onMapClick: (p, at) => unawaited(_onClick(p, at)),
+      onCameraMoveStarted: (reason) {
+        if (reason == CameraMoveReason.gesture) widget.onUserMove?.call();
+      },
       onCameraIdle: () => unawaited(_idle()),
     );
   }

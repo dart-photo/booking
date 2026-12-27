@@ -8,11 +8,11 @@ import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/clock/clock.dart';
-import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
 import 'package:photobooking/data/content/post_summary.dart';
 import 'package:photobooking/data/events/event_card_data_of.dart';
 import 'package:photobooking/data/events/event_summary.dart';
+import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
 import 'package:photobooking/data/spots/spot.dart';
@@ -28,6 +28,7 @@ import 'package:photobooking/features/spots/spot_format.dart';
 import 'package:photobooking/features/spots/spot_posts_controller.dart';
 import 'package:photobooking/features/spots/widgets/spot_offer_card.dart';
 import 'package:photobooking/features/spots/widgets/spot_provider_card.dart';
+import 'package:photobooking/features/viewpoints/nav/directions_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoints_block.dart';
 
 /// S29.02: Detailed photo spot screen with hero cover, season tag, tips,
@@ -74,12 +75,17 @@ class _SpotScreenState extends ConsumerState<SpotScreen> {
     }
   }
 
-  Future<void> _openDirections(Spot spot) async {
-    final uri = Uri.parse(
-      'https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}',
-    );
-    await ref.read(externalLauncherProvider).open(uri);
-  }
+  Future<void> _openDirections(Spot spot) => openDirectionsTo(
+    context,
+    ref,
+    name: spot.name,
+    at: MapPoint(lat: spot.lat, lng: spot.lng),
+    onInApp: () {
+      if (mounted) {
+        unawaited(context.push(viewpointMapLink(spot.id, nav: true)));
+      }
+    },
+  );
 
   Future<void> _pickDate(DateTime initialDate, DateTime now) async {
     final today = vnToday(now);

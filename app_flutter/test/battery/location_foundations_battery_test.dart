@@ -324,15 +324,16 @@ void main() {
         // #362: collectors store the coordinates of a viewpoint (O2).
         expect(reason, contains('gợi ý sự kiện quanh đây'));
         expect(reason, contains('toạ độ chỗ đứng chụp'));
+        expect(reason, contains('dẫn đường quanh điểm chụp'));
         for (final banned in [
           'NSLocationAlwaysAndWhenInUseUsageDescription',
           'NSLocationAlwaysUsageDescription',
         ]) {
           expect(plist, isNot(contains(banned)), reason: banned);
         }
-        // Customers keep the reduced default; the collector's capture screen
-        // asks for one temporary full-accuracy grant (#362, purpose key of
-        // GeolocatorLocationRepository.purposeKey) and nothing else may.
+        // Customers keep the reduced default; the capture and meeting screens
+        // (#362) and the guiding on S29.07 (be#223) ask for a temporary
+        // full-accuracy grant, each with its own reason, and nothing else may.
         expect(plist, contains('<key>NSLocationDefaultAccuracyReduced</key>'));
         final temp = RegExp(
           r'<key>NSLocationTemporaryUsageDescriptionDictionary</key>\s*<dict>(.*?)</dict>',
@@ -340,7 +341,7 @@ void main() {
         ).firstMatch(plist)!.group(1)!;
         expect(
           RegExp('<key>([^<]+)</key>').allMatches(temp).map((m) => m.group(1)),
-          [GeolocatorLocationRepository.purposeKey],
+          ['viewpointCapture', 'mapNavigation'],
         );
         // No background mode may include location.
         final modes = RegExp(

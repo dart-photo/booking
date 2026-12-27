@@ -1175,47 +1175,127 @@ void main() {
     expect(find.text('Đã sao chép liên kết điểm chụp'), findsOneWidget);
   });
 
-  testWidgets('Chỉ đường opens Google Maps URL with lat,lng', (tester) async {
-    final world = await _makeWorld();
-    final fakeSpots = FakeSpotRepository();
-    fakeSpots.seedSpot(_spot(lat: 21.05, lng: 105.82));
-
-    final launcher = FakeExternalLauncher();
-
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/spots/:spotId',
-          builder: (_, state) => SpotScreen(spotId: state.pathParameters['spotId']!),
-        ),
-      ],
-      initialLocation: '/spots/spot1',
-    );
-
-    tester.view.physicalSize = const Size(390, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      screenRouterApp(
-        router: router,
-        overrides: [
-          ...world.overrides,
-          externalLauncherProvider.overrideWithValue(launcher),
-          spotRepositoryProvider.overrideWithValue(fakeSpots),
+  group('Chỉ đường', () {
+    Future<(DiscoveryWorld, FakeExternalLauncher)> open(
+      WidgetTester tester, {
+      ViewpointsWorld? viewpoints,
+      Size size = const Size(390, 1800),
+      double textScale = 1,
+      Brightness brightness = Brightness.dark,
+    }) async {
+      final world = await _makeWorld();
+      final spots = FakeSpotRepository()
+        ..seedSpot(_spot(lat: 21.05, lng: 105.82));
+      final launcher = FakeExternalLauncher();
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/spots/:spotId',
+            builder: (_, state) =>
+                SpotScreen(spotId: state.pathParameters['spotId']!),
+            routes: [
+              GoRoute(
+                path: 'map',
+                builder: (_, state) =>
+                    Text('page-map nav=${state.uri.queryParameters['nav']}'),
+              ),
+            ],
+          ),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+        initialLocation: '/spots/spot1',
+      );
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        screenRouterApp(
+          router: router,
+          textScale: textScale,
+          brightness: brightness,
+          overrides: [
+            ...world.overrides,
+            ...?viewpoints?.withoutLocation,
+            externalLauncherProvider.overrideWithValue(launcher),
+            spotRepositoryProvider.overrideWithValue(spots),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (world, launcher);
+    }
 
-    await tester.tap(find.text('Chỉ đường'));
-    await tester.pumpAndSettle();
+    const maps =
+        'https://www.google.com/maps/dir/?api=1&destination=21.05,105.82';
 
-    expect(launcher.opened, hasLength(1));
-    expect(
-      launcher.opened.first.toString(),
-      equals('https://www.google.com/maps/dir/?api=1&destination=21.05,105.82'),
-    );
+    testWidgets('Google Maps is two taps away and asks no permission', (
+      tester,
+    ) async {
+      final (world, launcher) = await open(
+        tester,
+        viewpoints: ViewpointsWorld(),
+      );
+      final asked = world.location.requestCalls;
+      await tester.tap(find.text('Chỉ đường'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dẫn đường trong app'), findsOneWidget);
+      // Two equal ways: neither is the primary button.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('directions-sheet')),
+          matching: find.byType(CtaSurface),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const Key('directions-maps')));
+      await tester.pumpAndSettle();
+      expect(launcher.opened.single.toString(), maps);
+      expect(find.byType(LocationPromptCard), findsNothing);
+      expect(world.location.requestCalls, asked);
+      expect(world.location.watchCalls, 0);
+    });
+
+    testWidgets('in the app: the map, guiding', (tester) async {
+      final (_, launcher) = await open(tester, viewpoints: ViewpointsWorld());
+      await tester.tap(find.text('Chỉ đường'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('directions-in-app')));
+      await tester.pumpAndSettle();
+      expect(find.text('page-map nav=1'), findsOneWidget);
+      expect(launcher.opened, isEmpty);
+    });
+
+    testWidgets('without the spot map: Google Maps at once', (tester) async {
+      final (_, launcher) = await open(
+        tester,
+        viewpoints: ViewpointsWorld(enabled: false),
+      );
+      await tester.tap(find.text('Chỉ đường'));
+      await tester.pumpAndSettle();
+      expect(launcher.opened.single.toString(), maps);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('the sheet fits 320 dp at 1.3, ${brightness.name}', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          viewpoints: ViewpointsWorld(),
+          size: const Size(320, 1800),
+          textScale: 1.3,
+          brightness: brightness,
+        );
+        await tester.tap(find.text('Chỉ đường'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final k in ['directions-in-app', 'directions-maps']) {
+          expect(
+            tester.getSize(find.byKey(Key(k))).height,
+            greaterThanOrEqualTo(48),
+          );
+        }
+      });
+    }
   });
 
   testWidgets('unknown spot shows ErrorState "Không tìm thấy điểm chụp."', (tester) async {

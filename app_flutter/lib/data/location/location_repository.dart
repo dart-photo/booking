@@ -101,18 +101,20 @@ abstract class LocationRepository {
   });
 
   /// A stream of GPS-grade fixes (about one a second) for the collector's
-  /// capture screen (S29.09); ends when the subscription is cancelled. Empty
+  /// capture screen (S29.09), the meeting map (S13.09) and the spot map
+  /// (S29.07); ends when the subscription is cancelled. Empty
   /// when permission is not granted. [highAccuracy] false asks for the
   /// balanced level.
   Stream<LocationFix> watchFixes({bool highAccuracy = true});
 
   /// Whether the fixes are precise. When the user only allowed approximate
   /// location (iOS "Precise Location" off, Android 12+ "Approximate"), asks
-  /// the OS once for a temporary full-accuracy grant (iOS 14+ dialog, purpose
-  /// `viewpointCapture`) and answers whether the position is precise now.
-  /// The app keeps asking for reduced accuracy by default (customers'
-  /// privacy); only the collector's capture screen (S29.09) calls this.
-  Future<bool> ensurePreciseAccuracy();
+  /// the OS once for a temporary full-accuracy grant (iOS 14+ dialog) and
+  /// answers whether the position is precise now. [purposeKey] names the
+  /// reason shown, a key of `NSLocationTemporaryUsageDescriptionDictionary`
+  /// in Info.plist. The app keeps asking for reduced accuracy by default
+  /// (customers' privacy); only the screens that read [watchFixes] call this.
+  Future<bool> ensurePreciseAccuracy({String purposeKey = 'viewpointCapture'});
 
   /// Opens the OS settings page of this app.
   Future<void> openSettings();
@@ -153,6 +155,9 @@ class FakeLocationRepository implements LocationRepository {
   bool preciseNow = true;
   bool preciseAfterAsk = true;
   int preciseAsks = 0;
+
+  /// The purpose of every [ensurePreciseAccuracy].
+  final precisePurposes = <String>[];
 
   /// When set, [ensurePreciseAccuracy] waits for it (the OS alert is open).
   Completer<void>? preciseGate;
@@ -209,6 +214,9 @@ class FakeLocationRepository implements LocationRepository {
   final _fixes = StreamController<LocationFix>.broadcast();
   int watchCalls = 0;
 
+  /// Whether anyone listens to [watchFixes] now.
+  bool get watched => _fixes.hasListener;
+
   /// Sends [fix] to every open [watchFixes] listener.
   void emit(LocationFix fix) => _fixes.add(fix);
 
@@ -222,8 +230,11 @@ class FakeLocationRepository implements LocationRepository {
   }
 
   @override
-  Future<bool> ensurePreciseAccuracy() async {
+  Future<bool> ensurePreciseAccuracy({
+    String purposeKey = 'viewpointCapture',
+  }) async {
     preciseAsks++;
+    precisePurposes.add(purposeKey);
     await preciseGate?.future;
     if (!preciseNow) preciseNow = preciseAfterAsk;
     return preciseNow;

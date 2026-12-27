@@ -242,12 +242,10 @@ class GeolocatorLocationRepository implements LocationRepository {
         );
   }
 
-  /// Must match the key of `NSLocationTemporaryUsageDescriptionDictionary`
-  /// in Info.plist.
-  static const purposeKey = 'viewpointCapture';
-
   @override
-  Future<bool> ensurePreciseAccuracy() async {
+  Future<bool> ensurePreciseAccuracy({
+    String purposeKey = 'viewpointCapture',
+  }) async {
     try {
       if (await _gateway.isPrecise()) return true;
       await _gateway.requestTemporaryFullAccuracy(purposeKey);

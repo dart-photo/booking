@@ -26,7 +26,7 @@ class FakeMapEngine implements MapEngine {
   Color? lineColor;
 
   /// The scene maps (`scene`): every scene handed in, the first frame, the
-  /// controller calls (`fit`, `zoomIn:<lat>,<lng>`, `setTilted:<bool>`,
+  /// controller calls (`fit`, `panTo`, `zoomIn:<lat>,<lng>`, `setTilted:<bool>`,
   /// `move`) and the camera centre the controller reports.
   final scenes = <MapScene>[];
   GeoBounds? sceneInitial;
@@ -35,14 +35,21 @@ class FakeMapEngine implements MapEngine {
 
   /// The padding of every `fit`.
   final fitPaddings = <EdgeInsets>[];
+
+  /// The point of every `panTo`.
+  final pans = <MapPoint>[];
   MapPoint? sceneCenter;
   ValueChanged<MapTap>? _onTap;
   ValueChanged<MapViewport>? _onSceneIdle;
+  VoidCallback? _onUserMove;
 
   MapScene get lastScene => scenes.last;
 
   /// Reports a tap on the scene map.
   void tapScene(MapTap tap) => _onTap!(tap);
+
+  /// Reports that the user started to move the scene map by hand.
+  void dragScene() => _onUserMove!();
 
   /// Reports the scene camera as stopped at [viewport].
   void sceneIdle(MapViewport viewport) => _onSceneIdle!(viewport);
@@ -62,6 +69,7 @@ class FakeMapEngine implements MapEngine {
     MapEngineController? controller,
     ValueChanged<MapTap>? onTap,
     ValueChanged<MapViewport>? onCameraIdle,
+    VoidCallback? onUserMove,
     VoidCallback? onMapError,
   }) {
     builds++;
@@ -70,6 +78,7 @@ class FakeMapEngine implements MapEngine {
     sceneInteractive = interactive;
     _onTap = onTap;
     _onSceneIdle = onCameraIdle;
+    _onUserMove = onUserMove;
     _onError = onMapError;
     controller?.attachScene(
       move: (c) {
@@ -79,6 +88,10 @@ class FakeMapEngine implements MapEngine {
       fit: (b, p) async {
         controllerCalls.add('fit');
         fitPaddings.add(p);
+      },
+      panTo: (at) {
+        controllerCalls.add('panTo');
+        pans.add(at);
       },
       zoomIn: (at) async => controllerCalls.add('zoomIn:${at.lat},${at.lng}'),
       setTilted: (t) async => controllerCalls.add('setTilted:$t'),

@@ -56,6 +56,9 @@ class _Host {
   /// it keeps the one below, `go` would build a second.
   var spotInits = 0;
 
+  /// How many times the sheet asked the map to guide to the viewpoint.
+  var navigations = 0;
+
   Future<void> open({
     SpotViewpoints? data,
     String vpId = ViewpointsWorld.caoVangId,
@@ -89,7 +92,13 @@ class _Host {
               builder: (context, _) => Scaffold(
                 body: Center(
                   child: TextButton(
-                    onPressed: () => showViewpointSheet(context, spot, d, vp),
+                    onPressed: () => showViewpointSheet(
+                      context,
+                      spot,
+                      d,
+                      vp,
+                      onNavigate: () => navigations++,
+                    ),
                     child: const Text('open-sheet'),
                   ),
                 ),
@@ -262,11 +271,30 @@ void main() {
     expect(h.launcher.opened, isEmpty);
   });
 
-  testWidgets('without a path it launches device maps', (tester) async {
+  testWidgets('without a path: the two ways, the app guides on the map below', (
+    tester,
+  ) async {
     final h = _Host(tester);
     await h.open(vpId: 'vp_debay');
     await tester.tap(find.text('Đường đi'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('directions-sheet')), findsOneWidget);
+    expect(h.launcher.opened, isEmpty);
+    await tester.tap(find.byKey(const Key('directions-in-app')));
+    await tester.pumpAndSettle();
+    expect(h.navigations, 1);
+    expect(h.launcher.opened, isEmpty);
+    expect(find.byKey(const Key('vp-sheet')), findsNothing);
+  });
+
+  testWidgets('without a path, Google Maps', (tester) async {
+    final h = _Host(tester);
+    await h.open(vpId: 'vp_debay');
+    await tester.tap(find.text('Đường đi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('directions-maps')));
+    await tester.pumpAndSettle();
+    expect(h.navigations, 0);
     expect(
       h.launcher.opened.single.toString(),
       startsWith(

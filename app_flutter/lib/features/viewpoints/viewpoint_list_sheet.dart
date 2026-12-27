@@ -21,6 +21,7 @@ class ViewpointListSheet extends StatelessWidget {
     required this.sort,
     required this.onSort,
     required this.onOpen,
+    this.empty,
   });
 
   final SpotViewpoints data;
@@ -29,6 +30,9 @@ class ViewpointListSheet extends StatelessWidget {
   final VpSort sort;
   final ValueChanged<VpSort> onSort;
   final ValueChanged<PublicViewpoint> onOpen;
+
+  /// Shown for a spot without viewpoints instead of the line saying so.
+  final Widget? empty;
 
   @override
   Widget build(BuildContext context) {
@@ -73,11 +77,12 @@ class ViewpointListSheet extends StatelessWidget {
             const SizedBox(height: AppSpace.s2),
             // A spot known only by its border or paths (be#175).
             if (data.viewpoints.isEmpty)
-              Text(
-                context.l10n.s2907_empty,
-                key: const Key('vp-list-empty'),
-                style: theme.textTheme.bodyMedium,
-              )
+              empty ??
+                  Text(
+                    context.l10n.s2907_empty,
+                    key: const Key('vp-list-empty'),
+                    style: theme.textTheme.bodyMedium,
+                  )
             else ...[
               _Header(data: data, filter: filter, shown: rows),
               const SizedBox(height: AppSpace.s2),

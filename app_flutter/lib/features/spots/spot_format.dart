@@ -116,8 +116,11 @@ String? spotHasBookingsText(AppLocalizations l, Map<String, int> counts) {
 
 /// S29.07 `/spots/<id>/map`, with `?vp=<id>` opening that viewpoint's sheet
 /// (S29.08).
-String viewpointMapLink(String spotId, {String? vp}) =>
-    vp == null ? '/spots/$spotId/map' : '/spots/$spotId/map?vp=$vp';
+/// [nav] opens the map guiding to [vp], or to the spot without one.
+String viewpointMapLink(String spotId, {String? vp, bool nav = false}) {
+  final query = [if (nav) 'nav=1', if (vp != null) 'vp=$vp'].join('&');
+  return '/spots/$spotId/map${query.isEmpty ? '' : '?$query'}';
+}
 
 Future<void> copyViewpointLink(String spotId, String viewpointId) =>
     Clipboard.setData(

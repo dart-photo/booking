@@ -375,6 +375,13 @@ void main() {
       expect(gateway.asked, ['viewpointCapture']);
     });
 
+    test('the guiding asks with its own purpose key', () async {
+      final (repo, gateway, _) = await _make();
+      gateway.precise = false;
+      await repo.ensurePreciseAccuracy(purposeKey: 'mapNavigation');
+      expect(gateway.asked, ['mapNavigation']);
+    });
+
     test('still approximate after the ask (refused, or Android)', () async {
       final (repo, gateway, _) = await _make();
       gateway

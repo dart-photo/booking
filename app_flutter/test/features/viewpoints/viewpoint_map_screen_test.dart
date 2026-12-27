@@ -5,10 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/contact/contact_providers.dart';
+import 'package:photobooking/data/contact/external_launcher.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/data/map/map_scene.dart';
+import 'package:photobooking/data/sensors/compass.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
@@ -16,9 +19,11 @@ import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/spots/spot_shape_scene.dart';
+import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_map_screen.dart';
 
 import '../../support/fake_spot_repository.dart';
+import '../../support/nav_world.dart';
 import '../../support/screen_host.dart';
 import '../../support/viewpoints_world.dart';
 
@@ -59,6 +64,10 @@ Future<ViewpointsWorld> _pump(
   WidgetTester tester, {
   String spotId = 's1',
   String? vp,
+  bool navigate = false,
+  bool spotFound = true,
+  FakeCompass? compass,
+  FakeExternalLauncher? launcher,
   ViewpointsWorld? world,
   ViewpointsRepository? repo,
   bool settle = true,
@@ -67,9 +76,12 @@ Future<ViewpointsWorld> _pump(
   Brightness brightness = Brightness.dark,
 }) async {
   final w = world ?? ViewpointsWorld();
-  final spots = FakeSpotRepository()
-    ..seedSpot(_spot('s1', 'Bà Nà Hills'))
-    ..seedSpot(_spot('s2', 'Aeon Mall Long Biên'));
+  final spots = FakeSpotRepository();
+  if (spotFound) {
+    spots
+      ..seedSpot(_spot('s1', 'Bà Nà Hills'))
+      ..seedSpot(_spot('s2', 'Aeon Mall Long Biên'));
+  }
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -77,8 +89,11 @@ Future<ViewpointsWorld> _pump(
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) =>
-            ViewpointMapScreen(spotId: spotId, focusViewpointId: vp),
+        builder: (_, _) => ViewpointMapScreen(
+          spotId: spotId,
+          focusViewpointId: vp,
+          navigate: navigate,
+        ),
       ),
     ],
   );
@@ -99,6 +114,10 @@ Future<ViewpointsWorld> _pump(
                 locationRepositoryProvider.overrideWithValue(w.location),
               ]),
         spotRepositoryProvider.overrideWithValue(spots),
+        compassProvider.overrideWithValue(compass ?? FakeCompass()),
+        externalLauncherProvider.overrideWithValue(
+          launcher ?? FakeExternalLauncher(),
+        ),
       ],
     ),
   );
@@ -114,6 +133,27 @@ Future<ViewpointsWorld> _pump(
 
 bool _selected(WidgetTester tester, String label) =>
     tester.widget<AppChip>(find.widgetWithText(AppChip, label)).selected;
+
+ViewpointsWorld _granted() =>
+    ViewpointsWorld()..location.status = LocationPermissionStatus.granted;
+
+/// The next position, shown (the screen takes one a second).
+Future<void> _walk(
+  WidgetTester tester,
+  ViewpointsWorld w,
+  MapPoint at, {
+  double accuracyM = 5,
+}) async {
+  w.location.emit(navFix(at, accuracyM: accuracyM));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump();
+}
+
+ScenePin? _mePin(ViewpointsWorld w) => w.map.lastScene.gpsPins.firstOrNull;
+
+bool _followed(WidgetTester tester) => tester
+    .widget<MapRoundButton>(find.byKey(const Key('vp-my-location')))
+    .selected;
 
 List<String> _rowIds(WidgetTester tester) => [
   for (final w in tester.widgetList(
@@ -320,16 +360,41 @@ void main() {
     expect(_selected(tester, 'Gần tôi'), isTrue);
   });
 
-  testWidgets('"Vị trí của tôi" centres the map when allowed', (tester) async {
-    final w = ViewpointsWorld();
-    w.location
-      ..status = LocationPermissionStatus.granted
-      ..position = (lat: 15.9949, lng: 107.9867);
+  testWidgets('"Vị trí của tôi" follows the user until they move the map', (
+    tester,
+  ) async {
+    final w = _granted();
     await _pump(tester, world: w);
     expect(find.byTooltip('Vị trí của tôi'), findsOneWidget);
+    expect(_followed(tester), isFalse);
+    expect(w.location.watchCalls, 0);
     await tester.tap(find.byKey(const Key('vp-my-location')));
     await tester.pumpAndSettle();
-    expect(w.map.controllerCalls, contains('move'));
+    expect(w.location.watchCalls, 1);
+    expect(_followed(tester), isTrue);
+
+    // The first position is framed, the next ones only pan: the zoom stays.
+    await _walk(tester, w, navPoint(east: 10));
+    expect(w.map.moves, hasLength(1));
+    expect(w.map.pans, isEmpty);
+    expect(_mePin(w)!.at, navPoint(east: 10));
+    await _walk(tester, w, navPoint(east: 30));
+    expect(w.map.moves, hasLength(1));
+    expect(w.map.pans, [navPoint(east: 30)]);
+
+    w.map.dragScene();
+    await tester.pumpAndSettle();
+    expect(_followed(tester), isFalse);
+    await _walk(tester, w, navPoint(east: 60));
+    expect(w.map.pans, hasLength(1));
+    expect(_mePin(w)!.at, navPoint(east: 60));
+
+    await tester.tap(find.byKey(const Key('vp-my-location')));
+    await tester.pumpAndSettle();
+    expect(_followed(tester), isTrue);
+    expect(w.map.moves, hasLength(2));
+    expect(w.location.watchCalls, 1);
+    // The list keeps its order: only "Gần tôi" sorts.
     expect(_selected(tester, 'Cao nhất'), isTrue);
   });
 
@@ -440,12 +505,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('neither shape nor viewpoints: the empty text, no map', (
+  testWidgets('mock parity S29.07-bare: the map still opens', (tester) async {
+    final w = ViewpointsWorld();
+    w.repo.spots['s1'] = ViewpointsWorld.bare();
+    await _pump(tester, world: w);
+    expect(find.byKey(const Key('fake-map')), findsOneWidget);
+    expect(w.map.sceneInitial, GeoBounds.around(navCenter, 1000));
+    expect(w.map.lastScene.circles.single.radiusM, 1000);
+    expect(w.map.lastScene.circles.single.center, navCenter);
+    expect(w.map.lastScene.pins.single.at, navCenter);
+    expect(find.text('Bà Nà Hills'), findsWidgets);
+    expect(find.byKey(const Key('vp-navigate')), findsOneWidget);
+    expect(w.location.watchCalls, 0);
+    expect(w.location.requestCalls, 0);
+  });
+
+  testWidgets('nothing to draw and no spot either: the empty text, no map', (
     tester,
   ) async {
     final w = ViewpointsWorld();
     w.repo.spots['s1'] = ViewpointsWorld.bare();
-    await _pump(tester, world: w);
+    await _pump(tester, world: w, spotFound: false);
     expect(find.text('Điểm này chưa có chỗ đứng nào'), findsOneWidget);
     expect(find.byKey(const Key('fake-map')), findsNothing);
   });
@@ -503,5 +583,156 @@ void main() {
     expect(find.text('Nội bộ'), findsNothing);
     expect(find.byKey(const Key('vp-add')), findsNothing);
     expect(find.byIcon(AppIcons.listAlt), findsNothing);
+  });
+
+  group('guiding', () {
+    testWidgets('to a bare spot: from the button to arriving', (tester) async {
+      final w = _granted();
+      w.repo.spots['s1'] = ViewpointsWorld.bare();
+      final compass = FakeCompass();
+      await _pump(tester, world: w, compass: compass);
+      await tester.tap(find.byKey(const Key('vp-navigate')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('nav-panel')), findsOneWidget);
+      expect(find.byKey(const Key('vp-list-empty')), findsNothing);
+
+      await _walk(tester, w, navPoint(north: -1500));
+      expect(find.text('1,5 km'), findsOneWidget);
+      expect(find.text('Hướng bắc · theo đường chim bay'), findsOneWidget);
+      compass.emit(90);
+      await tester.pump(const Duration(seconds: 1));
+      expect(_mePin(w)!.headingDeg, 90);
+
+      await _walk(tester, w, navPoint(north: -900));
+      expect(find.text('Bạn đã đến Bà Nà Hills'), findsOneWidget);
+      await tester.tap(find.text('Xong'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('nav-panel')), findsNothing);
+      expect(_mePin(w), isNotNull);
+      expect(w.location.watched, isTrue);
+    });
+
+    testWidgets('?nav=1&vp= guides to the viewpoint along its path', (
+      tester,
+    ) async {
+      final w = _granted();
+      await _pump(tester, world: w, vp: 'vp_cauvang', navigate: true);
+      expect(find.byKey(const Key('vp-sheet')), findsNothing);
+      expect(find.byKey(const Key('nav-panel')), findsOneWidget);
+      expect(find.text('Cầu Vàng · đầu cầu phía tây'), findsOneWidget);
+      final start = ViewpointsWorld.baNa().layout.paths
+          .firstWhere((p) => p.line.length >= 2)
+          .line
+          .first;
+      await _walk(tester, w, start);
+      expect(find.textContaining('theo đường đi bộ'), findsOneWidget);
+    });
+
+    testWidgets('?nav=1 without permission: the card first, nothing asked', (
+      tester,
+    ) async {
+      final w = await _pump(tester, navigate: true);
+      expect(find.byType(LocationPromptCard), findsOneWidget);
+      expect(w.location.requestCalls, 0);
+      expect(w.location.watchCalls, 0);
+      await tester.tap(find.byKey(const Key('location-allow')));
+      await tester.pumpAndSettle();
+      expect(find.byType(LocationPromptCard), findsNothing);
+      expect(w.location.watchCalls, 1);
+    });
+
+    testWidgets('Dừng dẫn đường stops the position and the compass', (
+      tester,
+    ) async {
+      final w = _granted();
+      final compass = FakeCompass();
+      await _pump(tester, world: w, compass: compass, navigate: true);
+      await _walk(tester, w, navPoint(north: -1500));
+      expect(w.location.watched, isTrue);
+      expect(compass.listened, isTrue);
+      await tester.tap(find.text('Dừng dẫn đường'));
+      await tester.pumpAndSettle();
+      expect(w.location.watched, isFalse);
+      expect(compass.listened, isFalse);
+      expect(_mePin(w), isNull);
+      expect(find.byKey(const Key('vp-row-vp_linhphong')), findsOneWidget);
+    });
+
+    testWidgets('Google Maps from the panel', (tester) async {
+      final launcher = FakeExternalLauncher();
+      final w = _granted();
+      await _pump(tester, world: w, launcher: launcher, navigate: true);
+      await _walk(tester, w, navPoint(north: -18000));
+      // Far away both ends are framed.
+      expect(w.map.controllerCalls, contains('fit'));
+      await tester.tap(find.text('Mở Google Maps'));
+      await tester.pumpAndSettle();
+      expect(
+        launcher.opened.single.toString(),
+        'https://www.google.com/maps/dir/?api=1&destination=15.9979,107.9877',
+      );
+    });
+
+    testWidgets('only an approximate position: the distance, no direction', (
+      tester,
+    ) async {
+      final w = _granted();
+      w.location
+        ..preciseNow = false
+        ..preciseAfterAsk = false;
+      await _pump(tester, world: w, navigate: true);
+      await _walk(tester, w, navPoint(north: -1500), accuracyM: 3000);
+      expect(find.textContaining('Vị trí gần đúng'), findsOneWidget);
+      expect(find.byKey(const Key('nav-arrow')), findsNothing);
+    });
+
+    testWidgets('a collector is not guided', (tester) async {
+      final w = _granted()..asCreator();
+      await _pump(tester, world: w, navigate: true);
+      expect(find.byKey(const Key('nav-panel')), findsNothing);
+      expect(w.location.watched, isFalse);
+    });
+
+    for (final brightness in Brightness.values) {
+      for (final spotId in ['s1', 's2']) {
+        testWidgets('$spotId fits 320 dp at 1.3, ${brightness.name}', (
+          tester,
+        ) async {
+          final w = _granted();
+          w.repo.spots['s1'] = ViewpointsWorld.bare();
+          await _pump(
+            tester,
+            world: w,
+            spotId: spotId,
+            size: const Size(320, 640),
+            textScale: 1.3,
+            brightness: brightness,
+          );
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.byKey(const Key('vp-my-location')));
+          await tester.pumpAndSettle();
+          await _walk(tester, w, navPoint(north: -1500));
+          expect(tester.takeException(), isNull);
+        });
+      }
+      testWidgets('the panel fits 320 dp at 1.3, ${brightness.name}', (
+        tester,
+      ) async {
+        final w = _granted();
+        await _pump(
+          tester,
+          world: w,
+          navigate: true,
+          size: const Size(320, 640),
+          textScale: 1.3,
+          brightness: brightness,
+        );
+        for (final north in [-18000.0, -1500.0, 0.0]) {
+          await _walk(tester, w, navPoint(north: north));
+          expect(tester.takeException(), isNull, reason: '$north');
+        }
+        expect(find.textContaining('Bạn đã đến'), findsOneWidget);
+      });
+    }
   });
 }

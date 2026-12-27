@@ -27,6 +27,20 @@ class MapPoint {
 double distanceM(MapPoint a, MapPoint b) =>
     haversineKm(a.lat, a.lng, b.lat, b.lng) * 1000;
 
+/// The circle of [radiusM] metres around [center] as an open ring of 64
+/// points.
+List<MapPoint> circleRing(MapPoint center, double radiusM) {
+  final dLat = radiusM / GeoBounds.metersPerDegree;
+  final cos = math.max(math.cos(center.lat * math.pi / 180), 0.01);
+  return [
+    for (var i = 0; i < 64; i++)
+      MapPoint(
+        lat: center.lat + dLat * math.sin(2 * math.pi * i / 64),
+        lng: center.lng + dLat / cos * math.cos(2 * math.pi * i / 64),
+      ),
+  ];
+}
+
 /// A map box in degrees, sent as `bbox=west,south,east,north`.
 @immutable
 class GeoBounds {

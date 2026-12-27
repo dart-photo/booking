@@ -5,23 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/core/core.dart';
-import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/organizer/organizer_providers.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/features/spots/spot_format.dart';
+import 'package:photobooking/features/viewpoints/nav/directions_sheet.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_format.dart';
 import 'package:photobooking/features/viewpoints/viewpoint_paths.dart';
 
 /// S29.08 sheet of one viewpoint: photos, facts, how to get there and
 /// "Tìm thợ chụp ở đây". [spot] may be null while it is still loading; the
-/// ticket chip then stays inert.
+/// ticket chip then stays inert. [onNavigate] guides the user to the viewpoint
+/// on the map below, from here or from S29.08-route.
 Future<void> showViewpointSheet(
   BuildContext context,
   Spot? spot,
   SpotViewpoints data,
-  PublicViewpoint viewpoint,
-) => showAppSheet<void>(
+  PublicViewpoint viewpoint, {
+  required VoidCallback onNavigate,
+}) => showAppSheet<void>(
   context,
   builder: (sheet) => _ViewpointSheet(
     host: context,
@@ -29,6 +31,7 @@ Future<void> showViewpointSheet(
     spot: spot,
     data: data,
     viewpoint: viewpoint,
+    onNavigate: onNavigate,
   ),
 );
 
@@ -107,6 +110,7 @@ class _ViewpointSheet extends ConsumerWidget {
     required this.spot,
     required this.data,
     required this.viewpoint,
+    required this.onNavigate,
   });
 
   /// The screen the sheet was opened from: its router and messenger outlive
@@ -116,30 +120,33 @@ class _ViewpointSheet extends ConsumerWidget {
   final Spot? spot;
   final SpotViewpoints data;
   final PublicViewpoint viewpoint;
+  final VoidCallback onNavigate;
 
   String get _spotId => data.layout.spotId;
 
   void _close() => Navigator.of(sheet).pop();
 
-  void _route() {
+  Future<void> _route() async {
     final router = GoRouter.of(host);
-    final path = pathTo(viewpoint, data.layout.paths);
     _close();
-    if (path != null) {
-      unawaited(
-        router.push(
-          '/spots/${Uri.encodeComponent(_spotId)}/map/route'
-          '?vp=${Uri.encodeQueryComponent(viewpoint.id)}',
-        ),
-      );
-    }
+    final navigate = await router.push<bool>(
+      '/spots/${Uri.encodeComponent(_spotId)}/map/route'
+      '?vp=${Uri.encodeQueryComponent(viewpoint.id)}',
+    );
+    if (navigate ?? false) onNavigate();
   }
 
-  Future<void> _deviceMaps(WidgetRef ref) async {
+  void _directions(WidgetRef ref) {
     _close();
-    await ref
-        .read(externalLauncherProvider)
-        .open(deviceMapsUri(viewpoint.point));
+    unawaited(
+      openDirectionsTo(
+        host,
+        ref,
+        name: viewpoint.name,
+        at: viewpoint.point,
+        onInApp: onNavigate,
+      ),
+    );
   }
 
   /// Back to the S29.02 below (keeping its date chip), else to a fresh one.
@@ -291,8 +298,8 @@ class _ViewpointSheet extends ConsumerWidget {
                   icon: const AppIcon(AppIcons.directionsWalk, size: 16),
                   size: AppButtonSize.small,
                   onPressed: () => pathTo(v, data.layout.paths) != null
-                      ? _route()
-                      : unawaited(_deviceMaps(ref)),
+                      ? unawaited(_route())
+                      : _directions(ref),
                 ),
               ),
               const SizedBox(width: AppSpace.s2),

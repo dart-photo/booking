@@ -32,13 +32,16 @@ class _Photo extends ImageProvider<_Photo> {
   }
 }
 
-Future<Color Function(double x, double y)> _pixels(Uint8List png) async {
+Future<Color Function(double x, double y)> _pixels(
+  Uint8List png, {
+  int side = 132,
+}) async {
   final codec = await ui.instantiateImageCodec(png);
   final image = (await codec.getNextFrame()).image;
-  expect((image.width, image.height), (132, 132));
+  expect((image.width, image.height), (side, side));
   final data = (await image.toByteData())!;
   return (x, y) {
-    final i = ((y * 132).floor() * 132 + (x * 132).floor()) * 4;
+    final i = ((y * side).floor() * side + (x * side).floor()) * 4;
     return Color.fromARGB(
       data.getUint8(i + 3),
       data.getUint8(i),
@@ -85,6 +88,16 @@ void main() {
       expect(loader.family, isNotEmpty);
       final disc = await drawPinImage(const PinFace(icon: AppIcons.car), _red);
       expect((await _pixels(disc))(0.1, 0.5), _red);
+    });
+  });
+
+  testWidgets('the beam of the direction points up and fades', (tester) async {
+    await tester.runAsync(() async {
+      final at = await _pixels(await drawHeadingBeam(_red), side: 216);
+      expect(at(0.5, 0.35).a, greaterThan(at(0.5, 0.1).a));
+      expect(at(0.5, 0.35).a, greaterThan(0));
+      expect(at(0.5, 0.9).a, 0);
+      expect(at(0.02, 0.5).a, 0);
     });
   });
 }
