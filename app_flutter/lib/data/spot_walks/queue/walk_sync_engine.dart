@@ -232,7 +232,7 @@ Map<String, Object?> _bodyOf(WalkItem item, WalkTrack track) => {
   'kind': item.kind.code,
   if (item.kind == SpotWalkKind.newSpot) ...{
     'name': ?item.name,
-    'description': ?item.description,
+    if (item.description case final d? when d.isNotEmpty) 'description': d,
     'areaCode': ?item.areaCode,
   } else
     'targetSpotId': ?item.targetSpotId,

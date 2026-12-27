@@ -107,6 +107,7 @@ import 'package:photobooking/features/shell/tab_shell.dart';
 import 'package:photobooking/features/skills/skills_screen.dart';
 import 'package:photobooking/features/studio/my_studio_screen.dart';
 import 'package:photobooking/features/studio/studio_members_screen.dart';
+import 'package:photobooking/features/spot_walks/walk_review_screen.dart';
 import 'package:photobooking/features/spots/checkin_timeline_screen.dart';
 import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
@@ -658,6 +659,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => SpotsScreen(
           area: state.uri.queryParameters['area'],
           view: state.uri.queryParameters['view'],
+        ),
+      ),
+      // S29.15: a walk kept on this phone, before it is sent (`?id=`).
+      GoRoute(
+        path: '/spots/walk/review',
+        builder: (_, state) => WalkReviewScreen(
+          clientId: state.uri.queryParameters['id'] ?? '',
         ),
       ),
       GoRoute(

@@ -21,6 +21,54 @@ class WalkQueueStore extends FolderQueueStore<WalkItem> {
   Future<WalkTrack?> track(String clientId) =>
       WalkTrackFile.read(_track(clientId));
 
+  /// Keeps what the user typed or trimmed so far. The state and the photo on
+  /// disk stay what they are, whatever [item] says. False, with nothing written,
+  /// when the walk is gone or not waiting for the user.
+  Future<bool> saveDraft(WalkItem item) => serial(() async {
+    final stored = await readInStep(item.clientId);
+    if (stored == null || !stored.state.isEditable) return false;
+    await write(
+      item.copyWith(
+        state: stored.state,
+        photo: stored.photo,
+        clearPhoto: stored.photo == null,
+      ),
+    );
+    return true;
+  });
+
+  /// Copies [jpeg] into the walk as its cover, in place of the one before.
+  /// Each cover takes the next `n`: the upload's idempotency key is made of
+  /// it, so the server never answers the file of an older cover. The file name
+  /// carries it too, so a kill half-way never pairs one photo with the upload
+  /// of another. Null when the walk is gone or not waiting for the user.
+  Future<QueuedPhoto?> setCover(
+    String clientId,
+    File jpeg, {
+    required DateTime now,
+  }) => serial(() async {
+    final stored = await readInStep(clientId);
+    if (stored == null || !stored.state.isEditable) return null;
+    final old = stored.photo;
+    final n = old == null ? 0 : old.n + 1;
+    final photo = QueuedPhoto(
+      n: n,
+      fileName: 'cover-$n.jpg',
+      sizeBytes: await jpeg.length(),
+      capturedAt: now,
+    );
+    await jpeg.copy(photoFile(stored, photo).path);
+    await write(stored.copyWith(photo: photo));
+    if (old != null) {
+      try {
+        await photoFile(stored, old).delete();
+      } on FileSystemException {
+        // It goes with the folder.
+      }
+    }
+    return photo;
+  });
+
   /// Queues [item] as the user edited it: its trims are cut off the track on
   /// disk for good and the old request is dropped. False, with nothing
   /// changed, when it is gone or not waiting for the user. Throws an
@@ -32,10 +80,7 @@ class WalkQueueStore extends FolderQueueStore<WalkItem> {
       serial(() async {
         final id = item.clientId;
         final stored = (await readInStep(id))?.state;
-        if (stored != WalkItemState.candidate &&
-            stored != WalkItemState.needsFix) {
-          return false;
-        }
+        if (stored == null || !stored.isEditable) return false;
         final full = await track(id);
         final kept = full == null
             ? null

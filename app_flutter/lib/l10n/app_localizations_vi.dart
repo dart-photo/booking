@@ -15191,6 +15191,253 @@ class AppLocalizationsVi extends AppLocalizations {
   String get s2911_photoPending => 'Ảnh chưa sẵn sàng';
 
   @override
+  String s2907_promptTitleFill(String length, String spot) {
+    return 'Bạn vừa đi $length quanh $spot';
+  }
+
+  @override
+  String s2907_promptTitleNew(String length) {
+    return 'Bạn vừa đi $length quanh một nơi chưa có trên bản đồ';
+  }
+
+  @override
+  String get s2907_promptBodyFill => 'Góp lối đi này cho bản đồ?';
+
+  @override
+  String get s2907_promptBodyNew => 'Thêm tên và một ảnh?';
+
+  @override
+  String get s2907_promptReview => 'Xem lại';
+
+  @override
+  String get s2907_promptOpen => 'Xem và góp';
+
+  @override
+  String get s2915_titleNew => 'Thêm điểm chụp mới';
+
+  @override
+  String get s2915_titleFill => 'Bổ sung bản đồ';
+
+  @override
+  String get s2915_close => 'Đóng, giữ lại để gửi sau';
+
+  @override
+  String get s2915_drop => 'Bỏ';
+
+  @override
+  String get s2915_send => 'Gửi';
+
+  @override
+  String get s2915_sent => 'Đã gửi. Kết quả sẽ báo ở Thông báo.';
+
+  @override
+  String get s2915_gone => 'Đường đi này không còn chờ bạn gửi.';
+
+  @override
+  String s2915_mapLabel(String length) {
+    return 'Đoạn đường sẽ góp, $length';
+  }
+
+  @override
+  String s2915_adds(String parts) {
+    return 'Sẽ thêm: $parts';
+  }
+
+  @override
+  String s2915_keeps(String parts) {
+    return 'Giữ nguyên: $parts';
+  }
+
+  @override
+  String s2915_partPath(String length) {
+    return 'đường đi $length';
+  }
+
+  @override
+  String get s2915_partPathKept => 'đường đi';
+
+  @override
+  String get s2915_partBorder => 'ranh giới';
+
+  @override
+  String s2915_partsAnd(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get s2915_spotKept => 'Tên, ảnh và mô tả giữ nguyên';
+
+  @override
+  String get s2915_spotKeptNoPhoto => 'Tên và mô tả giữ nguyên';
+
+  @override
+  String get s2915_complete => 'Nơi này vừa có đủ dữ liệu';
+
+  @override
+  String get s2915_photoAdd => 'Thêm ảnh';
+
+  @override
+  String get s2915_photoAddOptional => 'Thêm ảnh bìa (tuỳ chọn)';
+
+  @override
+  String get s2915_photoChange => 'Đổi ảnh';
+
+  @override
+  String get s2915_photoLabel => 'Ảnh bìa';
+
+  @override
+  String get s2915_photoBad => 'Ảnh này không dùng được. Chọn ảnh khác nhé.';
+
+  @override
+  String get s2915_name => 'Tên điểm';
+
+  @override
+  String get s2915_nameHint => 'Từ 3 đến 60 ký tự';
+
+  @override
+  String get s2915_area => 'Khu vực';
+
+  @override
+  String get s2915_areaSuggested => 'Khu vực · gợi ý theo vị trí';
+
+  @override
+  String get s2915_areaPick => 'Chọn khu vực';
+
+  @override
+  String get s2915_descriptionAdd => 'Thêm mô tả (tuỳ chọn)';
+
+  @override
+  String get s2915_description => 'Mô tả';
+
+  @override
+  String get s2915_public => 'Đây là nơi công cộng, ai cũng vào được.';
+
+  @override
+  String get s2915_publicBySending =>
+      'Khi gửi, bạn xác nhận đây là nơi công cộng, ai cũng vào được.';
+
+  @override
+  String get s2915_privacyNew =>
+      'Bản đồ chỉ hiện ranh giới, lối đi và ảnh bìa, ghi \"Do cộng đồng thêm\". Tên bạn và giờ bạn đi không hiện.';
+
+  @override
+  String get s2915_privacyFill =>
+      'Tên bạn và giờ bạn đi không hiện trên bản đồ.';
+
+  @override
+  String get s2915_trim => 'Sửa đoạn gửi';
+
+  @override
+  String s2915_trimHead(String length) {
+    return 'Bỏ $length đầu';
+  }
+
+  @override
+  String s2915_trimTail(String length) {
+    return 'Bỏ $length cuối';
+  }
+
+  @override
+  String get s2915_trimStart => 'Điểm đầu';
+
+  @override
+  String get s2915_trimEnd => 'Điểm cuối';
+
+  @override
+  String get s2915_trimHeadMore => 'Bỏ thêm 10 m đầu';
+
+  @override
+  String get s2915_trimHeadLess => 'Lấy lại 10 m đầu';
+
+  @override
+  String get s2915_trimTailMore => 'Bỏ thêm 10 m cuối';
+
+  @override
+  String get s2915_trimTailLess => 'Lấy lại 10 m cuối';
+
+  @override
+  String get s2915_trimNote => 'Phần đã cắt không bao giờ được gửi.';
+
+  @override
+  String get s2915_tooShort => 'Đoạn còn lại quá ngắn để vẽ bản đồ';
+
+  @override
+  String get s2915_reward => 'Được đăng thì bạn có một lần giảm giá.';
+
+  @override
+  String get s2915_rewardFeeOff => 'Dùng được khi ứng dụng bắt đầu thu phí.';
+
+  @override
+  String get s2915_rewardFull =>
+      'Tháng này bạn đã nhận đủ lần giảm giá. Bạn vẫn góp được.';
+
+  @override
+  String get s2915_deleteTitle => 'Xoá đóng góp này?';
+
+  @override
+  String s2915_deleteLocal(String length) {
+    return 'Đường đi $length sẽ bị xoá khỏi máy. Không lấy lại được.';
+  }
+
+  @override
+  String get s2915_deleteSent => 'Đường đi, ảnh và thông tin đã gửi sẽ bị xoá.';
+
+  @override
+  String get s2915_deleteGo => 'Xoá đóng góp';
+
+  @override
+  String get s2915_deleteKeep => 'Giữ lại';
+
+  @override
+  String get s2915_deletePublished =>
+      'Bản ghi này đã lên bản đồ nên không xoá được.';
+
+  @override
+  String get s2915_errPhone => 'Cần số điện thoại để gửi đường đi.';
+
+  @override
+  String get s2915_errOff =>
+      'Tính năng đang tạm tắt. Bản ghi vẫn còn trên máy.';
+
+  @override
+  String get s2915_errSpotGone => 'Điểm chụp này không còn.';
+
+  @override
+  String get s2915_errField => 'Phần này chưa hợp lệ. Sửa lại rồi gửi nhé.';
+
+  @override
+  String get s2915_errOther =>
+      'Chưa gửi được đường đi này. Kiểm tra lại rồi gửi nhé.';
+
+  @override
+  String get s2916_reasonTooShort => 'Đường đi quá ngắn để vẽ bản đồ.';
+
+  @override
+  String get s2916_reasonPoorGps => 'GPS không đủ chính xác.';
+
+  @override
+  String get s2916_reasonNotWalking => 'Đoạn này không giống đường đi bộ.';
+
+  @override
+  String get s2916_reasonTooLarge =>
+      'Khu vực đã đi quá rộng cho một điểm chụp.';
+
+  @override
+  String get s2916_reasonOutsideArea => 'Đường đi nằm ngoài khu của điểm chụp.';
+
+  @override
+  String get s2916_reasonAlreadyExists => 'Nơi này đã có trên bản đồ.';
+
+  @override
+  String get s2916_reasonContent => 'Tên, mô tả hoặc ảnh không phù hợp.';
+
+  @override
+  String get s2916_reasonNotPublic => 'Đây không phải nơi công cộng.';
+
+  @override
+  String get s2916_reasonOther => 'Đường đi này không dùng được cho bản đồ.';
+
+  @override
   String chatGroupTag(int count) {
     return 'Nhóm · $count';
   }
