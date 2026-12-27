@@ -18,16 +18,29 @@ import 'package:photobooking/data/staff/staff_file_repository.dart';
 class EphemeralImage extends ConsumerStatefulWidget {
   const EphemeralImage({
     super.key,
-    required this.kind,
-    required this.entityId,
-    required this.fileId,
+    required StaffFileKind this.kind,
+    required String this.entityId,
+    required String this.fileId,
     required this.semanticLabel,
     this.fit = BoxFit.cover,
-  });
+  }) : url = null;
 
-  final StaffFileKind kind;
-  final String entityId;
-  final String fileId;
+  /// A photo that is public anyway (reported content), so no link is asked
+  /// for; what staff looked at still leaves nothing on the phone.
+  const EphemeralImage.public({
+    super.key,
+    required Uri this.url,
+    required this.semanticLabel,
+    this.fit = BoxFit.cover,
+  }) : kind = null,
+       entityId = null,
+       fileId = null;
+
+  /// Null for a public photo, like [entityId] and [fileId].
+  final StaffFileKind? kind;
+  final String? entityId;
+  final String? fileId;
+  final Uri? url;
   final String semanticLabel;
   final BoxFit fit;
 
@@ -36,6 +49,9 @@ class EphemeralImage extends ConsumerStatefulWidget {
 }
 
 class _EphemeralImageState extends ConsumerState<EphemeralImage> {
+  /// A public photo has no end.
+  static final _never = DateTime.utc(9999);
+
   StaffFileUrl? _link;
 
   /// Built once per link: a new decode width would download the file again.
@@ -59,7 +75,8 @@ class _EphemeralImageState extends ConsumerState<EphemeralImage> {
     super.didUpdateWidget(old);
     if (old.kind != widget.kind ||
         old.entityId != widget.entityId ||
-        old.fileId != widget.fileId) {
+        old.fileId != widget.fileId ||
+        old.url != widget.url) {
       _renewed = false;
       unawaited(_open());
     }
@@ -84,10 +101,18 @@ class _EphemeralImageState extends ConsumerState<EphemeralImage> {
     _drop();
     final generation = _generation;
     bool current() => mounted && generation == _generation;
+    if (widget.url case final url?) {
+      _link = StaffFileUrl(url: url, expiresAt: _never);
+      return;
+    }
     try {
       final link = await ref
           .read(staffFileRepositoryProvider)
-          .open(widget.kind, entityId: widget.entityId, fileId: widget.fileId);
+          .open(
+            widget.kind!,
+            entityId: widget.entityId!,
+            fileId: widget.fileId!,
+          );
       if (current()) setState(() => _link = link);
     } on Object catch (e) {
       if (!current()) return;

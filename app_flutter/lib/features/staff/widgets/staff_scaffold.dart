@@ -21,6 +21,7 @@ class StaffScaffold extends ConsumerStatefulWidget {
     this.error,
     this.action,
     required this.body,
+    this.footer,
   });
 
   /// One of [ScreenCodes], with [codeLabel] for a state of the screen.
@@ -38,6 +39,9 @@ class StaffScaffold extends ConsumerStatefulWidget {
   /// mock.
   final Widget? action;
   final Widget body;
+
+  /// The buttons that stay under [body]; a SnackBar shows above them.
+  final Widget? footer;
 
   @override
   ConsumerState<StaffScaffold> createState() => _StaffScaffoldState();
@@ -85,6 +89,7 @@ class _StaffScaffoldState extends ConsumerState<StaffScaffold> {
     final offline =
         error != null && staffFailureOf(error) == StaffFailure.offline;
     final scaffold = Scaffold(
+      bottomNavigationBar: widget.footer,
       body: SafeArea(
         child: Column(
           children: [
@@ -147,6 +152,15 @@ class _StaffScaffoldState extends ConsumerState<StaffScaffold> {
     return ScreenCode(widget.code, label: widget.codeLabel, child: scaffold);
   }
 }
+
+/// What an `AsyncView` in a [StaffScaffold] shows of [value]: once there is
+/// data, being offline is the banner's to say, not a SnackBar's as well.
+AsyncValue<T> quietOffline<T>(AsyncValue<T> value) =>
+    value.hasValue &&
+        value.hasError &&
+        staffFailureOf(value.error!) == StaffFailure.offline
+    ? AsyncData(value.requireValue)
+    : value;
 
 /// Stands in for a queue or item screen until its own task builds it.
 class StaffPlaceholderScreen extends StatelessWidget {

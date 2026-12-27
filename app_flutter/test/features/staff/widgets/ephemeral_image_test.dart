@@ -195,6 +195,35 @@ void main() {
   );
 
   imageTest(
+    'a public photo needs no link and leaves nothing in memory either',
+    (_) => 200,
+    (tester, storage) async {
+      final url = Uri.parse('https://photos.test/1');
+      Widget photo({required bool shown}) => screenApp(
+        overrides: [staffFileRepositoryProvider.overrideWithValue(files)],
+        home: Center(
+          child: SizedBox(
+            width: 100,
+            height: 80,
+            child: shown
+                ? EphemeralImage.public(url: url, semanticLabel: 'Ảnh')
+                : null,
+          ),
+        ),
+      );
+      await tester.pumpWidget(photo(shown: true));
+      await load(tester);
+      expect(shows(tester), isTrue);
+      expect(files.asked, isEmpty);
+      expect(storage.downloads, [url]);
+
+      await tester.pumpWidget(photo(shown: false));
+      await load(tester);
+      expectNothingKept();
+    },
+  );
+
+  imageTest(
     'removed while it loads: nothing is downloaded or kept',
     (_) => 200,
     (tester, storage) async {

@@ -16,6 +16,8 @@ import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/staff/back_office_access.dart';
 import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
+import 'package:photobooking/features/staff/reports/staff_report_screen.dart';
+import 'package:photobooking/features/staff/reports/staff_reports_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -167,7 +169,7 @@ void main() {
     serve('support');
     final tokens = _GatedTokens();
     final router = await pump(tester, tokens: tokens);
-    router.go('/internal/staff/reports/x?a=1');
+    router.go('/internal/staff/awards/x?a=1');
     await settle(tester);
     expect(wait, findsOneWidget);
     expect(find.byType(SignatureLoader), findsOneWidget);
@@ -176,7 +178,7 @@ void main() {
     await settle(tester);
     expect(
       router.routerDelegate.currentConfiguration.uri.toString(),
-      '/internal/staff/reports/x?a=1',
+      '/internal/staff/awards/x?a=1',
     );
     expect(screen, findsOneWidget);
   });
@@ -219,6 +221,31 @@ void main() {
       find.byType(StaffThreadScreen),
     );
     expect((thread.threadId, thread.draft), ('t/1', 'Chào bạn'));
+  });
+
+  testWidgets('S23.05: the list, and one report by its whole key', (
+    tester,
+  ) async {
+    serve('support');
+    final router = await pump(tester);
+    router.go(staffReportsPath);
+    await settle(tester);
+    expect(find.byType(StaffReportsScreen), findsOneWidget);
+    router.go(staffReportPath('message:c1~m/1'));
+    await settle(tester);
+    expect(
+      tester
+          .widget<StaffReportScreen>(find.byType(StaffReportScreen))
+          .targetKey,
+      'message:c1~m/1',
+    );
+    expect(api.calls.last, 'GET /v1/staff/reports/message%3Ac1~m%2F1');
+
+    serve('finance');
+    final other = await pump(tester);
+    other.go(staffReportPath('message:c1~m1'));
+    await settle(tester);
+    expect(at(other), '/internal/staff');
   });
 
   testWidgets('verification papers have no page', (tester) async {
