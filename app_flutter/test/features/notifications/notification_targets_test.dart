@@ -58,6 +58,8 @@ const _accepted = [
   '/internal/viewpoints',
   '/internal/viewpoints/01J/edit',
   '/internal/viewpoints/01J/review',
+  // S23.09 staff home (be#219): the staff_queue_due reminder
+  '/internal/staff',
   // S29.16 my contributions (be#161)
   '/me/spot-walks',
   // A ticket's pass_ready / entry_day_closed (final fix A-I3)
@@ -154,6 +156,23 @@ void main() {
       '/internal/viewpoints/01J/approve',
       '/internal/viewpoints/01J/review?x=1',
       '/internal',
+    ]) {
+      expect(safeTarget(t), isNull, reason: t);
+    }
+  });
+
+  test('the staff home opens as is, nothing under it does (be#219)', () {
+    expect(safeTarget('/internal/staff'), '/internal/staff');
+    for (final t in [
+      '/internal/staff?x=1',
+      '/internal/staff/',
+      '/internal/staff/payouts',
+      '/internal/staff/payouts/p1',
+      '/internal/staff/inbox?x=1',
+      '/internal/staff#a',
+      '/internal/staffx',
+      '/internal/staff-wait',
+      '/internal/staff-wait?from=/internal/staff',
     ]) {
       expect(safeTarget(t), isNull, reason: t);
     }

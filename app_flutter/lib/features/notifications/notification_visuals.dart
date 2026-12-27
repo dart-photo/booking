@@ -196,6 +196,9 @@ import 'package:photobooking/l10n/app_localizations.dart';
       return (icon: AppIcons.violation, tone: NotificationTone.neutral);
     case 'dispute_opened':
       return (icon: AppIcons.flag, tone: NotificationTone.action);
+    // S23.09 (be#219): work in the staff queues is due.
+    case 'staff_queue_due':
+      return (icon: AppIcons.listAlt, tone: NotificationTone.action);
     case 'support_reply':
       return (icon: AppIcons.supportAgent, tone: NotificationTone.neutral);
     case 'chat_message':

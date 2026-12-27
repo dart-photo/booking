@@ -142,6 +142,10 @@ const _nonResumable = {
   _restoreAccountRoute,
 };
 
+/// Whether [path] is a screen of the session (splash, sign-in, role, …), which
+/// the redirect leaves by itself: a page pushed on top of it goes away too.
+bool isSessionPath(String path) => _nonResumable.contains(path);
+
 String _toSplash(String location) =>
     '$_splashRoute?from=${Uri.encodeComponent(location)}';
 

@@ -13,17 +13,47 @@ import 'package:photobooking/features/notifications/notifications_screen.dart'
 
 /// Watched by the app root. A tap on a push (app in the background, or the
 /// one that started the app) marks its inbox row read and opens its target,
-/// once a signed-in profile exists. Targets outside the allowlist are ignored.
+/// once a signed-in profile exists and the router has left the splash or the
+/// sign-in. Targets outside the allowlist are ignored.
 final pushOpenHandlerProvider = Provider<void>((ref) {
   final messaging = ref.watch(pushMessagingProvider);
   PushOpen? waiting;
   var cancelled = false;
+  void Function()? stopWatchingRouter;
 
   void tryOpen() {
     final open = waiting;
     final profile = ref.read(currentProfileProvider).value;
     final uid = ref.read(authStateProvider).value?.uid;
     if (open == null || profile == null || profile.needsRole || uid == null) {
+      return;
+    }
+    // The profile arrives before the router redirects. A page pushed on the
+    // splash is dropped by the next refresh (the staff role of be#219 brings
+    // one), so the tap waits for a screen that stays.
+    final router = ref.read(routerProvider);
+    final delegate = router.routerDelegate;
+    bool settled() {
+      final base = delegate.currentConfiguration;
+      return base.isNotEmpty && !isSessionPath(base.uri.path);
+    }
+
+    if (!settled()) {
+      if (stopWatchingRouter != null) return;
+      void onRoute() {
+        if (!settled()) return;
+        stopWatchingRouter?.call();
+        // Not while the delegate is still telling its listeners.
+        scheduleMicrotask(() {
+          if (!cancelled) tryOpen();
+        });
+      }
+
+      delegate.addListener(onRoute);
+      stopWatchingRouter = () {
+        delegate.removeListener(onRoute);
+        stopWatchingRouter = null;
+      };
       return;
     }
     waiting = null;
@@ -38,7 +68,7 @@ final pushOpenHandlerProvider = Provider<void>((ref) {
     }
     final target = safeTarget(open.target);
     if (target != null) {
-      openNotificationTarget(ref.read(routerProvider), target);
+      openNotificationTarget(router, target);
     }
   }
 
@@ -59,6 +89,7 @@ final pushOpenHandlerProvider = Provider<void>((ref) {
   ref.listen(currentProfileProvider, (_, _) => tryOpen());
   ref.onDispose(() {
     cancelled = true;
+    stopWatchingRouter?.call();
     unawaited(sub.cancel());
   });
 });
