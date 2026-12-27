@@ -44,6 +44,7 @@ Phần thợ ảnh dưới đây mô tả **đúng như đã làm ở #140** (PR
   - Đang gọi: mọi nút chờ (`AppButton.loading`), không gọi chồng.
   - Đang tải: skeleton (thẻ 76, thẻ 68, dòng, 3 hàng giá); lỗi tải: `ErrorState` "Thử lại" (tải lại cấu hình và màn).
 - **Tương tác**:
+  - Bật lần đầu khi server cho dùng vị trí lúc tắt màn hình (`backgroundLocation`, be#193) và máy có dịch vụ này: sheet "Vị trí khi tắt màn hình" (`presenceDisclosure*`, 3 ý) mở **trước** khi hỏi quyền. "Bật sẵn sàng" → bật như dưới, không hiện lại trên máy này; "Để sau" (hoặc đóng sheet) → không hỏi quyền, không bật.
   - Bật: hỏi quyền vị trí nếu chưa hỏi hoặc mới từ chối một lần → lấy một vị trí tiết kiệm pin (`currentFix()`, kèm sai số thật) → `setLiveShutter(online: true, location)`. Bị từ chối hẳn: thêm hàng lý do vị trí, công tắc vẫn tắt. Không lấy được vị trí: toast `liveShutterReasonLocation`. Server trả lý do: hiện các hàng, công tắc tắt. Bật thành công lần đầu trong phiên: hỏi quyền thông báo bằng `PhotographerPrimer` (S17.03).
   - Tắt (công tắc hoặc "Tắt khi xong việc hôm nay"): `setLiveShutter(online: false)`.
   - "Sẵn sàng hỗ trợ": `saveInstantSettings(helpReady)`.

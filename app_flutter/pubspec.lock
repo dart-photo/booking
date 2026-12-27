@@ -1268,6 +1268,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.5.4"
+  presence_location:
+    dependency: "direct main"
+    description:
+      path: "packages/presence_location"
+      relative: true
+    source: path
+    version: "0.0.1"
   process:
     dependency: transitive
     description:

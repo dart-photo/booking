@@ -52,6 +52,8 @@ class LocationFix {
     required this.accuracyM,
     this.at,
     this.mocked = false,
+    this.batteryPct,
+    this.charging,
   });
 
   final double lat;
@@ -65,6 +67,11 @@ class LocationFix {
   /// The platform says a mock location app made the fix (Android; always
   /// false where it cannot tell).
   final bool mocked;
+
+  /// The device's battery (0–100) when the fix was taken and whether it is
+  /// plugged in; only the OS service says (be#193), and they stay on the device.
+  final int? batteryPct;
+  final bool? charging;
 
   @override
   String toString() => 'LocationFix(<redacted>)';

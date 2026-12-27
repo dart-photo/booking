@@ -70,6 +70,7 @@ class _LiveShutterScreenState extends ConsumerState<LiveShutterScreen>
   Future<void> _switch(bool on) => _run(
     () => _controller.setOnline(
       on,
+      disclose: _disclose,
       // Switching on is the reason to ask (S17.03).
       askPrimer: () async {
         if (!mounted) return;
@@ -81,6 +82,33 @@ class _LiveShutterScreenState extends ConsumerState<LiveShutterScreen>
       },
     ),
   );
+
+  /// "Vị trí khi tắt màn hình", before the OS asks for the permission. Closing
+  /// it any other way is "Để sau".
+  Future<bool> _disclose() async {
+    if (!mounted) return false;
+    final l = context.l10n;
+    final agreed = await showAppSheet<bool>(
+      context,
+      builder: (sheet) => SingleChildScrollView(
+        child: PermissionPrimer(
+          key: const Key('background-location-sheet'),
+          icon: AppIcons.place,
+          title: l.presenceDisclosureTitle,
+          benefits: [
+            PrimerBenefit(AppIcons.lock, l.presenceDisclosureLocked),
+            PrimerBenefit(AppIcons.nearMe, l.presenceDisclosureWhy),
+            PrimerBenefit(AppIcons.toggleOff, l.presenceDisclosureStop),
+          ],
+          enableLabel: l.presenceDisclosureEnable,
+          laterLabel: l.presenceDisclosureLater,
+          onEnable: () => Navigator.of(sheet).pop(true),
+          onLater: () => Navigator.of(sheet).pop(false),
+        ),
+      ),
+    );
+    return agreed ?? false;
+  }
 
   void _addPhone() =>
       context.push('/profile/phone?returnTo=${Uri.encodeComponent(_here)}');

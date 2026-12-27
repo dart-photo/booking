@@ -68,10 +68,7 @@ class _Rig {
     return rig;
   }
 
-  static Future<_Rig> onJob(
-    InstantStatus status, {
-    bool online = false,
-  }) async {
+  static Future<_Rig> onJob(InstantStatus status, {bool online = false}) async {
     final rig = _Rig(
       presence: presenceOf(online: online, activeRequestId: 'req1'),
       job: jobRequestOf('req1', status: status),
@@ -216,7 +213,7 @@ void main() {
       'setMode routeMid',
       'setMode routeNear',
     ]);
-    expect(rig.source.notices.last.title, 'Đang đến');
+    expect(rig.source.notices.last.title, 'Đang đến chỗ khách');
     expect(rig.tracks, 2);
     expect(rig.repo.callsOf('shareTrack').first.args['requestId'], 'req1');
     expect(rig.heartbeats, 0);
@@ -286,11 +283,7 @@ void main() {
     await rig.status(InstantStatus.inProgress);
     expect(rig.source.commands, ['start routeNear', 'stop']);
     await rig.status(InstantStatus.finished);
-    expect(rig.source.commands, [
-      'start routeNear',
-      'stop',
-      'start waitStill',
-    ]);
+    expect(rig.source.commands, ['start routeNear', 'stop', 'start waitStill']);
   });
 
   test('sign-in of another account sends nothing for the old one', () async {
@@ -506,6 +499,61 @@ void main() {
       expect(rig.source.prompts, isEmpty);
       expect(rig.switches, isEmpty);
       expect(rig.tracks, 2);
+    });
+  });
+
+  group('low battery', () {
+    LocationFix battery(int? pct, {bool? charging = false}) => LocationFix(
+      lat: taoDan.lat,
+      lng: taoDan.lng,
+      accuracyM: 35,
+      batteryPct: pct,
+      charging: charging,
+    );
+    Future<void> emit(_Rig rig, LocationFix fix) async {
+      rig.source.emit(fix);
+      await pumpEventQueue();
+    }
+
+    test('below 15%: told once, nothing goes off', () async {
+      final rig = await _Rig.waiting();
+      await emit(rig, battery(15));
+      expect(rig.source.prompts, isEmpty);
+      await emit(rig, battery(14));
+      await emit(rig, battery(9));
+      expect(rig.source.prompts.single, (
+        title: 'Pin còn dưới 15%',
+        body: 'Tắt Sẵn sàng nếu bạn không nhận việc nữa để tiết kiệm pin.',
+      ));
+      expect(rig.switches, isEmpty);
+      expect(rig.source.commands, ['start waitStill']);
+    });
+
+    test('told again only after it was plugged in', () async {
+      final rig = await _Rig.waiting();
+      await emit(rig, battery(14));
+      await emit(rig, battery(14, charging: true));
+      expect(rig.source.prompts, hasLength(1));
+      await emit(rig, battery(13));
+      await emit(rig, battery(12));
+      expect(rig.source.prompts, hasLength(2));
+    });
+
+    test('charging, or unknown: not told', () async {
+      final rig = await _Rig.waiting();
+      await emit(rig, battery(5, charging: true));
+      await emit(rig, battery(null));
+      await emit(rig, battery(5, charging: null));
+      expect(rig.source.prompts, isEmpty);
+    });
+
+    test('not on a job; told once waiting again', () async {
+      final rig = await _Rig.onJob(InstantStatus.enRoute, online: true);
+      await emit(rig, battery(10));
+      expect(rig.source.prompts, isEmpty);
+      await rig.status(InstantStatus.finished);
+      await emit(rig, battery(10));
+      expect(rig.source.prompts, hasLength(1));
     });
   });
 

@@ -5,7 +5,12 @@ import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/instant/instant_providers.dart';
 import 'package:photobooking/data/instant/instant_repository.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/instant_work/presence_tracker.dart';
+
+/// Set once "Vị trí khi tắt màn hình" was accepted on this device.
+const kBackgroundLocationDisclosedKey = 'instant.background_location_disclosed';
 
 /// Switching on needs a position and none came: the OS refused this time
 /// (it can still ask again), or no fix arrived (location off, timeout). The
@@ -175,11 +180,27 @@ class LiveShutterController extends AsyncNotifier<LiveShutterView> {
     );
   }
 
-  /// On: permission → a fix → `setLiveShutter(online, location)`, then
+  /// The position will be used with the screen off, and the photographer has
+  /// not agreed to it on this device yet.
+  bool get _mustDisclose =>
+      ref.read(backgroundLocationEnabledProvider) &&
+      ref.read(backgroundFixSourceProvider) != null &&
+      ref
+              .read(sharedPreferencesProvider)
+              .getBool(kBackgroundLocationDisclosedKey) !=
+          true;
+
+  /// On: [disclose] the first time the position is used with the screen off
+  /// (anything but true leaves the switch off and asks for nothing) →
+  /// permission → a fix → `setLiveShutter(online, location)`, then
   /// [askPrimer] after the first successful switch-on. A refusal shows its
   /// reasons and leaves the switch off; no position throws
   /// [LiveShutterNoLocation]. Off: `setLiveShutter(online: false)`.
-  Future<void> setOnline(bool on, {Future<void> Function()? askPrimer}) async {
+  Future<void> setOnline(
+    bool on, {
+    Future<bool> Function()? disclose,
+    Future<void> Function()? askPrimer,
+  }) async {
     final v = _begin();
     if (v == null) return;
     final repo = ref.read(instantRepositoryProvider);
@@ -188,6 +209,17 @@ class LiveShutterController extends AsyncNotifier<LiveShutterView> {
         await repo.setLiveShutter(online: false);
         _settle();
         return;
+      }
+      if (_mustDisclose) {
+        final agreed = await disclose?.call() ?? false;
+        if (!ref.mounted) return;
+        if (!agreed) {
+          _settle();
+          return;
+        }
+        await ref
+            .read(sharedPreferencesProvider)
+            .setBool(kBackgroundLocationDisclosedKey, true);
       }
       var status = await _location.permissionStatus();
       if (status == LocationPermissionStatus.notAsked ||

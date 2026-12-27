@@ -17169,6 +17169,72 @@ abstract class AppLocalizations {
   /// **'Vị trí của bạn được dùng để tìm việc chụp ngay ở gần.'**
   String get presenceWaitingBody;
 
+  /// No description provided for @presenceRouteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đến chỗ khách'**
+  String get presenceRouteTitle;
+
+  /// Action of the ongoing notification while the position is followed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get presenceStop;
+
+  /// Name of the notification channel in the Android settings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí khi sẵn sàng nhận việc'**
+  String get presenceChannelName;
+
+  /// No description provided for @presenceDisclosureTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vị trí khi tắt màn hình'**
+  String get presenceDisclosureTitle;
+
+  /// No description provided for @presenceDisclosureLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi bật Sẵn sàng, vị trí của bạn được dùng cả khi màn hình đã khoá.'**
+  String get presenceDisclosureLocked;
+
+  /// No description provided for @presenceDisclosureWhy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để gợi ý bạn cho khách ở gần và cho khách thấy bạn đang tới.'**
+  String get presenceDisclosureWhy;
+
+  /// No description provided for @presenceDisclosureStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt Sẵn sàng là dừng ngay.'**
+  String get presenceDisclosureStop;
+
+  /// No description provided for @presenceDisclosureEnable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật sẵn sàng'**
+  String get presenceDisclosureEnable;
+
+  /// No description provided for @presenceDisclosureLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get presenceDisclosureLater;
+
+  /// No description provided for @presenceBatteryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Pin còn dưới 15%'**
+  String get presenceBatteryTitle;
+
+  /// No description provided for @presenceBatteryBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt Sẵn sàng nếu bạn không nhận việc nữa để tiết kiệm pin.'**
+  String get presenceBatteryBody;
+
   /// No description provided for @presenceIdleTitle.
   ///
   /// In vi, this message translates to:

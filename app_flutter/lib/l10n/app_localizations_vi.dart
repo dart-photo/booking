@@ -10075,6 +10075,42 @@ class AppLocalizationsVi extends AppLocalizations {
       'Vị trí của bạn được dùng để tìm việc chụp ngay ở gần.';
 
   @override
+  String get presenceRouteTitle => 'Đang đến chỗ khách';
+
+  @override
+  String get presenceStop => 'Tắt';
+
+  @override
+  String get presenceChannelName => 'Vị trí khi sẵn sàng nhận việc';
+
+  @override
+  String get presenceDisclosureTitle => 'Vị trí khi tắt màn hình';
+
+  @override
+  String get presenceDisclosureLocked =>
+      'Khi bật Sẵn sàng, vị trí của bạn được dùng cả khi màn hình đã khoá.';
+
+  @override
+  String get presenceDisclosureWhy =>
+      'Để gợi ý bạn cho khách ở gần và cho khách thấy bạn đang tới.';
+
+  @override
+  String get presenceDisclosureStop => 'Tắt Sẵn sàng là dừng ngay.';
+
+  @override
+  String get presenceDisclosureEnable => 'Bật sẵn sàng';
+
+  @override
+  String get presenceDisclosureLater => 'Để sau';
+
+  @override
+  String get presenceBatteryTitle => 'Pin còn dưới 15%';
+
+  @override
+  String get presenceBatteryBody =>
+      'Tắt Sẵn sàng nếu bạn không nhận việc nữa để tiết kiệm pin.';
+
+  @override
   String get presenceIdleTitle => 'Vẫn muốn nhận việc?';
 
   @override

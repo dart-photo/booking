@@ -4,8 +4,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Foreground location is enough; drop what geolocator_android merges in. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -15,7 +13,8 @@
         android:dataExtractionRules="@xml/data_extraction_rules">
         <!-- Keep this service: geolocator binds to it, and without it
              getPositionStream never sends a position. The app never runs it in
-             the foreground, so it needs no foreground type or permission. -->
+             the foreground, so it needs no foreground type; the location service
+             of packages/presence_location is the only one that has it. -->
         <service android:name="com.baseflow.geolocator.GeolocatorLocationService" android:exported="false" tools:remove="android:foregroundServiceType"/>
         <activity
             android:name=".MainActivity"

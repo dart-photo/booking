@@ -3,8 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+import 'package:photobooking/features/instant_work/live_shutter_controller.dart';
+import 'package:photobooking/features/instant_work/presence_tracker.dart';
 import 'package:photobooking/features/notifications/notification_primer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/fake_fix_source.dart';
 import '../../support/fake_instant_repository.dart';
 import '../../support/instant_work_world.dart';
 
@@ -216,6 +221,169 @@ void main() {
       await repo.dispose();
     },
   );
+
+  group('"Vị trí khi tắt màn hình"', () {
+    const title = 'Vị trí khi tắt màn hình';
+
+    Future<(InstantWorld, SharedPreferences)> open(
+      WidgetTester tester, {
+      bool allowed = true,
+      bool builtIn = true,
+      bool accepted = false,
+      bool online = false,
+      Size viewSize = const Size(390, 844),
+      double textScale = 1.0,
+    }) async {
+      SharedPreferences.setMockInitialValues({
+        if (accepted) kBackgroundLocationDisclosedKey: true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final world = InstantWorld(
+        repo: FakeInstantRepository(presence: presenceOf(online: online)),
+        location: FakeLocationRepository(position: taoDan),
+        extra: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          backgroundLocationEnabledProvider.overrideWithValue(allowed),
+          backgroundFixSourceProvider.overrideWithValue(
+            builtIn ? FakeFixSource() : null,
+          ),
+        ],
+      );
+      await pumpLiveShutter(
+        tester,
+        world,
+        viewSize: viewSize,
+        textScale: textScale,
+      );
+      world.repo.calls.clear();
+      return (world, prefs);
+    }
+
+    Future<void> tap(WidgetTester tester, Finder what) async {
+      await tester.tap(what);
+      await settleInstant(tester);
+    }
+
+    final toggle = find.byKey(const Key('live-shutter-switch'));
+
+    Future<void> close(WidgetTester tester, InstantWorld world) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await world.repo.dispose();
+    }
+
+    void expectOff(WidgetTester tester, InstantWorld world) {
+      expect(find.text(title), findsNothing);
+      expect(world.location.requestCalls, 0);
+      expect(world.location.fixCalls, 0);
+      expect(world.repo.callsOf('setLiveShutter'), isEmpty);
+      expect(_switch(tester, 'live-shutter-switch').value, isFalse);
+      expect(_switch(tester, 'live-shutter-switch').onChanged, isNotNull);
+    }
+
+    testWidgets('says the three points before anything is asked', (
+      tester,
+    ) async {
+      final (world, _) = await open(tester);
+      await tap(tester, toggle);
+      expect(find.text(title), findsOneWidget);
+      for (final point in [
+        'Khi bật Sẵn sàng, vị trí của bạn được dùng cả khi màn hình đã khoá.',
+        'Để gợi ý bạn cho khách ở gần và cho khách thấy bạn đang tới.',
+        'Tắt Sẵn sàng là dừng ngay.',
+      ]) {
+        expect(find.text(point), findsOneWidget);
+      }
+      expect(world.location.requestCalls, 0);
+      expect(world.repo.callsOf('setLiveShutter'), isEmpty);
+      await close(tester, world);
+    });
+
+    testWidgets('"Bật sẵn sàng" asks, switches on and is not shown again', (
+      tester,
+    ) async {
+      final (world, prefs) = await open(tester);
+      await tap(tester, toggle);
+      await tap(tester, find.text('Bật sẵn sàng'));
+      expect(find.text(title), findsNothing);
+      expect(world.location.requestCalls, 1);
+      expect(_switch(tester, 'live-shutter-switch').value, isTrue);
+      expect(prefs.getBool(kBackgroundLocationDisclosedKey), isTrue);
+
+      await tap(tester, toggle);
+      expect(_switch(tester, 'live-shutter-switch').value, isFalse);
+      await tap(tester, toggle);
+      expect(find.text(title), findsNothing);
+      expect(_switch(tester, 'live-shutter-switch').value, isTrue);
+      await close(tester, world);
+    });
+
+    testWidgets('"Để sau" asks nothing, stays off and comes back', (
+      tester,
+    ) async {
+      final (world, prefs) = await open(tester);
+      await tap(tester, toggle);
+      await tap(tester, find.text('Để sau'));
+      expectOff(tester, world);
+      expect(prefs.getBool(kBackgroundLocationDisclosedKey), isNull);
+      await tap(tester, toggle);
+      expect(find.text(title), findsOneWidget);
+      await close(tester, world);
+    });
+
+    testWidgets('closing it with a tap outside is "Để sau"', (tester) async {
+      final (world, _) = await open(tester);
+      await tap(tester, toggle);
+      await tester.tapAt(const Offset(195, 20));
+      await settleInstant(tester);
+      expectOff(tester, world);
+      await close(tester, world);
+    });
+
+    testWidgets('accepted before: not shown', (tester) async {
+      final (world, _) = await open(tester, accepted: true);
+      await tap(tester, toggle);
+      expect(find.text(title), findsNothing);
+      expect(_switch(tester, 'live-shutter-switch').value, isTrue);
+      await close(tester, world);
+    });
+
+    testWidgets('switching off never shows it', (tester) async {
+      final (world, _) = await open(tester, online: true);
+      await tap(tester, toggle);
+      expect(find.text(title), findsNothing);
+      expect(_switch(tester, 'live-shutter-switch').value, isFalse);
+      await close(tester, world);
+    });
+
+    for (final (name, allowed, builtIn) in [
+      ('not allowed by the server', false, true),
+      ('no OS service on this platform', true, false),
+    ]) {
+      testWidgets('$name: not shown', (tester) async {
+        final (world, _) = await open(
+          tester,
+          allowed: allowed,
+          builtIn: builtIn,
+        );
+        await tap(tester, toggle);
+        expect(find.text(title), findsNothing);
+        expect(_switch(tester, 'live-shutter-switch').value, isTrue);
+        await close(tester, world);
+      });
+    }
+
+    testWidgets('fits 320dp at 1.3× text', (tester) async {
+      final (world, _) = await open(
+        tester,
+        viewSize: const Size(320, 640),
+        textScale: 1.3,
+      );
+      await tap(tester, toggle);
+      expect(find.text(title), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await close(tester, world);
+    });
+  });
 
   testWidgets(
     'turning on with a server reason shows it and leaves the switch off',
