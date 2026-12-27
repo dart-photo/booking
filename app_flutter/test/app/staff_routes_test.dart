@@ -14,6 +14,8 @@ import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/staff/back_office_access.dart';
+import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
+import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
@@ -124,7 +126,10 @@ void main() {
       r.routerDelegate.currentConfiguration.last.matchedLocation;
   final locked = find.byKey(const Key('staff-locked'));
   final wait = find.byKey(const Key('staff-wait'));
-  final screen = find.byType(StaffPlaceholderScreen);
+  // The inbox is built; the other queues still show their placeholder.
+  final screen = find.byWidgetPredicate(
+    (w) => w is StaffPlaceholderScreen || w is StaffInboxScreen,
+  );
 
   for (final role in [null, 'creator']) {
     for (final path in [
@@ -203,6 +208,17 @@ void main() {
     router.go('/internal/staff/inbox');
     await settle(tester);
     expect(at(router), '/internal/staff/inbox');
+  });
+
+  testWidgets('a thread of the inbox opens with its draft', (tester) async {
+    serve('support');
+    final router = await pump(tester);
+    router.push<void>('/internal/staff/inbox/t%2F1', extra: 'Chào bạn');
+    await settle(tester);
+    final thread = tester.widget<StaffThreadScreen>(
+      find.byType(StaffThreadScreen),
+    );
+    expect((thread.threadId, thread.draft), ('t/1', 'Chào bạn'));
   });
 
   testWidgets('verification papers have no page', (tester) async {

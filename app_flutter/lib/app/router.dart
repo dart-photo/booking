@@ -113,6 +113,8 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
+import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/staff_home_screen.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
@@ -376,16 +378,28 @@ List<RouteBase> staffRoutes(Ref ref) => [
           redirect: (_, state) => staffGuard(ref, state, queue: queue),
           builder: (_, _) => StaffGate(
             queue: queue,
-            builder: (_) => const StaffPlaceholderScreen(),
+            builder: (_) => switch (queue) {
+              StaffQueue.inbox => const StaffInboxScreen(),
+              _ => const StaffPlaceholderScreen(),
+            },
           ),
           routes: [
             if (queue != StaffQueue.verifications)
               GoRoute(
                 path: ':id',
                 redirect: (_, state) => staffGuard(ref, state, queue: queue),
-                builder: (_, _) => StaffGate(
+                builder: (_, state) => StaffGate(
                   queue: queue,
-                  builder: (_) => const StaffPlaceholderScreen(),
+                  builder: (_) => switch (queue) {
+                    StaffQueue.inbox => StaffThreadScreen(
+                      threadId: state.pathParameters['id']!,
+                      draft: switch (state.extra) {
+                        final String draft => draft,
+                        _ => null,
+                      },
+                    ),
+                    _ => const StaffPlaceholderScreen(),
+                  },
                 ),
               ),
           ],

@@ -27458,6 +27458,270 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xác minh'**
   String get s23_queueVerifications;
+
+  /// S23 when the server refuses an action of a staff member who still has a role.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không có quyền làm việc này.'**
+  String get s23_forbidden;
+
+  /// S23 when a colleague was first, or the item is gone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa được xử lý'**
+  String get s23_handled;
+
+  /// S23 when there were too many requests; what was typed stays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại sau ít phút'**
+  String get s23_busy;
+
+  /// S23.06 first tab, before its number is known.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ trả lời'**
+  String get s2306_tabAwaiting;
+
+  /// S23.06 first tab with the number of threads waiting for staff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ trả lời · {count}'**
+  String s2306_tabAwaitingCount(int count);
+
+  /// S23.06 second tab: open threads this staff member handles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get s2306_tabMine;
+
+  /// S23.06 third tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đóng'**
+  String get s2306_tabClosed;
+
+  /// S23.06 empty first tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn ai chờ'**
+  String get s2306_emptyAwaiting;
+
+  /// S23.06 empty second tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa nhận hội thoại nào'**
+  String get s2306_emptyMine;
+
+  /// S23.06 empty third tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hội thoại nào đã đóng'**
+  String get s2306_emptyClosed;
+
+  /// S23.06 button at the end of the list after the next page failed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải tiếp'**
+  String get s2306_loadMore;
+
+  /// S23.06 kind of a thread: the customer asks for help.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trợ giúp'**
+  String get s2306_help;
+
+  /// S23.06 kind of a thread: it belongs to a dispute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại'**
+  String get s2306_dispute;
+
+  /// S23.06 title of a dispute thread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại #{code}'**
+  String s2306_disputeName(String code);
+
+  /// S23.06 when the account has no name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người dùng'**
+  String get s2306_noName;
+
+  /// S23.06 role of a sender, after the kind or the name.
+  ///
+  /// In vi, this message translates to:
+  /// **'khách'**
+  String get s2306_customer;
+
+  /// S23.06 role of a sender, after the kind or the name.
+  ///
+  /// In vi, this message translates to:
+  /// **'thợ'**
+  String get s2306_provider;
+
+  /// S23.06 mark of a thread this staff member handles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang xử lý'**
+  String get s2306_mine;
+
+  /// S23.06 mark of a thread a colleague handles.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có người nhận'**
+  String get s2306_taken;
+
+  /// S23.06-chat main button while nobody handles the thread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xử lý'**
+  String get s2306_claim;
+
+  /// S23.06-chat in place of the name of a colleague that is not known.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng nghiệp khác'**
+  String get s2306_colleague;
+
+  /// S23.06-chat in place of the reply box.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đang xử lý hội thoại này. Bạn chỉ xem được.'**
+  String s2306_heldBy(String name);
+
+  /// S23.06-chat in place of the reply box, when a colleague was first.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} vừa nhận hội thoại này'**
+  String s2306_takenBy(String name);
+
+  /// S23.06-chat in place of the reply box of a closed dispute thread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hội thoại đã đóng'**
+  String get s2306_ended;
+
+  /// S23.06-chat above the reply box of a closed help thread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hội thoại đã đóng. Trả lời sẽ mở lại.'**
+  String get s2306_reopens;
+
+  /// S23.06-chat reply box; the customer never sees the staff member's name.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả lời với tên Hỗ trợ…'**
+  String get s2306_replyHint;
+
+  /// S23.06-chat screen reader text of the send button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get s2306_send;
+
+  /// S23.06-chat under a staff message.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi với tên Hỗ trợ · {time}'**
+  String s2306_sentAs(String time);
+
+  /// S23.06-chat under a reply on its way.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi…'**
+  String get s2306_sending;
+
+  /// S23.06-chat under a failed reply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được'**
+  String get s2306_notSent;
+
+  /// S23.06-chat button under a failed reply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại'**
+  String get s2306_resend;
+
+  /// S23.06-chat above the first message when older ones exist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ hiện {count} tin gần nhất'**
+  String s2306_newestOnly(int count);
+
+  /// S23.06-chat thread without messages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tin nhắn'**
+  String get s2306_noMessages;
+
+  /// S23.06-chat menu entry and title of the notes sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú nội bộ'**
+  String get s2306_notes;
+
+  /// S23.06-chat menu entry when there are notes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú nội bộ · {count}'**
+  String s2306_notesCount(int count);
+
+  /// S23.06-chat mark of the notes sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách không thấy'**
+  String get s2306_notesHidden;
+
+  /// S23.06-chat notes sheet without notes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ghi chú'**
+  String get s2306_notesEmpty;
+
+  /// S23.06-chat label of the note field.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú cho đồng nghiệp'**
+  String get s2306_noteLabel;
+
+  /// S23.06-chat button of the notes sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ghi chú'**
+  String get s2306_noteSave;
+
+  /// S23.06-chat author and time of a note.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {time}'**
+  String s2306_noteBy(String name, String time);
+
+  /// S23.06-chat menu entry: nobody handles the thread any more.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhả hội thoại'**
+  String get s2306_release;
+
+  /// S23.06-chat menu entry, sheet title and red button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng hội thoại'**
+  String get s2306_close;
+
+  /// S23.06-chat close sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách nhắn lại thì hội thoại tự mở lại.'**
+  String get s2306_closeBody;
+
+  /// S23.06-chat close sheet: do not close.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get s2306_keep;
 }
 
 class _AppLocalizationsDelegate
