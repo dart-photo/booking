@@ -1,17 +1,73 @@
-// lib/features/staff/staff_scaffold.dart
+// lib/features/staff/widgets/staff_scaffold.dart
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:photobooking/app/tabs.dart';
 import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/staff/staff_error.dart';
 
 /// The frame of every S23 screen in the app: back, title and the "Nội bộ"
-/// mark (mock `.vint`).
-class StaffScaffold extends StatelessWidget {
-  const StaffScaffold({super.key, required this.title, required this.body});
+/// mark (mock `.vint`). It holds [SecureScreen] while it exists, and deals in
+/// one place with the failures that are not about the item on screen.
+class StaffScaffold extends ConsumerStatefulWidget {
+  const StaffScaffold({
+    super.key,
+    required this.code,
+    this.codeLabel,
+    required this.title,
+    this.error,
+    required this.body,
+  });
 
+  /// One of [ScreenCodes], with [codeLabel] for a state of the screen.
+  final String code;
+  final String? codeLabel;
   final String title;
+
+  /// The last failed load or action of the screen, null once one succeeds.
+  /// Each new one goes through [handleStaffFailure]; offline shows the
+  /// banner. A caller that already did that for an action passes it here only
+  /// when it was offline.
+  final Object? error;
   final Widget body;
+
+  @override
+  ConsumerState<StaffScaffold> createState() => _StaffScaffoldState();
+}
+
+class _StaffScaffoldState extends ConsumerState<StaffScaffold> {
+  late final SecureScreen _secureScreen;
+
+  @override
+  void initState() {
+    super.initState();
+    _secureScreen = ref.read(secureScreenProvider);
+    unawaited(_secureScreen.acquire());
+    _route(widget.error);
+  }
+
+  @override
+  void didUpdateWidget(StaffScaffold old) {
+    super.didUpdateWidget(old);
+    if (!identical(widget.error, old.error)) _route(widget.error);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_secureScreen.release());
+    super.dispose();
+  }
+
+  void _route(Object? error) {
+    if (error == null) return;
+    // It changes providers, which a build may not do.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(handleStaffFailure(ref, error));
+    });
+  }
 
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppTab.profile.path);
@@ -20,7 +76,10 @@ class StaffScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    return Scaffold(
+    final error = widget.error;
+    final offline =
+        error != null && staffFailureOf(error) == StaffFailure.offline;
+    final scaffold = Scaffold(
       body: SafeArea(
         child: Column(
           children: [
@@ -40,7 +99,10 @@ class StaffScaffold extends StatelessWidget {
                   Expanded(
                     child: Semantics(
                       header: true,
-                      child: Text(title, style: theme.textTheme.titleMedium),
+                      child: Text(
+                        widget.title,
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                   ),
                   DecoratedBox(
@@ -66,11 +128,17 @@ class StaffScaffold extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(child: body),
+            if (offline)
+              Semantics(
+                liveRegion: true,
+                child: OfflineBanner(message: l.s23_offline),
+              ),
+            Expanded(child: widget.body),
           ],
         ),
       ),
     );
+    return ScreenCode(widget.code, label: widget.codeLabel, child: scaffold);
   }
 }
 
@@ -82,6 +150,8 @@ class StaffPlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return StaffScaffold(
+      code: ScreenCodes.staffHome,
+      codeLabel: 'soon',
       title: l.s2309_title,
       body: EmptyState(title: l.s2309_soonTitle, body: l.s2309_soonBody),
     );

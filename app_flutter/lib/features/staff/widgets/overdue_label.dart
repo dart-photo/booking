@@ -1,0 +1,63 @@
+// lib/features/staff/widgets/overdue_label.dart
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:photobooking/core/core.dart';
+import 'package:photobooking/data/clock/clock.dart';
+
+/// How long an item has waited: plain text while it is on time ("40 phút",
+/// "8 giờ", "2 ngày"), a red "Chờ 14 giờ" once it is overdue. Overdue is
+/// always said in words and hours, never by the colour alone.
+class OverdueLabel extends ConsumerWidget {
+  const OverdueLabel({super.key, required this.since, required this.lateAfter});
+
+  /// The server's instant (UTC).
+  final DateTime since;
+  final Duration lateAfter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final waited = ref.watch(clockProvider)().difference(since);
+    final hours = waited.inHours;
+    if (waited > lateAfter) {
+      return Semantics(
+        label: l.s23_overdueA11y(hours),
+        excludeSemantics: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.error,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s2,
+              vertical: AppSpace.s1,
+            ),
+            child: Text(
+              l.s23_overdue(hours),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onError,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return Text(
+      switch (hours) {
+        // A phone clock behind the server's would give less than nothing.
+        < 1 => l.s23_waitMinutes(math.max(1, waited.inMinutes)),
+        < 48 => l.s23_waitHours(hours),
+        _ => l.s23_waitDays(waited.inDays),
+      },
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}

@@ -15647,4 +15647,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s2309_soonBody => 'Bạn làm việc này trên dashboard nhé.';
+
+  @override
+  String get s23_offline => 'Mất mạng. Có mạng lại mới xử lý được.';
+
+  @override
+  String get s23_dashboardOnly => 'Làm trên dashboard';
+
+  @override
+  String get s23_reasonLabel => 'Lý do (chỉ nhân viên thấy)';
+
+  @override
+  String s23_reasonHelp(int min, int max) {
+    return 'Từ $min đến $max ký tự';
+  }
+
+  @override
+  String s23_reasonCount(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String s23_waitMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String s23_waitHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String s23_waitDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String s23_overdue(int count) {
+    return 'Chờ $count giờ';
+  }
+
+  @override
+  String s23_overdueA11y(int count) {
+    return 'Quá hạn, đã chờ $count giờ';
+  }
 }

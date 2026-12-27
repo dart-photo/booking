@@ -5,9 +5,11 @@ import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 
 /// Banner indicating cached/offline data is being viewed:
-/// "Đang xem dữ liệu đã lưu".
+/// "Đang xem dữ liệu đã lưu", or [message] on a screen that saves nothing.
 class OfflineBanner extends StatelessWidget {
-  const OfflineBanner({super.key});
+  const OfflineBanner({super.key, this.message});
+
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class OfflineBanner extends StatelessWidget {
             const SizedBox(width: AppSpace.s2),
             Flexible(
               child: Text(
-                l.offlineBanner,
+                message ?? l.offlineBanner,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

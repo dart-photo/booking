@@ -183,6 +183,23 @@ final _answerProvider = FutureProvider.autoDispose
       }
     }, retry: (_, _) => null);
 
+/// The user whose session a staff call just refused; null otherwise, and again
+/// after any change of user.
+class _RefusedSession extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(authStateProvider.select((auth) => auth.value?.uid));
+    return null;
+  }
+
+  void refuse(String? uid) => state = uid;
+  void clear() => state = null;
+}
+
+final _refusedSessionProvider = NotifierProvider<_RefusedSession, String?>(
+  _RefusedSession.new,
+);
+
 /// The signed-in user's back-office access. Turns into [BackOfficeLocked] by
 /// itself at [BackOfficeOpen.expiresAt]. While an account switch loads, the
 /// async value may still carry the previous user's answer: read it through
@@ -217,7 +234,9 @@ BackOfficeAccess _untilExpiry(Ref ref, BackOfficeAccess answer) {
   if (answer is! BackOfficeOpen || !ref.mounted) return answer;
   final now = ref.read(clockProvider);
   bool expired() => !now().isBefore(answer.expiresAt);
-  if (expired()) return BackOfficeLocked(uid: answer.uid, role: answer.role);
+  if (expired() || ref.watch(_refusedSessionProvider) == answer.uid) {
+    return BackOfficeLocked(uid: answer.uid, role: answer.role);
+  }
   final timer = Timer(answer.expiresAt.difference(now()), ref.invalidateSelf);
   final lifecycle = AppLifecycleListener(
     onStateChange: (_) {
@@ -245,14 +264,22 @@ BackOfficeAccess? backOfficeAccessFor(
       : BackOfficeNone(uid: uid);
 }
 
+/// Locks the back office now, without asking anyone: a staff call was answered
+/// `mfa_required` or 401. [refreshBackOfficeAccess] opens it again.
+void lockBackOffice(WidgetRef ref) => ref
+    .read(_refusedSessionProvider.notifier)
+    .refuse(ref.read(authStateProvider).value?.uid);
+
 /// Asks the server again: after a step-up, a lost role, or a failed request.
 /// Refreshes the shared role answer, so the S29 collector follows.
-Future<void> refreshBackOfficeAccess(WidgetRef ref) async {
+Future<BackOfficeAccess> refreshBackOfficeAccess(WidgetRef ref) async {
   // The answer may replace the widget that asked for it.
   final container = ProviderScope.containerOf(ref.context, listen: false);
   final uid = container.read(authStateProvider).value?.uid;
   container.invalidate(myStaffRoleProvider);
   container.invalidate(_answerProvider);
   if (uid != null) await container.read(_answerProvider(uid).future);
-  await container.read(backOfficeAccessProvider.future);
+  // Only now: until the server answered, a refused session stays locked.
+  container.read(_refusedSessionProvider.notifier).clear();
+  return container.read(backOfficeAccessProvider.future);
 }
