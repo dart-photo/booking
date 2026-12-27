@@ -14,6 +14,9 @@ import 'package:photobooking/data/auth/id_token_source.dart';
 import 'package:photobooking/data/clock/clock.dart';
 import 'package:photobooking/data/http/api_providers.dart';
 import 'package:photobooking/data/staff/back_office_access.dart';
+import 'package:photobooking/features/staff/awards/staff_award_review_screen.dart';
+import 'package:photobooking/features/staff/disputes/staff_dispute_screen.dart';
+import 'package:photobooking/features/staff/disputes/staff_disputes_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
 import 'package:photobooking/features/staff/reports/staff_report_screen.dart';
@@ -128,7 +131,7 @@ void main() {
       r.routerDelegate.currentConfiguration.last.matchedLocation;
   final locked = find.byKey(const Key('staff-locked'));
   final wait = find.byKey(const Key('staff-wait'));
-  // The inbox is built; the other queues still show their placeholder.
+  // The inbox is built; the reports still show their placeholder.
   final screen = find.byWidgetPredicate(
     (w) => w is StaffPlaceholderScreen || w is StaffInboxScreen,
   );
@@ -246,6 +249,25 @@ void main() {
     other.go(staffReportPath('message:c1~m1'));
     await settle(tester);
     expect(at(other), '/internal/staff');
+  });
+
+  testWidgets('awards and disputes have their screens', (tester) async {
+    serve('support');
+    final router = await pump(tester);
+    router.go('/internal/staff/awards');
+    await settle(tester);
+    expect(find.byType(StaffAwardReviewScreen), findsOneWidget);
+    router.go('/internal/staff/disputes');
+    await settle(tester);
+    expect(find.byType(StaffDisputesScreen), findsOneWidget);
+    router.go('/internal/staff/disputes/d%2F1');
+    await settle(tester);
+    expect(
+      tester
+          .widget<StaffDisputeScreen>(find.byType(StaffDisputeScreen))
+          .disputeId,
+      'd/1',
+    );
   });
 
   testWidgets('verification papers have no page', (tester) async {

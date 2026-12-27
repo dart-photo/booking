@@ -39,4 +39,6 @@ extension type StaffJson._(Map<String, dynamic> _m) {
   List<T> list<T>(String key, T Function(Object? json) read) => [
     for (final item in _as<List<dynamic>>(key)) read(item),
   ];
+  List<T>? optList<T>(String key, T Function(Object? json) read) =>
+      _m[key] == null ? null : list(key, read);
 }

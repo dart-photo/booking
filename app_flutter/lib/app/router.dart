@@ -115,6 +115,9 @@ import 'package:photobooking/features/spots/my_spot_schedules_screen.dart';
 import 'package:photobooking/features/spots/spot_screen.dart';
 import 'package:photobooking/features/spots/spot_schedule_edit_screen.dart';
 import 'package:photobooking/features/spots/spots_screen.dart';
+import 'package:photobooking/features/staff/awards/staff_award_review_screen.dart';
+import 'package:photobooking/features/staff/disputes/staff_dispute_screen.dart';
+import 'package:photobooking/features/staff/disputes/staff_disputes_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_inbox_screen.dart';
 import 'package:photobooking/features/staff/inbox/staff_thread_screen.dart';
 import 'package:photobooking/features/staff/payouts/staff_payout_screen.dart';
@@ -362,12 +365,13 @@ Widget _staffQueueScreen(StaffQueue queue, GoRouterState state) =>
     switch (queue) {
       StaffQueue.inbox => const StaffInboxScreen(),
       StaffQueue.reports => const StaffReportsScreen(),
+      StaffQueue.disputes => const StaffDisputesScreen(),
+      StaffQueue.awards => const StaffAwardReviewScreen(),
       StaffQueue.payouts => StaffPayoutsScreen(
         tab: StaffPayoutTab.fromCode(state.uri.queryParameters['tab']),
       ),
       StaffQueue.refunds => const StaffRefundsScreen(),
       StaffQueue.verifications => const StaffVerificationsScreen(),
-      _ => const StaffPlaceholderScreen(),
     };
 
 Widget _staffItemScreen(StaffQueue queue, GoRouterState state) => switch (queue) {
@@ -382,6 +386,9 @@ Widget _staffItemScreen(StaffQueue queue, GoRouterState state) => switch (queue)
   StaffQueue.refunds => StaffRefundScreen(id: state.pathParameters['id']!),
   StaffQueue.reports => StaffReportScreen(
     targetKey: state.pathParameters['id']!,
+  ),
+  StaffQueue.disputes => StaffDisputeScreen(
+    disputeId: state.pathParameters['id']!,
   ),
   _ => const StaffPlaceholderScreen(),
 };

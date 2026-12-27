@@ -17052,4 +17052,260 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get s23_cancel => 'Huỷ';
+
+  @override
+  String get s23_openOnDashboard => 'Mở trên dashboard';
+
+  @override
+  String s23_openFile(String name) {
+    return 'Mở $name';
+  }
+
+  @override
+  String get s2307_title => 'Duyệt giải thưởng';
+
+  @override
+  String s2307_counter(int index, int total) {
+    return '$index/$total';
+  }
+
+  @override
+  String get s2307_empty => 'Không còn giải nào chờ duyệt';
+
+  @override
+  String s2307_name(String competition, String year) {
+    return '$competition $year';
+  }
+
+  @override
+  String s2307_work(String title) {
+    return 'bài \"$title\"';
+  }
+
+  @override
+  String get s2307_applicant => 'Người khai';
+
+  @override
+  String s2307_approvedCount(int count) {
+    return '$count giải đã duyệt';
+  }
+
+  @override
+  String get s2307_proofs => 'Minh chứng';
+
+  @override
+  String s2307_proofCount(int files, int links) {
+    return '$files tệp · $links liên kết';
+  }
+
+  @override
+  String s2307_proofFile(int index) {
+    return 'Tệp $index';
+  }
+
+  @override
+  String get s2307_linkFailed => 'Không mở được liên kết';
+
+  @override
+  String s2307_nth(int count) {
+    return 'Giải thứ $count';
+  }
+
+  @override
+  String get s2307_tierVerified =>
+      'Duyệt giải này thì hạng nhiếp ảnh gia được cấp.';
+
+  @override
+  String get s2307_tierUnverified =>
+      'Hạng nhiếp ảnh gia sẽ được cấp khi danh tính đã xác minh.';
+
+  @override
+  String get s2307_reject => 'Từ chối';
+
+  @override
+  String get s2307_needsInfo => 'Cần bổ sung';
+
+  @override
+  String get s2307_approve => 'Duyệt';
+
+  @override
+  String get s2307_noteLabel => 'Lý do gửi cho thợ';
+
+  @override
+  String get s2307_send => 'Gửi';
+
+  @override
+  String get s2307_cancel => 'Để sau';
+
+  @override
+  String get s2307_unseenTitle => 'Bạn chưa mở minh chứng nào';
+
+  @override
+  String get s2307_unseenBody => 'Bạn vẫn muốn duyệt giải này?';
+
+  @override
+  String get s2307_unseenOk => 'Vẫn duyệt';
+
+  @override
+  String get s2307_unseenKeep => 'Xem lại';
+
+  @override
+  String get s2307_approved => 'Đã duyệt giải';
+
+  @override
+  String get s2307_needsInfoDone => 'Đã yêu cầu bổ sung';
+
+  @override
+  String get s2307_rejected => 'Đã từ chối giải';
+
+  @override
+  String get s2307_own => 'Bạn không thể duyệt giải của mình';
+
+  @override
+  String get s2307_notSent => 'Chưa gửi được. Bạn thử lại nhé.';
+
+  @override
+  String get s2307_undoOnWeb => 'Thu hồi làm trên dashboard';
+
+  @override
+  String get s2307_next => 'Tiếp';
+
+  @override
+  String get s2301_tabOpen => 'Đang mở';
+
+  @override
+  String s2301_tabOpenCount(int count) {
+    return 'Đang mở · $count';
+  }
+
+  @override
+  String get s2301_tabResolved => 'Đã xử lý';
+
+  @override
+  String get s2301_emptyOpen => 'Không còn khiếu nại nào đang mở';
+
+  @override
+  String get s2301_emptyResolved => 'Chưa có khiếu nại nào vừa xử lý';
+
+  @override
+  String s2301_waiting(int hours) {
+    return 'Chờ quyết định · $hours giờ';
+  }
+
+  @override
+  String s2301_overdue(int hours) {
+    return 'Quá hạn · $hours giờ';
+  }
+
+  @override
+  String s2301_resolvedAt(String when) {
+    return 'Đã xử lý · $when';
+  }
+
+  @override
+  String get s2301_awaitingStaff => 'Chờ hỗ trợ trả lời';
+
+  @override
+  String get s2301_providerSilent => 'Thợ chưa phản hồi';
+
+  @override
+  String s2301_reason(String reason) {
+    return 'Khách báo: $reason';
+  }
+
+  @override
+  String s2301_partyCustomer(String name) {
+    return 'Khách: $name';
+  }
+
+  @override
+  String s2301_partyProvider(String name) {
+    return 'Thợ: $name';
+  }
+
+  @override
+  String get s2301_description => 'Mô tả của khách';
+
+  @override
+  String get s2301_evidence => 'Bằng chứng';
+
+  @override
+  String s2301_evidenceName(int index) {
+    return 'bằng chứng $index';
+  }
+
+  @override
+  String get s2301_money => 'Tiền từng mốc';
+
+  @override
+  String get s2301_milestoneShoot => 'Mốc chụp';
+
+  @override
+  String get s2301_milestoneDelivery => 'Mốc giao ảnh';
+
+  @override
+  String get s2301_milestoneWhole => 'Toàn bộ';
+
+  @override
+  String get s2301_stateHeld => 'Đang tạm giữ';
+
+  @override
+  String get s2301_stateDisputed => 'Tạm giữ vì khiếu nại';
+
+  @override
+  String get s2301_stateReleased => 'Đã thả cho thợ';
+
+  @override
+  String get s2301_statePaidOut => 'Đã chuyển cho thợ';
+
+  @override
+  String get s2301_stateRefunded => 'Đã hoàn cho khách';
+
+  @override
+  String s2301_alreadyRefunded(String amount) {
+    return 'Đã hoàn trước đó: $amount';
+  }
+
+  @override
+  String get s2301_outcome => 'Kết quả';
+
+  @override
+  String get s2301_outcomeRelease => 'Trả hết cho thợ';
+
+  @override
+  String get s2301_outcomeRefund => 'Hoàn hết cho khách';
+
+  @override
+  String s2301_outcomeSplit(int percent) {
+    return 'Chia: hoàn khách $percent%';
+  }
+
+  @override
+  String get s2301_toCustomer => 'Hoàn cho khách';
+
+  @override
+  String get s2301_toProvider => 'Trả cho thợ';
+
+  @override
+  String get s2301_decidedAt => 'Lúc';
+
+  @override
+  String get s2301_note => 'Ghi chú';
+
+  @override
+  String get s2301_secondApproval => 'Đang chờ người thứ hai duyệt';
+
+  @override
+  String get s2301_dashboardBody =>
+      'Thả, hoàn hoặc chia tiền cần xem đủ bằng chứng của hai bên.';
+
+  @override
+  String get s2301_talk => 'Trao đổi';
+
+  @override
+  String get s2301_askEvidence => 'Xin thêm bằng chứng';
+
+  @override
+  String get s2301_evidenceDraft =>
+      'Chào bạn, để xem xét khiếu nại này, Hỗ trợ cần thêm bằng chứng như ảnh, tin nhắn đã thoả thuận hoặc link ảnh đã giao. Bạn gửi vào đây giúp mình nhé.';
 }

@@ -16,6 +16,7 @@ import 'package:photobooking/features/staff/inbox/staff_thread_text.dart';
 import 'package:photobooking/features/staff/staff_gate.dart';
 import 'package:photobooking/features/staff/widgets/overdue_label.dart';
 import 'package:photobooking/features/staff/widgets/staff_failure_text.dart';
+import 'package:photobooking/features/staff/widgets/staff_next_page.dart';
 import 'package:photobooking/features/staff/widgets/staff_polling.dart';
 import 'package:photobooking/features/staff/widgets/staff_scaffold.dart';
 
@@ -162,7 +163,7 @@ class _InboxState extends ConsumerState<_Inbox> with StaffPolling<_Inbox> {
         itemCount: rows.length + (state.next == null ? 0 : 1),
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, i) => i == rows.length
-            ? _NextPage(
+            ? StaffNextPage(
                 key: ValueKey(state.next),
                 failed: state.error != null,
                 onLoad: () => unawaited(_controller.loadMore()),
@@ -174,51 +175,6 @@ class _InboxState extends ConsumerState<_Inbox> with StaffPolling<_Inbox> {
                 onTap: () => unawaited(_open(rows[i])),
               ),
       );
-}
-
-/// Loads the next page when it comes into view; a button after a failure.
-class _NextPage extends StatefulWidget {
-  const _NextPage({super.key, required this.failed, required this.onLoad});
-
-  final bool failed;
-  final VoidCallback onLoad;
-
-  @override
-  State<_NextPage> createState() => _NextPageState();
-}
-
-class _NextPageState extends State<_NextPage> {
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.failed) _load();
-  }
-
-  @override
-  void didUpdateWidget(_NextPage old) {
-    super.didUpdateWidget(old);
-    // A refresh went through since: the page can be asked for again.
-    if (old.failed && !widget.failed) _load();
-  }
-
-  void _load() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onLoad();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpace.s3),
-    child: Center(
-      child: widget.failed
-          ? AppButton.text(
-              context.l10n.s2306_loadMore,
-              onPressed: widget.onLoad,
-            )
-          : const DotRingLoader(size: LoaderSize.inline),
-    ),
-  );
 }
 
 class _Empty extends StatelessWidget {
