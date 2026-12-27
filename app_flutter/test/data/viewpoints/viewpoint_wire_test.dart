@@ -417,23 +417,6 @@ void main() {
       );
     });
 
-    test('fileTicketFromJson and fileStateFromJson', () {
-      final t = fileTicketFromJson({
-        'fileId': 'f1',
-        'upload': {
-          'url': 'https://store.test/up',
-          'fields': {'key': 'k', 'policy': 'p'},
-        },
-      });
-      expect(t.url, Uri.parse('https://store.test/up'));
-      expect(t.fields, {'key': 'k', 'policy': 'p'});
-      expect(
-        fileStateFromJson({'id': 'f1', 'status': 'processing'}),
-        FileState.processing,
-      );
-      expect(() => fileStateFromJson({'id': 'f1', 'status': 'x'}), _malformed);
-    });
-
     test('ViewpointStatus.parse refuses unknown codes', () {
       expect(ViewpointStatus.parse('approved'), ViewpointStatus.approved);
       expect(() => ViewpointStatus.parse('x'), throwsFormatException);

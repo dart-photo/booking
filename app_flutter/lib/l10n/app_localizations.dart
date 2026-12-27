@@ -3358,6 +3358,12 @@ abstract class AppLocalizations {
   /// **'Bạn có chắc chắn muốn đăng xuất không?'**
   String get settingsSignOutConfirmBody;
 
+  /// No description provided for @settingsSignOutUnsentWalks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường đi chưa gửi trên máy này sẽ bị xoá.'**
+  String get settingsSignOutUnsentWalks;
+
   /// No description provided for @settingsSignOutKeep.
   ///
   /// In vi, this message translates to:

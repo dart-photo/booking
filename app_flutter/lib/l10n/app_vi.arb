@@ -1130,6 +1130,7 @@
   "profileMoreOptions": "Thêm tuỳ chọn",
   "offlineBanner": "Đang xem dữ liệu đã lưu",
   "settingsSignOutConfirmBody": "Bạn có chắc chắn muốn đăng xuất không?",
+  "settingsSignOutUnsentWalks": "Đường đi chưa gửi trên máy này sẽ bị xoá.",
   "settingsSignOutKeep": "Ở lại",
   "ticketUpcoming": "Đã đăng ký",
   "ticketPendingPayment": "Chờ thanh toán",

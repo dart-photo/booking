@@ -1873,6 +1873,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn có chắc chắn muốn đăng xuất không?';
 
   @override
+  String get settingsSignOutUnsentWalks =>
+      'Đường đi chưa gửi trên máy này sẽ bị xoá.';
+
+  @override
   String get settingsSignOutKeep => 'Ở lại';
 
   @override
