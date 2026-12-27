@@ -186,7 +186,7 @@ abstract final class ScreenCodes {
   static const viewpointReview = 'S29.11';
   static const checkinTimeline = 'S29.12';
   static const checkinDensity = 'S29.13';
-  static const spotWalkRecord = 'S29.14';
+  // S29.14 (manual walk recording) was dropped on 2026-12-27; never reuse it.
   static const spotWalkReview = 'S29.15';
   static const mySpotWalks = 'S29.16';
   // S30 Chủ sự kiện & vé vào cửa.
@@ -344,7 +344,6 @@ abstract final class ScreenCodes {
     viewpointReview,
     checkinTimeline,
     checkinDensity,
-    spotWalkRecord,
     spotWalkReview,
     mySpotWalks,
     organizerApply,

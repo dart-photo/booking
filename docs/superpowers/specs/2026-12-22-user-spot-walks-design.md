@@ -1,44 +1,55 @@
-# Người dùng ghi đường đi để thêm điểm chụp mới, thưởng giảm giá
+# Góp đường đi khi dùng bản đồ để thêm và bổ sung điểm chụp, thưởng giảm giá
 
-Ngày: 2026-12-22 · Trạng thái: **chủ dự án duyệt 2026-12-22** (gồm các mục [ĐX]) · Ticket: [#425](https://github.com/dart-photo/booking/issues/425) · Mock: chưa có (việc đầu tiên của plan) · Dựa trên:
+Ngày: 2026-12-22 · Trạng thái: **chủ dự án duyệt 2026-12-22** (gồm các mục [ĐX]) · Ticket: [#425](https://github.com/dart-photo/booking/issues/425) · Mock: `docs/design/ui-mock.html`, khu S29 (be#222) · Dựa trên:
 - `2026-10-08-trending-spots-design.md` (S29, điểm chụp);
 - `2026-12-01-viewpoints-field-collector-design.md` (chỗ đứng chụp, độ cao, hàng đợi ngoại tuyến);
 - `2026-10-06-payments-payouts-design.md` (trả 100% trước, hai mốc);
 - be#67 (cờ thu phí, 3 đơn đầu miễn phí).
 
+> **Sửa 2026-12-27 [CDA]:** bỏ màn ghi tay S29.14 và nút S29.01-add. Đường đi được ghi tự động khi người dùng đang mở bản đồ hoặc dẫn đường trong app. Phần server (§6–§9) không đổi, trừ việc lưu sự đồng ý (§9, §10). Ticket: be#194.
+
 Quy ước trong tài liệu: **[CDA]** = chủ dự án đã quyết; **[ĐX]** = đề xuất của người viết, sửa được khi duyệt.
 
 ## 1. Vì sao
 
-Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Người dùng biết nhiều nơi đẹp mà team chưa tới. Tính năng này để họ tự thêm: tới nơi, bấm ghi, đi bộ một vòng, gửi. Server tính toán sau rồi cập nhật bản đồ. Người đóng góp được giảm giá ở đơn kế tiếp.
+Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Người dùng mở bản đồ để tìm đường quanh điểm chụp hoặc tìm người hẹn. Đường họ đi bộ lúc đó chính là phần bản đồ còn thiếu. App ghi lại đoạn đó, hỏi một câu khi có đoạn dùng được, rồi gửi. Server tính toán sau và cập nhật bản đồ. Người đóng góp được giảm giá ở đơn kế tiếp.
 
 ## 2. Quyết định
 
 | # | Quyết định | Nguồn |
 |---|---|---|
-| W1 | Người dùng bấm "Bắt đầu ghi", đi bộ quanh nơi đó, gửi bản ghi lên server; server tính sau, người dùng không phải chờ | [CDA] 2026-12-22 |
+| W1 | (thay 2026-12-27) Không có tính năng ghi tay. App ghi đường đi khi người dùng đang dùng bản đồ hoặc dẫn đường trong app với vị trí đang bật, ở S29.07, S13.09 và S14.03 | [CDA] 2026-12-27 |
 | W2 | Bản ghi qua hết bước kiểm tra thì **tự động lên bản đồ**, không chờ `admin` | [CDA] 2026-12-22 |
 | W3 | Phần thưởng: **giảm cho khách số tiền bằng phí nền tảng của một đơn**, nền tảng chịu; thợ nhận như đơn thường | [CDA] 2026-12-22 |
 | W4 | Phần thưởng có giá trị khi `admin` bật thu phí (`monetization.enabled`) | [CDA] 2026-12-22 |
 | W5 | Bản ghi còn nghi ngờ vào hàng chờ của `admin`; `admin` gỡ được điểm bất cứ lúc nào | [ĐX] |
-| W6 | Chỉ ghi được **nơi còn thiếu dữ liệu**: nơi chưa có trên bản đồ, hoặc điểm đã có nhưng thiếu ranh giới hay đường đi bộ. Điểm đã đủ cả hai thì không ghi, không thưởng | [CDA] 2026-12-22; phần "điểm đã có nhưng thiếu" là cách hiểu của người viết |
+| W6 | Chỉ **giữ lại và hỏi gửi** ở **nơi còn thiếu dữ liệu**: nơi chưa có trên bản đồ, hoặc điểm đã có nhưng thiếu ranh giới hay đường đi bộ. Điểm đã đủ cả hai thì không giữ, không thưởng | [CDA] 2026-12-22; phần "điểm đã có nhưng thiếu" là cách hiểu của người viết |
 | W6b | Ở điểm đã có, bản ghi **chỉ điền phần đang trống**, không bao giờ ghi đè dữ liệu có sẵn; thưởng như điểm mới | [ĐX] |
-| W7 | Mọi tài khoản đã đăng nhập và có số điện thoại hợp lệ (cùng điều kiện như đặt lịch, `requireCustomerPhone`) đều ghi được, kể cả thợ và studio. Không đòi số **đã xác thực**, vì hiện chỉ nhà cung cấp xác thực được; phần thưởng dùng khi họ đặt đơn với vai trò khách | [ĐX] |
+| W7 | Mọi tài khoản đã đăng nhập và có số điện thoại hợp lệ (cùng điều kiện như đặt lịch, `requireCustomerPhone`) đều góp được, kể cả thợ và studio. Không đòi số **đã xác thực**, vì hiện chỉ nhà cung cấp xác thực được; phần thưởng dùng khi họ đặt đơn với vai trò khách | [ĐX] |
+| W8 | S29.07 dẫn đường ngay trong app: vị trí trực tiếp, hướng, khoảng cách, đường tới điểm hoặc chỗ đứng. Google Maps vẫn là một lựa chọn | [CDA] 2026-12-27 |
+| W9 | Việc ghi dùng lại vị trí mà bản đồ đang nhận, không mở thêm nguồn GPS nào | [CDA] 2026-12-27 |
+| W10 | Mục đích nói với người dùng: **định hướng và nâng cao trải nghiệm bản đồ điểm chụp**. Có công tắc tắt ở Cài đặt | [CDA] 2026-12-27 |
+| W11 | Hỏi đồng ý một lần, bằng thao tác rõ ràng, trước lần ghi đầu tiên. Đồng ý thì công tắc bật; từ chối vẫn dùng được bản đồ và dẫn đường | [ĐX], theo luật và Google Play |
+| W12 | Đường đi nằm trên máy cho tới khi người dùng bấm "Gửi". Bổ sung điểm đã có: một chạm. Điểm mới: tên và một ảnh | [CDA] 2026-12-27; "không tự gửi" là [ĐX] vì người ghi phải tự xác nhận đây là nơi công cộng |
 
-**Thay đổi so với spec cũ:** W2 mở ngoại lệ cho T1 của spec 10-08 (staff tạo danh sách điểm) và cho hai dòng "không cho khách hay thợ đóng góp", "khách thấy điểm chưa duyệt" của spec 12-01 §2. Ngoại lệ chỉ áp dụng cho điểm người dùng ghi. Chỗ đứng chụp (viewpoint) vẫn chỉ `admin` duyệt.
+**Thay đổi so với spec cũ:** W2 mở ngoại lệ cho T1 của spec 10-08 (staff tạo danh sách điểm) và cho hai dòng "không cho khách hay thợ đóng góp", "khách thấy điểm chưa duyệt" của spec 12-01 §2. Ngoại lệ chỉ áp dụng cho điểm người dùng góp. Chỗ đứng chụp (viewpoint) vẫn chỉ `admin` duyệt.
 
 ## 3. Mục tiêu, không làm, phản mục tiêu
 
 **Mục tiêu**
-1. Ghi một vòng đi bộ chạy được khi khoá màn hình, mất mạng hoặc app bị tắt giữa chừng.
+1. Dẫn đường trong app chạy được khi mất mạng nếu bản đồ và dữ liệu điểm đã tải; đoạn đường đã đi không mất khi app bị tắt giữa chừng.
 2. Từ một bản ghi, server dựng được: ranh giới, tâm, bán kính, đường đi bộ và mặt cắt độ cao.
 3. Điểm đạt hiện ở S29.01, S29.02 và S29.07 như mọi điểm khác.
 4. Mỗi bản ghi được đăng (điểm mới hoặc phần bổ sung) tạo đúng một phần thưởng, dùng đúng một lần.
+5. Ghi đường đi không làm tăng số lần lấy vị trí so với chỉ dùng bản đồ.
 
-**Không làm ở bản này:** sửa hay thay ranh giới, đường đi đã có, gộp bản ghi của nhiều người, bản đồ trong nhà, người dùng thêm chỗ đứng chụp, chuyển phần thưởng cho người khác, mã giảm giá nói chung.
+**Không làm ở bản này:** ghi tay, tự tính đường đi trên đường phố (app không có máy chủ tìm đường), chỉ dẫn từng ngã rẽ bằng giọng nói, sửa hay thay ranh giới, đường đi đã có, gộp bản ghi của nhiều người, bản đồ trong nhà, người dùng thêm chỗ đứng chụp, chuyển phần thưởng cho người khác, mã giảm giá nói chung.
 
 **Phản mục tiêu (dù chạy được vẫn coi là hỏng)**
-- App ghi vị trí khi người dùng không bấm ghi, hoặc còn ghi sau khi đã dừng.
+- App ghi đường đi khi người dùng chưa đồng ý, đã tắt công tắc, hoặc bản đồ không mở.
+- Người từ chối đồng ý không dùng được bản đồ hay dẫn đường.
+- Đường đi rời máy trước khi người dùng bấm "Gửi".
+- Người dùng bị hỏi dồn: quá một lời mời mỗi ngày, hoặc hỏi lại về nơi họ vừa bỏ qua.
 - Người khác thấy đường đi thô, giờ đi hay tên người ghi.
 - Thợ nhận ít hơn vì khách của họ có phần thưởng.
 - Hoàn cho khách nhiều hơn số khách đã trả.
@@ -63,39 +74,43 @@ Bản đồ điểm chụp hiện chỉ có những nơi staff thêm vào. Ngư�
 
 ## 5. Luồng người dùng (app)
 
-Mock: `docs/design/ui-mock.html`, khung S29.14–S29.16, S29.01-add, S29.02-walk, S04.03-reward. Mã màn: **S29.14** Ghi điểm mới, **S29.15** Xem lại và gửi, **S29.16** Đóng góp của tôi. Lối vào: nút "Thêm điểm chụp" ở S29.01 (cả hai chế độ danh sách và bản đồ), Hồ sơ → "Đóng góp của tôi", và nút "Bổ sung bản đồ nơi này" ở S29.02, S29.07, chỉ hiện khi điểm còn thiếu dữ liệu (`walkNeeded`, server trả về).
+Mock: `docs/design/ui-mock.html`, khung S29.07-live, S29.07-nav, S29.07-nav-far, S29.07-arrived, S29.07-bare, S29.07-consent, S29.07-prompt, S29.02-directions, S29.02-walk, S29.15, S29.16, S22.03-map, S13.09-collect, S04.03-reward. Mã màn: S29.07 (thêm biến thể), **S29.15** Xác nhận đường đi, **S29.16** Đóng góp của tôi. **S29.14 đã bỏ 2026-12-27, không dùng lại mã.** Lối vào: S29.07, thẻ S29.02-walk, Hồ sơ → "Đóng góp của tôi".
 
-### 5.1 S29.14 · Ghi điểm mới
-1. **Trước khi ghi:** ghi gì, dùng để làm gì, phần thưởng, và câu "Chỉ ghi nơi công cộng, ai cũng vào được". Xin vị trí chính xác. Nếu đang đứng trong một điểm đã có:
-   - còn thiếu dữ liệu: "{tên} chưa có ranh giới / đường đi. Bạn đi một vòng để bổ sung nhé?" → ghi để bổ sung cho điểm đó, hoặc chọn "Đây là nơi khác";
-   - đã đủ: "{tên} đã có đủ dữ liệu trên bản đồ" kèm nút mở S29.02; chỉ ghi tiếp được khi chọn "Đây là nơi khác".
-2. **Đang ghi:** bản đồ vẽ đường đi trực tiếp; thời gian, quãng đường, chip độ chính xác GPS. "Tạm dừng" / "Tiếp tục" / "Kết thúc". GPS yếu thì hiện cảnh báo, không chặn.
-3. **Khoá màn hình hoặc chuyển app:** vẫn ghi. Android có thông báo thường trực kèm nút mở lại app; iOS có chỉ báo vị trí của hệ thống.
-4. **App bị tắt:** lần mở sau hỏi "Bạn đang ghi dở một điểm" → Tiếp tục / Kết thúc và xem lại / Xoá.
-5. Tối đa **3 giờ** hoặc **5.000 điểm GPS** mỗi bản ghi **[ĐX]**; chạm giới hạn thì tự dừng và sang bước xem lại. Mỗi máy chỉ một bản ghi đang chạy.
+### 5.1 S29.07 · Vị trí trực tiếp và dẫn đường
+1. **Mở được với mọi điểm**, kể cả điểm chưa có ranh giới, đường đi và chỗ đứng: khi đó hiện vòng bán kính quanh tâm điểm.
+2. **Vị trí trực tiếp:** nút "Vị trí của tôi" bật chấm vị trí có mũi tên hướng; bản đồ đi theo cho tới khi người dùng kéo.
+3. **Dẫn đường** tới điểm chụp hoặc một chỗ đứng: tên đích, khoảng cách còn lại, hướng. Có đường đi bộ tới chỗ đứng thì dẫn theo đường đó; không có thì nối thẳng và ghi rõ "theo đường chim bay".
+4. **Còn xa:** nói thẳng và đưa nút Google Maps. Nút này luôn có trong lúc dẫn đường.
+5. **Đến nơi:** báo đã đến; vị trí trực tiếp vẫn chạy để người dùng đi quanh.
+6. **Dừng:** bấm "Dừng dẫn đường", đóng màn, hoặc app xuống nền. Bản sau có thể dẫn đường khi khoá màn hình, có thông báo thường trực, và phải hỏi lại sự đồng ý.
+7. S29.02 "Chỉ đường" mở hai lựa chọn: "Dẫn đường trong app" và "Mở Google Maps".
 
-### 5.2 S29.15 · Xem lại và gửi
-- Bản đồ cả đường đi, hai nút kéo **cắt đầu và cuối** (bỏ đoạn đi từ nhà hay bãi xe). Phần đã cắt không bao giờ được gửi.
-- Tên điểm (3–60 ký tự, như `SPOT_NAME_MIN/MAX`), mô tả (≤ 600), **đúng 1 ảnh** làm ảnh bìa, khu vực (chọn sẵn từ khu gần nhất, sửa được).
-- Bản bổ sung cho điểm đã có: tên, mô tả, khu vực lấy từ điểm và không sửa được; chỉ hỏi ảnh khi điểm chưa có ảnh bìa.
-- Ô bắt buộc: "Đây là nơi công cộng, ai cũng vào được."
-- Nút chính "Gửi". "Xoá bản ghi" là nút đỏ trong sheet xác nhận.
+### 5.2 Ghi đường đi trong lúc dùng bản đồ
+- **Điều kiện:** đã đăng nhập, tính năng bật, đã đồng ý, và S29.07, S13.09 hoặc S14.03 đang nhận vị trí. Có chip "Đang góp đường đi" trên bản đồ; chạm vào tới công tắc.
+- **Nguồn:** đúng các vị trí màn đó đang dùng. S13.09 ghi độc lập với việc chia sẻ vị trí cho người hẹn. Vị trí nhận lúc khoá máy để nhận việc Chụp ngay không được dùng.
+- **Khi đóng bản đồ:** app tách đoạn đi bộ ngay trên máy, bỏ đoạn đi xe.
+  - Nơi đã có trên bản đồ mà còn thiếu dữ liệu: chỉ giữ phần nằm trong khu của điểm.
+  - Nơi chưa có: chỉ giữ đoạn đi vòng quanh một chỗ, bỏ đoạn đầu và cuối của cả phiên.
+  - Còn lại xoá ngay. Mỗi phiên giữ nhiều nhất một đoạn; chưa gửi thì tự xoá sau 7 ngày [ĐX].
+- **Giới hạn một phiên:** 3 giờ hoặc 5.000 điểm; chạm giới hạn thì thôi ghi, bản đồ chạy tiếp.
+- **App bị tắt:** lần mở sau xử lý đoạn đã có như khi đóng bản đồ, không ghi tiếp, không hỏi "ghi dở".
 
-### 5.3 S29.16 · Đóng góp của tôi
-- Mỗi bản ghi một dòng, trạng thái: Chưa gửi (còn trên máy) · Chờ mạng · Đang xử lý · Đã lên bản đồ · Đang kiểm tra · Không đạt (kèm lý do) · Đã gỡ.
+### 5.3 S29.15 · Xác nhận đường đi
+- **Lời mời** sau khi đóng S29.07, tối đa một lần mỗi ngày: "Bạn vừa đi 640 m quanh {tên}. Góp lối đi này cho bản đồ?" Sau S13.09 và S14.03 không hiện lời mời.
+- **Bổ sung điểm đã có:** một chạm "Gửi". Câu ngay trên nút: "Khi gửi, bạn xác nhận đây là nơi công cộng, ai cũng vào được." Chỉ hỏi ảnh khi điểm chưa có ảnh bìa.
+- **Điểm mới:** tên (3–60 ký tự), đúng 1 ảnh, ô bắt buộc "Đây là nơi công cộng, ai cũng vào được" (ban đầu trống, vì điểm hẹn có thể là nhà riêng). Khu vực tự chọn theo vị trí, sửa được. Mô tả tuỳ chọn, ≤ 600.
+- **Sửa đoạn gửi** (thu gọn): cắt thêm hai đầu. Phần đã cắt không bao giờ được gửi.
+- "Bỏ" xoá đoạn đó và không hỏi lại về điểm này trong 30 ngày.
+
+### 5.4 S29.16 · Đóng góp của tôi
+- Mỗi bản một dòng, trạng thái: Chưa gửi (bản chờ xác nhận, còn trên máy, kèm số ngày còn lại) · Chờ mạng · Đang xử lý · Đã lên bản đồ · Đang kiểm tra · Không đạt (kèm lý do) · Đã gỡ.
 - Đầu màn: "Bạn có {n} lần giảm giá". Khi thu phí đang tắt, thêm: "Dùng được khi ứng dụng bắt đầu thu phí."
-- Vuốt hoặc menu để xoá bản ghi chưa lên bản đồ.
+- Vuốt hoặc menu để xoá bản chưa lên bản đồ.
+- Không có nút ghi điểm mới hay ghi lại; màn trống giải thích cách góp bằng bản đồ.
 - Thông báo (S17) khi: đã lên bản đồ, không đạt, đã gỡ.
 
-### 5.4 Ghi vị trí trên máy
-- Thêm một luồng ghi riêng sau `LocationRepository`, không dùng lại `RouteTracker` (S14.03 lấy mẫu mỗi 16 giây, chỉ khi mở màn hình, không giữ lịch sử).
-- Lấy điểm khi đi được ≥ 5 m, độ chính xác cao **[ĐX]**. Mỗi điểm: lat, lng, độ chính xác, thời điểm, cờ vị trí giả lập nếu hệ điều hành báo.
-- Ghi nối tiếp vào tệp trong thư mục riêng của app, đẩy xuống đĩa ít nhất mỗi 10 giây. Xoá tệp sau khi server xác nhận đã nhận hoặc khi người dùng xoá; đăng xuất và xoá tài khoản cũng xoá.
-- **Quyền:** hiện `AndroidManifest.xml` chủ động gỡ `FOREGROUND_SERVICE_LOCATION` và service của `geolocator`; `Info.plist` chưa có `location` trong `UIBackgroundModes`. Cần bật lại cả hai. Dự định chỉ xin quyền "khi dùng app", vì luôn bắt đầu ghi lúc app đang mở. Tài liệu `geolocator` nhắc tới `ACCESS_BACKGROUND_LOCATION`, nên việc đầu tiên của phần này là **thử trên máy thật** (Android 10, 14 trở lên; iOS 16 trở lên). Nếu bắt buộc phải có quyền nền thì hỏi lại chủ dự án trước khi thêm.
-- Cập nhật câu xin quyền vị trí, khai báo dữ liệu ở Google Play và App Store, và chính sách quyền riêng tư (`docs/legal/`).
-
 ### 5.5 Gửi
-Dùng cách làm của hàng đợi #362 (`lib/data/viewpoints/queue/`): tải ảnh → tạo bản ghi, có `clientId`, lùi dần khi lỗi, chạy khi app mở. Tách phần chung ra để hai tính năng cùng dùng, không chép lại.
+Dùng cách làm của hàng đợi #362 (`lib/data/viewpoints/queue/`): tải ảnh → tạo bản ghi, có `clientId`, lùi dần khi lỗi, chạy khi app mở. Tách phần chung ra để hai tính năng cùng dùng, không chép lại. Chỉ gửi bản người dùng đã bấm "Gửi", và chỉ sau khi server đã lưu sự đồng ý.
 
 ## 6. Dữ liệu (PostgreSQL, booking-be)
 
@@ -245,12 +260,19 @@ Ví dụ: gói 1.000.000₫, phí 10%, thợ cá nhân (thuế 7%).
 | `GET /v1/staff/spot-walks?status=`, `GET /v1/staff/spot-walks/{id}` | quyền `spot.manage` |
 | `POST /v1/staff/spot-walks/{id}/review` | `{ decision: publish \| reject, reason?, edits? }` |
 | `POST /v1/staff/spot-walks/{id}/remove` | gỡ điểm mới hoặc phần bổ sung (§7.5) và thu hồi thưởng |
+| `PUT /v1/me/consents/spot-walks` | lưu lựa chọn đồng ý hoặc rút lại, kèm phiên bản chữ và thời điểm; mỗi lần đổi là một dòng mới. Rút lại thì xoá ngay đường đi thô của các bản đã có kết quả |
 | Có sẵn, thêm trường | điểm chụp: `outline`, `origin`, `walkNeeded`; đơn và khoản thanh toán: `discountVnd`; `GET /v1/config`: `spotWalks.enabled` |
+
+`GET /v1/config` `spotWalks.enabled` tắt thì ẩn màn đồng ý, công tắc và thẻ S29.02-walk; dẫn đường không phụ thuộc cờ này.
 
 Realtime `user:<uid>:spot-walks` khi trạng thái đổi. Ảnh: purpose `spot_photo`, JPEG ≤ 12 MB, xoá metadata, qua bộ quét ảnh như các ảnh khác, chỉ công khai khi điểm được đăng.
 
 ## 10. Quyền riêng tư
 
+- **Đồng ý:** một màn riêng trong app, ngay trước lần đầu ghi, trước hộp thoại quyền của hệ điều hành. Hai nút ngang nhau, không chọn sẵn; bấm Back hay chạm ra ngoài không phải là đồng ý. Đổi nghĩa của màn thì hỏi lại.
+- **Tắt:** Cài đặt → Quyền riêng tư (S22.03), "Góp đường đi khi dùng bản đồ". Tắt thì ngừng ngay, xoá bản chưa gửi trên máy, server xoá đường đi thô của các bản đã có kết quả. Bản đang chờ duyệt: người dùng xoá ở S29.16.
+- **Ít dữ liệu nhất:** đường đi cả phiên không rời máy; chỉ đoạn được giữ lại mới gửi. Để biết nơi đó đã có trên bản đồ chưa, app gửi một toạ độ ở giữa đoạn, trong thân yêu cầu, không lưu.
+- **Đăng xuất hoặc xoá tài khoản:** ngừng ghi và xoá mọi bản trên máy.
 - Đường đi thô là dữ liệu cá nhân: chỉ job và `admin` có `spot.manage` đọc được; không vào log, thông báo hay dữ liệu phân tích.
 - Giữ **30 ngày** sau khi có kết quả cuối, rồi job hằng ngày xoá `points`, `started_at`, `ended_at` **[ĐX]**. Bản `needs_review` chưa tính hạn.
 - Công khai chỉ có ranh giới, đường đi đã xử lý và nhãn "Do cộng đồng thêm".
@@ -260,17 +282,18 @@ Realtime `user:<uid>:spot-walks` khi trạng thái đổi. Ảnh: purpose `spot_
 
 - **Domain:** làm sạch (nhảy, đứng yên, kém chính xác); chuyển trạng thái; tính giảm và làm tròn; điều kiện dùng (thu phí tắt, phí 0, còn đơn miễn phí, studio, Chụp ngay, đối tác, trả thêm); chi trả thợ bằng đơn thường với cá nhân và studio, đủ hai mốc.
 - **API (Vitest + PostgreSQL):** vòng kín, đường mở, tự cắt, một đường thẳng; gửi lại cùng `clientId`; job chạy hai lần chỉ tạo một điểm và một thưởng; hai bản ghi cùng nơi song song; hai đơn song song với một thưởng; hết hạn, huỷ hoàn đủ, hoàn một phần, tranh chấp; đơn có vé vào cửa; điểm thiếu chỉ ranh giới, chỉ đường đi, thiếu cả hai, đã đủ; hai bản bổ sung song song; gỡ bản bổ sung không đụng dữ liệu của staff; đường đi thô không có trong mọi phản hồi công khai; hết hạn giữ; xoá tài khoản.
-- **Flutter:** ghi, tạm dừng, khôi phục sau khi app bị tắt, cắt đầu cuối, hàng đợi, các trạng thái S29.16, hàng giảm giá và tổng đổi lúc thanh toán; 320 dp, chữ 1,3×, tối và sáng.
-- **Máy thật:** đi bộ 20 phút khoá màn hình trên một máy Android và một iPhone; đo pin và số điểm bị mất.
+- **Flutter:** tách đoạn đi bộ (đi xe rồi đi bộ, đi thẳng, đi vòng); không ghi khi thiếu một điều kiện ở §5.2; tắt công tắc và đăng xuất giữa phiên; khôi phục sau khi app bị tắt; một chạm gửi; số lần lấy vị trí không đổi khi có ghi; điểm chưa có gì vẫn mở được S29.07; 320 dp, chữ 1,3×, tối và sáng.
+- **Máy thật:** đi bộ 20 phút với S29.07 và S13.09, so lượt có ghi và không ghi: pin và số yêu cầu vị trí.
 
 ## 12. Thứ tự làm
 
 | Đơn vị | Repo | Nội dung | Chờ |
 |---|---|---|---|
-| 1 | booking | Mock S29.14–S29.16, bảng mã màn, `screens/spots.md` | duyệt spec này |
+| 1 | booking | Mock mới, spec màn hình, chính sách | duyệt bản sửa này |
 | 2 | booking-be | Bản ghi, job, kiểm tra, đăng, hàng chờ và gỡ, dashboard | duyệt spec này |
 | 3 | booking-be | Phần thưởng và giảm giá (§8) | 2 |
-| 4 | booking (#425) | App: ghi, xem lại, đóng góp, hiện giảm giá | 1, 2, 3 |
+| 4 | booking | Dẫn đường S29.07, màn đồng ý, bộ ghi, S29.15, S29.16, hiện giảm giá | 1, 2, 3, 5 |
+| 5 | booking-be | Lưu sự đồng ý | duyệt bản sửa này |
 
 Đơn vị 2 và 3 cần issue mới ở booking-be, tạo sau khi duyệt. Ra mắt với `autoPublish = false` khoảng hai tuần để `admin` so kết quả kiểm tra với thực tế, rồi bật **[ĐX]**; W2 vẫn là trạng thái đích.
 
@@ -283,3 +306,6 @@ Realtime `user:<uid>:spot-walks` khi trạng thái đổi. Ảnh: purpose `spot_
 | Chạy thử có `admin` duyệt trước khi bật đăng tự động | có, khoảng 2 tuần |
 | Tự ẩn điểm khi bị báo sai | 3 người khác nhau |
 | Thuế của thợ khi nền tảng giảm giá cho khách tính trên giá gốc hay số khách trả? | Khấu trừ trên giá gốc, lưu đủ cả hai số; **cần kế toán xác nhận** trước khi bật thu phí |
+| Chữ của màn đồng ý và chính sách đã đúng Luật 91/2025/QH15 chưa? Có phải lập hồ sơ đánh giá tác động? | **luật sư xác nhận** trước khi bật |
+| Giữ bản chưa gửi trên máy bao lâu | 7 ngày |
+| Dẫn đường khi khoá màn hình | làm sau khi ra mắt, có hỏi lại đồng ý |

@@ -618,17 +618,13 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
 .ckh{font-family:var(--display);font-size:20px;font-weight:600;margin-top:4px}
 .ckm{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:4px}
 .ckl{position:absolute;inset:0;pointer-events:none;z-index:1}
-/* S29.14–S29.16 · ghi đường đi (#425): nền bản đồ vẽ bằng token bản đồ, đường đã đi là accent */
+/* S29.07-live, S29.15–S29.16 · dẫn đường và góp đường đi (be#194): nền bản đồ vẽ bằng token bản đồ, đường đã đi là accent */
 .wmap{position:absolute;inset:0;background:var(--map-bg);overflow:hidden}
 .wmap svg{position:absolute;left:0;top:0;width:100%;height:auto;display:block}
 .vmini.wm{background:var(--map-bg)}.vmini.wm svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wtrk{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .wcase{fill:none;stroke:var(--surface);stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .wcut{fill:none;stroke:var(--ink-3);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 7}
-.wrec{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px}
-.wrec.p{background:none;border:2px solid var(--ink-3)}
-.wgps{position:absolute;left:10px;top:76px;z-index:2;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:#12805a;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.wgps.w{background:#e8a33d;color:#1d1b22}
 .wtrim{position:relative;height:48px;flex:none}
 .wtrim::before{content:"";position:absolute;left:0;right:0;top:21px;height:6px;border-radius:3px;background:var(--line-2)}
 .wtrim u{position:absolute;top:21px;height:6px;background:var(--accent)}
@@ -650,6 +646,10 @@ th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-
 .vtop{position:absolute;top:28px;left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:2}
 .vtt{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px var(--shadow)}
 .vtt small{font-weight:500;color:var(--ink-2)}
+/* be#175: ranh giới (màu primary, nền nhạt) và đường đi bộ (nét đứt) */
+.vshape{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.vshape .b{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.vshape .p{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:6 4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .vchips{position:absolute;top:72px;left:10px;right:0;display:flex;gap:6px;overflow:hidden;z-index:2}
 .vchips .chip{background:var(--surface);box-shadow:0 1px 4px var(--shadow);padding:6px 10px;font-size:11px}
 .zd{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--z);margin-right:5px;vertical-align:0}
