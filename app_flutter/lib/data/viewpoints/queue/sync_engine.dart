@@ -1,18 +1,23 @@
 // lib/data/viewpoints/queue/sync_engine.dart
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
-import 'package:photobooking/data/viewpoints/queue/backoff.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
+import 'package:photobooking/data/offline_queue/backoff.dart';
+import 'package:photobooking/data/offline_queue/photo_upload.dart';
+import 'package:photobooking/data/offline_queue/queue_runner.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_item.dart';
 import 'package:photobooking/data/viewpoints/queue/queue_store.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
+
+export 'package:photobooking/data/offline_queue/queue_runner.dart'
+    show SyncBusy, SyncDone, SyncRun;
 
 /// Why the whole queue of a user is waiting.
 enum QueuePause { auth, mfa, forbidden }
@@ -89,46 +94,12 @@ SyncStatus syncStatusOf(List<QueueItem> items, {required bool running}) {
   );
 }
 
-/// The result of [ViewpointSyncEngine.runOnce].
-sealed class SyncRun {
-  const SyncRun();
-}
-
-/// Another run was in progress; nothing was done.
-final class SyncBusy extends SyncRun {
-  const SyncBusy();
-}
-
-final class SyncDone extends SyncRun {
-  const SyncDone({required this.sent, required this.pending});
-
-  /// Items that reached their last step in this run.
-  final int sent;
-
-  /// Items still to send after it.
-  final int pending;
-}
-
 double _defaultRandom() => math.Random().nextDouble();
-
-/// A presign is valid 600 s; older than this it is not worth trying.
-const _presignFresh = Duration(seconds: 540);
-
-/// An item-level problem the collector has to fix.
-class _Fix implements Exception {
-  const _Fix(this.error);
-  final QueueError error;
-}
 
 /// The collector deleted the item while it was being sent.
 class _Gone implements Exception {
   const _Gone();
 }
-
-/// A store or processing hiccup that is retried with the backoff.
-const _retry = ApiException(0, 'retry');
-
-enum _Outcome { sent, next, stop }
 
 /// The item being worked on; every change goes to disk before the next call.
 class _Job {
@@ -157,93 +128,27 @@ class _Job {
 /// answers the stored row (be#77 R5). Runs only while the app is open:
 /// on [start], on every app resume, every [tick] while an item is due, and
 /// on [poke].
-class ViewpointSyncEngine {
+class ViewpointSyncEngine extends QueueRunner<QueueItem> {
   ViewpointSyncEngine({
     required this._api,
-    required this._store,
+    required ViewpointQueueStore store,
     required this._currentUser,
-    this._now = DateTime.now,
+    super.now,
     this._random = _defaultRandom,
-    this._resumes = const Stream.empty(),
-    this._tick = const Duration(seconds: 30),
-  });
+    super.resumes,
+    super.tick,
+  }) : _store = store,
+       super(store: store, label: 'viewpoint queue');
 
   final StaffViewpointsRepository _api;
   final ViewpointQueueStore _store;
   final AuthUser? Function() _currentUser;
-  final DateTime Function() _now;
   final double Function() _random;
-  final Stream<void> _resumes;
-  final Duration _tick;
-
-  bool _running = false;
-  final _runningChanges = StreamController<bool>.broadcast();
   final Set<String> _profiled = {};
-  String? _uid;
-  Timer? _timer;
-  StreamSubscription<void>? _resumeSub;
-  bool _again = false;
 
-  /// One pass over the due items of [uid]; [SyncBusy] when a pass is
-  /// already running. Errors of the queue store propagate.
-  Future<SyncRun> runOnce(String uid) async {
-    if (_running) return const SyncBusy();
-    _setRunning(true);
-    try {
-      var sent = 0;
-      for (final item in await _store.list(uid)) {
-        if (item.state != QueueState.queued) continue;
-        if (item.nextAttemptAt.isAfter(_now())) {
-          // A network backoff holds the items behind it; a not_ready wait
-          // (no failed attempt) lets them go.
-          if (item.attempts > 0) break;
-          continue;
-        }
-        final outcome = await _process(uid, _Job(item, _store, _now));
-        if (outcome == _Outcome.sent) sent++;
-        if (outcome == _Outcome.stop) break;
-      }
-      final left = await _store.list(uid);
-      return SyncDone(sent: sent, pending: left.where(isPendingItem).length);
-    } finally {
-      _setRunning(false);
-      if (_again) {
-        _again = false;
-        poke();
-      }
-    }
-  }
-
-  /// Watches app resumes and runs every [tick] while an item of [uid] is
-  /// due; also runs now.
-  void start(String uid) {
-    stop();
-    _uid = uid;
-    _resumeSub = _resumes.listen((_) => poke());
-    _timer = Timer.periodic(_tick, (_) => _onTick());
-    poke();
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-    unawaited(_resumeSub?.cancel());
-    _resumeSub = null;
-    _uid = null;
-    _again = false;
-  }
-
-  /// Runs now (after an enqueue, on "Gửi lại"); a run in progress is
-  /// followed by another one.
-  void poke() {
-    final uid = _uid;
-    if (uid == null) return;
-    if (_running) {
-      _again = true;
-      return;
-    }
-    unawaited(_safeRun(uid));
-  }
+  /// Paused items still count: they are sent after a [resume].
+  @override
+  bool isPending(QueueItem item) => isPendingItem(item);
 
   /// After a successful sign-in, step-up or role refresh: items paused for
   /// auth, MFA or a lost role are queued again and sent (a role that is
@@ -257,9 +162,9 @@ class ViewpointSyncEngine {
           item.copyWith(
             state: QueueState.queued,
             attempts: 0,
-            nextAttemptAt: _now(),
+            nextAttemptAt: now(),
             clearLastError: true,
-            updatedAt: _now(),
+            updatedAt: now(),
           ),
         );
       }
@@ -270,12 +175,12 @@ class ViewpointSyncEngine {
   Stream<SyncStatus> status(String uid) {
     late StreamController<SyncStatus> out;
     StreamSubscription<List<QueueItem>>? items;
-    StreamSubscription<bool>? running;
+    StreamSubscription<bool>? runs;
     List<QueueItem>? last;
     void emit() {
       final l = last;
       if (l != null && !out.isClosed) {
-        out.add(syncStatusOf(l, running: _running));
+        out.add(syncStatusOf(l, running: running));
       }
     }
 
@@ -285,50 +190,25 @@ class ViewpointSyncEngine {
           last = l;
           emit();
         });
-        running = _runningChanges.stream.listen((_) => emit());
+        runs = runningChanges.listen((_) => emit());
       },
       onCancel: () async {
         await items?.cancel();
-        await running?.cancel();
+        await runs?.cancel();
       },
     );
     return out.stream;
   }
 
-  void _setRunning(bool value) {
-    _running = value;
-    _runningChanges.add(value);
-  }
-
-  Future<void> _onTick() async {
-    final uid = _uid;
-    if (uid == null || _running) return;
-    try {
-      final now = _now();
-      final due = (await _store.list(uid)).any(
-        (i) => i.state == QueueState.queued && !i.nextAttemptAt.isAfter(now),
-      );
-      if (due && _uid == uid) await _safeRun(uid);
-    } on Object catch (e) {
-      debugPrint('viewpoint queue tick: $e');
-    }
-  }
-
-  Future<void> _safeRun(String uid) async {
-    try {
-      await runOnce(uid);
-    } on Object catch (e) {
-      debugPrint('viewpoint queue run: $e');
-    }
-  }
-
-  Future<_Outcome> _process(String uid, _Job job) async {
+  @override
+  Future<QueueOutcome> process(String uid, QueueItem item) async {
+    final job = _Job(item, _store, now);
     try {
       // The pass works from a snapshot: an item deleted (or paused, or
       // edited) since then is read again before any call is made for it.
       final fresh = await _store.read(job.item.clientId);
       if (fresh == null || fresh.state != QueueState.queued) {
-        return _Outcome.next;
+        return QueueOutcome.next;
       }
       job.item = fresh;
       if (!_profiled.contains(uid)) {
@@ -348,15 +228,15 @@ class ViewpointSyncEngine {
           case QueueStep.patch:
             await _patch(job);
           case QueueStep.submit:
-            if (!await _submit(job)) return _Outcome.next;
+            if (!await _submit(job)) return QueueOutcome.next;
           case QueueStep.done:
             await _store.remove(job.item.clientId);
-            return _Outcome.sent;
+            return QueueOutcome.sent;
         }
       }
     } on _Gone {
-      return _Outcome.next;
-    } on _Fix catch (f) {
+      return QueueOutcome.next;
+    } on QueueFix catch (f) {
       return _fixed(job, f.error);
     } on ApiException catch (e) {
       return _failOrGone(uid, job, e);
@@ -374,116 +254,42 @@ class ViewpointSyncEngine {
     }
   }
 
-  Future<_Outcome> _fixed(_Job job, QueueError error) async {
+  Future<QueueOutcome> _fixed(_Job job, QueueError error) async {
     try {
       await _needsFix(job, error);
     } on _Gone {
       // Deleted meanwhile.
     }
-    return _Outcome.next;
+    return QueueOutcome.next;
   }
 
-  Future<_Outcome> _failOrGone(String uid, _Job job, ApiException e) async {
+  Future<QueueOutcome> _failOrGone(String uid, _Job job, ApiException e) async {
     try {
       return await _fail(uid, job, e);
     } on _Gone {
-      return _Outcome.next;
+      return QueueOutcome.next;
     }
   }
 
   Future<void> _photos(_Job job) async {
     for (var i = 0; i < job.item.photos.length; i++) {
-      var p = job.item.photos[i];
+      final p = job.item.photos[i];
       if (p.completed) continue;
-      final fix = QueueError('photo_failed', field: 'photos.${p.n}');
-
-      // Killed after the store POST: the object may already be there.
-      if (p.fileId != null && !p.uploaded) {
-        final state = await _complete(p.fileId!);
-        if (state == FileState.failed) throw _Fix(fix);
-        if (state == FileState.processing || state == FileState.ready) {
-          await job.photo(i, p.copyWith(uploaded: true, completed: true));
-          continue;
-        }
-      }
-
-      if (!p.uploaded) await _upload(job, i, fix);
-
-      p = job.item.photos[i];
-      final state = await _complete(p.fileId!);
-      switch (state) {
-        case FileState.processing || FileState.ready:
-          await job.photo(i, p.copyWith(completed: true));
-        case FileState.failed:
-          throw _Fix(fix);
-        case FileState.pending || null:
-          throw _retry;
-      }
+      await uploadQueuedPhoto(
+        api: _api,
+        purpose: ImagePurpose.viewpointPhoto,
+        clientId: job.item.clientId,
+        photo: p,
+        file: _store.photoFile(job.item, p),
+        save: (next) => job.photo(i, next),
+        now: now,
+      );
     }
     await job.ok(
       job.item.copyWith(
         step: job.item.viewpointId == null ? QueueStep.create : QueueStep.patch,
       ),
     );
-  }
-
-  /// Presign (or replay the presign of the current key) and POST the file.
-  /// A 403 from the store (expired) takes the next key once.
-  Future<void> _upload(_Job job, int i, QueueError fix) async {
-    var retried = false;
-    while (true) {
-      var p = job.item.photos[i];
-      final presigned = p.presignedAt;
-      if (p.fileId != null &&
-          (presigned == null || _now().difference(presigned) > _presignFresh)) {
-        await job.photo(
-          i,
-          p.copyWith(clearFileId: true, fileAttempt: p.fileAttempt + 1),
-        );
-        p = job.item.photos[i];
-      }
-      final ticket = await _api.createPhotoFile(
-        sizeBytes: p.sizeBytes,
-        idempotencyKey: '${job.item.clientId}-p${p.n}-${p.fileAttempt}',
-      );
-      if (p.fileId != ticket.fileId) {
-        await job.photo(
-          i,
-          p.copyWith(fileId: ticket.fileId, presignedAt: _now()),
-        );
-        p = job.item.photos[i];
-      }
-      final int status;
-      try {
-        status = await _api.postToStore(ticket, _store.photoFile(job.item, p));
-      } on FileSystemException {
-        throw _Fix(QueueError('photo_missing', field: 'photos.${p.n}'));
-      }
-      if (status >= 200 && status < 300) {
-        await job.photo(i, p.copyWith(uploaded: true));
-        return;
-      }
-      if (status == 403 && !retried) {
-        retried = true;
-        await job.photo(
-          i,
-          p.copyWith(clearFileId: true, fileAttempt: p.fileAttempt + 1),
-        );
-        continue;
-      }
-      if (status == 403 || status == 429 || status >= 500) throw _retry;
-      throw _Fix(fix);
-    }
-  }
-
-  /// `complete`; null while the object is not in the store (422 not_ready).
-  Future<FileState?> _complete(String fileId) async {
-    try {
-      return await _api.completeFile(fileId);
-    } on ApiException catch (e) {
-      if (e.code == 'not_ready') return null;
-      rethrow;
-    }
   }
 
   Future<void> _create(_Job job) async {
@@ -511,7 +317,7 @@ class ViewpointSyncEngine {
             job.item.spotId,
             (r) => r.clientId == job.item.clientId,
           ) ??
-          (throw _retry);
+          (throw queueRetry);
     }
     await job.ok(
       job.item.copyWith(
@@ -553,7 +359,7 @@ class ViewpointSyncEngine {
         await job.save(
           job.item.copyWith(
             notReadyCount: count,
-            nextAttemptAt: _now().add(nextDelay(count, _random())),
+            nextAttemptAt: now().add(nextDelay(count, _random())),
           ),
         );
         return false;
@@ -566,11 +372,11 @@ class ViewpointSyncEngine {
           await job.ok(job.item.copyWith(step: QueueStep.done));
           return true;
         case ViewpointStatus.rejected || ViewpointStatus.archived:
-          throw _Fix(QueueError(row!.status.name));
+          throw QueueFix(QueueError(row!.status.name));
         case ViewpointStatus.draft:
-          throw _retry;
+          throw queueRetry;
         case null:
-          throw const _Fix(QueueError('not_found'));
+          throw const QueueFix(QueueError('not_found'));
       }
     }
   }
@@ -593,7 +399,7 @@ class ViewpointSyncEngine {
   Future<void> _needsFix(_Job job, QueueError error) =>
       job.save(job.item.copyWith(state: QueueState.needsFix, lastError: error));
 
-  Future<_Outcome> _fail(String uid, _Job job, ApiException e) async {
+  Future<QueueOutcome> _fail(String uid, _Job job, ApiException e) async {
     final pause = switch (e) {
       ApiException(status: 401) ||
       ApiException(code: ApiException.unauthenticated) => QueueState.pausedAuth,
@@ -607,24 +413,24 @@ class ViewpointSyncEngine {
       );
       for (final other in await _store.list(uid)) {
         if (other.state == QueueState.queued) {
-          await _store.update(other.copyWith(state: pause, updatedAt: _now()));
+          await _store.update(other.copyWith(state: pause, updatedAt: now()));
         }
       }
-      return _Outcome.stop;
+      return QueueOutcome.stop;
     }
     if (e.status == 0 || e.status == 429 || e.status >= 500) {
       final attempts = job.item.attempts + 1;
       await job.save(
         job.item.copyWith(
           attempts: attempts,
-          nextAttemptAt: _now().add(nextDelay(attempts, _random())),
+          nextAttemptAt: now().add(nextDelay(attempts, _random())),
           lastError: QueueError(e.code),
         ),
       );
-      return _Outcome.stop;
+      return QueueOutcome.stop;
     }
     await _needsFix(job, QueueError(e.code, field: e.field));
-    return _Outcome.next;
+    return QueueOutcome.next;
   }
 }
 

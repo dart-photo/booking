@@ -4,6 +4,9 @@ import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart';
 import 'package:photobooking/data/map/geo.dart';
 
+export 'package:photobooking/data/media/queue_file_api.dart'
+    show FileState, FileTicket;
+
 /// Value equality over a list of parts; lists compare by content.
 mixin _Value {
   List<Object?> get _props;
@@ -672,39 +675,4 @@ class ViewpointFields with _Value {
     accessNote,
     capturedAt,
   ];
-}
-
-/// A presigned POST to the file store (`POST /v1/files`).
-@immutable
-class FileTicket with _Value {
-  const FileTicket({
-    required this.fileId,
-    required this.url,
-    required this.fields,
-  });
-
-  final String fileId;
-  final Uri url;
-  final Map<String, String> fields;
-
-  @override
-  List<Object?> get _props => [
-    fileId,
-    url,
-    fields.entries.map((e) => '${e.key}=${e.value}').toList(),
-  ];
-}
-
-enum FileState {
-  pending,
-  processing,
-  ready,
-  failed;
-
-  static FileState? tryParse(Object? code) {
-    for (final s in values) {
-      if (s.name == code) return s;
-    }
-    return null;
-  }
 }

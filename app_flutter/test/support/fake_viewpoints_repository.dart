@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/map/geo.dart';
+import 'package:photobooking/data/media/image_purpose.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_wire.dart';
 import 'package:photobooking/data/viewpoints/viewpoints_repository.dart';
@@ -518,6 +519,7 @@ class FakeStaffViewpointsRepository implements StaffViewpointsRepository {
 
   @override
   Future<FileTicket> createPhotoFile({
+    ImagePurpose purpose = ImagePurpose.viewpointPhoto,
     required int sizeBytes,
     required String idempotencyKey,
   }) async {
