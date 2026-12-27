@@ -28982,6 +28982,438 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Huỷ'**
   String get s23_cancel;
+
+  /// S23 on a file the phone cannot show; text, not a button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trên dashboard'**
+  String get s23_openOnDashboard;
+
+  /// S23 screen reader text of a private file; nothing is loaded before the tap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở {name}'**
+  String s23_openFile(String name);
+
+  /// S23.07 title.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt giải thưởng'**
+  String get s2307_title;
+
+  /// S23.07 position in the walk, in the header.
+  ///
+  /// In vi, this message translates to:
+  /// **'{index}/{total}'**
+  String s2307_counter(int index, int total);
+
+  /// S23.07 empty queue, and after the last award.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn giải nào chờ duyệt'**
+  String get s2307_empty;
+
+  /// S23.07 heading: competition and year.
+  ///
+  /// In vi, this message translates to:
+  /// **'{competition} {year}'**
+  String s2307_name(String competition, String year);
+
+  /// S23.07 the work the award was for, after category and result.
+  ///
+  /// In vi, this message translates to:
+  /// **'bài \"{title}\"'**
+  String s2307_work(String title);
+
+  /// S23.07 label of the photographer who claims the award.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người khai'**
+  String get s2307_applicant;
+
+  /// S23.07 under the applicant.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giải đã duyệt'**
+  String s2307_approvedCount(int count);
+
+  /// S23.07 label of the proofs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Minh chứng'**
+  String get s2307_proofs;
+
+  /// S23.07 number of proofs.
+  ///
+  /// In vi, this message translates to:
+  /// **'{files} tệp · {links} liên kết'**
+  String s2307_proofCount(int files, int links);
+
+  /// S23.07 name of a proof file.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp {index}'**
+  String s2307_proofFile(int index);
+
+  /// S23.07 SnackBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được liên kết'**
+  String get s2307_linkFailed;
+
+  /// S23.07 card: this approval reaches the artist tier.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải thứ {count}'**
+  String s2307_nth(int count);
+
+  /// S23.07 card, the applicant is verified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt giải này thì hạng nhiếp ảnh gia được cấp.'**
+  String get s2307_tierVerified;
+
+  /// S23.07 card, the applicant is not verified yet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạng nhiếp ảnh gia sẽ được cấp khi danh tính đã xác minh.'**
+  String get s2307_tierUnverified;
+
+  /// S23.07 button and title of its sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get s2307_reject;
+
+  /// S23.07 button and title of its sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần bổ sung'**
+  String get s2307_needsInfo;
+
+  /// S23.07 main button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt'**
+  String get s2307_approve;
+
+  /// S23.07 label of the reason: the photographer reads it.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do gửi cho thợ'**
+  String get s2307_noteLabel;
+
+  /// S23.07 sheet confirm button.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi'**
+  String get s2307_send;
+
+  /// S23.07 sheet: do not send.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get s2307_cancel;
+
+  /// S23.07 asked once per award before approving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa mở minh chứng nào'**
+  String get s2307_unseenTitle;
+
+  /// S23.07 same sheet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vẫn muốn duyệt giải này?'**
+  String get s2307_unseenBody;
+
+  /// S23.07 same sheet, confirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn duyệt'**
+  String get s2307_unseenOk;
+
+  /// S23.07 same sheet, go back.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại'**
+  String get s2307_unseenKeep;
+
+  /// S23.07 SnackBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt giải'**
+  String get s2307_approved;
+
+  /// S23.07 SnackBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã yêu cầu bổ sung'**
+  String get s2307_needsInfoDone;
+
+  /// S23.07 SnackBar.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối giải'**
+  String get s2307_rejected;
+
+  /// S23.07 SnackBar: the award was skipped.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể duyệt giải của mình'**
+  String get s2307_own;
+
+  /// S23.07 the network was lost and the server has no decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được. Bạn thử lại nhé.'**
+  String get s2307_notSent;
+
+  /// S23.07 in place of the buttons on an approved award.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu hồi làm trên dashboard'**
+  String get s2307_undoOnWeb;
+
+  /// S23.07 goes to the next award without a decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get s2307_next;
+
+  /// S23.01 first tab, before its number is known.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở'**
+  String get s2301_tabOpen;
+
+  /// S23.01 first tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở · {count}'**
+  String s2301_tabOpenCount(int count);
+
+  /// S23.01 second tab: decided in the last 30 days.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý'**
+  String get s2301_tabResolved;
+
+  /// S23.01 empty first tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn khiếu nại nào đang mở'**
+  String get s2301_emptyOpen;
+
+  /// S23.01 empty second tab.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có khiếu nại nào vừa xử lý'**
+  String get s2301_emptyResolved;
+
+  /// S23.01 how long an open dispute has waited, in hours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ quyết định · {hours} giờ'**
+  String s2301_waiting(int hours);
+
+  /// S23.01 an open dispute older than 72 hours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn · {hours} giờ'**
+  String s2301_overdue(int hours);
+
+  /// S23.01 a decided dispute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý · {when}'**
+  String s2301_resolvedAt(String when);
+
+  /// S23.01 badge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ hỗ trợ trả lời'**
+  String get s2301_awaitingStaff;
+
+  /// S23.01 badge: 24 hours without a word from the provider.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ chưa phản hồi'**
+  String get s2301_providerSilent;
+
+  /// S23.01 the customer's reason; lower-cased by the app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách báo: {reason}'**
+  String s2301_reason(String reason);
+
+  /// S23.01 the customer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách: {name}'**
+  String s2301_partyCustomer(String name);
+
+  /// S23.01 the provider.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thợ: {name}'**
+  String s2301_partyProvider(String name);
+
+  /// S23.01 section heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mô tả của khách'**
+  String get s2301_description;
+
+  /// S23.01 section heading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bằng chứng'**
+  String get s2301_evidence;
+
+  /// S23.01 name of one evidence image.
+  ///
+  /// In vi, this message translates to:
+  /// **'bằng chứng {index}'**
+  String s2301_evidenceName(int index);
+
+  /// S23.01 section heading; read only.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền từng mốc'**
+  String get s2301_money;
+
+  /// S23.01 first milestone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mốc chụp'**
+  String get s2301_milestoneShoot;
+
+  /// S23.01 second milestone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mốc giao ảnh'**
+  String get s2301_milestoneDelivery;
+
+  /// S23.01 a payment without milestones (tickets).
+  ///
+  /// In vi, this message translates to:
+  /// **'Toàn bộ'**
+  String get s2301_milestoneWhole;
+
+  /// S23.01 milestone state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm giữ'**
+  String get s2301_stateHeld;
+
+  /// S23.01 milestone state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm giữ vì khiếu nại'**
+  String get s2301_stateDisputed;
+
+  /// S23.01 milestone state: released, not paid out yet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thả cho thợ'**
+  String get s2301_stateReleased;
+
+  /// S23.01 milestone state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chuyển cho thợ'**
+  String get s2301_statePaidOut;
+
+  /// S23.01 milestone state.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn cho khách'**
+  String get s2301_stateRefunded;
+
+  /// S23.01 under the milestones.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn trước đó: {amount}'**
+  String s2301_alreadyRefunded(String amount);
+
+  /// S23.01 section heading of a decided dispute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả'**
+  String get s2301_outcome;
+
+  /// S23.01 decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả hết cho thợ'**
+  String get s2301_outcomeRelease;
+
+  /// S23.01 decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn hết cho khách'**
+  String get s2301_outcomeRefund;
+
+  /// S23.01 decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia: hoàn khách {percent}%'**
+  String s2301_outcomeSplit(int percent);
+
+  /// S23.01 amount label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn cho khách'**
+  String get s2301_toCustomer;
+
+  /// S23.01 amount label.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả cho thợ'**
+  String get s2301_toProvider;
+
+  /// S23.01 when the dispute was decided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lúc'**
+  String get s2301_decidedAt;
+
+  /// S23.01 the note of the decision.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get s2301_note;
+
+  /// S23.01 a decision waits for its second approval.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ người thứ hai duyệt'**
+  String get s2301_secondApproval;
+
+  /// S23.01 card "Làm trên dashboard".
+  ///
+  /// In vi, this message translates to:
+  /// **'Thả, hoàn hoặc chia tiền cần xem đủ bằng chứng của hai bên.'**
+  String get s2301_dashboardBody;
+
+  /// S23.01 main button: the dispute's support thread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trao đổi'**
+  String get s2301_talk;
+
+  /// S23.01 opens the thread with a draft; nothing is sent by itself.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xin thêm bằng chứng'**
+  String get s2301_askEvidence;
+
+  /// S23.01 draft of the evidence request, edited before it is sent; both sides read it.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn, để xem xét khiếu nại này, Hỗ trợ cần thêm bằng chứng như ảnh, tin nhắn đã thoả thuận hoặc link ảnh đã giao. Bạn gửi vào đây giúp mình nhé.'**
+  String get s2301_evidenceDraft;
 }
 
 class _AppLocalizationsDelegate

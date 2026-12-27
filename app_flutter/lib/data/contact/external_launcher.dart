@@ -26,17 +26,21 @@ abstract class ExternalLauncher {
 }
 
 class UrlLauncherExternalLauncher implements ExternalLauncher {
-  const UrlLauncherExternalLauncher();
+  const UrlLauncherExternalLauncher({this.allowHttp = kDebugMode});
+
+  /// Plain `http` pages too: only for a link the user chose to open while
+  /// seeing its domain.
+  final bool allowHttp;
 
   @override
   Future<bool> canOpen(Uri uri) async {
-    if (!isAllowedExternalUri(uri)) return false;
+    if (!isAllowedExternalUri(uri, allowHttp: allowHttp)) return false;
     return canLaunchUrl(uri);
   }
 
   @override
   Future<bool> open(Uri uri) async {
-    if (!isAllowedExternalUri(uri)) return false;
+    if (!isAllowedExternalUri(uri, allowHttp: allowHttp)) return false;
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }
