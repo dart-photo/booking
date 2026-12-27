@@ -145,7 +145,7 @@ Spec: [`../2026-12-22-user-spot-walks-design.md`](../2026-12-22-user-spot-walks-
 
 - **S29.02-walk** · thẻ "Nơi này chưa có …" + "Mở bản đồ" → S29.07, chỉ khi `walkNeeded` và `spotWalks.enabled`.
 - **S29.02-directions** · sheet của "Chỉ đường": "Dẫn đường trong app" hoặc "Mở Google Maps"; cũng mở từ S29.08 và S29.08-route với đích là chỗ đứng.
-- **S29.07-consent** · màn đồng ý, toàn màn hình, một lần trước lần dẫn đường đầu tiên và trước hộp thoại quyền vị trí; hai nút ngang nhau, không chọn sẵn; Back không phải là đồng ý. Phiên bản chữ `walkConsentVersion`; chữ cần luật sư duyệt trước khi bật (quy định D5–D8 ở `docs/legal/terms-and-help-notes.md`).
+- **S29.07-consent** · màn đồng ý, toàn màn hình, một lần trước lần dẫn đường đầu tiên và trước hộp thoại quyền vị trí; hai nút ngang nhau, không chọn sẵn; Back không phải là đồng ý. Phiên bản chữ `walkConsentVersion`; liên kết chính sách mở `--dart-define=PRIVACY_POLICY_URL`, chưa đặt thì ẩn, phải đặt trước khi bật `spotWalks`; chữ cần luật sư duyệt trước khi bật (quy định D5–D8 ở `docs/legal/terms-and-help-notes.md`).
 - **S29.07-live** · vị trí trực tiếp có hướng, bản đồ đi theo; chip "Đang góp đường đi" (chỉ khi đang ghi) → S22.03-map.
 - **S29.07-nav** · dẫn đường: đích, khoảng cách, hướng, theo đường đi bộ hoặc "theo đường chim bay"; luôn có Google Maps. **-nav-far** còn xa; **-arrived** đã đến; **-bare** điểm chưa có ranh giới, đường đi và chỗ đứng (vòng bán kính). Dẫn đường không phụ thuộc `spotWalks.enabled` hay sự đồng ý.
 - **S29.07-prompt** · lời mời sau khi đóng S29.07, tối đa một lần mỗi ngày.

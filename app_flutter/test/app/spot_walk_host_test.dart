@@ -25,6 +25,7 @@ import 'package:photobooking/features/spot_walks/walk_collector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/spot_walks/track/walk_path.dart';
+import '../support/fake_consent_repository.dart';
 import '../support/fake_spot_repository.dart';
 import '../support/fake_spot_walks_repository.dart';
 import '../support/fake_viewpoints_repository.dart';
@@ -51,6 +52,7 @@ void main() {
   late WalkQueueStore store;
   late _Auth auth;
   late FakeSpotWalksRepository walks;
+  late FakeConsentRepository consents;
   late SharedPreferences prefs;
   late DateTime now;
 
@@ -61,6 +63,7 @@ void main() {
     store = WalkQueueStore(dir);
     auth = _Auth();
     walks = FakeSpotWalksRepository();
+    consents = FakeConsentRepository();
     now = walkStart;
   });
   tearDown(() => dir.deleteSync(recursive: true));
@@ -118,6 +121,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(auth),
           spotWalksEnabledProvider.overrideWithValue(enabled),
           spotWalksRepositoryProvider.overrideWithValue(walks),
+          consentRepositoryProvider.overrideWithValue(consents),
           queueFileApiProvider.overrideWithValue(
             FakeStaffViewpointsRepository(),
           ),
@@ -263,6 +267,62 @@ void main() {
     await until(tester, () => folders().isEmpty);
     await quiet(tester);
     expect(folders(), isEmpty);
+  });
+
+  hostTest('a consent the server missed goes at the next start or resume, '
+      'also while walks are off', (tester) async {
+    consents.offline = true;
+    final c = await open(tester, enabled: false);
+    auth.say('a');
+    await quiet(tester);
+    expect(consents.attempts, 0);
+    await consent(c, 'a');
+    await until(tester, () => consents.attempts == 1);
+
+    consents.offline = false;
+    c.read(appResumeSignalProvider).resumed();
+    await until(tester, () => consents.puts.length == 1);
+
+    consents.offline = true;
+    await c.read(walkConsentProvider('a').notifier).set(false);
+    await until(tester, () => consents.attempts == 3);
+    await tester.pumpWidget(const SizedBox());
+    consents.offline = false;
+    await open(tester, enabled: false);
+    auth.say('a');
+    await until(tester, () => consents.puts.length == 2);
+    expect(consents.puts.last.granted, isFalse);
+  });
+
+  hostTest('a sent walk waits for the consent to reach the server', (
+    tester,
+  ) async {
+    await seed('w1', 'a', WalkItemState.queued);
+    consents.offline = true;
+    final c = await open(tester);
+    await consent(c, 'a');
+    auth.say('a');
+    await quiet(tester);
+    expect(walks.submits, isEmpty);
+    expect(folders(), {'w1'});
+
+    consents.offline = false;
+    now = now.add(const Duration(hours: 1));
+    c.read(appResumeSignalProvider).resumed();
+    await until(tester, () => walks.submits.length == 1);
+    expect(consents.puts.single.granted, isTrue);
+  });
+
+  hostTest('walks a withdrawal did not get to delete go at the next start', (
+    tester,
+  ) async {
+    await seed('unsent', 'a', WalkItemState.candidate);
+    await seed('sent', 'a', WalkItemState.queued);
+    final c = await open(tester);
+    await c.read(walkConsentProvider('a').notifier).set(false);
+    auth.say('a');
+    await until(tester, () => folders().isEmpty);
+    expect(walks.submits.map((s) => s.clientId), ['sent']);
   });
 
   hostTest('an app resume sends what became due', (tester) async {

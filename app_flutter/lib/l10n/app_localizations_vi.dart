@@ -7781,6 +7781,67 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tài khoản đang chờ xoá, không tạo bản sao mới được.';
 
   @override
+  String get privacyExportBodyWalks =>
+      'Hồ sơ, đặt lịch, vé, thanh toán, bài đăng, đánh giá, tin nhắn bạn đã gửi, bản góp đường đi và lịch sử đồng ý, trong một tệp JSON.';
+
+  @override
+  String get privacyMap => 'Bản đồ';
+
+  @override
+  String get privacyWalks => 'Góp đường đi khi dùng bản đồ';
+
+  @override
+  String get privacyWalksBody =>
+      'Ghi vị trí khi bản đồ đang mở để định hướng và nâng cao trải nghiệm bản đồ điểm chụp. Bạn luôn bấm \"Gửi\" trước khi đường đi rời máy.';
+
+  @override
+  String get privacyWalksOff =>
+      'Tắt thì ngừng ghi ngay, xoá bản chưa gửi trên máy và xoá đường đi thô của các bản đã có kết quả. Bản đang chờ duyệt xoá ở \"Đóng góp của tôi\".';
+
+  @override
+  String get s2907_consentTitle => 'Góp đường đi khi dùng bản đồ?';
+
+  @override
+  String s2907_consentBody(String what) {
+    return 'Nếu bạn đồng ý, DartBooking ghi $what của bạn khi bản đồ điểm chụp, bản đồ tìm nhau hoặc dẫn đường đang mở, để định hướng và nâng cao trải nghiệm bản đồ điểm chụp.';
+  }
+
+  @override
+  String get s2907_consentWhat => 'vị trí chính xác và thời điểm di chuyển';
+
+  @override
+  String get s2907_consentOnPhone =>
+      'Đường đi nằm trên máy tới khi bạn bấm \"Gửi\". Bản chưa gửi tự xoá sau 7 ngày.';
+
+  @override
+  String get s2907_consentWhen =>
+      'Không ghi khi đã đóng bản đồ, khi app chạy nền hoặc khi bạn đã đăng xuất.';
+
+  @override
+  String get s2907_consentSent =>
+      'Bản đã gửi: nhân viên có thẩm quyền có thể xem để kiểm tra; đường đi thô xoá sau 30 ngày kể từ khi có kết quả. Tên bạn và giờ bạn đi không công khai, không chia sẻ cho bên quảng cáo.';
+
+  @override
+  String get s2907_consentOff =>
+      'Tắt bất cứ lúc nào ở Cài đặt → Quyền riêng tư. Không đồng ý vẫn dùng được bản đồ, dẫn đường và đặt lịch.';
+
+  @override
+  String get s2907_consentPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get s2907_consentPolicyError =>
+      'Chưa mở được chính sách, thử lại sau.';
+
+  @override
+  String get s2907_consentNo => 'Không đồng ý';
+
+  @override
+  String get s2907_consentYes => 'Đồng ý';
+
+  @override
+  String get s2907_consentBack => 'Quay lại, chưa chọn';
+
+  @override
   String get studioMembersTitle => 'Thành viên';
 
   @override

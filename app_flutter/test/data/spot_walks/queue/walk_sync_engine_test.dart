@@ -86,14 +86,16 @@ void main() {
   });
   tearDown(() => root.deleteSync(recursive: true));
 
-  WalkSyncEngine engine() => WalkSyncEngine(
-    walks: walks,
-    files: files,
-    store: store,
-    currentUser: () => user,
-    now: () => t,
-    random: () => 1,
-  );
+  WalkSyncEngine engine({Future<bool> Function(String uid)? consent}) =>
+      WalkSyncEngine(
+        consentSynced: consent ?? (_) async => true,
+        walks: walks,
+        files: files,
+        store: store,
+        currentUser: () => user,
+        now: () => t,
+        random: () => 1,
+      );
 
   File file(String id, String name) => File('${store.folderOf(id).path}/$name');
 
@@ -132,6 +134,30 @@ void main() {
   }
 
   Future<WalkItem> stored(String id) async => (await store.read(id))!;
+
+  test('waits until the server has the answer to collecting walks', () async {
+    var synced = false;
+    final asked = <String>[];
+    final en = engine(
+      consent: (uid) async {
+        asked.add(uid);
+        return synced;
+      },
+    );
+    await en.sendWalk(await seed('w1', photo: true));
+    await en.runOnce(_uid);
+    expect(asked, [_uid]);
+    expect(files.purposes, isEmpty);
+    expect(walks.submits, isEmpty);
+    final waiting = await stored('w1');
+    expect(waiting.state, WalkItemState.queued);
+    expect(waiting.attempts, 1);
+
+    synced = true;
+    t = waiting.nextAttemptAt;
+    await en.runOnce(_uid);
+    expect(walks.submits.single.clientId, 'w1');
+  });
 
   /// Sends a walk the server answers with [e].
   Future<WalkItem> refused(ApiException e, {String id = 'w1'}) async {

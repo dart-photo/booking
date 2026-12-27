@@ -8,8 +8,11 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/content/content_providers.dart';
 import 'package:photobooking/data/content/photographer_summary.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
+import 'package:photobooking/data/spot_walks/walk_consent.dart';
 import 'package:photobooking/data/user/user_profile.dart';
 import 'package:photobooking/features/account/privacy_controller.dart';
+import 'package:photobooking/features/spot_walks/walk_consent_sheet.dart';
 
 class PrivacyScreen extends ConsumerStatefulWidget {
   const PrivacyScreen({super.key});
@@ -40,6 +43,11 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       }
     }
   }
+
+  /// On only through the consent screen; off at once, with no question.
+  Future<void> _handleToggleWalks(String uid, bool on) => on
+      ? askWalkConsent(context, ref)
+      : ref.read(privacyControllerProvider.notifier).stopWalks(uid);
 
   Future<void> _handleCreateExport() async {
     final l = context.l10n;
@@ -97,6 +105,8 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     final isPhotographer = profile?.role == UserRole.photographer;
     final uid = ref.watch(authRepositoryProvider).currentUser?.uid;
 
+    final walks = ref.watch(spotWalksEnabledProvider);
+
     final exportAsync = ref.watch(dataExportProvider);
     final export = exportAsync.value;
 
@@ -142,6 +152,37 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                 const SizedBox(height: AppSpace.s6),
               ],
 
+              if (walks && uid != null) ...[
+                // Section "Bản đồ" (S22.03-map)
+                Text(
+                  l.privacyMap,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s2),
+                GlassCard(
+                  highlight: false,
+                  child: SwitchListTile(
+                    key: const Key('privacy-walks-switch'),
+                    title: Text(l.privacyWalks),
+                    subtitle: Text(l.privacyWalksBody),
+                    value:
+                        ref.watch(walkConsentProvider(uid)) ==
+                        WalkConsent.granted,
+                    onChanged: (on) => _handleToggleWalks(uid, on),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s2),
+                Text(
+                  l.privacyWalksOff,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpace.s6),
+              ],
+
               // Section "Dữ liệu của bạn"
               Text(
                 l.privacyData,
@@ -165,7 +206,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                       ),
                       const SizedBox(height: AppSpace.s1),
                       Text(
-                        l.privacyExportBody,
+                        walks ? l.privacyExportBodyWalks : l.privacyExportBody,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

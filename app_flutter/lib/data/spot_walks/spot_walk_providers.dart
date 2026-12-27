@@ -67,6 +67,7 @@ final walkSyncEngineProvider = Provider<WalkSyncEngine>((ref) {
     files: ref.watch(queueFileApiProvider),
     store: ref.watch(walkStoreProvider),
     currentUser: () => ref.read(authRepositoryProvider).currentUser,
+    consentSynced: (uid) => ref.read(walkConsentProvider(uid).notifier).sync(),
     now: ref.watch(clockProvider),
     resumes: ref.watch(appResumeSignalProvider).stream,
   );

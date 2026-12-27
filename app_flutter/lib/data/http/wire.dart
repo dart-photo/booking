@@ -150,6 +150,8 @@ abstract final class ApiPaths {
   static const mySpotWalks = '/v1/me/spot-walks';
   static String mySpotWalk(String id) =>
       '$mySpotWalks/${Uri.encodeComponent(id)}';
+  // be#224: the answer to collecting walks.
+  static const spotWalksConsent = '/v1/me/consents/spot-walks';
   static const myFeeRewards = '/v1/me/fee-rewards';
   static const exploreCatalog = '/v1/discovery/explore';
   static const photographerSummaries = '/v1/discovery/photographers';
@@ -603,6 +605,7 @@ const apiOperations = <(String, String)>[
   ('GET', '/v1/me/spot-walks'),
   ('GET', '/v1/me/spot-walks/{walkId}'),
   ('DELETE', '/v1/me/spot-walks/{walkId}'),
+  ('PUT', '/v1/me/consents/spot-walks'),
   ('GET', '/v1/me/fee-rewards'),
   ('GET', '/v1/discovery/explore'),
   ('GET', '/v1/discovery/photographers'),

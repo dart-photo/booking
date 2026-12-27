@@ -90,6 +90,12 @@ abstract final class AppIcons {
   /// S23.09-locked (mock `shield_lock`).
   static const IconData shieldLock = Symbols.shield_lock_rounded;
   static const IconData phone = Symbols.call_rounded;
+
+  /// The user's own device (S29.07 consent, mock `phone_android`).
+  static const IconData device = Symbols.phone_android_rounded;
+
+  /// S29.07 consent: it can be switched off (mock `toggle_off`).
+  static const IconData toggleOff = Symbols.toggle_off_rounded;
   static const IconData payment = Symbols.credit_card_rounded;
   static const IconData wallet = Symbols.account_balance_wallet_rounded;
   static const IconData qrCode = Symbols.qr_code_2_rounded;
