@@ -10,6 +10,7 @@ import 'package:photobooking/data/auth/auth_providers.dart';
 import 'package:photobooking/data/auth/auth_repository.dart';
 import 'package:photobooking/data/http/api_client.dart';
 import 'package:photobooking/data/prefs/shared_preferences_provider.dart';
+import 'package:photobooking/data/staff/my_staff_role_provider.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 
@@ -163,7 +164,8 @@ final _staffUidProvider = FutureProvider<String?>(
   (ref) async => (await ref.watch(authStateProvider.future))?.uid,
 );
 
-/// The signed-in user's collector access; one call per uid per app session.
+/// The signed-in user's collector access; one call per uid per app session,
+/// shared with the back office ([myStaffRoleProvider]).
 /// Everything internal reads this (after [viewpointsEnabledProvider]).
 final staffAccessProvider = FutureProvider<StaffAccess>((ref) async {
   final enabled = ref.watch(viewpointsEnabledProvider);
@@ -176,7 +178,7 @@ final staffAccessProvider = FutureProvider<StaffAccess>((ref) async {
   final access = await resolveStaffAccess(
     enabled: enabled,
     user: user,
-    myStaffRole: ref.read(staffViewpointsRepositoryProvider).myStaffRole,
+    myStaffRole: () => ref.watch(myStaffRoleProvider(uid).future),
     prefs: ref.read(sharedPreferencesProvider),
   );
   return access.forUser(uid);
@@ -185,6 +187,7 @@ final staffAccessProvider = FutureProvider<StaffAccess>((ref) async {
 /// After a TOTP step-up (or any sign-in change the server must confirm):
 /// asks the server once more.
 Future<void> refreshStaffAccess(WidgetRef ref) async {
+  ref.invalidate(myStaffRoleProvider);
   ref.invalidate(staffAccessProvider);
   await ref.read(staffAccessProvider.future);
 }

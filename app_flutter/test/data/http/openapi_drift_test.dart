@@ -24,6 +24,7 @@ import 'package:photobooking/data/organizer/organizer.dart';
 import 'package:photobooking/data/partner/partner.dart';
 import 'package:photobooking/data/recruit/recruit_repository.dart';
 import 'package:photobooking/data/spots/spot_repository.dart';
+import 'package:photobooking/data/staff/staff_paths.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/chat/chat_wire.dart';
 import 'package:photobooking/data/checkins/checkin_repository.dart';
@@ -418,6 +419,7 @@ void main() {
         ApiPaths.qrLoginApprove('id1'),
         ApiPaths.qrLoginReject('id1'),
         ...viewpointPaths,
+        StaffPaths.me,
       },
       {for (final (_, p) in apiOperations) fill(p)},
     );

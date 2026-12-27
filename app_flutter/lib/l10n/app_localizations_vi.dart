@@ -15607,4 +15607,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get totalChangedKeep => 'Để sau';
+
+  @override
+  String get s2309_title => 'Việc nội bộ';
+
+  @override
+  String get s2309_lockTitle => 'Xác nhận đó là bạn';
+
+  @override
+  String get s2309_lockBody =>
+      'Dữ liệu khách hàng chỉ mở sau khi xác thực hai lớp. Việc này cần làm lại sau 12 giờ.';
+
+  @override
+  String get s2309_lockGo => 'Xác thực để mở';
+
+  @override
+  String get s2309_lockEnrol => 'Cài xác thực hai lớp trên dashboard trước';
+
+  @override
+  String get s2309_soonTitle => 'Mục này chưa mở trên điện thoại';
+
+  @override
+  String get s2309_soonBody => 'Bạn làm việc này trên dashboard nhé.';
 }

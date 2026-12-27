@@ -23,6 +23,7 @@ import 'package:photobooking/data/photographer/photographer_contact.dart';
 import 'package:photobooking/data/pricing/price_rule_repository.dart';
 import 'package:photobooking/data/pricing/price_rules.dart';
 import 'package:photobooking/data/review/review.dart';
+import 'package:photobooking/data/staff/staff_paths.dart' show staffOperations;
 import 'package:photobooking/data/studio/studio_relation.dart';
 import 'package:photobooking/data/support/support_thread.dart';
 import 'package:photobooking/data/user/user_contact_repository.dart';
@@ -835,6 +836,7 @@ const apiOperations = <(String, String)>[
   ('POST', '/v1/jobs/{jobId}/invites/me/seen'),
   ('POST', '/v1/jobs/{jobId}/views'),
   ...viewpointOperations,
+  ...staffOperations,
 ];
 
 Never _malformed() => throw const ApiException(200, ApiException.malformed);

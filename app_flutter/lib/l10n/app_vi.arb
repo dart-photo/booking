@@ -9901,5 +9901,19 @@
   "totalChangedAccept": "Đồng ý",
   "@totalChangedAccept": {"description": "be#202 total-changed sheet: go on with the new total."},
   "totalChangedKeep": "Để sau",
-  "@totalChangedKeep": {"description": "be#202 total-changed sheet: do not pay the new total."}
+  "@totalChangedKeep": {"description": "be#202 total-changed sheet: do not pay the new total."},
+  "s2309_title": "Việc nội bộ",
+  "@s2309_title": {"description": "S23.09 (#444) title of the in-app back office."},
+  "s2309_lockTitle": "Xác nhận đó là bạn",
+  "@s2309_lockTitle": {"description": "S23.09-locked heading."},
+  "s2309_lockBody": "Dữ liệu khách hàng chỉ mở sau khi xác thực hai lớp. Việc này cần làm lại sau 12 giờ.",
+  "@s2309_lockBody": {"description": "S23.09-locked explanation."},
+  "s2309_lockGo": "Xác thực để mở",
+  "@s2309_lockGo": {"description": "S23.09-locked main button: sign in again, then the TOTP code."},
+  "s2309_lockEnrol": "Cài xác thực hai lớp trên dashboard trước",
+  "@s2309_lockEnrol": {"description": "S23.09-locked note in place of the button when no second factor is set up."},
+  "s2309_soonTitle": "Mục này chưa mở trên điện thoại",
+  "@s2309_soonTitle": {"description": "S23 placeholder until the screen of the queue is built."},
+  "s2309_soonBody": "Bạn làm việc này trên dashboard nhé.",
+  "@s2309_soonBody": {"description": "S23 placeholder, second line."}
 }
