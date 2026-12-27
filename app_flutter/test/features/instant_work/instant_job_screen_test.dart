@@ -7,8 +7,10 @@ import 'package:photobooking/core/core.dart';
 import 'package:photobooking/data/booking/booking.dart';
 import 'package:photobooking/data/instant/instant_models.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
 
 import '../../support/fake_instant_repository.dart';
+import '../../support/fake_walk_collector.dart';
 import '../../support/instant_work_world.dart';
 
 /// Degrees of latitude per metre (about).
@@ -22,15 +24,42 @@ InstantWorld _world({
   ({double lat, double lng}) position = taoDan,
   double accuracyM = 35,
   LocationPermissionStatus permission = LocationPermissionStatus.granted,
+  FakeLocationRepository? location,
+  FakeWalks? walks,
 }) {
   final w = InstantWorld(
-    location: FakeLocationRepository(status: permission, position: position)
-      ..accuracyM = accuracyM,
+    extra: [...?walks?.overrides],
+    location:
+        location ??
+        (FakeLocationRepository(status: permission, position: position)
+          ..accuracyM = accuracyM),
   );
   w.repo
     ..emitPresence(presenceOf(online: true, activeRequestId: 'req1'))
     ..emitRequest('req1', request ?? jobRequestOf('req1'));
   return w;
+}
+
+/// Fixes that say when they were taken.
+class _TimedLocation extends FakeLocationRepository {
+  _TimedLocation()
+    : super(status: LocationPermissionStatus.granted, position: taoDanNorth);
+
+  DateTime? at;
+
+  @override
+  Future<LocationFix?> currentFix({
+    bool highAccuracy = false,
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final f = await super.currentFix(
+      highAccuracy: highAccuracy,
+      timeout: timeout,
+    );
+    return f == null
+        ? null
+        : LocationFix(lat: f.lat, lng: f.lng, accuracyM: 10, at: at);
+  }
 }
 
 Future<void> _end(WidgetTester tester, FakeInstantRepository repo) async {
@@ -742,6 +771,104 @@ void main() {
       expect(tester.takeException(), isNull, reason: request.status.code);
       await _end(tester, w.repo);
     }
+  });
+
+  group('keeping the walk (be#226)', () {
+    final chip = find.text('Đang góp đường đi');
+
+    testWidgets("the tracker's fixes are kept while the map is in front", (
+      tester,
+    ) async {
+      final walks = FakeWalks();
+      final w = _world(position: taoDanNorth, walks: walks);
+      await pumpJobScreen(tester, w);
+      final feed = walks.collector.feeds.single;
+      expect(feed.session, 'instant:req1');
+      expect(feed.source, WalkSource.jobRoute);
+      expect(chip, findsOneWidget);
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(feed.fixes, isNotEmpty);
+      final kept = feed.fixes.length;
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      expect(feed.closed, isTrue);
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(feed.fixes, hasLength(kept));
+      expect(walks.collector.feeds, hasLength(1));
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(walks.collector.feeds, hasLength(2));
+      expect(walks.collector.feed.fixes, isNotEmpty);
+      await _end(tester, w.repo);
+      expect(walks.collector.feed.closed, isTrue);
+    });
+
+    testWidgets('arriving ends the walk, and the arrival fix is not in it', (
+      tester,
+    ) async {
+      final walks = FakeWalks();
+      final w = _world(walks: walks);
+      await pumpJobScreen(tester, w);
+      final feed = walks.collector.feeds.single;
+      final kept = feed.fixes.length;
+      await tester.tap(find.byKey(const Key('job-arrive')));
+      await settleInstant(tester);
+      expect(w.location.highAccuracyFixCalls, 1);
+      expect(feed.closed, isTrue);
+      expect(feed.fixes, hasLength(kept));
+      expect(chip, findsNothing);
+      await _end(tester, w.repo);
+    });
+
+    testWidgets('a fix taken before the map was in front is left out', (
+      tester,
+    ) async {
+      final walks = FakeWalks();
+      final location = _TimedLocation()
+        ..at = instantNow.subtract(const Duration(seconds: 5));
+      final w = _world(location: location, walks: walks);
+      await pumpJobScreen(tester, w);
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(location.fixCalls, greaterThan(1));
+      expect(walks.collector.feed.fixes, isEmpty);
+      location.at = instantNow.add(const Duration(seconds: 61));
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(walks.collector.feed.fixes, isNotEmpty);
+      await _end(tester, w.repo);
+    });
+
+    testWidgets('not agreed: no chip, nothing kept', (tester) async {
+      final walks = FakeWalks(allowed: false);
+      final w = _world(position: taoDanNorth, walks: walks);
+      await pumpJobScreen(tester, w);
+      await w.wait(tester, const Duration(minutes: 1));
+      expect(chip, findsNothing);
+      expect(walks.collector.feeds, isEmpty);
+      await _end(tester, w.repo);
+    });
+
+    testWidgets('the chip stays on the map at 320 dp and 1.3', (tester) async {
+      final w = _world(position: taoDanNorth, walks: FakeWalks());
+      await pumpJobScreen(
+        tester,
+        w,
+        textScale: 1.3,
+        viewSize: const Size(320, 640),
+      );
+      expect(tester.takeException(), isNull);
+      final map = tester.getRect(find.byKey(const Key('job-map')));
+      final at = tester.getRect(find.byKey(const Key('walk-collect')));
+      expect(map.contains(at.topLeft), isTrue);
+      expect(map.contains(at.bottomRight), isTrue);
+      await _end(tester, w.repo);
+    });
   });
 }
 

@@ -17,6 +17,7 @@ import 'dart:convert';
 // ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooking/data/http/realtime_channel.dart';
@@ -26,11 +27,14 @@ import 'package:photobooking/data/instant/instant_topics.dart';
 import 'package:photobooking/data/location/fix_source.dart';
 import 'package:photobooking/data/location/foreground_fix_source.dart';
 import 'package:photobooking/data/location/location_repository.dart';
+import 'package:photobooking/features/instant/meet_controller.dart';
+import 'package:photobooking/features/instant_work/instant_job_controller.dart';
 import 'package:photobooking/features/instant_work/presence_policy.dart';
 import 'package:photobooking/features/instant_work/presence_tracker.dart';
 
 import '../data/http/mock_api.dart';
 import '../support/fake_instant_repository.dart';
+import '../support/fake_walk_collector.dart';
 import '../support/instant_work_world.dart';
 
 // ---- budgets ------------------------------------------------------------------
@@ -169,7 +173,12 @@ class _FakeAsyncClock extends InstantClock {
 
 /// The tracker with the source it really uses while the flag is off.
 class _Tracking {
-  _Tracking(FakeAsync async, LiveShutterState presence, {InstantRequest? job}) {
+  _Tracking(
+    FakeAsync async,
+    LiveShutterState presence, {
+    InstantRequest? job,
+    List<Override> extra = const [],
+  }) {
     final clock = async.getClock(instantNow);
     repo.emitPresence(presence);
     if (job != null) repo.emitRequest(job.id, job);
@@ -178,17 +187,19 @@ class _Tracking {
         repo: repo,
         location: location,
         clock: _FakeAsyncClock(clock.now),
+        extra: extra,
       ).overrides,
     );
     container.listen(presenceTrackerProvider, (_, _) {});
     async.flushMicrotasks();
   }
 
-  _Tracking.enRoute(FakeAsync async)
+  _Tracking.enRoute(FakeAsync async, {List<Override> extra = const []})
     : this(
         async,
         presenceOf(online: true, activeRequestId: 'req1'),
         job: jobRequestOf('req1'),
+        extra: extra,
       );
 
   final repo = FakeInstantRepository();
@@ -427,6 +438,49 @@ void main() {
         rig.dispose();
       });
     });
+  });
+
+  group('keeping the walk costs no position request (be#226)', () {
+    ({int watches, int fixes, int sent, int kept}) run(
+      Duration d,
+      ProviderListenable<Object?> controller, {
+      required bool keeping,
+      bool stream = false,
+    }) => fakeAsync((async) {
+      final walks = FakeWalks(allowed: keeping);
+      final rig = _Tracking.enRoute(async, extra: walks.overrides);
+      rig.container.listen(controller, (_, _) {});
+      for (var s = 0; s < d.inSeconds; s += 5) {
+        if (stream) {
+          rig.location.emit(
+            LocationFix(lat: taoDan.lat, lng: taoDan.lng, accuracyM: 5),
+          );
+        }
+        _drive(async, const Duration(seconds: 5));
+      }
+      final result = (
+        watches: rig.location.watchCalls,
+        fixes: rig.location.fixCalls,
+        sent: rig.repo.callsOf('shareMeetPoint').length + rig.tracks,
+        kept: walks.collector.feeds.expand((f) => f.fixes).length,
+      );
+      rig.dispose();
+      return result;
+    });
+
+    void same(ProviderListenable<Object?> controller, {bool stream = false}) {
+      const d = Duration(minutes: 5);
+      final off = run(d, controller, keeping: false, stream: stream);
+      final on = run(d, controller, keeping: true, stream: stream);
+      expect(off.kept, 0);
+      expect(on.kept, greaterThan(0));
+      expect(on.watches, off.watches);
+      expect(on.fixes, off.fixes);
+      expect(on.sent, off.sent);
+    }
+
+    test('S13.09', () => same(meetControllerProvider('req1'), stream: true));
+    test('S14.03', () => same(instantJobControllerProvider('req1')));
   });
 
   group('position request bodies (radio payload)', () {

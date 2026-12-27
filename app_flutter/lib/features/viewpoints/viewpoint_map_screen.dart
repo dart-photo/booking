@@ -11,12 +11,16 @@ import 'package:photobooking/data/contact/contact_providers.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/auth/auth_providers.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
+import 'package:photobooking/data/spot_walks/walk_consent.dart';
 import 'package:photobooking/data/spots/spot.dart';
 import 'package:photobooking/data/spots/spot_providers.dart';
 import 'package:photobooking/data/viewpoints/staff_access.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart';
 import 'package:photobooking/data/viewpoints/viewpoint_providers.dart';
 import 'package:photobooking/features/explore/location_controller.dart';
+import 'package:photobooking/features/spot_walks/walk_collect_chip.dart';
+import 'package:photobooking/features/spot_walks/walk_consent_sheet.dart';
 import 'package:photobooking/features/spots/spot_shape_scene.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
 import 'package:photobooking/features/viewpoints/floor_rail.dart';
@@ -87,6 +91,8 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen>
   var _aim = true;
   MapPoint? _panned;
   var _mapShown = false;
+  // The consent screen is open.
+  var _askingWalk = false;
   var _graceOver = false;
   Timer? _grace;
 
@@ -100,6 +106,9 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen>
     ref.listenManual(provider, _onLive);
     _live = ref.read(provider.notifier);
     ref
+      ..listenManual(spotProvider(widget.spotId), (_, next) {
+        if (next.value case final spot?) _live.setSpot(spot);
+      }, fireImmediately: true)
       ..listenManual(spotViewpointsProvider(widget.spotId), (_, next) {
         if (next.value case final data?) _refreshTarget(data);
       })
@@ -159,7 +168,46 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen>
   }
 
   /// "Vị trí của tôi": follows the user, again after they moved the map.
+  /// The first time the user is asked whether the map may keep their walk,
+  /// before the OS asks for the position.
   void _locateMe({NavTarget? target}) {
+    if (_askingWalk) return;
+    if (_walkConsentUnknown) {
+      unawaited(_askWalkThenLocate(target));
+    } else {
+      _startLive(target);
+    }
+  }
+
+  bool get _walkConsentUnknown {
+    if (!ref.read(spotWalksEnabledProvider)) return false;
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid;
+    return uid != null &&
+        ref.read(walkConsentProvider(uid)) == WalkConsent.unknown;
+  }
+
+  /// Refusing is guided all the same; leaving without an answer starts
+  /// nothing, and the next try asks again.
+  Future<void> _askWalkThenLocate(NavTarget? target) async {
+    _askingWalk = true;
+    final WalkConsentAnswer answer;
+    try {
+      answer = await askWalkConsent(context, ref);
+    } finally {
+      _askingWalk = false;
+    }
+    if (!mounted || answer == WalkConsentAnswer.dismissed) return;
+    // What came while the question was open: the role of a collector, whom
+    // this map does not guide, and newer data of the target.
+    if (ref.read(staffAccessProvider).value?.isCollector ?? false) return;
+    _startLive(target);
+    if (ref.read(spotViewpointsProvider(widget.spotId)).value
+        case final data?) {
+      _refreshTarget(data);
+    }
+  }
+
+  void _startLive(NavTarget? target) {
     setState(() {
       _prompt = false;
       _follow = true;
@@ -640,6 +688,7 @@ class _ViewpointMapScreenState extends ConsumerState<ViewpointMapScreen>
                         ? null
                         : l.s2907_count(data.viewpoints.length),
                   ),
+                  const WalkCollectChip(),
                   if (target == null &&
                       !bare &&
                       floors.isEmpty &&

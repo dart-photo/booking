@@ -1,7 +1,8 @@
 // S13.09: the caller's side of the meeting map. Their own position is read
 // while the screen is open; it leaves the device only after "Chia sẻ vị trí
 // của tôi", at most every [kMeetSendEvery], and is deleted from the server on
-// stop, in the background and when the screen closes.
+// stop, in the background and when the screen closes. Apart from sharing, the
+// walk collector keeps the same fixes when the user agreed to that (be#226).
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -14,9 +15,12 @@ import 'package:photobooking/data/instant/instant_repository.dart';
 import 'package:photobooking/data/location/location_repository.dart';
 import 'package:photobooking/data/map/geo.dart';
 import 'package:photobooking/data/map/meet.dart';
+import 'package:photobooking/data/spot_walks/queue/walk_item.dart';
+import 'package:photobooking/data/spot_walks/spot_walk_providers.dart';
 import 'package:photobooking/data/viewpoints/viewpoint.dart' show SpotFloor;
 import 'package:photobooking/features/explore/location_controller.dart';
 import 'package:photobooking/features/instant/meet_avatar.dart';
+import 'package:photobooking/features/spot_walks/walk_collector.dart';
 
 /// The server refuses a point within 4 s of the last one.
 const kMeetSendEvery = Duration(seconds: 5);
@@ -79,14 +83,22 @@ class MeetController extends Notifier<MeetUi> {
   bool _asking = false;
   bool _closed = false;
 
+  /// Takes the fixes shown here, shared or not.
+  WalkFeed? _walk;
+
   LocationRepository get _location => ref.read(locationRepositoryProvider);
 
   @override
   MeetUi build() {
     _repo = ref.read(instantRepositoryProvider);
+    // Agreed, or agreed again, with the map open.
+    ref.listen(walkCollectAllowedProvider, (_, _) {
+      if (_walk != null) _openWalk();
+    });
     ref.onDispose(() {
       _closed = true;
       _halt();
+      _closeWalk();
     });
     unawaited(_open());
     return const MeetUi();
@@ -108,8 +120,24 @@ class MeetController extends Notifier<MeetUi> {
     _listen();
   }
 
+  /// Opened before the last one closes, so both are one walk; S14.03 under
+  /// this screen shares it.
+  void _openWalk() {
+    final before = _walk;
+    _walk = ref
+        .read(walkCollectorProvider.notifier)
+        .open('instant:$requestId', WalkSource.meetMap);
+    unawaited(before?.close());
+  }
+
+  void _closeWalk() {
+    unawaited(_walk?.close());
+    _walk = null;
+  }
+
   void _listen() {
     if (_closed || !_foreground || _fixes != null) return;
+    if (_walk == null) _openWalk();
     _fixes = _location.watchFixes().listen(
       _onFix,
       onError: (Object _) => unawaited(_lost()),
@@ -124,6 +152,7 @@ class MeetController extends Notifier<MeetUi> {
     if (_fixes == null) return;
     unawaited(_fixes?.cancel());
     _fixes = null;
+    _walk?.pause();
     final status = await _location.permissionStatus();
     if (_closed) return;
     if (status == LocationPermissionStatus.granted) {
@@ -131,6 +160,7 @@ class MeetController extends Notifier<MeetUi> {
       _relisten = Timer(kMeetRetryEvery, _listen);
       return;
     }
+    _closeWalk();
     _set(sharing: false, permission: status);
     _unshare();
   }
@@ -153,6 +183,7 @@ class MeetController extends Notifier<MeetUi> {
 
   void _onFix(LocationFix fix) {
     if (_closed || fix.accuracyM > kMeetUsableM) return;
+    _walk?.add(fix);
     _set(
       me: MeetPerson(
         at: MapPoint(lat: fix.lat, lng: fix.lng),
@@ -196,6 +227,7 @@ class MeetController extends Notifier<MeetUi> {
     _relisten?.cancel();
     unawaited(_fixes?.cancel());
     _fixes = null;
+    _walk?.pause();
     _unshare();
   }
 

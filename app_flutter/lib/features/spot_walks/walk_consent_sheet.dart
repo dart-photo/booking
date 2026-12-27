@@ -25,8 +25,9 @@ final privacyPolicyUrlProvider = Provider<String?>((_) => privacyPolicyUrl);
 /// not offer walks.
 ///
 /// Before navigating, call it only while [walkConsentProvider] is
-/// [WalkConsent.unknown], ahead of the location permission dialog, and go on
-/// whatever the answer. The switch in S22.03 calls it each time.
+/// [WalkConsent.unknown], ahead of the location permission dialog. Both
+/// buttons go on to the guiding; [WalkConsentAnswer.dismissed] starts nothing,
+/// so the next try asks again. The switch in S22.03 calls it each time.
 Future<WalkConsentAnswer> askWalkConsent(
   BuildContext context,
   WidgetRef ref,
