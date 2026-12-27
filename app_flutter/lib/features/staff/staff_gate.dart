@@ -28,15 +28,11 @@ String? staffReturnPath(String? from) {
       : null;
 }
 
-BackOfficeAccess? _watchAccess(WidgetRef ref) => backOfficeAccessFor(
-  ref.watch(backOfficeAccessProvider),
-  ref.watch(authStateProvider).value?.uid,
-);
-
 /// Wraps every `/internal/staff` screen. The route guard runs on navigation,
 /// but go_router does not ask it again for a pushed page, so the page itself
 /// follows the access: [builder] runs only while it is open, and a screen
-/// that locks is removed at once with the sheets above it.
+/// that locks is removed at once with the sheets above it. So is one under
+/// another page, and one of an account that is no longer signed in.
 class StaffGate extends ConsumerStatefulWidget {
   const StaffGate({super.key, this.queue, required this.builder});
 
@@ -57,13 +53,25 @@ class _StaffGateState extends ConsumerState<StaffGate> {
       });
 
   Widget _leaveTo(String path) {
-    _afterFrame(() => context.go(path));
+    // Under another page: that one stays until the user comes back here.
+    if (TickerMode.valuesOf(context).enabled) {
+      _afterFrame(() => context.go(path));
+    }
     return const Scaffold(body: SizedBox.shrink());
   }
 
   @override
   Widget build(BuildContext context) {
-    final access = _watchAccess(ref);
+    // Not `watch`, which Riverpod pauses under another page: what is there
+    // would keep the last user's data until it shows again.
+    void rebuild() => setState(() {});
+    ref
+      ..listen(backOfficeAccessProvider, (_, _) => rebuild())
+      ..listen(authStateProvider, (_, _) => rebuild());
+    final access = backOfficeAccessFor(
+      ref.read(backOfficeAccessProvider),
+      ref.read(authStateProvider).value?.uid,
+    );
     final open = access is BackOfficeOpen;
     if (_wasOpen && !open) {
       // Sheets and dialogs are not pages: they would outlive the screen.
@@ -81,7 +89,10 @@ class _StaffGateState extends ConsumerState<StaffGate> {
       ),
       BackOfficeOpen(:final role) =>
         widget.queue == null || staffQueuesOf(role).contains(widget.queue)
-            ? widget.builder(context)
+            ? KeyedSubtree(
+                key: ValueKey(access.uid),
+                child: widget.builder(context),
+              )
             : _leaveTo(staffHomePath),
     };
   }
@@ -96,7 +107,10 @@ class StaffWaitScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final access = _watchAccess(ref);
+    final access = backOfficeAccessFor(
+      ref.watch(backOfficeAccessProvider),
+      ref.watch(authStateProvider).value?.uid,
+    );
     final offline = access is BackOfficeUnavailable;
     if (access != null && !offline) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

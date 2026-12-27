@@ -52,11 +52,9 @@ class StaffLoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     final failure = staffFailureOf(error);
     return Center(
-      child: SingleChildScrollView(
-        child: ErrorState(
-          message: staffFailureText(context.l10n, failure),
-          onRetry: failure == StaffFailure.handledElsewhere ? null : onRetry,
-        ),
+      child: ErrorState(
+        message: staffFailureText(context.l10n, failure),
+        onRetry: failure == StaffFailure.handledElsewhere ? null : onRetry,
       ),
     );
   }

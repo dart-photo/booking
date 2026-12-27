@@ -40,6 +40,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('scrolls when large text needs more room', (tester) async {
+    await tester.pumpWidget(
+      hostWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Center(
+            child: SizedBox(
+              width: 200,
+              height: 120,
+              child: ErrorState(message: 'Mất mạng ' * 6, onRetry: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const Key('error-retry')));
+    expect(tester.takeException(), isNull);
+  });
+
   group('errorMessage', () {
     testWidgets('maps network and timeout errors to authErrorNetwork', (
       tester,
