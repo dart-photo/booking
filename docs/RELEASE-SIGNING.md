@@ -8,14 +8,16 @@ Bản release không bao giờ được ký bằng `debug.keystore`: bất kỳ 
 
 ## 2. Máy cá nhân
 
-Tạo file `app_flutter/android/key.properties` (đã nằm trong `app_flutter/android/.gitignore`, tuyệt đối không commit):
+Khai báo 4 biến trong `~/.zshenv` (không commit, `chmod 600 ~/.zshenv`), rồi mở terminal mới:
 
-```properties
-storeFile=/absolute/path/to/upload-keystore.jks
-storePassword=…
-keyAlias=upload
-keyPassword=…
+```bash
+export DARTNOW_ANDROID_UPLOAD_STORE_FILE='/absolute/path/to/upload-keystore.jks'
+export DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD='…'
+export DARTNOW_ANDROID_UPLOAD_KEY_ALIAS='upload'
+export DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD='…'
 ```
+
+`android/key.properties` không còn được đọc: file nằm trong một checkout nên worktree và clone khác không có.
 
 Sau đó build bản release:
 
@@ -26,21 +28,21 @@ cd app_flutter
 
 *(R8/shrinkResources được bật sẵn trong `android/app/build.gradle.kts`; giữ lại thư mục `build/app/outputs/symbols` để symbolicate crash report nếu cần.)*
 
-Nếu thiếu `android/key.properties` (và không đặt đủ 4 biến môi trường CI bên dưới), Gradle sẽ dừng tại task `packageRelease` / `signReleaseBundle` với thông báo `"Release signing key missing"`.
+Nếu thiếu một trong 4 biến, Gradle sẽ dừng tại task `packageRelease` / `signReleaseBundle` với thông báo `"Release signing key missing"`.
 
 ## 3. CI (GitHub Actions)
 
-`app_flutter/android/app/build.gradle.kts` ưu tiên đọc 4 biến môi trường trước khi tìm `android/key.properties`:
+`app_flutter/android/app/build.gradle.kts` đọc cùng 4 biến đó:
 
-- `ANDROID_UPLOAD_STORE_FILE`
-- `ANDROID_UPLOAD_STORE_PASSWORD`
-- `ANDROID_UPLOAD_KEY_ALIAS`
-- `ANDROID_UPLOAD_KEY_PASSWORD`
+- `DARTNOW_ANDROID_UPLOAD_STORE_FILE`
+- `DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD`
+- `DARTNOW_ANDROID_UPLOAD_KEY_ALIAS`
+- `DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD`
 
-Trong GitHub Actions cho workflow phát hành, lưu file keystore dưới dạng base64 trong secret `ANDROID_UPLOAD_KEYSTORE_B64`, giải mã ra `$RUNNER_TEMP/upload.jks` ở một step trước khi build, rồi truyền đường dẫn qua `ANDROID_UPLOAD_STORE_FILE`:
+Trong GitHub Actions cho workflow phát hành, lưu file keystore dưới dạng base64 trong secret `DARTNOW_ANDROID_UPLOAD_KEYSTORE_B64`, giải mã ra `$RUNNER_TEMP/upload.jks` ở một step trước khi build, rồi truyền đường dẫn qua `DARTNOW_ANDROID_UPLOAD_STORE_FILE`:
 
 ```bash
-echo "$ANDROID_UPLOAD_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+echo "$DARTNOW_ANDROID_UPLOAD_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
 ```
 
 Lưu ý: job `release-guard` trong `.github/workflows/release.yml` (bấm tay, xem [RELEASE.md](RELEASE.md)) chỉ dùng một keystore tạm sinh tại chỗ (`$RUNNER_TEMP/ci-release-guard.jks`) để kiểm tra artifact release không chứa UI thanh toán giả (`be#25`), không dùng khoá phát hành thật.
@@ -60,4 +62,4 @@ Khi phát hành qua Google Play, bật **Play App Signing** (mặc định cho a
 - [ ] Khi tạo app trên Play Console, bật **Play App Signing** (mặc định cho app mới) và upload bằng upload key này.
 - [ ] **Coi `debug.keystore` trong git là đã lộ**: không bao giờ upload bản ký bằng khoá này lên Play hay bất kỳ store nào. Nếu từng gửi APK ký bằng khoá này ra ngoài nhóm như bản "release", yêu cầu người test gỡ cài đặt vì APK dùng khoá công khai có thể cài đè lên nó.
 - [ ] Thêm SHA-1/SHA-256 của upload key và Play app-signing key vào Firebase Android app (`com.thanhbk.photobooking`) và key hash của chúng vào Facebook app. Giới hạn Android API keys theo package name và các SHA-1 này (xem thêm `be#26`).
-- [ ] Khi thêm workflow phát hành: tạo các GitHub Actions secrets `ANDROID_UPLOAD_KEYSTORE_B64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` và `ANDROID_UPLOAD_KEY_PASSWORD` trong environment chạy workflow đó, kèm required reviewers.
+- [ ] Khi thêm workflow phát hành: tạo các GitHub Actions secrets `DARTNOW_ANDROID_UPLOAD_KEYSTORE_B64`, `DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD`, `DARTNOW_ANDROID_UPLOAD_KEY_ALIAS` và `DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD` trong environment chạy workflow đó, kèm required reviewers.

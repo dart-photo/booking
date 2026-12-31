@@ -3,5 +3,5 @@
     <string name="app_name">DartNow</string>
     <string name="facebook_app_id">546233675712070</string>
     <string name="fb_login_protocol_scheme">fb546233675712070</string>
-    <!-- facebook_client_token is injected by app/build.gradle.kts from FACEBOOK_CLIENT_TOKEN (.env) -->
+    <!-- facebook_client_token is injected by app/build.gradle.kts from DARTNOW_FACEBOOK_CLIENT_TOKEN (environment) -->
 </resources>

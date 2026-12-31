@@ -3,7 +3,7 @@
   // trạng thái (góc phải dưới) hoặc Cmd+Shift+P > "Flutter: Select Device" để xem danh sách thiết bị
   // đang kết nối (điện thoại USB/Wi-Fi, AVD, Genymotion). Không cấu hình nào ghi deviceId: thiết bị đã
   // chọn được VS Code nhớ riêng trên từng máy, nên project giống hệt nhau trên mọi máy.
-  // customTool chạy flutter qua scripts/bin/flutter để dùng SDK, HOME, khoá ký debug và .env của repo.
+  // customTool chạy flutter qua scripts/bin/flutter để dùng SDK, HOME và khoá ký debug của repo.
   // Backend duy nhất là API của booking-be (#60: Firebase chỉ còn Auth và FCM): chạy `docker compose up` trong
   // checkout booking-be trước. Mọi cấu hình đều truyền BASE_URL (thiếu thì app dừng ngay khi khởi động).
   "version": "0.2.0",
