@@ -12,9 +12,9 @@ Từ booking-be#60, Firebase chỉ còn Auth và FCM (và từ be#27 thêm App C
 | Firebase project dev | `booking-c1922` |
 | Firebase project production | Chưa tạo |
 | Facebook App ID | `546233675712070` |
-| SHA‑1 debug (máy này, `.home/.android/debug.keystore`) | `D2:BC:10:FD:7C:AF:07:A5:29:9B:03:FF:F8:F2:B6:7E:AF:DB:0D:14` |
-| SHA‑256 debug | `59:A1:19:16:D9:3B:DC:50:66:8C:BC:93:DA:CF:80:D2:54:3F:1F:46:CE:05:AC:0E:F3:38:8B:53:8B:CA:87:D7` |
-| Facebook key hash debug | `0rwQ/XyvB6UpmwP/+PK2fq/bDRQ=` |
+| SHA‑1 debug (khoá dùng chung `app_flutter/android/app/debug.keystore`) | `45:F0:13:BE:DE:29:6D:95:6B:53:E1:FF:69:05:81:1B:69:A5:68:00` |
+| SHA‑256 debug | `45:10:FA:92:21:7D:E7:CE:87:A1:03:28:2D:BB:B0:7D:F1:3F:08:49:35:10:9B:9C:73:89:DF:A9:CF:3B:9C:93` |
+| Facebook key hash debug | `RfATvt4pbZVrU+H/aQWBG2mlaAA=` |
 
 Bản debug của app Flutter ký bằng khoá dùng chung `app_flutter/android/app/debug.keystore` (có trong git), nên cả team chỉ cần thêm một SHA‑1/SHA‑256 debug (xem bằng `scripts/check-device.sh`). Bản release không bao giờ ký bằng khoá debug; xem `docs/RELEASE-SIGNING.md`. App Java cũ vẫn theo từng máy: mỗi máy và mỗi keystore có SHA‑1 riêng. App Flutter dùng package `com.thanhbk.photobooking`, khác app Java cũ, nên phải thêm nó như một app Android mới trong Firebase (bước 2) và tải `google-services.json` mới (bước 7). File cũ `app/google-services.json` không dùng được cho app Flutter: Gradle sẽ báo `No matching client found for package name 'com.thanhbk.photobooking'`.
 
@@ -22,8 +22,8 @@ Lấy lại các giá trị này trên máy khác:
 
 ```bash
 source scripts/env.sh
-keytool -list -v -keystore .home/.android/debug.keystore -alias androiddebugkey -storepass android | grep -E 'SHA1|SHA256'
-keytool -exportcert -alias androiddebugkey -keystore .home/.android/debug.keystore -storepass android | openssl sha1 -binary | openssl base64   # Facebook key hash
+keytool -list -v -keystore app_flutter/android/app/debug.keystore -alias androiddebugkey -storepass android | grep -E 'SHA1|SHA256'
+keytool -exportcert -alias androiddebugkey -keystore app_flutter/android/app/debug.keystore -storepass android | openssl sha1 -binary | openssl base64   # Facebook key hash
 ```
 
 File keystore chỉ có sau lần build Android đầu tiên (`flutter build apk --debug`).
@@ -77,11 +77,11 @@ Mở https://developers.facebook.com/apps, chọn app `546233675712070`. Nếu k
    - Package name: `com.thanhbk.photobooking`
    - Default activity class name: `com.thanhbk.photobooking.MainActivity`
    - Key hashes: dán key hash ở bảng trên (thêm một dòng cho mỗi máy, và cho keystore release)
-2. **Settings → Advanced → Security → Client token**: điền vào `FACEBOOK_CLIENT_TOKEN` trong file `.env` ở thư mục gốc (tạo từ `.env.example`). Facebook SDK 13+ bắt buộc có giá trị này. Gradle tự đưa nó vào app.
+2. **Settings → Advanced → Security → Client token**: đặt vào biến môi trường `DARTNOW_FACEBOOK_CLIENT_TOKEN` (`docs/SETUP.md` mục 5). Facebook SDK 13+ bắt buộc có giá trị này. Gradle tự đưa nó vào app.
 3. **Use cases → Authentication and account creation → Facebook Login → Settings**: dán redirect URI của Firebase vào **Valid OAuth Redirect URIs**.
 4. Khi app còn ở chế độ Development, chỉ tài khoản có vai trò trong app (Admin, Developer, Tester) mới đăng nhập được. Thêm tài khoản test ở **App roles**.
 
-Không ghi token vào `strings.xml` hay bất kỳ file nào được commit. `.env` đã nằm trong gitignore.
+Không ghi token vào `strings.xml` hay bất kỳ file nào được commit.
 
 ## 7. Tải cấu hình về máy
 
@@ -163,7 +163,7 @@ Chạy local (`docker compose up` của booking-be) App Check tắt: app vẫn g
 |-------------|-------------------------|
 | Google Sign‑In báo lỗi ngay, logcat có `ApiException: 10` | SHA‑1 của máy chưa được đăng ký, hoặc `google-services.json` cũ. Làm lại bước 3 và 7. |
 | Google trả về nhưng Firebase báo `invalid-credential` | Thiếu Web client (`client_type: 3`) trong `google-services.json`. Bật lại Google provider ở bước 4 rồi tải lại file. |
-| Facebook báo lỗi chung | `FACEBOOK_CLIENT_TOKEN` trong `.env` còn trống, key hash chưa thêm, hoặc tài khoản không có vai trò trong app ở chế độ Development (bước 5). |
+| Facebook báo lỗi chung | `DARTNOW_FACEBOOK_CLIENT_TOKEN` chưa đặt, key hash chưa thêm, hoặc tài khoản không có vai trò trong app ở chế độ Development (bước 5). |
 | Facebook: "Invalid key hash" | Dán đúng key hash mà thông báo lỗi hiển thị vào Meta → Settings → Basic → Android. |
 | Đăng ký hoặc đăng nhập nào cũng báo lỗi chung | Chưa bấm **Get started** ở Security → Authentication, hoặc provider chưa bật (bước 4). |
 | Kẹt ở màn "Không tải được tài khoản" | API chưa chạy, `BASE_URL` sai, hoặc project id của token khác `FIREBASE_PROJECT_ID` của API. Bấm "Thử lại" sau khi sửa. |

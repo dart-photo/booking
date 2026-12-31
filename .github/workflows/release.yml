@@ -72,20 +72,20 @@ jobs:
       # be#16: release builds refuse the committed debug keystore, so generate an ephemeral one for this CI guard.
       - name: Build release APK with ephemeral CI keystore
         env:
-          ANDROID_UPLOAD_STORE_FILE: ${{ runner.temp }}/ci-release-guard.jks
-          ANDROID_UPLOAD_STORE_PASSWORD: ci-guard-password
-          ANDROID_UPLOAD_KEY_ALIAS: ci-guard
-          ANDROID_UPLOAD_KEY_PASSWORD: ci-guard-password
+          DARTNOW_ANDROID_UPLOAD_STORE_FILE: ${{ runner.temp }}/ci-release-guard.jks
+          DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD: ci-guard-password
+          DARTNOW_ANDROID_UPLOAD_KEY_ALIAS: ci-guard
+          DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD: ci-guard-password
           NAME: ${{ needs.version.outputs.name }}
           NUMBER: ${{ needs.version.outputs.number }}
         run: |
-          keytool -genkeypair -v -keystore "$ANDROID_UPLOAD_STORE_FILE" -storetype JKS \
-            -alias "$ANDROID_UPLOAD_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
-            -storepass "$ANDROID_UPLOAD_STORE_PASSWORD" -keypass "$ANDROID_UPLOAD_KEY_PASSWORD" \
+          keytool -genkeypair -v -keystore "$DARTNOW_ANDROID_UPLOAD_STORE_FILE" -storetype JKS \
+            -alias "$DARTNOW_ANDROID_UPLOAD_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD" -keypass "$DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD" \
             -dname "CN=CI release guard"
           flutter build apk --release --target-platform android-arm64 \
             --build-name="$NAME" --build-number="$NUMBER"
-          rm -f "$ANDROID_UPLOAD_STORE_FILE"
+          rm -f "$DARTNOW_ANDROID_UPLOAD_STORE_FILE"
       - run: ../scripts/ci/check-release-no-fake-payments.sh build/app/outputs/flutter-apk/app-release.apk
 
   # ── 3. iOS builds for the Simulator (#420) ──────────────────────

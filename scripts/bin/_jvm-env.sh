@@ -10,20 +10,9 @@ export ANDROID_USER_HOME="$TOOLS/.home/.android" GRADLE_USER_HOME="$TOOLS/.home/
 export ANDROID_AVD_HOME="$TOOLS/.home/.android/avd"
 export FLUTTER_SUPPRESS_ANALYTICS=true
 
-# Load secrets from the repo-root .env (gitignored; template: .env.example).
-# A variable already set in the environment wins over .env (portable: bash and zsh).
-if [ -f "$ROOT/.env" ]; then
-  while IFS= read -r _l || [ -n "$_l" ]; do
-    case "$_l" in ''|'#'*|*[!A-Za-z0-9_]*=*) [ -z "${_l%%[A-Za-z_]*=*}" ] || continue ;; esac
-    _k="${_l%%=*}"; _v="${_l#*=}"; _v="${_v%\"}"; _v="${_v#\"}"
-    case "$_k" in ''|*[!A-Za-z0-9_]*) continue ;; esac
-    eval "_cur=\${$_k:-}"
-    [ -n "$_cur" ] || export "$_k=$_v"
-  done < "$ROOT/.env"
-  unset _l _k _v _cur
-fi
+# Secrets come from DARTNOW_* environment variables (macOS: ~/.zshenv; list: docs/SETUP.md), never from a file here.
 _write_b64() { [ -n "$1" ] && [ ! -f "$2" ] && mkdir -p "$(dirname "$2")" && printf '%s' "$1" | base64 -d > "$2" && chmod 600 "$2" || true; }
-_write_b64 "${FLUTTER_GOOGLE_SERVICES_JSON_B64:-}" "$ROOT/app_flutter/android/app/google-services.json"
+_write_b64 "${DARTNOW_GOOGLE_SERVICES_JSON_B64:-}" "$ROOT/app_flutter/android/app/google-services.json"
 if [ -z "${JAVA_HOME:-}" ] || [ ! -x "$JAVA_HOME/bin/java" ]; then
   for j in "$TOOLS/.jdk/Contents/Home" "$TOOLS/.jdk" /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home /usr/local/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home "$(/usr/libexec/java_home -v 21 2>/dev/null)" /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home /usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home "$(/usr/libexec/java_home -v 17 2>/dev/null)"; do
     [ -n "$j" ] && [ -x "$j/bin/java" ] && { export JAVA_HOME="$j"; break; }

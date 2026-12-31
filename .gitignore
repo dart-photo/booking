@@ -22,7 +22,7 @@
 /.flutter-config
 !graphify-out/graph.json
 !graphify-out/GRAPH_REPORT.md
-# Secrets: local only (see .env.example)
+# Secrets: local only (build settings are DARTNOW_* environment variables, docs/SETUP.md)
 /.env
 /app/google-services.json
 .claude/*

@@ -34,12 +34,12 @@ Firebase setup (project, SHA‑1, sign-in providers; Auth, FCM and App Check): `
 (fields `api_key`, `mobilesdk_app_id`, `project_number`, `project_id`, `storage_bucket`) or run
 `flutterfire configure --project=time-96441 --platforms=android --android-package-name=com.thanhbk.photobooking`.
 
-**Facebook login** needs `FACEBOOK_CLIENT_TOKEN` in the repo-root `.env` (copy `.env.example`;
+**Facebook login** needs the environment variable `DARTNOW_FACEBOOK_CLIENT_TOKEN` (`../docs/SETUP.md` section 5;
 Meta developer console → Settings → Advanced → Client token). Gradle injects it as
 `@string/facebook_client_token`. Until it is set, the Facebook button shows the generic sign-in error.
 
 **AdMob** (#431, only used when the `ads` policy of `GET /v1/config` allows an AdMob fallback) reads its Android
-app id from `ADMOB_APP_ID` in the same `.env` (AdMob console → Apps → App settings → App ID; not secret). Gradle
+app id from the environment variable `DARTNOW_ADMOB_ANDROID_APP_ID` (AdMob console → Apps → App settings → App ID; not secret). Gradle
 injects it as `@string/admob_app_id`; unset, it falls back to Google's public test app id, which serves only test ads.
 
 ## Tests

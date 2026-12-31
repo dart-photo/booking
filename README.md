@@ -86,11 +86,10 @@ flutter build apk --debug
 
 ## Cấu hình & bảo mật
 
-Không có key hay bí mật nào trong source code. Các file cấu hình đều gitignored:
+Không có key hay bí mật nào trong source code:
 
-- `.env` (tạo từ `cp .env.example .env`): `FACEBOOK_CLIENT_TOKEN`, `FLUTTER_GOOGLE_SERVICES_JSON_B64` (tuỳ chọn), v.v.
-- `app_flutter/android/app/google-services.json` và `app_flutter/lib/firebase_options.dart`: xem `docs/FIREBASE-SETUP.md` (Auth, FCM và App Check).
-- `app_flutter/android/key.properties`: cấu hình keystore ký bản release trên máy (xem `docs/RELEASE-SIGNING.md`).
+- Biến môi trường `DARTNOW_*` (macOS: khai báo trong `~/.zshenv`): bảng biến ở `docs/SETUP.md` mục 5. Build không đọc `.env` hay `key.properties`.
+- `app_flutter/android/app/google-services.json` và `app_flutter/lib/firebase_options.dart` (gitignored): xem `docs/FIREBASE-SETUP.md` (Auth, FCM và App Check).
 
 Lịch sử git của các commit cũ (2017) vẫn còn các key đã lộ; hãy thu hồi hoặc giới hạn chúng trong Google Cloud Console.
 

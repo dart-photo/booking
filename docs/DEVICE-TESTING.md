@@ -98,7 +98,7 @@ Android 11 trở lên. Máy tính và điện thoại phải cùng một mạng 
 
 ## 7. Lưu ý riêng cho app này
 
-- **Đăng nhập Google** dùng SHA‑1 của debug keystore trên **máy tính** build app (`.home/.android/debug.keystore`), không phụ thuộc điện thoại. Nếu đăng nhập Google lỗi ngay (`ApiException: 10`), thêm SHA‑1 của máy tính này vào Firebase theo `docs/FIREBASE-SETUP.md` bước 3.
+- **Đăng nhập Google** dùng SHA‑1 của khoá debug dùng chung (`app_flutter/android/app/debug.keystore`), không phụ thuộc điện thoại. Nếu đăng nhập Google lỗi ngay (`ApiException: 10`), thêm SHA‑1 của khoá này vào Firebase theo `docs/FIREBASE-SETUP.md` bước 3.
 - **Mỗi máy tính có keystore riêng.** Điện thoại đang có app do máy A cài thì máy B không cài đè được (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Gỡ app cũ trước:
 
   ```bash

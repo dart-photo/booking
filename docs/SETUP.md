@@ -2,7 +2,7 @@
 
 Làm theo thứ tự từ trên xuống, mỗi bước một lần cho mỗi máy. Mọi công cụ (Android SDK, Flutter, emulator, cache) cài **trong thư mục repo**, không cần quyền admin, không đụng cấu hình hệ thống ngoài vài dòng trong `~/.zshrc`.
 
-Chi tiết sâu hơn: `README.md` (toolchain, `.env`), `docs/FIREBASE-SETUP.md` (Firebase console), `docs/DEVICE-TESTING.md` (điện thoại thật), `app_flutter/README.md` (backend local, cổng, seed).
+Chi tiết sâu hơn: `README.md` (toolchain), `docs/FIREBASE-SETUP.md` (Firebase console), `docs/DEVICE-TESTING.md` (điện thoại thật), `app_flutter/README.md` (backend local, cổng, seed).
 
 ## Tóm tắt
 
@@ -12,7 +12,7 @@ git clone https://github.com/dart-photo/booking.git && cd booking
 git checkout flutter-rewrite
 scripts/setup.sh                                # 2. Android SDK, Flutter, font; 3. tự ghi biến môi trường vào ~/.zshrc (scripts/machine-env.sh)
 scripts/install-emulator.sh                     # 4. emulator + AVD photobooking_api35 (~2,2 GB, không bắt buộc)
-cp .env.example .env                            # 5. điền key; đặt google-services.json + firebase_options.dart
+# 5. khai báo biến DARTNOW_* trong ~/.zshenv; đặt google-services.json + firebase_options.dart
 git clone https://github.com/dart-photo/booking-be.git ../booking-be   # backend (repo private, cần quyền đọc): emulator local
 cd app_flutter && ../scripts/bin/flutter pub get && ../scripts/bin/flutter analyze && ../scripts/bin/flutter test   # 6. kiểm tra
 # 7. VS Code: Cmd+Q rồi mở lại thư mục gốc repo, chọn "Flutter: Android emulator" (hoặc "Flutter: (debug)" cho thiết bị đang chọn), F5
@@ -67,10 +67,20 @@ AVD nằm ở `.home/.android/avd/`. ABI theo máy: `arm64-v8a` trên Mac Apple 
 
 ## 5. Cấu hình bí mật (không có trong git)
 
+Build chỉ đọc biến môi trường `DARTNOW_*`, không đọc `.env` hay `key.properties`. Trên macOS khai báo trong `~/.zshenv` (`export TÊN='giá trị'`, `chmod 600 ~/.zshenv`), rồi mở terminal mới và mở lại VS Code. Nhờ vậy mọi worktree và clone trên máy dùng chung một giá trị.
+
+| Biến | Dùng cho | Thiếu thì sao |
+|---|---|---|
+| `DARTNOW_FACEBOOK_CLIENT_TOKEN` | Đăng nhập Facebook (Meta → Settings → Advanced → Client token) | Nút Facebook báo lỗi chung |
+| `DARTNOW_ADMOB_ANDROID_APP_ID` | App ID AdMob (không bí mật) | Dùng app thử công khai của Google |
+| `DARTNOW_GOOGLE_SERVICES_JSON_B64` | Tuỳ chọn: `google-services.json` dạng base64, `scripts/env.sh` và `scripts/bin/flutter` ghi ra file khi file chưa có | Tự đặt file |
+| `DARTNOW_ANDROID_UPLOAD_STORE_FILE`, `DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD`, `DARTNOW_ANDROID_UPLOAD_KEY_ALIAS`, `DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD` | Ký bản release (`docs/RELEASE-SIGNING.md`) | Build release dừng với lỗi; debug và profile vẫn chạy |
+
+Kiểm tra biến đã có chưa mà không in giá trị: `[ -n "$DARTNOW_FACEBOOK_CLIENT_TOKEN" ] && echo set || echo missing`.
+
 | File | Lấy ở đâu |
 |---|---|
-| `.env` (gốc repo) | `cp .env.example .env`, điền `FACEBOOK_CLIENT_TOKEN` (và `GOOGLE_PLACES_API_KEY` nếu build app Java cũ). Bảng biến: `README.md`. |
-| `app_flutter/android/app/google-services.json` | Firebase console → Project settings → app Android `com.thanhbk.photobooking`. Hoặc đặt `FLUTTER_GOOGLE_SERVICES_JSON_B64` trong `.env`, `scripts/env.sh` sẽ ghi ra file. |
+| `app_flutter/android/app/google-services.json` | Firebase console → Project settings → app Android `com.thanhbk.photobooking`. Hoặc đặt `DARTNOW_GOOGLE_SERVICES_JSON_B64` (bảng trên). |
 | `app_flutter/lib/firebase_options.dart` | Sinh từ `google-services.json`: `docs/FIREBASE-SETUP.md` bước 7, cách B (không cần login). |
 
 **Khoá ký debug dùng chung**: mọi bản debug ký bằng `app_flutter/android/app/debug.keystore` (có trong git, mật khẩu chuẩn `android`, không phải bí mật), dù build từ VS Code hay terminal, trên máy nào. Nhờ vậy bản build của người này cài đè được lên bản của người khác trên cùng thiết bị. Bản release không bao giờ ký bằng khoá debug; xem `docs/RELEASE-SIGNING.md`. **Google Sign-In** cần SHA‑1 của khoá này trong Firebase (chỉ thêm một lần cho cả team, `docs/FIREBASE-SETUP.md` bước 3); xem SHA‑1 bằng `scripts/check-device.sh`. Chưa thêm thì đăng nhập Google báo `ApiException: 10`.
@@ -130,4 +140,4 @@ scripts/worktree.sh <branch> [tên]     # tạo .worktrees/<tên> (nhánh có s�
 code .worktrees/<tên>                  # mở riêng trong VS Code, F5 như checkout chính
 ```
 
-Toolchain (`.flutter`, `.android-sdk`, `.home`, `.pub-cache`, `.certs`) và cấu hình bí mật (`.env`, `google-services.json`, `firebase_options.dart`) không có trong git, nên script tạo symlink từ checkout chính thay vì tải lại. AVD, cache Gradle và khoá ký debug dùng chung. Xoá: `git worktree remove .worktrees/<tên>`. Trong worktree đặt `BOOKING_BE_DIR` (ví dụ `export BOOKING_BE_DIR="$PWD/../booking-be"` từ thư mục gốc của checkout chính) trước khi chạy `scripts/backend-local.sh`, vì `../booking-be` tính từ `.worktrees/<tên>` không có.
+Toolchain (`.flutter`, `.android-sdk`, `.home`, `.pub-cache`, `.certs`) và cấu hình bí mật (`google-services.json`, `firebase_options.dart`) không có trong git, nên script tạo symlink từ checkout chính thay vì tải lại. AVD, cache Gradle và khoá ký debug dùng chung. Xoá: `git worktree remove .worktrees/<tên>`. Trong worktree đặt `BOOKING_BE_DIR` (ví dụ `export BOOKING_BE_DIR="$PWD/../booking-be"` từ thư mục gốc của checkout chính) trước khi chạy `scripts/backend-local.sh`, vì `../booking-be` tính từ `.worktrees/<tên>` không có.

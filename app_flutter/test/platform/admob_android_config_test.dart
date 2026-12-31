@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// AdMob needs its app id in the manifest or the SDK crashes at start (#431).
-/// The id comes from the ADMOB_APP_ID secret, else Google's public test app.
+/// The id comes from DARTNOW_ADMOB_ANDROID_APP_ID, else Google's public test app.
 void main() {
   final manifest = File('android/app/src/main/AndroidManifest.xml')
       .readAsStringSync();
@@ -26,7 +26,7 @@ void main() {
       gradle,
       contains(
         'resValue("string", "admob_app_id", '
-        'secret("ADMOB_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" })',
+        'secret("DARTNOW_ADMOB_ANDROID_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" })',
       ),
     );
   });

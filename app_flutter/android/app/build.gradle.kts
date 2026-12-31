@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -7,33 +5,20 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// Secrets come from the environment or the repo-root .env (gitignored); never from source.
-fun secret(name: String): String {
-    System.getenv(name)?.takeIf { it.isNotBlank() }?.let { return it }
-    val f = rootProject.file("../../.env")
-    if (!f.exists()) return ""
-    return f.readLines()
-        .firstOrNull { it.trim().startsWith("$name=") }
-        ?.substringAfter('=')?.trim()?.trim('"', '\'')
-        ?: ""
-}
+// Build settings come from DARTNOW_* environment variables only (macOS: ~/.zshenv), never from a file:
+// every worktree, clone and CI job then sees the same values. docs/RELEASE-SIGNING.md, docs/SETUP.md
+fun secret(name: String): String = System.getenv(name)?.takeIf { it.isNotBlank() } ?: ""
 
-// be#16: release builds are signed only with the private upload key, from the environment
-// (CI) or android/key.properties (gitignored). The committed debug.keystore is public and
-// never signs a release; without the upload key a release build fails. docs/RELEASE-SIGNING.md
+// be#16: release builds are signed only with the private upload key, named by DARTNOW_ANDROID_UPLOAD_*.
+// The committed debug.keystore is public and never signs a release; without the upload key a release build fails. docs/RELEASE-SIGNING.md
 data class ReleaseKey(val storeFile: String, val storePassword: String, val keyAlias: String, val keyPassword: String)
 
 val releaseKey: ReleaseKey? = run {
-    val props = Properties()
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { props.load(it) }
-    fun v(prop: String, env: String): String? =
-        System.getenv(env)?.takeIf { it.isNotBlank() } ?: props.getProperty(prop)?.takeIf { it.isNotBlank() }
-    val storeFile = v("storeFile", "ANDROID_UPLOAD_STORE_FILE")
-    val storePassword = v("storePassword", "ANDROID_UPLOAD_STORE_PASSWORD")
-    val keyAlias = v("keyAlias", "ANDROID_UPLOAD_KEY_ALIAS")
-    val keyPassword = v("keyPassword", "ANDROID_UPLOAD_KEY_PASSWORD")
-    if (storeFile != null && storePassword != null && keyAlias != null && keyPassword != null) {
+    val storeFile = secret("DARTNOW_ANDROID_UPLOAD_STORE_FILE")
+    val storePassword = secret("DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD")
+    val keyAlias = secret("DARTNOW_ANDROID_UPLOAD_KEY_ALIAS")
+    val keyPassword = secret("DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD")
+    if (listOf(storeFile, storePassword, keyAlias, keyPassword).all { it.isNotEmpty() }) {
         ReleaseKey(storeFile, storePassword, keyAlias, keyPassword)
     } else null
 }
@@ -66,9 +51,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resValue("string", "facebook_client_token", secret("FACEBOOK_CLIENT_TOKEN"))
-        // #431: AdMob app id (not a secret); Google's public test app id when ADMOB_APP_ID is unset.
-        resValue("string", "admob_app_id", secret("ADMOB_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" })
+        resValue("string", "facebook_client_token", secret("DARTNOW_FACEBOOK_CLIENT_TOKEN"))
+        // #431: AdMob app id (not a secret); Google's public test app id when DARTNOW_ADMOB_ANDROID_APP_ID is unset.
+        resValue("string", "admob_app_id", secret("DARTNOW_ADMOB_ANDROID_APP_ID").ifBlank { "ca-app-pub-3940256099942544~3347511713" })
     }
 
     // One debug key for the whole team (app/debug.keystore, committed; debug builds only; this key is public),
@@ -113,9 +98,9 @@ if (releaseKey == null) {
         if (name == "packageRelease" || name == "signReleaseBundle") {
             doFirst {
                 throw GradleException(
-                    "Release signing key missing. Create android/key.properties " +
-                        "(storeFile, storePassword, keyAlias, keyPassword) or set ANDROID_UPLOAD_STORE_FILE, " +
-                        "ANDROID_UPLOAD_STORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS, ANDROID_UPLOAD_KEY_PASSWORD. " +
+                    "Release signing key missing. Set DARTNOW_ANDROID_UPLOAD_STORE_FILE, " +
+                        "DARTNOW_ANDROID_UPLOAD_STORE_PASSWORD, DARTNOW_ANDROID_UPLOAD_KEY_ALIAS and " +
+                        "DARTNOW_ANDROID_UPLOAD_KEY_PASSWORD in the environment. " +
                         "See docs/RELEASE-SIGNING.md. The debug keystore never signs a release."
                 )
             }

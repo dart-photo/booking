@@ -15,9 +15,25 @@ void main() {
   });
 
   test('a release build without the upload key fails', () {
-    expect(gradle, contains('ANDROID_UPLOAD_STORE_FILE'));
-    expect(gradle, contains('key.properties'));
+    for (final name in [
+      'STORE_FILE',
+      'STORE_PASSWORD',
+      'KEY_ALIAS',
+      'KEY_PASSWORD',
+    ]) {
+      expect(gradle, contains('secret("DARTNOW_ANDROID_UPLOAD_$name")'));
+    }
     expect(gradle, contains('GradleException'));
+  });
+
+  test('build settings come from DARTNOW_* variables, never from a file', () {
+    expect(gradle, isNot(contains('key.properties')));
+    expect(gradle, isNot(contains('.env"')));
+    final names = RegExp(r'secret\("(\w+)"\)').allMatches(gradle);
+    expect(names, isNotEmpty);
+    for (final m in names) {
+      expect(m.group(1), startsWith('DARTNOW_'));
+    }
   });
 
   test('key.properties and keystores stay out of git', () {
