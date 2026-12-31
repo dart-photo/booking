@@ -111,7 +111,7 @@ Mã màn, route `/b/:id/review`, điểm vào và ra giữ nguyên. Đánh giá 
 ### 5.1 Bố cục (từ trên xuống)
 
 1. Back + "Buổi chụp thế nào?"; `BookingCard` thu gọn.
-2. **`VerdictPad`**: hai nút lớn cạnh nhau, 🍅 **"Hài lòng"** (trái) và 🧱 **"Chưa hài lòng"** (phải). Biểu tượng là SVG riêng trong `assets/` (Material Symbols không có cà chua và gạch). Màu từ hai token mới `tomato` và `brick` trong `design-system/tokens.json`, chỉ dùng cho hai biểu tượng này và thanh tỷ lệ (§6.2); phần còn lại giữ tỷ lệ 60‑30‑10 hiện có.
+2. **`VerdictPad`**: hai nút lớn cạnh nhau, 🍅 **"Hài lòng"** (trái) và 🧱 **"Chưa hài lòng"** (phải). Hình là cùng một mascot, cười và cầm cà chua hoặc cau mày và cầm gạch (bản gọn: quả cà chua, viên gạch), SVG riêng trong `assets/` (Material Symbols không có cà chua và gạch). Màu từ hai token mới `tomato` và `brick` trong `design-system/tokens.json`, chỉ dùng cho hai biểu tượng này và thanh tỷ lệ (§6.2); phần còn lại giữ tỷ lệ 60‑30‑10 hiện có.
 3. **Thanh mức độ** dưới hai nút, nhãn theo số hit:
 
    | Hit | 🍅 | 🧱 |
@@ -124,11 +124,12 @@ Mã màn, route `/b/:id/review`, điểm vào và ra giữ nguyên. Đánh giá 
 4. Khi phe là 🧱: **nhóm chip lý do** (chọn nhiều, ít nhất 1), theo bảng §3.1.
 5. Ô nhận xét (bắt buộc, 10–1000 ký tự). Gợi ý theo phe: 🍅 "Điều bạn thích nhất ở buổi chụp"; 🧱 "Kể rõ điều chưa ổn để thợ cải thiện".
 6. Section "Chia sẻ ảnh bạn thích" giữ nguyên.
-7. Thanh dưới: chưa chọn ảnh thì **một** nút chính "Gửi đánh giá" (hai nút cùng làm một việc là thừa); có ảnh thì nút viền "Chỉ đánh giá" + nút chính "Gửi & chia sẻ {n} ảnh". Khung `#S05.05-brick` của mock đã khớp cách này (nhãn ô nhận xét "Nhận xét", gợi ý theo phe làm placeholder, phần chia sẻ ảnh ở cả hai phe). Dòng gợi ý "Chạm tiếp để tăng mức độ, tối đa 10" chỉ hiện ở phe cà chua.
+7. Thanh dưới: chưa chọn ảnh thì **một** nút chính "Gửi đánh giá" (hai nút cùng làm một việc là thừa); có ảnh thì nút viền "Chỉ đánh giá" + nút chính "Gửi & chia sẻ {n} ảnh". Khung `#S05.05-brick` của mock đã khớp cách này (nhãn ô nhận xét "Nhận xét", gợi ý theo phe làm placeholder, phần chia sẻ ảnh ở cả hai phe). Dòng gợi ý "Chạm tiếp để tăng mức độ, cao nhất từ ×10" chỉ hiện ở phe cà chua.
 
 ### 5.2 Tương tác
 
-- Mỗi chạm vào phe đang chọn = +1 hit: biểu tượng nảy nhẹ, nút hiện "×n", rung nhẹ (`HapticFeedback.lightImpact`). Hit thứ 10 rung mạnh hơn, nút ở trạng thái "đầy"; chạm thêm không đổi gì.
+- Mỗi chạm vào phe đang chọn = +1 hit: biểu tượng nảy nhẹ, nút hiện "×n", rung nhẹ (`HapticFeedback.lightImpact`). Hit thứ 10 rung mạnh hơn và mức độ đầy; bộ đếm vẫn tăng tiếp, không giới hạn, nhưng phiếu gửi lên máy chủ giữ tối đa 10 hit (chủ dự án, 2026-12-30).
+- Mỗi chạm ném một vật từ nút vào thẻ buổi chụp (bản studio: vào phần đầu của khối): cà chua bay vòng cung rồi vỡ bẹt, gạch bay nặng, xoay, làm thẻ rung và nứt. Không chặn thao tác, không đổi bố cục; khi hệ thống giảm chuyển động thì chỉ hiện dấu rồi mờ (`VerdictThrowArea`).
 - Chạm sang phe kia: phe đang có hit về 0, phe mới bắt đầu ở 1 hit, không hỏi xác nhận. Chip lý do đã chọn được giữ trong phiên nếu khách quay lại phe gạch.
 - Có hit thì hiện nút chữ **"Làm lại"** để về trạng thái chưa chọn phe.
 - Hit cộng dồn, không giới hạn thời gian giữa hai lần chạm (không có combo hết giờ).
@@ -136,7 +137,7 @@ Mã màn, route `/b/:id/review`, điểm vào và ra giữ nguyên. Đánh giá 
 
 ### 5.3 Trợ năng
 
-Mỗi nút là một điều khiển chỉnh được: nhãn đọc "Ném cà chua, 3 trên 10" / "Ném gạch, 2 trên 10", có hành động tăng và giảm cho trình đọc màn hình. Nhờ vậy người không bấm nhanh được vẫn đặt được số hit. Vùng chạm ≥ 48 dp.
+Mỗi nút là một điều khiển chỉnh được: nhãn đọc "Ném cà chua, 3 lần" / "Ném gạch, 2 lần", có hành động tăng và giảm cho trình đọc màn hình. Nhờ vậy người không bấm nhanh được vẫn đặt được số hit. Vùng chạm ≥ 48 dp.
 
 ### 5.4 Trạng thái
 
@@ -149,7 +150,7 @@ Mỗi nút là một điều khiển chỉnh được: nhãn đọc "Ném cà ch
 
 Khoá viết camelCase theo thói quen của file (`reviewReasonLate`, không phải `reviewReason_late`); file không có khoá `s12_*` nào.
 
-`reviewTomato` "Hài lòng", `reviewBrick` "Chưa hài lòng", `reviewBrickShort` "Chưa ưng" (nhãn bản gọn `compact` của S05.05-studio), `reviewHits` "×{n}", `reviewTomatoLevel1..4` và `reviewBrickLevel1..4` (theo bảng §5.1), `reviewReset` "Làm lại", `reviewTapMore` "Chạm tiếp để tăng mức độ, tối đa 10", `reviewPadLabel` "Đánh giá buổi chụp", `reviewReasonsTitle` "Điều gì chưa ổn?", `reviewReasonsMin` "Chọn ít nhất 1", `reviewReasonLate`, `reviewReasonNotAsPortfolio`, `reviewReasonSlowDelivery`, `reviewReasonAttitude`, `reviewReasonPriceChanged`, `reviewReasonOther` (nhãn theo bảng §3.1), `reviewTextHintTomato`, `reviewTextHintBrick`, `reviewNeedVerdict` "Chọn cà chua hoặc gạch", `reviewNeedReason` "Chọn ít nhất một lý do", `reviewTextTooShort` "Viết ít nhất 10 ký tự", `reviewA11yTomato` "Ném cà chua, {n} trên 10", `reviewA11yBrick` "Ném gạch, {n} trên 10". Các khoá cũ `reviewText` "Nhận xét", `reviewShare`, `reviewOptional`, `reviewOnly`, `reviewSubmitShare`, `reviewSubmit` giữ nguyên.
+`reviewTomato` "Hài lòng", `reviewBrick` "Chưa hài lòng", `reviewBrickShort` "Chưa ưng" (nhãn bản gọn `compact` của S05.05-studio), `reviewHits` "×{n}", `reviewTomatoLevel1..4` và `reviewBrickLevel1..4` (theo bảng §5.1), `reviewReset` "Làm lại", `reviewTapMore` "Chạm tiếp để tăng mức độ, cao nhất từ ×10", `reviewPadLabel` "Đánh giá buổi chụp", `reviewReasonsTitle` "Điều gì chưa ổn?", `reviewReasonsMin` "Chọn ít nhất 1", `reviewReasonLate`, `reviewReasonNotAsPortfolio`, `reviewReasonSlowDelivery`, `reviewReasonAttitude`, `reviewReasonPriceChanged`, `reviewReasonOther` (nhãn theo bảng §3.1), `reviewTextHintTomato`, `reviewTextHintBrick`, `reviewNeedVerdict` "Chọn cà chua hoặc gạch", `reviewNeedReason` "Chọn ít nhất một lý do", `reviewTextTooShort` "Viết ít nhất 10 ký tự", `reviewA11yTomato` "Ném cà chua, {n} trên 10", `reviewA11yBrick` "Ném gạch, {n} trên 10". Các khoá cũ `reviewText` "Nhận xét", `reviewShare`, `reviewOptional`, `reviewOnly`, `reviewSubmitShare`, `reviewSubmit` giữ nguyên.
 
 ### 5.6 Phân tích
 

@@ -230,14 +230,15 @@ class ReviewController extends Notifier<ReviewState> {
     return const ReviewState();
   }
 
-  /// The pad's change: a side and its hits (1..10), or null and 0 to clear.
+  /// The pad's change: a side and its taps, or null and 0 to clear. The state
+  /// keeps every tap; only what is sent stops at [kReviewHitsMax].
   void setVerdict(Verdict? verdict, int hits) {
     if (state.phase == ReviewPhase.submitting) return;
     final cleared = verdict == null || hits <= 0;
     state = state.copyWith(
       verdict: cleared ? null : verdict,
       clearVerdict: cleared,
-      hits: cleared ? 0 : hits.clamp(1, kReviewHitsMax),
+      hits: cleared ? 0 : hits,
     );
   }
 
@@ -263,7 +264,7 @@ class ReviewController extends Notifier<ReviewState> {
     state = state.copyWith(
       studioVerdict: cleared ? null : verdict,
       clearStudioVerdict: cleared,
-      studioHits: cleared ? 0 : hits.clamp(1, kReviewHitsMax),
+      studioHits: cleared ? 0 : hits,
     );
   }
 
@@ -420,13 +421,16 @@ class ReviewController extends Notifier<ReviewState> {
         ]
       : const [];
 
+  /// The API takes 1..10; the counter on the pad goes on past that.
+  static int _sentHits(int taps) => taps.clamp(1, kReviewHitsMax);
+
   /// The studio block as sent: brick reasons in the catalogue order.
   StudioReviewDraft? get _studioDraft {
     final v = state.studioVerdict;
     if (v == null) return null;
     return StudioReviewDraft(
       verdict: v,
-      hits: state.studioHits,
+      hits: _sentHits(state.studioHits),
       reasons: v == Verdict.brick
           ? [
               for (final r in StudioReviewReason.values)
@@ -446,7 +450,7 @@ class ReviewController extends Notifier<ReviewState> {
     if (studio && (studioDraft == null || state.studioMissing != null)) {
       return false;
     }
-    final hits = state.hits;
+    final hits = _sentHits(state.hits);
     final reasons = _reasons;
     state = state.copyWith(
       phase: ReviewPhase.submitting,

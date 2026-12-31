@@ -193,6 +193,23 @@ void main() {
       },
     );
 
+    test('the counter goes past 10, the review sends at most 10', () async {
+      final container = createContainer();
+      await pumpEventQueue();
+      final provider = reviewControllerProvider('b1');
+      final controller = container.read(provider.notifier);
+      controller.setText('Một nhận xét dài hơn mười ký tự');
+      controller.setVerdict(Verdict.tomato, 27);
+      controller.setStudioText('Studio tư vấn rất nhanh và kỹ');
+      controller.setStudioVerdict(Verdict.tomato, 14);
+      expect(container.read(provider).hits, 27);
+      expect(container.read(provider).studioHits, 14);
+      expect(await controller.submit(share: false, studio: true), isTrue);
+      final call = fakeReviews.submitCalls.single;
+      expect(call['hits'], 10);
+      expect((call['studio'] as StudioReviewDraft).hits, 10);
+    });
+
     test(
       'picking photos uploads each with progress under posts/{uid}/{postId}/',
       () async {

@@ -452,7 +452,10 @@ void main() {
       }
       expect(find.text('Rất hài lòng'), findsOneWidget);
       expect(find.text('Làm lại'), findsOneWidget);
-      expect(find.text('Chạm tiếp để tăng mức độ, tối đa 10'), findsOneWidget);
+      expect(
+        find.text('Chạm tiếp để tăng mức độ, cao nhất từ ×10'),
+        findsOneWidget,
+      );
       expect(find.text('Điều gì chưa ổn?'), findsNothing);
 
       await tester.tap(find.text('Làm lại'));
@@ -490,7 +493,10 @@ void main() {
         'Khác',
       ]);
       // The brick frame of the mock has no tap hint.
-      expect(find.text('Chạm tiếp để tăng mức độ, tối đa 10'), findsNothing);
+      expect(
+        find.text('Chạm tiếp để tăng mức độ, cao nhất từ ×10'),
+        findsNothing,
+      );
     });
 
     testWidgets('submit is disabled with "Chọn cà chua hoặc gạch" under it '
@@ -1107,7 +1113,8 @@ class _HangingUploader implements MediaUploader {
   final _controllers = <StreamController<UploadEvent>>[];
 
   @override
-  Stream<UploadEvent> upload(PickedImage image, {
+  Stream<UploadEvent> upload(
+    PickedImage image, {
     required String storagePath,
     required ImagePurpose purpose,
     String? chatId,

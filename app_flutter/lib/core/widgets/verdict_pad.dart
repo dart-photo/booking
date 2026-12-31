@@ -4,19 +4,22 @@ import 'package:flutter/services.dart';
 
 import 'package:photobooking/core/format.dart';
 import 'package:photobooking/core/l10n_ext.dart';
+import 'package:photobooking/core/theme/app_icons.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
 import 'package:photobooking/core/widgets/app_button.dart';
 import 'package:photobooking/core/widgets/verdict_icon.dart';
+import 'package:photobooking/core/widgets/verdict_throw.dart';
 import 'package:photobooking/l10n/app_localizations.dart';
 
 /// S05.05 review pad (mock `.vpad`): two buttons, tomato and brick. One side
 /// at a time: a tap on the empty or other side selects it at ×1, each further
-/// tap on the selected side adds one hit up to [kVerdictHitsMax] (the next
-/// tap does nothing). [kind] is null exactly when [hits] is 0.
+/// tap on the selected side adds one hit, with no limit (the review stores at
+/// most [kVerdictHitsMax], where the level is full). [kind] is null exactly when [hits] is 0.
 ///
-/// Each side is a slider for screen readers ("Ném cà chua, 3 trên 10") with
-/// increase and decrease actions; decrease at 1 clears the side. Motion is a
-/// single short bounce per change, never a loop. [compact] is the one-row
+/// Each side is a slider for screen readers ("Ném cà chua, 3 lần") with
+/// increase and decrease actions; decrease at 1 clears the side. Every hit
+/// bounces the icon once and, inside a [VerdictThrowArea], throws the tomato
+/// or the brick at its target; nothing loops. [compact] is the one-row
 /// variant of the studio block (mock `.vpad.cp`).
 class VerdictPad extends StatelessWidget {
   const VerdictPad({
@@ -37,13 +40,13 @@ class VerdictPad extends StatelessWidget {
 
   /// Who the pad is about when a screen has two ("thợ", "studio" on a
   /// studio booking's S05.05): the sides then read "Ném cà chua cho thợ, 8
-  /// trên 10". Null keeps "Ném cà chua, 8 trên 10".
+  /// lần". Null keeps "Ném cà chua, 8 lần".
   final String? subject;
 
-  void _tap(VerdictKind side) {
-    if (!enabled) return;
+  /// True when the tap counted as a hit.
+  bool _tap(VerdictKind side) {
+    if (!enabled) return false;
     if (kind == side) {
-      if (hits >= kVerdictHitsMax) return; // 11th tap: nothing
       final next = hits + 1;
       next == kVerdictHitsMax
           ? HapticFeedback.heavyImpact()
@@ -53,6 +56,7 @@ class VerdictPad extends StatelessWidget {
       HapticFeedback.lightImpact();
       onChanged(side, 1); // switch side: back to 1, no confirm
     }
+    return true;
   }
 
   void _decrease(VerdictKind side) {
@@ -108,7 +112,7 @@ class _VerdictButton extends StatefulWidget {
   final int hits;
   final bool compact;
   final bool enabled;
-  final VoidCallback onTap;
+  final bool Function() onTap;
   final VoidCallback onDecrease;
 
   @override
@@ -117,6 +121,7 @@ class _VerdictButton extends StatefulWidget {
 
 class _VerdictButtonState extends State<_VerdictButton>
     with SingleTickerProviderStateMixin {
+  bool _pressed = false;
   late final AnimationController _bounce = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 220),
@@ -154,49 +159,75 @@ class _VerdictButtonState extends State<_VerdictButton>
     super.dispose();
   }
 
+  void _tap() {
+    if (widget.onTap()) {
+      VerdictThrowArea.maybeOf(context)?.throwAt(widget.side, _throwOrigin());
+    }
+  }
+
+  /// Where the thrown object leaves from: the icon.
+  Offset _throwOrigin() {
+    final box = context.findRenderObject()! as RenderBox;
+    return box.localToGlobal(
+      widget.compact
+          ? Offset(21, box.size.height / 2)
+          : Offset(box.size.width / 2, 42),
+    );
+  }
+
+  void _press(bool down) {
+    if (_pressed != down) setState(() => _pressed = down);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final side = widget.side;
+    final enabled = widget.enabled;
+    final pressed = _pressed && enabled;
     final selected = widget.hits > 0;
     final tomato = side == VerdictKind.tomato;
     final sideColor = verdictColor(context, side);
     final ink = dark ? AppColorsDark.foreground : AppColors.foreground;
-    final ink2 = dark
-        ? AppColorsDark.foregroundSecondary
-        : AppColors.foregroundSecondary;
     final compact = widget.compact;
-    final radius = BorderRadius.circular(
-      compact ? AppRadius.xl : AppRadius.card,
-    );
-    final fill = selected
-        ? sideColor.withValues(alpha: tomato ? 0.14 : 0.16)
+    final radius = compact ? AppRadius.xl : AppRadius.card;
+    final tint = tomato ? 0.14 : 0.16;
+    final fill = selected || pressed
+        ? sideColor.withValues(alpha: pressed ? tint + 0.1 : tint)
         : (dark ? AppColorsDark.glass : AppColors.glass);
-    final border = selected
+    final border = selected || pressed
         ? sideColor
         : (dark ? AppColorsDark.borderStrong : AppColors.borderStrong);
-    final labelText = tomato
-        ? l.reviewTomato
-        : (compact ? l.reviewBrickShort : l.reviewBrick);
     final label = Text(
-      labelText,
+      tomato ? l.reviewTomato : (compact ? l.reviewBrickShort : l.reviewBrick),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: compact ? 11.5 : 12.5,
         fontWeight: FontWeight.w600,
-        color: selected ? ink : ink2,
+        color: ink,
       ),
     );
     final hit = selected
-        ? Text(
-            l.reviewHits(widget.hits),
-            style: TextStyle(
-              fontSize: compact ? 12 : 13,
-              fontWeight: FontWeight.w700,
+        ? DecoratedBox(
+            decoration: BoxDecoration(
               color: sideColor,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              child: Text(
+                l.reviewHits(widget.hits),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: dark
+                      ? AppColorsDark.background
+                      : AppColors.foregroundInverse,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ),
           )
         : null;
@@ -204,9 +235,8 @@ class _VerdictButtonState extends State<_VerdictButton>
       scale: _scale,
       child: VerdictIcon(
         side,
-        size: compact ? 22 : 40,
-        color: selected ? sideColor : ink2,
-        muted: !selected,
+        size: compact ? 24 : 56,
+        art: compact ? VerdictArt.object : VerdictArt.mascot,
       ),
     );
     final Widget content = compact
@@ -214,8 +244,8 @@ class _VerdictButtonState extends State<_VerdictButton>
             children: [
               icon,
               const SizedBox(width: 5),
-              Flexible(child: label),
-              if (hit != null) ...[const Spacer(), hit],
+              Expanded(child: label),
+              ?hit,
             ],
           )
         : Stack(
@@ -228,11 +258,20 @@ class _VerdictButtonState extends State<_VerdictButton>
                   children: [icon, const SizedBox(height: 4), label],
                 ),
               ),
-              if (hit != null)
-                PositionedDirectional(top: -7, end: 2, child: hit),
+              if (hit != null) ...[
+                PositionedDirectional(
+                  top: -6,
+                  start: 1,
+                  child: AppIcon(
+                    AppIcons.checkCircle,
+                    size: 18,
+                    color: sideColor,
+                  ),
+                ),
+                PositionedDirectional(top: -6, end: 0, child: hit),
+              ],
             ],
           );
-    final enabled = widget.enabled;
     return Semantics(
       container: true,
       slider: true,
@@ -243,31 +282,49 @@ class _VerdictButtonState extends State<_VerdictButton>
         (true, final who?) => l.reviewA11yTomatoFor(who, widget.hits),
         (false, final who?) => l.reviewA11yBrickFor(who, widget.hits),
       },
-      onTap: enabled ? widget.onTap : null,
-      onIncrease: enabled ? widget.onTap : null,
+      onTap: enabled ? _tap : null,
+      onIncrease: enabled ? _tap : null,
       onDecrease: enabled ? widget.onDecrease : null,
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: enabled ? widget.onTap : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSpace.s12),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: radius,
-                border: Border.all(color: border),
-              ),
-              child: Padding(
-                padding: compact
-                    ? const EdgeInsets.symmetric(horizontal: 9, vertical: 8)
-                    : const EdgeInsets.fromLTRB(8, 14, 8, 10),
-                child: compact
-                    ? Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: content,
-                      )
-                    : content,
+          onTapDown: enabled ? (_) => _press(true) : null,
+          onTapUp: enabled ? (_) => _press(false) : null,
+          onTapCancel: enabled ? () => _press(false) : null,
+          onTap: enabled ? _tap : null,
+          child: AnimatedScale(
+            scale: pressed && !MediaQuery.disableAnimationsOf(context)
+                ? 0.96
+                : 1,
+            duration: const Duration(milliseconds: 100),
+            child: Opacity(
+              opacity: enabled ? 1 : 0.45,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSpace.s12),
+                child: CustomPaint(
+                  painter: _FramePainter(
+                    fill: fill,
+                    border: border,
+                    width: selected ? 2 : 1,
+                    radius: radius,
+                    dashed: !enabled,
+                  ),
+                  child: Padding(
+                    // 1 dp of these is the border, drawn inside the frame.
+                    padding: compact
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 9,
+                          )
+                        : const EdgeInsets.fromLTRB(9, 15, 9, 11),
+                    child: compact
+                        ? Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: content,
+                          )
+                        : content,
+                  ),
+                ),
               ),
             ),
           ),
@@ -275,6 +332,55 @@ class _VerdictButtonState extends State<_VerdictButton>
       ),
     );
   }
+}
+
+/// The frame of a pad button. Drawn inside the bounds, so a thicker border
+/// moves nothing; [dashed] marks a locked button without relying on colour.
+class _FramePainter extends CustomPainter {
+  const _FramePainter({
+    required this.fill,
+    required this.border,
+    required this.width,
+    required this.radius,
+    required this.dashed,
+  });
+
+  final Color fill;
+  final Color border;
+  final double width;
+  final double radius;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final frame = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    canvas.drawRRect(frame, Paint()..color = fill);
+    final line = Path()..addRRect(frame.deflate(width / 2));
+    final pen = Paint()
+      ..color = border
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    if (!dashed) {
+      canvas.drawPath(line, pen);
+      return;
+    }
+    for (final m in line.computeMetrics()) {
+      for (var at = 0.0; at < m.length; at += 8) {
+        canvas.drawPath(m.extractPath(at, at + 4), pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter old) =>
+      fill != old.fill ||
+      border != old.border ||
+      width != old.width ||
+      radius != old.radius ||
+      dashed != old.dashed;
 }
 
 /// The level word for [hits] on [kind]: 1–2, 3–5, 6–9, 10 (mock S05.05).

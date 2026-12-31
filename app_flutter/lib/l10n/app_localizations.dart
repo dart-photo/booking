@@ -5539,7 +5539,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewTapMore.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm tiếp để tăng mức độ, tối đa 10'**
+  /// **'Chạm tiếp để tăng mức độ, cao nhất từ ×10'**
   String get reviewTapMore;
 
   /// No description provided for @reviewPadLabel.
@@ -5551,13 +5551,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewA11yTomato.
   ///
   /// In vi, this message translates to:
-  /// **'Ném cà chua, {n} trên 10'**
+  /// **'Ném cà chua, {n} lần'**
   String reviewA11yTomato(int n);
 
   /// No description provided for @reviewA11yBrick.
   ///
   /// In vi, this message translates to:
-  /// **'Ném gạch, {n} trên 10'**
+  /// **'Ném gạch, {n} lần'**
   String reviewA11yBrick(int n);
 
   /// No description provided for @reviewsRatioCounts.
@@ -11161,7 +11161,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpReviewA.
   ///
   /// In vi, this message translates to:
-  /// **'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.'**
+  /// **'Cà chua là hài lòng, gạch là chưa hài lòng; bấm càng nhiều mức độ càng cao, cao nhất từ 10 lần. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.'**
   String get helpReviewA;
 
   /// No description provided for @helpProviderStartQ.
@@ -14659,13 +14659,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewA11yTomatoFor.
   ///
   /// In vi, this message translates to:
-  /// **'Ném cà chua cho {who}, {n} trên 10'**
+  /// **'Ném cà chua cho {who}, {n} lần'**
   String reviewA11yTomatoFor(String who, int n);
 
   /// No description provided for @reviewA11yBrickFor.
   ///
   /// In vi, this message translates to:
-  /// **'Ném gạch cho {who}, {n} trên 10'**
+  /// **'Ném gạch cho {who}, {n} lần'**
   String reviewA11yBrickFor(String who, int n);
 
   /// No description provided for @reviewShotBy.

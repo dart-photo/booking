@@ -371,92 +371,103 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.s4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  BookingCard(data: summary, size: BookingCardSize.compact),
-                  const SizedBox(height: AppSpace.s6),
-                  VerdictPad(
-                    kind: verdict?.kind,
-                    hits: state.hits,
-                    enabled: !isSubmitting,
-                    onChanged: (kind, hits) =>
-                        notifier.setVerdict(kind?.verdict, hits),
-                  ),
-                  if (verdict != null) ...[
-                    const SizedBox(height: AppSpace.s3),
-                    VerdictLevel(
-                      kind: verdict.kind,
+              child: VerdictThrowArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    VerdictThrowTarget(
+                      child: BookingCard(
+                        data: summary,
+                        size: BookingCardSize.compact,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.s6),
+                    VerdictPad(
+                      kind: verdict?.kind,
                       hits: state.hits,
-                      label: verdictLevelLabel(l10n, verdict.kind, state.hits),
-                      onReset: isSubmitting ? () {} : notifier.reset,
-                      // The brick frame of the mock leaves the hint out.
-                      showHint: verdict == Verdict.tomato,
+                      enabled: !isSubmitting,
+                      onChanged: (kind, hits) =>
+                          notifier.setVerdict(kind?.verdict, hits),
                     ),
-                  ],
-                  if (verdict == Verdict.brick) ...[
+                    if (verdict != null) ...[
+                      const SizedBox(height: AppSpace.s3),
+                      VerdictLevel(
+                        kind: verdict.kind,
+                        hits: state.hits,
+                        label: verdictLevelLabel(
+                          l10n,
+                          verdict.kind,
+                          state.hits,
+                        ),
+                        onReset: isSubmitting ? () {} : notifier.reset,
+                        // The brick frame of the mock leaves the hint out.
+                        showHint: verdict == Verdict.tomato,
+                      ),
+                    ],
+                    if (verdict == Verdict.brick) ...[
+                      const SizedBox(height: AppSpace.s4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.reviewReasonsTitle,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpace.s2),
+                          Text(
+                            l10n.reviewReasonsMin,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.s1),
+                      Wrap(
+                        key: const Key('review_reasons'),
+                        spacing: AppSpace.s1,
+                        children: [
+                          for (final r in ReviewReason.values)
+                            AppChip(
+                              label: reviewReasonLabel(l10n, r),
+                              selected: state.reasons.contains(r),
+                              kind: AppChipKind.context,
+                              onChanged: isSubmitting
+                                  ? (_) {}
+                                  : (_) => notifier.toggleReason(r),
+                            ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSpace.s4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.reviewReasonsTitle,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.s2),
-                        Text(
-                          l10n.reviewReasonsMin,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: muted,
-                          ),
-                        ),
-                      ],
+                    TextField(
+                      key: const Key('review_text_field'),
+                      controller: _textController,
+                      enabled: !isSubmitting,
+                      minLines: 3,
+                      maxLines: 6,
+                      maxLength: ReviewController.maxTextLength,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: l10n.reviewText,
+                        hintText: verdict == Verdict.brick
+                            ? l10n.reviewTextHintBrick
+                            : l10n.reviewTextHintTomato,
+                        alignLabelWithHint: true,
+                        errorText: state.contactLeakField == 'text'
+                            ? l10n.fieldErrContactLeak
+                            : null,
+                      ),
                     ),
-                    const SizedBox(height: AppSpace.s1),
-                    Wrap(
-                      key: const Key('review_reasons'),
-                      spacing: AppSpace.s1,
-                      children: [
-                        for (final r in ReviewReason.values)
-                          AppChip(
-                            label: reviewReasonLabel(l10n, r),
-                            selected: state.reasons.contains(r),
-                            kind: AppChipKind.context,
-                            onChanged: isSubmitting
-                                ? (_) {}
-                                : (_) => notifier.toggleReason(r),
-                          ),
-                      ],
+                    const SizedBox(height: AppSpace.s6),
+                    ReviewShareSection(
+                      state: state,
+                      notifier: notifier,
+                      photographerName: photographerName,
                     ),
                   ],
-                  const SizedBox(height: AppSpace.s4),
-                  TextField(
-                    key: const Key('review_text_field'),
-                    controller: _textController,
-                    enabled: !isSubmitting,
-                    minLines: 3,
-                    maxLines: 6,
-                    maxLength: ReviewController.maxTextLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l10n.reviewText,
-                      hintText: verdict == Verdict.brick
-                          ? l10n.reviewTextHintBrick
-                          : l10n.reviewTextHintTomato,
-                      alignLabelWithHint: true,
-                      errorText: state.contactLeakField == 'text'
-                          ? l10n.fieldErrContactLeak
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s6),
-                  ReviewShareSection(
-                    state: state,
-                    notifier: notifier,
-                    photographerName: photographerName,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
