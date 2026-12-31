@@ -26,25 +26,34 @@ void main() {
     expect(svg.colorFilter, _mode(AppColors.tomato));
   });
 
-  testWidgets('draws the brick mascot in its own colours, no tint', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      hostWidget(
-        const VerdictIcon(VerdictKind.brick, size: 24, color: Colors.grey),
-        brightness: Brightness.light,
-      ),
-    );
-    expect(_svg(tester).width, 24);
-    expect(_svg(tester).colorFilter, isNull);
-    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1);
+  testWidgets('the full-colour pictures take no tint', (tester) async {
+    for (final (kind, art) in [
+      (VerdictKind.brick, VerdictArt.line),
+      for (final k in VerdictKind.values) ...[
+        (k, VerdictArt.object),
+        (k, VerdictArt.mascot),
+      ],
+    ]) {
+      await tester.pumpWidget(
+        hostWidget(VerdictIcon(kind, size: 24, color: Colors.grey, art: art)),
+      );
+      expect(_svg(tester).width, 24);
+      expect(_svg(tester).colorFilter, isNull, reason: '$kind $art');
+    }
   });
 
-  testWidgets('a muted brick is faded', (tester) async {
-    await tester.pumpWidget(
-      hostWidget(const VerdictIcon(VerdictKind.brick, muted: true)),
-    );
-    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.5);
+  testWidgets('every kind and art has its own bundled picture', (tester) async {
+    final assets = <String>{};
+    for (final kind in VerdictKind.values) {
+      for (final art in VerdictArt.values) {
+        await tester.pumpWidget(hostWidget(VerdictIcon(kind, art: art)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        assets.add((_svg(tester).bytesLoader as SvgAssetLoader).assetName);
+      }
+    }
+    // The brick has no outline: its line and object are the same file.
+    expect(assets, hasLength(5));
   });
 
   testWidgets('uses the dark tokens on the dark theme', (tester) async {

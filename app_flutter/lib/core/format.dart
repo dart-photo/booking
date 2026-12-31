@@ -89,7 +89,8 @@ String formatDay(DateTime day) =>
 /// (`PhotographerSummary.hasTomatoPct`); [pct] is the stored integer 0..100.
 String formatTomatoPct(int pct) => '${pct.clamp(0, 100)}%';
 
-/// Most hits on one side of the review pad.
+/// Most hits a review stores; the pad's own counter has no limit. The level
+/// word and the track are full from here on.
 const int kVerdictHitsMax = 10;
 
 /// Providers with fewer reviews show "Mới" instead of a percentage.

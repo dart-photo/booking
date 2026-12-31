@@ -33,7 +33,7 @@ class VerdictBadge extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                VerdictIcon(kind, size: 14, color: color),
+                VerdictIcon(kind, size: 14, art: VerdictArt.object),
                 const SizedBox(width: 3),
                 Text(
                   l.reviewHits(hits),

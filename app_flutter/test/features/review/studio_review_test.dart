@@ -159,8 +159,8 @@ void main() {
   testWidgets('the pads say whom they rate', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester);
-    expect(find.bySemanticsLabel('Ném cà chua cho thợ, 0 trên 10'), findsOne);
-    expect(find.bySemanticsLabel('Ném gạch cho studio, 0 trên 10'), findsOne);
+    expect(find.bySemanticsLabel('Ném cà chua cho thợ, 0 lần'), findsOne);
+    expect(find.bySemanticsLabel('Ném gạch cho studio, 0 lần'), findsOne);
     handle.dispose();
   });
 

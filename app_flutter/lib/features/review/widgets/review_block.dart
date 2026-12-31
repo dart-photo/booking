@@ -142,56 +142,58 @@ class ReviewFormBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReviewBlockFrame(
       label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          header,
-          const SizedBox(height: AppSpace.s2),
-          VerdictPad(
-            kind: switch (verdict) {
-              Verdict.tomato => VerdictKind.tomato,
-              Verdict.brick => VerdictKind.brick,
-              null => null,
-            },
-            hits: hits,
-            compact: true,
-            subject: subject,
-            enabled: enabled,
-            onChanged: onVerdict,
-          ),
-          if (verdict == Verdict.brick) ...[
+      child: VerdictThrowArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            VerdictThrowTarget(child: header),
             const SizedBox(height: AppSpace.s2),
-            Wrap(
-              spacing: AppSpace.s1,
-              runSpacing: AppSpace.s1,
-              children: [
-                for (final c in chips)
-                  AppChip(
-                    label: c.label,
-                    selected: c.selected,
-                    kind: AppChipKind.context,
-                    onChanged: enabled ? (_) => c.onTap() : (_) {},
-                  ),
-              ],
+            VerdictPad(
+              kind: switch (verdict) {
+                Verdict.tomato => VerdictKind.tomato,
+                Verdict.brick => VerdictKind.brick,
+                null => null,
+              },
+              hits: hits,
+              compact: true,
+              subject: subject,
+              enabled: enabled,
+              onChanged: onVerdict,
+            ),
+            if (verdict == Verdict.brick) ...[
+              const SizedBox(height: AppSpace.s2),
+              Wrap(
+                spacing: AppSpace.s1,
+                runSpacing: AppSpace.s1,
+                children: [
+                  for (final c in chips)
+                    AppChip(
+                      label: c.label,
+                      selected: c.selected,
+                      kind: AppChipKind.context,
+                      onChanged: enabled ? (_) => c.onTap() : (_) {},
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: AppSpace.s2),
+            TextField(
+              key: textKey,
+              controller: controller,
+              enabled: enabled,
+              minLines: 2,
+              maxLines: 5,
+              maxLength: ReviewController.maxTextLength,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: textLabel,
+                alignLabelWithHint: true,
+                errorText: errorText,
+              ),
             ),
           ],
-          const SizedBox(height: AppSpace.s2),
-          TextField(
-            key: textKey,
-            controller: controller,
-            enabled: enabled,
-            minLines: 2,
-            maxLines: 5,
-            maxLength: ReviewController.maxTextLength,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: textLabel,
-              alignLabelWithHint: true,
-              errorText: errorText,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

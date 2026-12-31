@@ -2145,9 +2145,9 @@
   "reviewBrickLevel3": "Thất vọng",
   "reviewBrickLevel4": "Rất thất vọng",
   "reviewReset": "Làm lại",
-  "reviewTapMore": "Chạm tiếp để tăng mức độ, tối đa 10",
+  "reviewTapMore": "Chạm tiếp để tăng mức độ, cao nhất từ ×10",
   "reviewPadLabel": "Đánh giá buổi chụp",
-  "reviewA11yTomato": "Ném cà chua, {n} trên 10",
+  "reviewA11yTomato": "Ném cà chua, {n} lần",
   "@reviewA11yTomato": {
     "placeholders": {
       "n": {
@@ -2155,7 +2155,7 @@
       }
     }
   },
-  "reviewA11yBrick": "Ném gạch, {n} trên 10",
+  "reviewA11yBrick": "Ném gạch, {n} lần",
   "@reviewA11yBrick": {
     "placeholders": {
       "n": {
@@ -4290,7 +4290,7 @@
   "helpContactQ": "Khi nào tôi gọi được cho thợ?",
   "helpContactA": "Gọi, Zalo, WhatsApp chỉ mở sau khi bạn đã thanh toán. Trước đó bạn nhắn tin hỏi trong ứng dụng. Số điện thoại không hiện công khai.",
   "helpReviewQ": "Cà chua và gạch là gì?",
-  "helpReviewA": "Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.",
+  "helpReviewA": "Cà chua là hài lòng, gạch là chưa hài lòng; bấm càng nhiều mức độ càng cao, cao nhất từ 10 lần. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.",
   "helpProviderStartQ": "Làm sao để bắt đầu nhận đơn?",
   "helpProviderStartA": "Xác minh số điện thoại, đóng phí xác minh (thợ ảnh 99.000₫, studio 299.000₫, không hoàn), xác minh danh tính bằng VNeID hoặc chip CCCD và đồng ý quy định nhận việc. Nhân viên duyệt trong 24 giờ.",
   "helpProviderPaidQ": "Khi nào tôi nhận được tiền?",
@@ -5829,7 +5829,7 @@
   "reviewStudioReason_price_changed": "Đổi giá",
   "reviewStudioReason_poor_assignment": "Giao thợ không hợp",
   "reviewStudioReason_other": "Khác",
-  "reviewA11yTomatoFor": "Ném cà chua cho {who}, {n} trên 10",
+  "reviewA11yTomatoFor": "Ném cà chua cho {who}, {n} lần",
   "@reviewA11yTomatoFor": {
     "placeholders": {
       "who": {
@@ -5840,7 +5840,7 @@
       }
     }
   },
-  "reviewA11yBrickFor": "Ném gạch cho {who}, {n} trên 10",
+  "reviewA11yBrickFor": "Ném gạch cho {who}, {n} lần",
   "@reviewA11yBrickFor": {
     "placeholders": {
       "who": {

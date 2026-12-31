@@ -3163,19 +3163,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reviewReset => 'Làm lại';
 
   @override
-  String get reviewTapMore => 'Chạm tiếp để tăng mức độ, tối đa 10';
+  String get reviewTapMore => 'Chạm tiếp để tăng mức độ, cao nhất từ ×10';
 
   @override
   String get reviewPadLabel => 'Đánh giá buổi chụp';
 
   @override
   String reviewA11yTomato(int n) {
-    return 'Ném cà chua, $n trên 10';
+    return 'Ném cà chua, $n lần';
   }
 
   @override
   String reviewA11yBrick(int n) {
-    return 'Ném gạch, $n trên 10';
+    return 'Ném gạch, $n lần';
   }
 
   @override
@@ -6410,7 +6410,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get helpReviewA =>
-      'Cà chua là hài lòng, gạch là chưa hài lòng; bấm 1 đến 10 lần để nói mức độ. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.';
+      'Cà chua là hài lòng, gạch là chưa hài lòng; bấm càng nhiều mức độ càng cao, cao nhất từ 10 lần. Hồ sơ thợ hiện tỉ lệ cà chua. Mỗi buổi chụp đánh giá một lần, gửi rồi không sửa.';
 
   @override
   String get helpProviderStartQ => 'Làm sao để bắt đầu nhận đơn?';
@@ -8520,12 +8520,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String reviewA11yTomatoFor(String who, int n) {
-    return 'Ném cà chua cho $who, $n trên 10';
+    return 'Ném cà chua cho $who, $n lần';
   }
 
   @override
   String reviewA11yBrickFor(String who, int n) {
-    return 'Ném gạch cho $who, $n trên 10';
+    return 'Ném gạch cho $who, $n lần';
   }
 
   @override

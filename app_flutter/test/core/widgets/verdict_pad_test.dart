@@ -120,12 +120,13 @@ void main() {
       expect(log.every((c) => c.$1 == VerdictKind.brick), isTrue);
     });
 
-    testWidgets('the 11th tap changes nothing', (tester) async {
+    testWidgets('the counter goes on past 10', (tester) async {
       final log = <_Change>[];
       await _pump(tester, log);
-      await _tap(tester, _tomatoKey, 11);
-      expect(log.length, 10);
-      expect(log.last, (VerdictKind.tomato, 10));
+      await _tap(tester, _tomatoKey, 12);
+      expect(log.length, 12);
+      expect(log.last, (VerdictKind.tomato, 12));
+      expect(find.text('×12'), findsOneWidget);
     });
 
     testWidgets('tapping the other side resets to that side ×1', (
@@ -156,15 +157,16 @@ void main() {
   });
 
   group('haptics', () {
-    testWidgets('light on each hit, heavier at 10', (tester) async {
+    testWidgets('light on each hit, heavier only at 10', (tester) async {
       final calls = _haptics(tester);
       await _pump(tester, [], kind: VerdictKind.tomato, hits: 8);
       await _tap(tester, _tomatoKey); // 9
       await _tap(tester, _tomatoKey); // 10
-      await _tap(tester, _tomatoKey); // 11th: nothing
+      await _tap(tester, _tomatoKey); // 11
       expect(calls, [
         'HapticFeedbackType.lightImpact',
         'HapticFeedbackType.heavyImpact',
+        'HapticFeedbackType.lightImpact',
       ]);
     });
 
@@ -183,8 +185,8 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, [], kind: VerdictKind.tomato, hits: 3);
       for (final (label, key) in [
-        ('Ném cà chua, 3 trên 10', _tomatoKey),
-        ('Ném gạch, 0 trên 10', _brickKey),
+        ('Ném cà chua, 3 lần', _tomatoKey),
+        ('Ném gạch, 0 lần', _brickKey),
       ]) {
         expect(
           tester.getSemantics(find.byKey(key)),
@@ -208,9 +210,9 @@ void main() {
       final handle = tester.ensureSemantics();
       final log = <_Change>[];
       await _pump(tester, log, kind: VerdictKind.tomato, hits: 3);
-      _act(tester, 'Ném cà chua, 3 trên 10', SemanticsAction.increase);
+      _act(tester, 'Ném cà chua, 3 lần', SemanticsAction.increase);
       await tester.pumpAndSettle();
-      _act(tester, 'Ném cà chua, 4 trên 10', SemanticsAction.decrease);
+      _act(tester, 'Ném cà chua, 4 lần', SemanticsAction.decrease);
       await tester.pumpAndSettle();
       expect(log, [(VerdictKind.tomato, 4), (VerdictKind.tomato, 3)]);
       handle.dispose();
@@ -220,7 +222,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final log = <_Change>[];
       await _pump(tester, log);
-      _act(tester, 'Ném gạch, 0 trên 10', SemanticsAction.increase);
+      _act(tester, 'Ném gạch, 0 lần', SemanticsAction.increase);
       await tester.pumpAndSettle();
       expect(log, [(VerdictKind.brick, 1)]);
       handle.dispose();
@@ -230,24 +232,25 @@ void main() {
       final handle = tester.ensureSemantics();
       final log = <_Change>[];
       await _pump(tester, log, kind: VerdictKind.brick, hits: 1);
-      _act(tester, 'Ném gạch, 1 trên 10', SemanticsAction.decrease);
+      _act(tester, 'Ném gạch, 1 lần', SemanticsAction.decrease);
       await tester.pumpAndSettle();
       expect(log, [(null, 0)]);
       handle.dispose();
     });
 
-    testWidgets('increase at 10 and decrease on the other side do nothing', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final log = <_Change>[];
-      await _pump(tester, log, kind: VerdictKind.tomato, hits: 10);
-      _act(tester, 'Ném cà chua, 10 trên 10', SemanticsAction.increase);
-      _act(tester, 'Ném gạch, 0 trên 10', SemanticsAction.decrease);
-      await tester.pumpAndSettle();
-      expect(log, isEmpty);
-      handle.dispose();
-    });
+    testWidgets(
+      'increase goes past 10, decrease on the other side does nothing',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final log = <_Change>[];
+        await _pump(tester, log, kind: VerdictKind.tomato, hits: 10);
+        _act(tester, 'Ném cà chua, 10 lần', SemanticsAction.increase);
+        _act(tester, 'Ném gạch, 0 lần', SemanticsAction.decrease);
+        await tester.pumpAndSettle();
+        expect(log, [(VerdictKind.tomato, 11)]);
+        handle.dispose();
+      },
+    );
 
     testWidgets('a disabled pad exposes no actions', (tester) async {
       final handle = tester.ensureSemantics();
@@ -278,7 +281,67 @@ void main() {
     });
   });
 
+  group('states', () {
+    Finder inTomato(Finder f) =>
+        find.descendant(of: find.byKey(_tomatoKey), matching: f);
+    double scale(WidgetTester tester) => tester
+        .widget<AnimatedScale>(inTomato(find.byType(AnimatedScale)))
+        .scale;
+
+    testWidgets('selected shows a check, not only a colour', (tester) async {
+      await _pump(tester, [], kind: VerdictKind.tomato, hits: 2);
+      expect(find.byIcon(AppIcons.checkCircle), findsOneWidget);
+      expect(inTomato(find.byIcon(AppIcons.checkCircle)), findsOneWidget);
+    });
+
+    testWidgets('pressing shrinks the button and moves nothing', (
+      tester,
+    ) async {
+      await _pump(tester, []);
+      final rect = tester.getRect(find.byKey(_tomatoKey));
+      final g = await tester.startGesture(rect.center);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(scale(tester), 0.96);
+      expect(tester.getRect(find.byKey(_tomatoKey)), rect);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(scale(tester), 1);
+      expect(tester.getRect(find.byKey(_tomatoKey)), rect);
+    });
+
+    testWidgets('a locked pad is faded and does not react to a press', (
+      tester,
+    ) async {
+      await _pump(tester, [], enabled: false);
+      expect(
+        tester.widget<Opacity>(inTomato(find.byType(Opacity)).first).opacity,
+        0.45,
+      );
+      final g = await tester.startGesture(
+        tester.getCenter(find.byKey(_tomatoKey)),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(scale(tester), 1);
+      await g.up();
+    });
+  });
+
   group('layout', () {
+    testWidgets('a three-digit count fits the narrowest compact pad', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        [],
+        kind: VerdictKind.brick,
+        hits: 128,
+        compact: true,
+        width: 264,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('×128'), findsOneWidget);
+    });
+
     testWidgets('tap targets are at least 48 dp, compact too', (tester) async {
       for (final compact in [false, true]) {
         await _pump(tester, [], compact: compact, width: 320);
@@ -334,9 +397,9 @@ void main() {
           isTrue,
           reason: '$kind bottomRight',
         );
-        // Mock .vbtn .hit: top 8, right 11 from the border box.
+        // Mock .vbtn .hit: a pill 8 from the top and the right.
         expect(hit.top - button.top, inInclusiveRange(4, 10));
-        expect(button.right - hit.right, inInclusiveRange(9, 13));
+        expect(button.right - hit.right, inInclusiveRange(13, 17));
       }
     });
 
@@ -422,7 +485,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Chạm tiếp để tăng mức độ, tối đa 10'), findsNothing);
+      expect(
+        find.text('Chạm tiếp để tăng mức độ, cao nhất từ ×10'),
+        findsNothing,
+      );
       expect(find.text('Chưa ưng'), findsOneWidget);
       expect(find.text('Làm lại'), findsOneWidget);
       expect(find.byKey(const Key('verdict-track')), findsOneWidget);
@@ -479,7 +545,10 @@ void main() {
       await pumpLevel(tester, VerdictKind.tomato, 7);
       expect(find.text('Rất hài lòng'), findsOneWidget);
       expect(find.text('Làm lại'), findsOneWidget);
-      expect(find.text('Chạm tiếp để tăng mức độ, tối đa 10'), findsOneWidget);
+      expect(
+        find.text('Chạm tiếp để tăng mức độ, cao nhất từ ×10'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('track width is intensity (7 hits → 0.91)', (tester) async {

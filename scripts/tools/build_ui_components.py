@@ -29,7 +29,7 @@ ICON_MAP = {'home': 'home', 'explore': 'explore', 'search': 'search', 'plus': 'a
             'card': 'credit_card', 'swap': 'swap_horiz', 'star': 'star', 'bolt': 'bolt', 'ticket': 'confirmation_number',
             'award': 'workspace_premium', 'brief': 'work', 'x': 'close', 'undo': 'undo', 'info': 'info', 'grip': 'drag_handle',
             'chev': 'chevron_right', 'album': 'photo_library', 'list': 'format_list_bulleted', 'img': 'image'}
-KEEP_SVG = {'whatsapp', 'zalo', 'logo', 'seal', 'tomato', 'brick'}
+KEEP_SVG = {'whatsapp', 'zalo', 'logo', 'seal', 'tomato', 'brick', 'tomato-full', 'm-tomato', 'm-brick'}
 
 
 def to_ms(snippet):
@@ -215,13 +215,13 @@ tile('stattile', 'StatTile', 'StatTile({required String value, required String l
 tile('verdictpad', 'VerdictPad · VerdictLevel',
      'VerdictPad({required VerdictKind? kind, required int hits, required onChanged(kind, hits), compact = false, enabled = true, String? subject}) · VerdictLevel({kind, hits, label, onReset}) · verdictLevelLabel(l10n, kind, hits)',
      'S05.05 (khối thợ và khối studio dùng compact)',
-     '<div class="vpad" role="group" aria-label="Đánh giá buổi chụp"><div class="vbtn t on" role="slider" aria-label="Ném cà chua, 7 trên 10"><span class="hit">×7</span><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b" role="slider" aria-label="Ném gạch, 0 trên 10"><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
-     '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Rất hài lòng</b><span>Làm lại</span></div><div class="vtrack"><i style="width:91%"></i></div><span class="meta x">Chạm tiếp để tăng mức độ, tối đa 10</span></div>'
-     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua cho studio, 0 trên 10"><svg><use href="#i-tomato"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch cho studio, 2 trên 10"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
+     '<div class="vpad" role="group" aria-label="Đánh giá buổi chụp"><div class="vbtn t on" role="slider" aria-label="Ném cà chua, 7 lần"><span class="hit">×7</span><svg><use href="#i-m-tomato"/></svg>Hài lòng</div><div class="vbtn b" role="slider" aria-label="Ném gạch, 0 lần"><svg><use href="#i-m-brick"/></svg>Chưa hài lòng</div></div>'
+     '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Rất hài lòng</b><span>Làm lại</span></div><div class="vtrack"><i style="width:91%"></i></div><span class="meta x">Chạm tiếp để tăng mức độ, cao nhất từ ×10</span></div>'
+     '<div class="vpad cp"><div class="vbtn t" role="slider" aria-label="Ném cà chua cho studio, 0 lần"><svg><use href="#i-tomato-full"/></svg>Hài lòng</div><div class="vbtn b on" role="slider" aria-label="Ném gạch cho studio, 2 lần"><span class="hit">×2</span><svg><use href="#i-brick"/></svg>Chưa hài lòng</div></div>'
      '<div class="vlvl"><div class="sec"><b style="font-family:var(--body);font-size:13px">Hơi tiếc</b><span>Làm lại</span></div><div class="vtrack b"><i style="width:58%"></i></div></div>',
-     '<div class="meta">Không có skeleton: pad là điều khiển, không tải dữ liệu. Chạm: phe mới ×1, chạm tiếp +1, tối đa 10; đổi phe về ×1. Một cú nảy mỗi lần chạm, không hiệu ứng lặp.</div>')
+     '<div class="meta">Không có skeleton: pad là điều khiển, không tải dữ liệu. Chạm: phe mới ×1, chạm tiếp +1, không giới hạn (phiếu giữ tối đa 10); đổi phe về ×1. Mỗi chạm một cú nảy và một cú ném, không hiệu ứng lặp.</div>')
 tile('verdictbadge', 'VerdictBadge · TomatoRatioBar · MetaLine · VerdictIcon',
-     'VerdictBadge({kind, hits}) · TomatoRatioBar({tomatoCount, brickCount}) · MetaLine(List<MetaPart>, {style, maxLines = 1}) · MetaPart.text(s) | MetaPart.tomato(pct) · VerdictIcon(kind, {size = 16, color})',
+     'VerdictBadge({kind, hits}) · TomatoRatioBar({tomatoCount, brickCount}) · MetaLine(List<MetaPart>, {style, maxLines = 1}) · MetaPart.text(s) | MetaPart.tomato(pct) · VerdictIcon(kind, {size = 16, color, art})',
      'S03.01 (tab Đánh giá, thẻ thợ, hàng kết quả), S02.01, S02.02, S02.06, S12.02, S15.03',
      '<div class="row" style="gap:12px"><b class="tn tm l" style="font-family:var(--display);font-size:26px;font-weight:600"><svg style="width:24px;height:24px"><use href="#i-tomato"/></svg>97%</b><div class="grow"><div class="vratio" role="img" aria-label="56 cà chua, 2 gạch"><i style="flex:56"></i><i style="flex:2"></i></div><div class="meta tn" style="margin-top:5px">56 cà chua · 2 gạch · 58 đánh giá</div></div></div>'
      '<div class="row" style="gap:8px"><span class="vbdg t"><svg><use href="#i-tomato"/></svg>×10</span><span class="vbdg b"><svg><use href="#i-brick"/></svg>×3</span></div>'
