@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8"><title>Map 3D preview</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<style>body{margin:0}#m{position:fixed;inset:0}</style><div id="m"></div>
+<script>
+// The same sources, layers and filter as the app: app_flutter/lib/data/map/city_buildings.dart.
+const q = new URLSearchParams(location.search), at = (q.get('at') || '10.7798,106.6990').split(',').map(Number);
+(async () => {
+  const index = await (await fetch('index.json')).json();
+  const map = window.map = new maplibregl.Map({container: 'm', style: 'style.json', center: [at[1], at[0]],
+    zoom: +(q.get('z') || 17), pitch: +(q.get('p') || 60), bearing: +(q.get('b') || 0), attributionControl: false});
+  map.on('load', () => {
+    const box = ([w, s, e, n]) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
+    for (const c of index.cities) {
+      map.addSource('b3d-' + c.id, {type: 'vector', tiles: [location.origin + '/' + c.tiles], bounds: c.bounds, minzoom: index.minzoom, maxzoom: index.maxzoom});
+      const base = ['coalesce', ['get', 'b'], 0];
+      map.addLayer({id: 'b3d-building-' + c.id, type: 'fill-extrusion', source: 'b3d-' + c.id, 'source-layer': 'building', minzoom: 14, paint: {
+        'fill-extrusion-color': ['case', ['has', 'c'], ['get', 'c'], ['has', 'r'], '#D9BFA8',
+          ['interpolate', ['linear'], ['get', 'h'], 0, '#F5EEE4', 25, '#EAE1D2', 120, '#E5D7C0']],
+        'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': base, 'fill-extrusion-opacity': .96}}, 'building-3d');
+      map.addLayer({id: 'b3d-tree-' + c.id, type: 'fill-extrusion', source: 'b3d-' + c.id, 'source-layer': 'tree', minzoom: 16, paint: {
+        'fill-extrusion-color': ['case', ['has', 't'], '#B59B7C', '#A9C48D'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': base}}, 'building-3d');
+    }
+    if (!q.has('old')) map.setFilter('building-3d', ['all', ['>', ['distance', {type: 'MultiPolygon', coordinates: index.cities.map(c => box(c.bounds))}], 0]]);
+  });
+})();
+</script>

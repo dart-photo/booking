@@ -48,6 +48,7 @@ class AppMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final engine = ref.watch(mapEngineProvider);
+    final has3d = ref.watch(mapConfigProvider).buildingsUrl.isNotEmpty;
     final text = switch (credit) {
       MapCredit.short => l.mapCreditShort,
       MapCredit.base => l.mapCreditBase,
@@ -82,6 +83,10 @@ class AppMap extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l.mapCreditFull),
+                    if (has3d) ...[
+                      const SizedBox(height: AppSpace.s2),
+                      Text(l.mapCreditBuildings),
+                    ],
                     if (fullCredit != null) ...[
                       const SizedBox(height: AppSpace.s2),
                       Text(fullCredit!),

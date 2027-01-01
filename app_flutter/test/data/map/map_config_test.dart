@@ -38,4 +38,15 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('3D buildings are off until a build names their folder', () {
+    expect(MapConfig.parse(releaseMode: true).buildingsUrl, isEmpty);
+    final c = MapConfig.parse(buildings: 'https://x/map3d/', releaseMode: true);
+    expect(c.buildingsUrl, 'https://x/map3d');
+    expect(c.offlineStyleUrl, 'https://x/map3d/offline-style.json');
+    expect(
+      () => MapConfig.parse(buildings: 'http://x', releaseMode: true),
+      throwsArgumentError,
+    );
+  });
 }

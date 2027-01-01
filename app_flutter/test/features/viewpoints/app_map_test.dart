@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
 import 'package:photobooking/data/map/map_providers.dart';
 import 'package:photobooking/features/viewpoints/app_map.dart';
@@ -59,6 +60,39 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Độ cao: AWS Terrain Tiles'), findsOneWidget);
+  });
+
+  testWidgets('the full credits name the 3D sources only when they are drawn', (
+    t,
+  ) async {
+    Finder sources() => find.textContaining('Google Open Buildings');
+    const map = AppMap(
+      scene: MapScene(),
+      initial: _initial,
+      credit: MapCredit.base,
+    );
+    await t.pumpWidget(_host(FakeMapEngine(), map));
+    await t.tap(find.byKey(const Key('map-attribution')));
+    await t.pumpAndSettle();
+    expect(sources(), findsNothing);
+
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(
+      screenApp(
+        overrides: [
+          mapEngineProvider.overrideWithValue(FakeMapEngine()),
+          mapConfigProvider.overrideWithValue(
+            MapConfig.parse(buildings: 'https://x', releaseMode: true),
+          ),
+        ],
+        home: const Scaffold(
+          body: SizedBox(width: 390, height: 844, child: map),
+        ),
+      ),
+    );
+    await t.tap(find.byKey(const Key('map-attribution')));
+    await t.pumpAndSettle();
+    expect(sources(), findsOneWidget);
   });
 
   testWidgets('the scene and initial bounds reach the engine unchanged', (

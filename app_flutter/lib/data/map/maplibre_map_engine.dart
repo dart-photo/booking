@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:photobooking/core/theme/tokens.g.dart';
+import 'package:photobooking/data/map/city_buildings.dart';
 import 'package:photobooking/data/map/latest_runner.dart';
 import 'package:photobooking/data/map/map_config.dart';
 import 'package:photobooking/data/map/map_engine.dart';
@@ -23,12 +24,13 @@ class MapLibreMapEngine implements MapEngine {
     this.styleUrl = openFreeMapStyle,
     this.demTileUrl = MapConfig.defaultDemTileUrl,
     this.styleTimeout = const Duration(seconds: 12),
+    this.buildings,
   });
 
   static const openFreeMapStyle = MapConfig.defaultStyleUrl;
 
   /// Builds the engine from build-time [MapConfig].
-  MapLibreMapEngine.fromConfig(MapConfig config)
+  MapLibreMapEngine.fromConfig(MapConfig config, {this.buildings})
     : styleUrl = config.styleUrl,
       demTileUrl = config.demTileUrl,
       styleTimeout = const Duration(seconds: 12);
@@ -40,6 +42,9 @@ class MapLibreMapEngine implements MapEngine {
 
   /// A style that has not loaded by then counts as a tile failure.
   final Duration styleTimeout;
+
+  /// Our own 3D buildings for the scene map; null draws the base map's.
+  final Future<CityBuildings?> Function()? buildings;
 
   @override
   Widget heatmap({
@@ -95,6 +100,7 @@ class MapLibreMapEngine implements MapEngine {
     styleUrl: styleUrl,
     demTileUrl: demTileUrl,
     styleTimeout: styleTimeout,
+    buildings: buildings,
     scene: scene,
     initial: initial,
     interactive: interactive,
@@ -655,6 +661,7 @@ class _MapLibreScene extends StatefulWidget {
     required this.styleUrl,
     required this.demTileUrl,
     required this.styleTimeout,
+    required this.buildings,
     required this.scene,
     required this.initial,
     required this.interactive,
@@ -668,6 +675,7 @@ class _MapLibreScene extends StatefulWidget {
   final String styleUrl;
   final String demTileUrl;
   final Duration styleTimeout;
+  final Future<CityBuildings?> Function()? buildings;
   final MapScene scene;
   final GeoBounds initial;
   final bool interactive;
@@ -682,6 +690,8 @@ class _MapLibreScene extends StatefulWidget {
 }
 
 class _MapLibreSceneState extends State<_MapLibreScene> {
+  /// The 3D buildings of the base style.
+  static const _baseBuildings = 'building-3d';
   static const _dem = 'dem';
   static const _hillshade = 'vp-hillshade';
   static const _areas = 'vp-areas';
@@ -855,6 +865,8 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
           tileSize: 256,
         ),
       );
+      // Under the buildings: on top it leaves grey stains on their walls.
+      final ground = (await map.getLayerIds()).contains(_baseBuildings);
       await map.addHillshadeLayer(
         _dem,
         _hillshade,
@@ -862,6 +874,7 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
           hillshadeExaggeration: 0.5,
           visibility: scene.hillshade ? 'visible' : 'none',
         ),
+        belowLayerId: ground ? _baseBuildings : null,
       );
       await _addAreas(map, _areas, scene.areas);
       await map.addGeoJsonSource(_circles, _circlesJson(scene));
@@ -900,7 +913,64 @@ class _MapLibreSceneState extends State<_MapLibreScene> {
     // The scene may have changed while the style was loading.
     if (mounted && widget.scene != scene) await _refresh.run(widget.scene);
     if (mounted) _drawFaces(widget.scene);
+    unawaited(_addBuildings(map));
     await _idle();
+  }
+
+  /// Our buildings, trees and landmarks go where the base map's buildings are.
+  /// Those are hidden in the cities last, so a failure leaves the map as it was.
+  Future<void> _addBuildings(MapLibreMapController map) async {
+    const base = [
+      'coalesce',
+      ['get', 'b'],
+      0,
+    ];
+    try {
+      final b = await widget.buildings?.call();
+      if (b == null || !mounted) return;
+      for (final c in b.cities) {
+        final source = 'b3d-${c.id}';
+        await map.addSource(
+          source,
+          VectorSourceProperties(
+            tiles: [c.tiles],
+            bounds: c.bounds,
+            minzoom: b.minZoom,
+            maxzoom: b.maxZoom,
+          ),
+        );
+        await map.addFillExtrusionLayer(
+          source,
+          'b3d-building-${c.id}',
+          const FillExtrusionLayerProperties(
+            fillExtrusionBase: base,
+            fillExtrusionHeight: ['get', 'h'],
+            fillExtrusionColor: kBuildingColor,
+            fillExtrusionOpacity: 0.96,
+          ),
+          sourceLayer: 'building',
+          minzoom: b.minZoom,
+          belowLayerId: _baseBuildings,
+          enableInteraction: false,
+        );
+        await map.addFillExtrusionLayer(
+          source,
+          'b3d-tree-${c.id}',
+          const FillExtrusionLayerProperties(
+            fillExtrusionBase: base,
+            fillExtrusionHeight: ['get', 'h'],
+            fillExtrusionColor: kTreeColor,
+          ),
+          sourceLayer: 'tree',
+          minzoom: 16,
+          belowLayerId: _baseBuildings,
+          enableInteraction: false,
+        );
+      }
+      await map.setLayerFilter(_baseBuildings, b.outsideFilter);
+    } on Object catch (e) {
+      debugPrint('map 3d: $e');
+    }
   }
 
   Future<void> _addPins(MapScene scene) async {
@@ -1337,6 +1407,7 @@ class MaplibreTilePacks implements TilePackStore {
           DateTime.tryParse('${m['lastUsed']}') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       complete: m['complete'] == true,
+      styleUrl: m['style'] as String?,
     );
   }
 
@@ -1349,6 +1420,7 @@ class MaplibreTilePacks implements TilePackStore {
     'estBytes': estBytes,
     'lastUsed': _now().toUtc().toIso8601String(),
     'complete': complete,
+    'style': _config.offlineStyleUrl,
   };
 
   @override
@@ -1359,7 +1431,16 @@ class MaplibreTilePacks implements TilePackStore {
       await init();
       final all = await packs();
       final mine = all.where((p) => p.spotId == spotId).toList();
-      final done = mine.where((p) => p.complete).firstOrNull;
+      // A pack of another style lacks tiles this one needs. One without the
+      // name is from before there was a choice.
+      final done = mine
+          .where(
+            (p) =>
+                p.complete &&
+                (p.styleUrl ?? MapConfig.defaultOfflineStyleUrl) ==
+                    _config.offlineStyleUrl,
+          )
+          .firstOrNull;
       if (done != null) {
         await updateOfflineRegionMetadata(
           done.regionId,
@@ -1369,8 +1450,13 @@ class MaplibreTilePacks implements TilePackStore {
       }
       // An interrupted download never resumes by itself: start it again.
       for (final p in mine) {
-        await deleteOfflineRegion(p.regionId);
+        if (!p.complete) await deleteOfflineRegion(p.regionId);
       }
+      // One of another style still works; it goes when the new one is here.
+      final outdated = [
+        for (final p in mine)
+          if (p.complete) p.regionId,
+      ];
       final est = estimatePackBytes(bounds);
       for (final p in packsToEvict(
         [
@@ -1401,7 +1487,7 @@ class MaplibreTilePacks implements TilePackStore {
         },
       );
       started = true;
-      unawaited(_finish(region.id, spotId, est, end.future));
+      unawaited(_finish(region.id, spotId, est, end.future, outdated));
     } on Object catch (e) {
       debugPrint('tile pack $spotId: $e');
     } finally {
@@ -1415,6 +1501,7 @@ class MaplibreTilePacks implements TilePackStore {
     String spotId,
     int est,
     Future<DownloadRegionStatus> end,
+    List<int> outdated,
   ) async {
     try {
       final e = await end;
@@ -1423,6 +1510,9 @@ class MaplibreTilePacks implements TilePackStore {
           regionId,
           _meta(spotId, est, complete: true),
         );
+        for (final id in outdated) {
+          await deleteOfflineRegion(id);
+        }
       } else if (e is Error) {
         final code = e.cause.code;
         if (code == 'TILE_COUNT_LIMIT_EXCEEDED') {

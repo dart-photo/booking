@@ -30,6 +30,7 @@ class TilePack {
     required this.estBytes,
     required this.lastUsed,
     required this.complete,
+    this.styleUrl,
   });
 
   final String spotId;
@@ -37,6 +38,9 @@ class TilePack {
   final int estBytes;
   final DateTime lastUsed;
   final bool complete;
+
+  /// The style it was downloaded for; null in packs of older app versions.
+  final String? styleUrl;
 }
 
 /// Number of Web-Mercator tiles that cover [b], summed over the zooms

@@ -2,10 +2,15 @@
 import 'package:flutter/foundation.dart';
 
 /// Where the scene map gets its tiles. Set at build time with
-/// `--dart-define=MAP_STYLE_URL=…` and `--dart-define=MAP_DEM_URL=…`.
+/// `--dart-define=MAP_STYLE_URL=…`, `--dart-define=MAP_DEM_URL=…` and
+/// `--dart-define=MAP_3D_URL=…`.
 @immutable
 class MapConfig {
-  const MapConfig({required this.styleUrl, required this.demTileUrl});
+  const MapConfig({
+    required this.styleUrl,
+    required this.demTileUrl,
+    this.buildingsUrl = '',
+  });
 
   /// The app's own look (`scripts/tools/build_map_style.py`), on OpenFreeMap's
   /// tiles, icons and fonts.
@@ -18,11 +23,13 @@ class MapConfig {
   static const defaultDemTileUrl =
       'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
-  /// Empty [style] / [dem] mean the defaults. Release builds need https; the
-  /// DEM template needs `{z}`, `{x}` and `{y}`.
+  /// Empty [style] / [dem] mean the defaults, an empty [buildings] means no 3D
+  /// buildings of our own. Release builds need https; the DEM template needs
+  /// `{z}`, `{x}` and `{y}`.
   factory MapConfig.parse({
     String style = '',
     String dem = '',
+    String buildings = '',
     bool releaseMode = kReleaseMode,
   }) {
     final styleUrl = style.isEmpty ? defaultStyleUrl : style;
@@ -30,6 +37,7 @@ class MapConfig {
     for (final (name, value) in [
       if (style.isNotEmpty) ('MAP_STYLE_URL', styleUrl),
       ('MAP_DEM_URL', demUrl),
+      if (buildings.isNotEmpty) ('MAP_3D_URL', buildings),
     ]) {
       final uri = Uri.tryParse(value);
       final ok =
@@ -48,18 +56,31 @@ class MapConfig {
         throw ArgumentError.value(demUrl, 'MAP_DEM_URL', 'needs $token');
       }
     }
-    return MapConfig(styleUrl: styleUrl, demTileUrl: demUrl);
+    return MapConfig(
+      styleUrl: styleUrl,
+      demTileUrl: demUrl,
+      buildingsUrl: buildings.replaceFirst(RegExp(r'/+$'), ''),
+    );
   }
 
   factory MapConfig.fromEnvironment() => MapConfig.parse(
     style: const String.fromEnvironment('MAP_STYLE_URL'),
     dem: const String.fromEnvironment('MAP_DEM_URL'),
+    buildings: const String.fromEnvironment('MAP_3D_URL'),
   );
 
-  /// The style address an offline region downloads for.
-  String get offlineStyleUrl =>
-      styleUrl == defaultStyleUrl ? defaultOfflineStyleUrl : styleUrl;
+  /// The style address an offline region downloads for. The one beside the 3D
+  /// buildings names their tiles too.
+  String get offlineStyleUrl => styleUrl != defaultStyleUrl
+      ? styleUrl
+      : buildingsUrl.isEmpty
+      ? defaultOfflineStyleUrl
+      : '$buildingsUrl/offline-style.json';
 
   final String styleUrl;
   final String demTileUrl;
+
+  /// The folder with the 3D buildings of the big cities (`scripts/tools/map3d`),
+  /// empty when the build has none.
+  final String buildingsUrl;
 }

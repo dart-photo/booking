@@ -14421,6 +14421,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap';
 
   @override
+  String get mapCreditBuildings =>
+      'Nhà và cây 3D: OpenStreetMap contributors, Overture Maps Foundation, Google Open Buildings 2.5D Temporal (CC BY 4.0)';
+
+  @override
   String get s2902_vpTitle => 'Chỗ đứng chụp đẹp';
 
   @override

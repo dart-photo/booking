@@ -1,48 +1,48 @@
-# Graph Report - code-scanning  (2026-12-26)
+# Graph Report - map-3d  (2027-01-01)
 
 ## Corpus Check
-- 2168 files · ~3,133,230 words
+- 2378 files · ~3,288,901 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 64 file(s) not represented in the graph (top: .xml 12, (none) 8, .xcconfig 8)
+- Unclassified: 66 file(s) not represented in the graph (top: .xml 14, (none) 8, .xcconfig 8)
 
 ## Summary
-- 44427 nodes · 64958 edges · 1605 communities (912 shown, 693 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 202 edges (avg confidence: 0.9)
+- 49240 nodes · 72871 edges · 1625 communities (944 shown, 681 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 401 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5f6b08f3`
+- Built from commit: `2fb48ef8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- package:photobooking/data/chat/chat.dart
+- event_chat_controller.dart
 - app_localizations.dart
-- my_calendar_screen.dart
+- List
 - _
 - app_localizations_vi.dart
 - booking_view_rules.dart
-- Tasks
-- Tasks
+- S06 · Nhận việc & thu nhập Implementation Plan
+- S21 · Xác minh để nhận đơn Implementation Plan
 - static const
 - 3. Thẻ và danh sách
 - work_empty_test.dart
-- quote_card.dart
-- String
-- List
-- package:photobooking/core/core.dart
-- package:photobooking/data/content/provider_type.dart
+- package:photobooking/core/theme/tokens.g.dart
+- chat_bubble.dart
+- profile_sections.dart
+- package:material_ui/material_ui.dart
+- package:photobooking/data/user/user_profile.dart
 - explore_screen.dart
 - verification_world.dart
 - skills_screen.dart
 - chat.dart
-- ../../support/screen_host.dart
+- photographer_profile_screen_test.dart
 - managed_spot_screen.dart
 - booking_world.dart
-- package:photobooking/data/events/event_detail.dart
-- package:photobooking/data/spots/spot.dart
+- event_contract.dart
+- slot_offer_sheet_test.dart
 - Tasks
-- Handover ledger: S30 organizers, entry tickets, passes and "Đang chụp"
+- File Structure
 - create_event_screen_test.dart
 - tokens.g.dart
 - screen_codes.dart
@@ -50,11 +50,11 @@
 - job_photographer_detail.dart
 - match_overlay.dart
 - discovery_world.dart
-- spot_card.dart
+- package:photobooking/core/l10n_ext.dart
 - spot.dart
 - my_viewpoints_controller.dart
-- TextEditingController
-- clockProvider
+- package:flutter/services.dart
+- ConsumerWidget
 - env.sh
 - review_step.dart
 - StatelessWidget
@@ -65,81 +65,81 @@
 - Đặt lịch, thanh toán, hội thoại, liên hệ
 - 5. Công cụ không phải widget
 - File Structure
-- notification_row.dart
-- ../../support/content_fixtures.dart
+- verdict_pad.dart
+- package:photobooking/data/content/photographer_summary.dart
 - http_event_repository.dart
 - create_post_screen.dart
 - contact_dial.dart
 - meet.dart
 - Chủ sự kiện & vé vào cửa (S30)
 - chat_bubble_mapping.dart
-- studio_work_cards.dart
+- Color?
 - tickets_tab_test.dart
 - viewpoints_world.dart
-- event_timeline.dart
+- staff_inbox_screen.dart
 - organizer.dart
-- customer_cancel_sheet_test.dart
+- walk_collector_test.dart
 - add_phone_screen.dart
-- authRepositoryProvider
+- jobs/invite_sheet.dart
 - provider_mark.dart
 - album.dart
 - manage_event_controller.dart
 - photographer_skills.dart
-- recruit_edit_test.dart
-- invite_member_sheet_test.dart
-- price_rule_sheet_test.dart
-- Function `onPhotographerWrite`: độ khớp hồ sơ và minh chứng tính ở server
+- return
+- _
+- walk_collector.dart
+- presence_tracker.dart
 - instant_models.dart
 - S09 · Hồ sơ cá nhân & cài đặt Implementation Plan
 - location_controller.dart
-- booking_entry_test.dart
-- package:photobooking/data/events/event_summary.dart
+- walk_review_screen.dart
+- walk_review_controller_test.dart
 - Upgrade 2017 to 2026
-- package:photobooking/data/events/event_repository.dart
+- instant_dispatch_battery_test.dart
 - badges_screen_test.dart
 - availability_calendar.dart
-- notification_settings_screen.dart
+- profile_tab_test.dart
 - service_package.dart
-- photo_detail_screen.dart
+- authRepositoryProvider
 - price_rules.dart
 - app_icons.dart
 - job.dart
-- package:photobooking/data/instant/instant_models.dart
-- _
+- staff_payout_screen.dart
+- my_bookings_screen.dart
 - choose_view.dart
 - EventBus events
 - Firebase backend (no custom server)
 - JDK 17 requirement
 - Final battery and performance pass
 - Custom MVP framework (Contact/Presenter/Fragment)
-- assign_sheet_test.dart
+- change_request_sheet_test.dart
 - maplibre_map_engine.dart
 - File Structure
 - capture_controller.dart
 - UploadFileService
 - map_preview.dart
 - instant_flow_screen.dart
-- booking_detail_screen_test.dart
+- payment_screen_test.dart
 - fake_booking_repository.dart
 - work_screen.dart
-- job_post_sheets.dart
+- State
 - unlock_more.dart
-- register_sheet.dart
+- note_sheet.dart
 - Committed API keys issue
 - capture_screen.dart
 - checkin_timeline_screen.dart
 - instant_simulator.dart
 - selfhosted_contracts_test.dart
-- screen_codes_applied_test.dart
+- photographer_setup_battery_test.dart
 - studio_recruit_screen.dart
 - instant_wire.dart
 - suggest_field.dart
+- staff_award_controller.dart
 - saved_screen.dart
-- following_screen.dart
 - home_screen.dart
 - verify_business_screen.dart
 - app_calendar.dart
-- package:photobooking/data/spots/spot_providers.dart
+- package:photobooking/data/spots/spot.dart
 - recruit_post.dart
 - recruit_world.dart
 - Dark mode override block
@@ -148,20 +148,20 @@
 - Handover ledger — 10c (photo events S11.01–S11.06, S12.01–S12.03)
 - notification_prefs.dart
 - find_controller.dart
-- my_packages_screen.dart
-- studio_members_screen_test.dart
+- Notifier
+- package:photobooking/data/spots/spot_rules.dart
 - area_picker_sheet.dart
 - Map
 - show
 - content_fixtures.dart
 - job_post_screen_test.dart
 - config/app_config.dart
-- Tasks
+- S15–S16 Đăng việc & báo giá (job posts and quotes) Implementation Plan
 - post_summary.dart
 - event_summary.dart
 - content_repositories.dart
 - core/geo.dart
-- fake_booking_cluster_harness.dart
+- staff_providers.dart
 - package:photobooking/data/jobs/job.dart
 - fake_content_repositories.dart
 - job_card.dart
@@ -172,20 +172,20 @@
 - fake_event_cluster_harness.dart
 - availability_repository.dart
 - nearby_events.dart
-- skills_screen_test.dart
-- queue_store.dart
-- openapi_drift_test.dart
-- event_chat_controller.dart
+- staff_dispute.dart
+- staff_payout_screen_test.dart
+- staff_operations_test.dart
+- event_chat_screen.dart
 - post_composer.dart
 - http_collab_repository.dart
-- create_post_screen_test.dart
+- ../../support/screen_host.dart
 - contact_link_repository.dart
 - fake_instant_repository.dart
 - auth_repository.dart
 - Key Syntax Differences and Pitfalls
 - location_repository_test.dart
 - review.dart
-- media_uploader.dart
+- post_composer_test.dart
 - user_profile.dart
 - contact_setup_screen.dart
 - create_event_screen.dart
@@ -198,41 +198,41 @@
 - Đánh giá bằng cà chua và gạch
 - .claude/skills/run-next-plan/scripts/project.py
 - VoidCallback?
-- delete_account_screen.dart
-- addons_screen.dart
-- profile_providers_test.dart
+- live_map_controller.dart
+- package:photobooking/data/addons/service_addon.dart
+- resilient_recommendation_repository_test.dart
 - fake_chat_repository.dart
 - photographer_contact_repository.dart
 - S07 · Hội thoại Implementation Plan
 - _
 - File Structure
 - fake_spot_repository.dart
-- package:photobooking/l10n/app_localizations.dart
+- ticket_card.dart
 - album_detail_screen.dart
 - spot_schedule_edit_controller_test.dart
 - app_notification.dart
 - Spec — Các màn hình còn lại, Sự kiện, liên hệ, vị trí và huy hiệu (Flutter)
-- package:material_ui/material_ui.dart
-- Text
+- app_button.dart
+- staff_report.dart
 - handoff.py
 - photographer_intro.dart
 - edit_award_sheet.dart
-- my_violations_screen.dart
+- fake_viewpoints_repository.dart
 - File Structure
 - location_repository.dart
-- payment_controller.dart
+- live_shutter_controller.dart
 - _jvm-env.sh
 - contact_setup_screen_test.dart
-- tracking_view_test.dart
+- meet_screen_test.dart
 - fake_checkin_repository.dart
 - recruit_card.dart
 - Chụp ngay: đặt nhiếp ảnh gia tức thì, khách chọn kiểu "match"
 - quote.dart
 - File Structure
 - create_event_controller.dart
-- staff_access_test.dart
-- currentContactProvider
-- target
+- instant_offer_listener.dart
+- spot_claim_screen.dart
+- .notify
 - scan_world.dart
 - File Structure
 - edit_award_controller.dart
@@ -243,18 +243,18 @@
 - analysis.dart
 - viewpoint_map_screen.dart
 - skills_rules.dart
-- photographer_world.dart
+- day_pricing_world.dart
 - earnings.dart
 - GeneratedPluginRegistrant.swift
 - Compiling C Code into Code Assets with Native Assets Hooks
 - Deterministic Rules for Migration
 - login_screen.dart
-- 4. Sheet, tiến độ, trạng thái
+- organizer_world.dart
 - event_repository.dart
 - ValueChanged
 - event_chat.dart
 - payout_otp_sheet.dart
-- payment_screen_test.dart
+- staff_world.dart
 - Test app Flutter trên điện thoại Samsung
 - File Structure
 - Global Constraints
@@ -270,22 +270,22 @@
 - fake_push.dart
 - File Structure
 - studio_review_test.dart
-- choose_controller.dart
+- queue_runner.dart
 - Contract
-- Duration
+- push_registration.dart
 - earnings_screen.dart
 - UX audit và redesign — DartBooking
 - Key Attributes
 - Run the next unit (GitHub Project, many machines)
-- Đặc tả shared component
+- landmarks.py
 - Setup máy mới (app Flutter)
 - notifications_controller.dart
 - File Structure
-- notification_settings_controller.dart
+- notification_prefs_repository.dart
 - ios/RunnerTests/RunnerTests.swift
 - events_list_controller.dart
 - area.dart
-- manage_event_screen_test.dart
+- package:photobooking/data/events/event_summary.dart
 - contact_filter.dart
 - booking_flow_controller.dart
 - payout_account_controller.dart
@@ -294,25 +294,25 @@
 - Kiểm tra pin và hiệu năng
 - lunar.dart
 - .application
-- State
+- signature_loader.dart
 - event_draft_store.dart
 - Mock
-- chat_repository.dart
-- tickets_tab.dart
-- group_members_sheet.dart
+- fake_safety_repository.dart
+- spot_screen.dart
+- fake_spot_walks_repository.dart
 - recommender-service
-- waiting_view.dart
+- package:photobooking/data/instant/instant_models.dart
 - offer_screen.dart
 - place_field.dart
 - event_registration.dart
-- app_flutter
+- booking_detail_screen.dart
 - 2. Recommended package:path Idioms vs. String Anti-Patterns
 - Implementing Dart Patterns
 - worktree.sh
 - viewpoint_wire.dart
 - machine-env.sh
 - 2. Syntax Reference
-- Setup Firebase cho app Flutter (Android)
+- Firebase Crashlytics - Android Setup Guide (Kotlin)
 - Thay đổi ở màn đã có
 - http_job_repository.dart
 - Lane 1 Step 3 (8a2/3-L1): Feature Confirmation Sheets Migration
@@ -325,7 +325,7 @@
 - Firebase Remote Config - Android Setup Guide (Kotlin)
 - notification_settings_screen_test.dart
 - SDD ledger — plan: docs/superpowers/plans/2026-10-01-step3c-create-post.md
-- _
+- capture_screen_test.dart
 - CC0 1.0 Universal
 - explore_links.dart
 - Nghiên cứu: xác minh danh tính bằng VNeID cho thợ ảnh và studio
@@ -344,7 +344,7 @@
 - LaunchImage.imageset/README.md
 - instant_job_screen.dart
 - Generating FFI Bindings using package:ffigen
-- photographer_summary.dart
+- int?
 - ledger-step4a.md
 - fetch-fonts.sh
 - install-flutter.sh
@@ -358,29 +358,29 @@
 - payment_history.dart
 - Native SQL Examples
 - Schema Reference
-- realtime_channel.dart
+- staff_thread_screen.dart
 - multi_command_runner.dart
 - .agents/skills/run-next-plan/scripts/project.py
 - booking_repository.dart
 - firebase-basics/SKILL.md
 - revision_sheet.dart
 - timeline_tab.dart
-- typedef
-- Operations Reference
+- staff_scaffold_test.dart
+- Mutations
 - 1. Vector Similarity Search (Semantic)
 - slot_offer_sheet.dart
 - Firestore Web SDK Usage Guide
 - photographer_contact.dart
 - Implementing Dart and Flutter Test Coverage
 - cli.dart
-- package:flutter_riverpod/flutter_riverpod.dart
+- package:photobooking/data/clock/clock.dart
 - Dashboard web (Phase 1.5): kiến trúc, quyền và khung
 - Writing Dart API Documentation
 - Firebase Authentication Web SDK
 - ⛔️ CRITICAL RULE: NO INLINE INITIALIZATION ⛔️
 - Firestore Indexes Reference
 - ⛔️ CRITICAL RULES & ENVIRONMENT CHECKS
-- sponsor_card.dart
+- ads_providers.dart
 - Step-by-Step Migration Execution
 - Firebase Android Setup Guide
 - Web SDK
@@ -392,7 +392,7 @@
 - Templates
 - package:go_router/go_router.dart
 - Testing and Mocking Dart Applications
-- FakeInstantRepository
+- foreground_fix_source.dart
 - Firebase Authentication - Android Setup Guide (Kotlin)
 - Flutter & Firebase Setup Guide
 - Realtime Reference
@@ -402,7 +402,7 @@
 - Cloud Firestore (Enterprise edition) - Android Setup Guide (Kotlin)
 - location_controller_test.dart
 - event_screen.dart
-- http_dispute_repository.dart
+- city_buildings.dart
 - .publish
 - Managing Dart Dependencies
 - Firebase AI Logic Basics
@@ -428,7 +428,7 @@
 - Firebase Auth & Google Sign-In for Flutter
 - Basic Checks
 - Alternative: Manual MCP Configuration (Project Scope)
-- payout_account_screen_test.dart
+- live_shutter_screen.dart
 - Manual Initialization
 - Flutter Setup for Firebase AI Logic
 - Firebase AI Logic Basics
@@ -438,7 +438,7 @@
 - Manual Initialization
 - 1. Instance Selection and Edition Detection
 - Assessment: Security Validator (Red Team Edition)
-- File Structure
+- staff_queue.dart
 - App Check Debug Tokens for Local Development & CI/CD
 - Workflow
 - Firebase Local Environment Setup
@@ -446,41 +446,41 @@
 - Recommended: Global Setup
 - Firebase Web Setup Guide
 - Tasks
-- http_event_repository_test.dart
+- openapi_drift_test.dart
 - Handover ledger — 8c/5-L1 (Booking detail, lists, work dashboard)
 - Antigravity Setup
 - Recommended Method: Using Plugins
 - Cursor Setup
-- ad_network_test.dart
+- Future
 - provider_repository.dart
 - Android Studio Setup
 - Nghiên cứu: S27 "Studio tuyển thợ" và hình thức cộng tác viên
-- my_albums_screen.dart
+- main
 - pin_image.dart
 - fake_job_repository.dart
 - Package.swift
 - event_detail.dart
-- chat_controller.dart
-- String get
+- cli_test.dart
+- DateTime
 - earnings_repository.dart
 - find_sheets.dart
 - event_draft.dart
 - organizer_controller.dart
-- package:photobooking/data/content/post_summary.dart
+- saved_follow_repository.dart
 - directives.dart
 - cancel_sheet.dart
 - Spec — Loại nhà cung cấp, portfolio album, giải thưởng & hạng NAG, hợp đồng và Đăng việc
-- package:flutter_test/flutter_test.dart
+- dart:io
 - post_publisher.dart
-- reason_picker.dart
-- workspace.dart
+- String
+- Exception
 - notification_primer_test.dart
 - internal_map_layer.dart
-- home_controller.dart
+- permission_primer.dart
 - day_pricing_screen.dart
-- AppButton
+- package:photobooking/data/organizer/organizer.dart
 - dispute_detail_screen.dart
-- badges_world.dart
+- staff_support_repository.dart
 - verification.dart
 - price_rule_sheet.dart
 - qr_login.dart
@@ -488,44 +488,44 @@
 - http_spot_repository.dart
 - File Structure
 - Điểm chụp đang hot (S29)
-- viewpoint_route_screen.dart
+- staff_queue_view.dart
 - phone.dart
-- http_area_catalog_repository.dart
+- package:photobooking/data/location/area.dart
 - notification_primer.dart
 - setup_draft_store.dart
-- photographer_profile_screen_test.dart
-- profile_world.dart
+- instant_two_party_test.dart
+- notifications_world.dart
 - jpeg_fixtures.dart
 - swipe_deck_test.dart
-- package:photobooking/data/location/area.dart
-- job_wire.dart
+- explore_search_controller.dart
+- http_job_repository_test.dart
 - Spec — DartBooking v1 (Flutter)
-- open_jobs_tab.dart
+- package:photobooking/data/jobs/job_providers.dart
 - Studio và thành viên (S26)
 - viewpoint_map_screen_test.dart
-- notifications_screen.dart
+- spots_controller.dart
 - payout_account_controller_test.dart
 - Chi phí Google Cloud / Firebase cho app đặt thợ ảnh (nghiên cứu ngày 2026-10-07)
 - Dịch vụ đi kèm khi đặt lịch (S04, S08)
-- S23 · Khiếu nại & hộp thư hỗ trợ (#165)
+- .release
 - viewpoint_sheet.dart
 - own_posts_controller.dart
 - user_repository.dart
-- package:photobooking/data/album/album.dart
+- album_repository.dart
 - Component của spec 10-05 (loại nhà cung cấp, album, giải thưởng, Đăng việc) · Mới
-- instant_request_screen_test.dart
+- Duration
 - spot_schedule_edit_controller.dart
 - File Structure
 - S23 · Duyệt xác minh & giải thưởng (#164)
-- Component rút ra từ mock (phân tích UI 2026-10-02)
+- spot_walk.dart
 - capture_world.dart
 - Chi phí Google
-- return
+- vn_time.dart
 - S10 · Đăng bài & ảnh tải lên (shared image compressor) Implementation Plan
 - my_albums_controller.dart
 - Handover ledger — plan S10 post upload: photo upload pipeline (issue #147)
 - busy
-- resident_sheet.dart
+- walk_sync_engine.dart
 - S23 · Kiểm duyệt (#166)
 - S28 · Studio trên web: kinh doanh (#169)
 - explore_search.dart
@@ -537,33 +537,33 @@
 - explore_search_screen.dart
 - Nhiếp ảnh gia: công việc, lịch, đăng bài, thiết lập, kỹ năng
 - Portfolio album, giải thưởng và loại nhà cung cấp
-- fake_viewpoints_repository.dart
-- job_providers.dart
-- privacy_screen.dart
+- package:photobooking/data/map/geo.dart
+- quote_checkout_screen.dart
+- package:photobooking/data/contact/contact_providers.dart
 - package:flutter/foundation.dart
 - package_edit_controller.dart
 - File Structure
 - S23 · Tiền: chi trả, chuyển khoản chưa khớp, hoàn tiền, thuế (#163)
-- Handover ledger — plan S08 provider setup: mock parity of the four setup steps (issue #146)
+- walk_review_controller.dart
 - Review Focus
 - Bàn giao hai lớp: ảnh mẫu có watermark, link ảnh gốc mở khi khách đồng ý
 - Đăng việc (khách) và Nhận việc đăng (thợ ảnh)
 - partner_repository.dart
 - engagement_controller.dart
-- invite_member_sheet.dart
+- my_studio_screen.dart
 - checkin_density_layer.dart
 - File Structure
-- sync_engine_test.dart
+- internal/review_controller.dart
 - image_picker_port.dart
 - SDD ledger — plan: docs/superpowers/plans/2026-10-01-step3b3-recommendations.md
 - Ghi chú cho Điều khoản sử dụng và Trợ giúp
 - SDD ledger — plan: docs/superpowers/plans/2026-10-07-s01-entry.md
-- notification_providers.dart
+- http_notification_repository.dart
 - Handover ledger — plan S19 saved and following: S19.01, S19.02, S19.03 (issue #143)
 - internal/review_screen.dart
-- S20 · Báo cáo & chặn (S20.01–S20.02) Implementation Plan
+- 4. Sheet, tiến độ, trạng thái
 - File Structure
-- 2. Bảng
+- staff_thread_controller.dart
 - studio_relation.dart
 - rule_draft.dart
 - contact_dial_test.dart
@@ -582,7 +582,7 @@
 - viewpoint_rules.dart
 - File structure (booking-be)
 - Handover ledger — plan S09 profile and settings: S09.01 own-posts grid, S09.02 rebuilt (issue #148)
-- bank_picker_sheet.dart
+- vn_banks.dart
 - notification_repository.dart
 - File Structure
 - test_project.py
@@ -600,19 +600,19 @@
 - Cloud Firestore in Flutter
 - 2. Quy chuẩn kiểu dữ liệu và đặt tên
 - Handover ledger — 8a2/3-L2 (Booking Contract Mirror, expectedPrice, Component Gallery)
-- Kế hoạch theo use case, 2026-10-07
+- http_booking_repository.dart
 - open_dispute_controller.dart
 - fake_delivery_repository.dart
 - Tasks
 - V2 Refund to the payer account, refund re-send and refund webhook Implementation Plan
 - Điểm chụp đang hot (S29)
-- profile_tab_test.dart
+- awards_world.dart
 - verification_repository.dart
 - viewpoint_map_scene.dart
 - File Structure
 - booking_view_rules_test.dart
 - Handover ledger — 8b/4-L1 (Booking sheet S04.01–S04.04)
-- package:photobooking/data/http/api_providers.dart
+- badges_screen.dart
 - AppDelegate
 - Handover ledger — plan S03 orders-closed (issue #133)
 - Handover ledger — 9a/1-L2 (A1 provider types: domain, Functions, rules, Postgres, data, core widgets)
@@ -620,42 +620,42 @@
 - booking.dart
 - S04/S08 Add-on services at booking Implementation Plan
 - Handover ledger — 9b/1-L2 (plan C portfolio albums: domain, Functions, rules, data, core widgets)
-- my_viewpoints_screen.dart
+- walk_detect.dart
 - dart:convert
-- Flutter app (`app_flutter/`)
+- staff_desks.dart
 - contact_action_test.dart
 - Handover ledger — 8e/6-L2 (Review Domain, Functions, Rules, Indexes & Data Layer)
 - normalisation.dart
-- N1 · Cổng nhận đơn (orderBlocker, BlockGate) Implementation Plan
+- blocks
 - collab_controller.dart
 - my_spot_schedules_screen.dart
-- ConsumerState
+- ConsumerStatefulWidget
 - instant_job_controller.dart
 - plan_issue.py
-- dispute.dart
-- support_thread_view.dart
+- bool get
+- payment_history_screen_test.dart
 - firebase_push_messaging.dart
-- Timer
+- walk_world.dart
 - phone_verifier.dart
-- fake_addon_repository.dart
+- walk_item.dart
 - tracking_view.dart
 - price_rule_repository.dart
 - intro_logic.dart
 - event_wire.dart
-- web_login_sheet.dart
+- package:photobooking/data/qr_login/qr_login.dart
 - support_thread_controller.dart
 - profile_posts_controller.dart
 - meet_screen.dart
 - pass_repository.dart
-- live_shutter_heartbeat.dart
+- my_spot_walks_controller.dart
 - service_addon.dart
 - verify_start_screen.dart
 - event_timeline_repository.dart
 - create_event_controller_test.dart
-- .save
+- V1 Thanh toán dùng chung mọi chủ thể: subject-independent payments, settlement dispatch and one S04.04 Implementation Plan
 - refund_account_controller.dart
-- http_saved_follow_repository.dart
-- area_picker_sheet_test.dart
+- http_photographer_repository.dart
+- package:photobooking/data/location/location_repository.dart
 - fake_partner_repository.dart
 - verify_phone_screen.dart
 - Dịch vụ đi kèm từ đối tác độc lập (be#61 · S04, S05, S06, S08, S15–S16)
@@ -663,58 +663,58 @@
 - recommendation_models.dart
 - violation.dart
 - addon_edit_sheet.dart
-- find_screen.dart
+- staff_award_world.dart
 - safety/upload_rejected.dart
-- verify_phone_screen_test.dart
+- my_spot_walks_screen.dart
 - package_edit_screen.dart
 - recruit_edit_controller.dart
 - scan_screen.dart
-- .agents/skills/run-next-plan/scripts/land.py
+- staff_award_review_screen.dart
 - venue_field.dart
 - http_instant_repository.dart
 - map_scene.dart
-- money_providers.dart
+- normalisation_repository.dart
 - payment_instructions.dart
-- payment_history_screen_test.dart
+- dispute_detail_screen_test.dart
 - File Structure
 - geolocator_location_repository.dart
 - day_pricing_controller.dart
-- chat_bubble.dart
+- nav_guide.dart
 - verify_phone_controller.dart
 - studio_booking_detail_test.dart
 - event_info_tab.dart
 - review/review_screen.dart
 - normalisation_screen.dart
 - safety.dart
-- support_thread.dart
+- staff_support.dart
 - open_dispute_sheet.dart
 - customer_cancel_sheet.dart
-- live_shutter_controller.dart
+- saved_follow_providers.dart
 - fake_map_engine.dart
 - venue_field_test.dart
-- edit_award_sheet_test.dart
+- review/review_screen_test.dart
 - content_world_contract.dart
 - album_picker_sheet.dart
 - fake_price_rule_repository.dart
-- api_client.dart
-- Notifier
+- realtime_channel.dart
+- event_share_composer.dart
 - dispute_entry.dart
-- Người dùng ghi đường đi để thêm điểm chụp mới, thưởng giảm giá
+- Góp đường đi khi dùng bản đồ để thêm và bổ sung điểm chụp, thưởng giảm giá
 - fake_pass_scanner.dart
 - sponsored_ad.dart
 - second_factor_test.dart
-- DateTime
-- package:photobooking/data/content/photographer_summary.dart
-- Object?
+- badges_view.dart
+- job_card_data_of.dart
+- nearby_events_repository.dart
 - jpeg_tools.dart
 - ticket_type_sheet.dart
 - price_day_sheet.dart
-- addon_pick_block_test.dart
-- booking_contract_world.dart
-- package:photobooking/data/auth/auth_providers.dart
-- qr_checkout_view.dart
+- job_providers.dart
+- typedef
+- earnings_world.dart
+- payment_controller.dart
 - spot_field.dart
-- my_violations_screen_test.dart
+- photo_upload.dart
 - map_engine.dart
 - DateTime? get
 - quote_sheet_controller.dart
@@ -727,105 +727,105 @@
 - booking_day_price.dart
 - Part A · app (`plan/316-day-pricing-series`)
 - web_login_controller.dart
-- reauthenticate_test.dart
+- app_check_token_source_test.dart
 - domain-model.md
 - ads_policy.dart
 - instant_repository.dart
-- studio_recruit_test.dart
-- package:photobooking/data/booking/booking_providers.dart
-- internal_entry_test.dart
+- staff_paths.dart
+- walk_track_file.dart
+- viewpoints_block.dart
 - verify_identity_controller.dart
 - studio_common.dart
 - web_login_sheet_test.dart
 - payout_otp_sheet_test.dart
-- package:flutter/widgets.dart
+- mobile_pass_scanner.dart
 - payout_account_rules.dart
-- Tasks
+- staff_home_screen.dart
 - app_map.dart
 - booking_topics.dart
 - chat_wire.dart
-- evidence_sheet_test.dart
-- partner_links_screen.dart
-- viewpoint_sheet_test.dart
+- fake_walk_collector.dart
+- staff_payout.dart
+- staff_reports_test.dart
 - entry_rules.dart
 - quote_sheet.dart
 - job_post_screen.dart
 - payment_history_screen.dart
 - viewpoint_format.dart
-- dart:async
+- _
 - Tasks
-- dart:math
+- live_map_controller_test.dart
 - account_repository.dart
 - fake_account_repository.dart
 - package:photobooking/data/contact/contact_link_repository.dart
 - partner_profile_screen.dart
 - cancel_sheet_test.dart
-- notifications_controller_test.dart
+- ephemeral_image_test.dart
 - rule_text.dart
 - scan_result_sheet.dart
 - Firebase backend → booking-be (#299) Implementation Plan
 - package:photobooking/data/http/api_client.dart
-- _
+- staff_support_world.dart
 - skill_taxonomy.dart
-- package:photobooking/features/explore/location_controller.dart
+- explore_screen_test.dart
 - phone_verifier_test.dart
-- verify_fee_screen_test.dart
+- verify_start_screen_test.dart
 - spot_booking_fixtures.dart
 - 6. Thiết kế
 - contact_action.dart
-- choose_view_test.dart
+- instant_customer_world.dart
 - job_rules.dart
-- pass_providers.dart
-- create_event_spot_test.dart
+- dart:async
+- spot_walk_host.dart
 - spot_format.dart
-- gen_app_icon.py
+- build.py
 - S28 · Studio trên web: vận hành (#167)
 - my_spot_schedules_screen_test.dart
 - verify_identity_screen_test.dart
-- 6. Hợp đồng chung (mọi plan phải theo)
-- ConsumerWidget
+- staff_payout_repository.dart
+- settings_screen.dart
 - checkin_timeline_screen_test.dart
 - entry_buy_controller.dart
-- booking_card.dart
-- viewpoints_repository.dart
+- studio_review_view.dart
+- staff_refund.dart
 - Handover ledger — plan S21 provider verification: S21.01, S21.02, S21.03, S21.04 (issue #135)
 - Part A · Money foundation and S23.02 (#163)
 - fallback_areas.dart
 - provider_cancel_sheet.dart
 - compass.dart
-- decline_sheet.dart
-- location_foundations_battery_test.dart
+- recruit_apply_sheet.dart
+- ephemeral_image.dart
 - Chi phí Google
-- Giá theo ngày, làm lại: chuỗi giá lặp lại như Google Calendar và lịch âm dùng chung (S08.08–S08.10)
-- Danh bạ studio thu thập từ web (điểm chưa xác thực trên bản đồ)
-- package:photobooking/data/map/map_scene.dart
-- add_posts_sheet_test.dart
+- .start
+- lat
+- find_controller_test.dart
+- folder_queue_store.dart
 - builtin_taxonomy.dart
 - S05 · Huỷ phần bàn giao khi trễ hạn (late delivery cancel) Implementation Plan
 - 5. Máy trạng thái
 - studio_errors.dart
-- booking_flow_e2e_test.dart
+- AppButton
 - quote_checkout_controller.dart
 - add_posts_sheet.dart
-- calendarTodayProvider
+- network_photo.dart
 - manage_event_screen.dart
 - proposal_confirm_sheet.dart
 - Chụp ngay (S13–S14)
-- timeline_controller.dart
+- manage_event_screen_test.dart
 - badge_repository.dart
-- studio_profile_test.dart
+- studio_repository.dart
 - package:photobooking/data/config/app_config.dart
 - format.dart
-- Advanced Validation for Business Logic
-- photographer_profile_screen.dart
-- service_summary.dart
+- .update
+- queue_entry.dart
+- walk_track.dart
 - Điểm đứng chụp trên bản đồ, thu thập trong app và MCP chung
 - waiting_ad_slot.dart
 - google_mobile_ad_network.dart
 - earnings_wire.dart
-- delivery_review_screen_test.dart
-- reauth_sheet.dart
-- package:flutter/services.dart
+- fake_delivery_cluster_harness.dart
+- staff_inbox_controller.dart
+- package:flutter/widgets.dart
 - reject_sheet.dart
 - studio_cluster_samples.dart
 - fake_qr_login_repository.dart
@@ -834,111 +834,111 @@
 - json_patterns.dart
 - instant_draft.dart
 - package:photobooking/data/pricing/price_rules.dart
-- confirm_sheet.dart
+- presence_tracker_test.dart
 - Cloudflare phía trước VPS, R2 cho ảnh công khai (Phase 2)
 - Handover ledger: S29 Điểm chụp đang hot (#194)
 - checkin_wire.dart
 - Set
-- File Structure
-- chat_screen_test.dart
-- Step 4e: Review and share S05.05, reviews on S03.01 Implementation Plan
-- event_chat_screen_test.dart
+- capture_controller_test.dart
+- http_area_catalog_repository.dart
+- walk_sync_engine_test.dart
+- venue_consent_sheet.dart
 - File Structure
 - Part A · Staff actions, V1 and S23.07 (#164)
-- auth_controller.dart
+- package:flutter_riverpod/flutter_riverpod.dart
 - access_editor.dart
 - ask_shot_sheet.dart
-- package:photobooking/data/media/media_providers.dart
-- 2. Nút, chip, điều khiển
+- submit_delivery_controller.dart
+- http_chat_repository.dart
 - 200 {"result":{"url":"https://zalo.me/84912000002"}}
 - Handover ledger — S22 payment history and refund account (issue #141)
 - Studio tuyển thợ và cộng tác viên (S27)
-- my_viewpoints_screen_test.dart
+- package:photobooking/data/earnings/earnings.dart
 - Check-in tại điểm chụp: bản đồ mật độ và dòng thời gian (be#64)
 - place_repository.dart
 - notification_wire.dart
-- badge_chip_test.dart
-- package:photobooking/data/photographer/photographer_contact.dart
-- contact_link_repository_test.dart
+- contact_setup_controller.dart
+- http_area_catalog_repository_test.dart
+- app_theme.dart
 - File Structure
 - Cross-plan review: 23 plans of 2026-10-07
 - spot_provider_card.dart
-- payment_screen_ticket_test.dart
-- File Structure
+- checkin_density_layer_test.dart
+- http_saved_follow_repository.dart
 - totp_sheet.dart
 - build_ui_components.py
 - Ledger: S18 · Khiếu nại (#142)
-- Sổ bàn giao — S27 Studio tuyển thợ và cộng tác viên (#151)
+- walk_queue_store.dart
 - Handover ledger — V2 refund destination, refund events and re-send wiring (issue #201)
 - 10b: Earnings and payout account (S06.05 Thu nhập, S06.06 Tài khoản nhận tiền) Implementation Plan
 - Review Focus
 - Đối chiếu S04 (#129): plan cũ và code đã merge
-- mediaUploaderProvider
+- map/geo.dart
 - Studio tuyển thợ và cộng tác viên (S27)
-- ulid.dart
+- dart:math
 - Xác minh để nhận đơn (S21)
-- chat_list_screen.dart
+- encode_for_purpose_test.dart
 - gen_tokens.dart
-- ads_providers.dart
+- push_providers.dart
 - Handover Ledger: S26 Studio và thành viên (#136)
 - Nền · Booking nháp dùng chung (buildBookingDraft, milestoneAmounts) Implementation Plan
 - fake_normalisation_repository.dart
 - Resolving Dart Static Analysis Errors
 - album_detail_controller.dart
 - spot_picker_step.dart
-- album_picker_sheet_test.dart
+- evidence_sheet.dart
 - Handover ledger — plan S06 work and earnings: S06.01 assigned bookings, S06.02 closed variant, S06.05 tax breakdown, S06.06 name lookup, OTP and 72 hours, daily payouts (issue #134)
 - Cloud Firestore (Standard edition) - Android Setup Guide (Kotlin)
-- dispute_outcome_card.dart
-- package:photobooking/data/addons/service_addon.dart
-- instant_offer_listener_test.dart
+- package:photobooking/data/disputes/dispute.dart
+- booking_contract.dart
+- nav_panel.dart
 - File map
 - review_labels.dart
-- quote_draft.dart
+- instant_contract.dart
 - spot_shape_tiles.dart
 - File Structure
-- inquiry_entry.dart
+- skills_server_info.dart
 - price_rules_test.dart
 - event_topics.dart
 - 1. Hạng mục đã hoàn thành theo từng Task
 - calendar_days.dart
-- notifications_screen_test.dart
+- staff_report_repository.dart
 - Handover ledger: booking add-ons (#190, S04/S08)
 - Handover Ledger: S05 · Huỷ phần bàn giao khi trễ hạn (late delivery cancel)
-- Handover ledger — S22 Account Deletion & Privacy (issue #205)
+- user_contact_repository.dart
 - Scope Completed
-- Mutations
-- Handover ledger — 8c/4-L2 (Booking Events Read Rule, Features & Ticker)
+- http_config_repository_test.dart
+- organizer_repository.dart
 - organizer_routes.dart
-- The fixture set (used by Tasks 5–7)
+- announce_sheet.dart
 - merge-coverage.sh
 - Handover ledger — #162 nền tảng dashboard web (S23.08–S23.11, S23.15)
 - Handover ledger — plan S07 chat (issue #131)
 - Handover ledger: S15–S16 Đăng việc & báo giá (#139)
 - spot_offer_card.dart
 - manual_code_sheet.dart
-- price_table_sheet_test.dart
+- hold_payout_sheet.dart
 - qr_login_providers.dart
 - tile_pack_budget_test.dart
-- packages_actions.dart
+- staff_thread_screen_test.dart
 - delivery_topics.dart
-- Sổ bàn giao — Chụp ngay: điều phối trên Functions và app thợ ảnh (#140, PR 1)
+- job_wire.dart
 - day_price_packages.dart
-- RoundTrip
+- fake_pass_repository.dart
 - Handover Ledger: N2 Booking Nháp Dùng Chung (#199)
 - Handover ledger — V1 subject payments and shared S04.04 (issue #200)
 - next-version.sh
-- partner_providers.dart
+- http_verification_repository.dart
 - job_topics.dart
-- package:photobooking/data/money/money_providers.dart
-- instant_entry_test.dart
+- money_providers.dart
+- Route /action
 - viewpoint_fixtures.dart
-- Ký bản release Android (Upload Key)
+- PresenceLocationPlugin
 - Handover ledger — #342 phần B: chuyển khoản chưa khớp (S23.12) và Hoàn tiền (S23.03)
-- Handover ledger — #343 phần C: báo cáo thuế (S23.13)
-- Ledger — N1 order gate (issue #198)
-- Handover ledger — S20 report & block (#144)
-- ios/Runner/AppDelegate.swift
+- .save
+- awards_strip.dart
+- waiting_ad_slot_test.dart
+- SceneDelegate
 - release-branch.sh
 - instant_topics.dart
 - recruit_parse.dart
@@ -952,17 +952,17 @@
 - Handover ledger — plan B1 (awards, NAG tier), unit 9c/2-L1
 - SDD ledger — plan: docs/superpowers/plans/2026-10-01-backend-phase2-selfhosted-postgres.md
 - Ledger: S08 day pricing (#316)
-- Handover ledger — unit 10a (S17 notifications, S03.02 badges)
+- event_card_test.dart
 - Handover ledger — plan 4e (review and share), unit 8e/7-L1
 - DartNow: tên app, slogan và thuật ngữ vai trò
 - Nghiên cứu thanh toán, giữ tiền và chi trả (Việt Nam, 2025–2026)
 - ios-doctor.sh
 - integration_test/app_smoke_test.dart
-- calendar_finders.dart
-- my_quotes_tab.dart
+- my_albums_world.dart
+- skills_repository.dart
 - Ledger · #339 Flutter 3.50.1 and material_ui
 - SDD ledger — plan: docs/superpowers/plans/2026-10-01-step2c-skills.md
-- main
+- verify_timeline.dart
 - app/app_smoke_test.dart
 - job_wire_fixtures.dart
 - organizer_terms_vi.md
@@ -970,34 +970,64 @@
 - check-release-no-fake-payments.sh
 - flutter-host-arm64.sh
 - services/README.md
+- PresenceLocationService.kt
+- walk_path.dart
+- cross_platform_paths.dart
+- fake_place_repository.dart
+- slot_pick_sheet.dart
+- instant_copy.dart
+- change_request_sheet.dart
+- Tasks
+- web_login_sheet.dart
+- SkillsController
+- decline_quote_sheet.dart
+- Setup Firebase cho app Flutter (Android)
 - DeletionBlocker
-- build
-- AppCalendar
-- _PickerSheet
+- setup_packages_screen.dart
+- Run the next unit (GitHub Project, many machines)
+- tabs.dart
+- config_repository.dart
+- http_normalisation_repository_test.dart
+- notification_targets.dart
+- walk_prompt_gate.dart
+- skills_draft_store.dart
+- walk_send.dart
+- cached_photographer_repository.dart
+- serve.py
+- Queries
+- ios_config_test.dart
+- staff_money_fixtures.dart
+- my_awards_controller.dart
+- Handover ledger — #163 phần A: nền tảng tiền và màn Chi trả (S23.02)
+- emulator_config_test.dart
+- staff_reports.dart
+- LocationGateway
+- _AddonEditSheetState
+- spot_walk_fixtures.dart
 
 ## God Nodes (most connected - your core abstractions)
-1. `clockProvider` - 192 edges
-2. `_` - 167 edges
-3. `authStateProvider` - 130 edges
-4. `AppButton` - 85 edges
-5. `authRepositoryProvider` - 80 edges
-6. `_` - 68 edges
-7. `ApiClient` - 65 edges
+1. `clockProvider` - 222 edges
+2. `_` - 191 edges
+3. `authStateProvider` - 169 edges
+4. `AppButton` - 92 edges
+5. `authRepositoryProvider` - 84 edges
+6. `ApiClient` - 77 edges
+7. `_` - 70 edges
 8. `_` - 63 edges
 9. `currentProfileProvider` - 58 edges
-10. `_` - 51 edges
+10. `_` - 54 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `4.3 Kho ảnh hai tầng` --references--> `head()`  [INFERRED]
-  docs/superpowers/specs/2026-12-01-cloudflare-edge-r2-design.md → .agents/skills/agent-handoff/scripts/handoff.py
-- `Decisions (where the spec is silent)` --references--> `show()`  [INFERRED]
-  docs/superpowers/plans/2026-10-05-b1-awards-artist-tier.md → .agents/skills/agent-handoff/scripts/handoff.py
+- `Rulings (mỗi dòng một quyết định)` --references--> `show()`  [INFERRED]
+  docs/superpowers/handover/ledger-163-money-a.md → .agents/skills/agent-handoff/scripts/handoff.py
 - `Task 3: Functions — cipher, `savePayoutAccount`, earnings triggers, staff CLI, rules, indexes, seed` --references--> `show()`  [INFERRED]
   docs/superpowers/plans/2026-10-06-10b-earnings-payout.md → .agents/skills/agent-handoff/scripts/handoff.py
 - `Task 3 (#204): Functions — support adapter, callable, trigger, staff CLI, rules (support halves of the old Tasks 3 and 4)` --references--> `show()`  [INFERRED]
   docs/superpowers/plans/2026-10-07-s18-disputes-help.md → .agents/skills/agent-handoff/scripts/handoff.py
 - `Task 9 (#142): Functions — dispute trigger and the disputes CLI (dispute half of the old Task 4)` --references--> `show()`  [INFERRED]
   docs/superpowers/plans/2026-10-07-s18-disputes-help.md → .agents/skills/agent-handoff/scripts/handoff.py
+- `5. Xác minh doanh nghiệp cho studio (S21.04)` --references--> `show()`  [INFERRED]
+  docs/superpowers/specs/2026-10-06-identity-verification-design.md → .agents/skills/agent-handoff/scripts/handoff.py
 
 ## Import Cycles
 - None detected.
@@ -1009,119 +1039,119 @@
 - **Project-local SDK/JDK setup** — scripts_env, scripts_install_sdk, scripts_env_local_sdk, scripts_env_local_jdk17 [INFERRED 0.85]
 - **Corporate TLS workaround toolchain** — scripts_env_truststore, scripts_env_cloudflare_gateway, scripts_env_gradle_daemon_props, scripts_env_truststore_rationale [INFERRED 0.85]
 
-## Communities (1605 total, 693 thin omitted)
+## Communities (1625 total, 681 thin omitted)
 
-### Community 2 - "package:photobooking/data/chat/chat.dart"
-Cohesion: 0.06
-Nodes (28): main, calls, downloadUrl, failures, main, make, path, readOnce (+20 more)
+### Community 2 - "event_chat_controller.dart"
+Cohesion: 0.01
+Nodes (146): answerReschedule, ChatErrorCode, ChatException, ChatRepository, code, leaveGroup, markRead, members (+138 more)
 
 ### Community 3 - "app_localizations.dart"
 Cohesion: 0.00
-Nodes (4397): abandonedBody, abandonedTitle, actionCancel, actionRetry, adContinue, addonAppliesAllChip, addonAppliesPickChip, addonBlockMeta (+4389 more)
+Nodes (4905): abandonedBody, abandonedTitle, actionCancel, actionRetry, adContinue, addonAppliesAllChip, addonAppliesPickChip, addonBlockMeta (+4897 more)
 
-### Community 4 - "my_calendar_screen.dart"
-Cohesion: 0.10
-Nodes (21): AvailabilityDay, calendarEditControllerProvider, build, _busy, createState, day, _DaySection, _first (+13 more)
+### Community 4 - "List"
+Cohesion: 0.02
+Nodes (108): build, DeliverableChips, _DeliverableGrid, DeliverableItem, _DeliverableRow, grid, hashCode, items (+100 more)
 
 ### Community 5 - "_"
 Cohesion: 0.01
-Nodes (126): _, access, adminOnly, authLoading, _authRoutes, computeRedirect, instantCustomerRedirect, instantCustomersOnly (+118 more)
+Nodes (141): _, access, adminOnly, authLoading, _authRoutes, computeRedirect, instantCustomerRedirect, instantCustomersOnly (+133 more)
 
 ### Community 6 - "app_localizations_vi.dart"
 Cohesion: 0.00
-Nodes (4389): abandonedBody, abandonedTitle, actionCancel, actionRetry, adContinue, addonAppliesAllChip, addonAppliesPickChip, addonBlockMeta (+4381 more)
+Nodes (4897): abandonedBody, abandonedTitle, actionCancel, actionRetry, adContinue, addonAppliesAllChip, addonAppliesPickChip, addonBlockMeta (+4889 more)
 
 ### Community 8 - "booking_view_rules.dart"
 Cohesion: 0.02
 Nodes (79): acceptedAt, active, ahead, assignedJobs, assignee, assigneeName, assignStep, beforeStart (+71 more)
 
-### Community 11 - "Tasks"
-Cohesion: 0.08
-Nodes (25): App (`lib/`), Callables (region `asia-southeast1`, `CALLABLE_OPTIONS`; errors via `toHttpsError`, `details.code`), Chi phí Google, Contract, Contract with existing code, Data (Firestore; server-written unless noted), Decisions, Deferred (+17 more)
+### Community 11 - "S06 · Nhận việc & thu nhập Implementation Plan"
+Cohesion: 0.13
+Nodes (14): App (`lib/`), Callables (region `asia-southeast1`, `CALLABLE_OPTIONS`; errors via `toHttpsError`, `details.code`), Chi phí Google, Contract, Contract with existing code, Data (Firestore; server-written unless noted), Decisions, Deferred (+6 more)
 
-### Community 12 - "Tasks"
-Cohesion: 0.07
-Nodes (28): Callables (`asia-southeast1`, `CALLABLE_OPTIONS`; fee ones `PAYMENT_CALLABLE_OPTIONS`; #135 builds nine, #203 the two fee rows), Chi phí Google, Contract, Contract with existing code, Dart (`app_flutter/lib`), Data model, Decisions, Deferred (+20 more)
+### Community 12 - "S21 · Xác minh để nhận đơn Implementation Plan"
+Cohesion: 0.12
+Nodes (15): Callables (`asia-southeast1`, `CALLABLE_OPTIONS`; fee ones `PAYMENT_CALLABLE_OPTIONS`; #135 builds nine, #203 the two fee rows), Chi phí Google, Contract, Contract with existing code, Dart (`app_flutter/lib`), Data model, Decisions, Deferred (+7 more)
 
 ### Community 13 - "static const"
 Cohesion: 0.02
-Nodes (84): AlbumTile, build, coverKey, coverUrl, dimmedNote, _dimmedOpacity, _edgeStep, featured (+76 more)
+Nodes (77): AlbumTile, build, coverKey, coverUrl, dimmedNote, _dimmedOpacity, _edgeStep, featured (+69 more)
 
 ### Community 14 - "3. Thẻ và danh sách"
-Cohesion: 0.11
-Nodes (19): 3. Thẻ và danh sách, AppAvatar · Mới, AvailabilityCalendar · Mới, BadgeChip · Đã có, BadgeTile · Đã có, BookingCard · Đã có, CapacityBar · Mới, CompletenessMeter · Mới (+11 more)
+Cohesion: 0.05
+Nodes (43): 1. Nền tảng và khung, 2. Nút, chip, điều khiển, 3. Thẻ và danh sách, 6. Bảng tra: widget ↔ màn, 7. Thứ tự viết (đổi ngày 2026-10-02: component trước, màn sau), AppAvatar · Mới, AppButton · Đã có, AppChip (FilterChip) · Mới (+35 more)
 
 ### Community 16 - "work_empty_test.dart"
-Cohesion: 0.07
-Nodes (23): AssigneeSummary, changeLabel, main, _minh, _pump, pumpWidget, studioName, summary (+15 more)
+Cohesion: 0.06
+Nodes (31): HttpPublicProfileRepository, PhotographerIntro, add, failWith, FakePublicProfileRepository, id, intro, load (+23 more)
 
-### Community 17 - "quote_card.dart"
-Cohesion: 0.02
-Nodes (95): null, reviewMetaPart, withCount, AssigneeCard, avatarUrl, build, changeLabel, child (+87 more)
-
-### Community 19 - "String"
-Cohesion: 0.02
-Nodes (104): supportEmail, _supportEmailRaw, supportEmailUri, AppAvatarSize, avatarInitial, badge, build, decorative (+96 more)
-
-### Community 20 - "List"
-Cohesion: 0.02
-Nodes (124): build, DeliverableChips, _DeliverableGrid, DeliverableItem, _DeliverableRow, grid, hashCode, items (+116 more)
-
-### Community 21 - "package:photobooking/core/core.dart"
-Cohesion: 0.02
-Nodes (114): PhotoPill, ProviderMark, contactAccessForBooking, body, context, l, showCancelEventSheet, showConfirmSheet (+106 more)
-
-### Community 22 - "package:photobooking/data/content/provider_type.dart"
+### Community 17 - "package:photobooking/core/theme/tokens.g.dart"
 Cohesion: 0.01
-Nodes (182): OrganizerError, publicProfileRepositoryProvider, _map, openSettings, request, status, _api, _instant (+174 more)
+Nodes (195): null, reviewMetaPart, withCount, AppChipKind, build, _dimmed, enabled, kind (+187 more)
+
+### Community 19 - "chat_bubble.dart"
+Cohesion: 0.02
+Nodes (93): AppAvatarSize, avatarInitial, badge, build, decorative, dimension, letter, name (+85 more)
+
+### Community 20 - "profile_sections.dart"
+Cohesion: 0.04
+Nodes (57): active, coverUrl, deliveryDays, durationMinutes, editedCount, id, name, photoCount (+49 more)
+
+### Community 21 - "package:material_ui/material_ui.dart"
+Cohesion: 0.01
+Nodes (312): AppAvatar, AppChip, GlassCard, ProviderMark, ApertureMark, contactAccessForBooking, body, context (+304 more)
+
+### Community 22 - "package:photobooking/data/user/user_profile.dart"
+Cohesion: 0.01
+Nodes (326): uid, watch, OrganizerError, ProviderError, publicProfileRepositoryProvider, _api, _instant, load (+318 more)
 
 ### Community 23 - "explore_screen.dart"
-Cohesion: 0.02
-Nodes (124): currentProfileProvider, checkinsAvailableProvider, myFollowerCountProvider, socialCountsProvider, latestNotificationProvider, unreadCountProvider, spotDirectoryProvider, build (+116 more)
+Cohesion: 0.03
+Nodes (82): exploreCatalogProvider, spotDirectoryProvider, _SpotSection, _AreaPickerSheetState, build, eventListPath, eventPath, eventRoutesReadyProvider (+74 more)
 
 ### Community 24 - "verification_world.dart"
 Cohesion: 0.02
-Nodes (103): instantPayMethodOf, instantRequestPath, inviteInstantAgain, kInstantPaidQuery, openInstantPayment, openPayment, path, replace (+95 more)
+Nodes (91): FakeUserContactRepository, VerificationError, VerifyIdentityScreen, _agreed, _busy, createState, VerifyRulesScreen, _VerifyRulesScreenState (+83 more)
 
 ### Community 25 - "skills_screen.dart"
 Cohesion: 0.04
-Nodes (51): skillsAnalyticsProvider, SkillsEventLogger, skillsControllerProvider, after, _allowPop, _back, body, build (+43 more)
+Nodes (47): skillsControllerProvider, after, _allowPop, _back, body, build, _chips, _ConfirmSheet (+39 more)
 
 ### Community 26 - "chat.dart"
 Cohesion: 0.03
 Nodes (71): answer, answeredAt, answeredBy, assigneeId, avatarUrl, blockedAt, body, bookingId (+63 more)
 
-### Community 27 - "../../support/screen_host.dart"
+### Community 27 - "photographer_profile_screen_test.dart"
 Cohesion: 0.03
-Nodes (44): auth, main, pumpWidget, registerWithEmail, results, _settle, tap, tester (+36 more)
+Nodes (51): body, createState, dispose, _edit, _EditSheet, initialSection, _loaded, _Message (+43 more)
 
 ### Community 28 - "managed_spot_screen.dart"
-Cohesion: 0.01
-Nodes (189): venueRequestsProvider, entryDayProvider, entryEventProvider, gateStaffProvider, managedSpotsProvider, myGateInvitesProvider, myOrganizerProvider, mySpotClaimsProvider (+181 more)
+Cohesion: 0.02
+Nodes (134): gateStaffProvider, managedSpotsProvider, myGateInvitesProvider, myOrganizerProvider, org, organizerProvider, organizerRepositoryProvider, out (+126 more)
 
 ### Community 29 - "booking_world.dart"
 Cohesion: 0.02
-Nodes (114): HttpUserContactRepository, allowWhatsApp, allowZalo, _c, _contacts, _controllers, copyWith, failSave (+106 more)
+Nodes (89): completer, main, openInquiry, addonMakeup, addonRepo, addonRetouch, addons, addonTransport (+81 more)
 
-### Community 31 - "package:photobooking/data/events/event_detail.dart"
+### Community 31 - "event_contract.dart"
 Cohesion: 0.07
-Nodes (24): capacity, cursor, EventHarness, eventRepositoryContract, first, id, ids, image (+16 more)
+Nodes (27): PickedImage, contactLinkRepositoryContract, _fails, outside, world, capacity, cursor, EventHarness (+19 more)
 
-### Community 32 - "package:photobooking/data/spots/spot.dart"
-Cohesion: 0.05
-Nodes (35): SpotSchedule, createState, day, offer, picked, providerName, schedule, showSlotPickSheet (+27 more)
+### Community 32 - "slot_offer_sheet_test.dart"
+Cohesion: 0.11
+Nodes (17): ensureVisible, enterText, _fill, main, name, _offer, _open, price (+9 more)
 
 ### Community 33 - "Tasks"
 Cohesion: 0.08
 Nodes (26): App data (`app_flutter/lib/data/instant/`, produced by Task 6, consumed by both plans), Callables (all `asia-southeast1`; errors carry `details.code`), Chi phí Google, Contract, Decisions, Deferred, Domain (`packages/domain/src`), Existing code this plan builds on (checked 2026-10-07 on `develop` 812afd6; #129's names re-checked 2026-10-08 on develop 87d8187; Task steps "Contract check" re-check and ledger any difference; if a member is missing, stop and report) (+18 more)
 
-### Community 34 - "Handover ledger: S30 organizers, entry tickets, passes and "Đang chụp""
-Cohesion: 0.05
-Nodes (35): today(), Deferred, Hiện có gì, Ledger: S08 chuỗi giá theo ngày và lịch âm (#316, làm lại 2026-11-06), Rulings, 10. Needs the owner, 11. Deferred minors, 12. Cross-unit requests (+27 more)
+### Community 34 - "File Structure"
+Cohesion: 0.04
+Nodes (45): today(), Deferred, Hiện có gì, Ledger: S08 chuỗi giá theo ngày và lịch âm (#316, làm lại 2026-11-06), Rulings, 11. Deferred minors, File Structure, Global Constraints (+37 more)
 
 ### Community 36 - "create_event_screen_test.dart"
-Cohesion: 0.07
-Nodes (27): l, main, _args, c, capacity, chip, _cover, _cover2 (+19 more)
+Cohesion: 0.03
+Nodes (72): EventCard, main, repo, withEvent, _args, c, capacity, chip (+64 more)
 
 ### Community 37 - "tokens.g.dart"
 Cohesion: 0.02
@@ -1133,71 +1163,71 @@ Nodes (156): addPhone, addPostsToAlbum, albumDetail, all, applicationDetail, ass
 
 ### Community 39 - "core.dart"
 Cohesion: 0.01
-Nodes (86): build, DateBlock, _DateBlockSkeleton, day, size, skeleton, undated, build (+78 more)
+Nodes (88): body, build, _ConfirmBody, _ConfirmBodyState, confirmEnabled, confirmLabel, content, createState (+80 more)
 
 ### Community 40 - "job_photographer_detail.dart"
-Cohesion: 0.04
-Nodes (51): jobRepositoryProvider, RecommendationPage, _buildFooterBar, _buildInfoRow, _buildMyQuoteSection, createState, dispose, _formatAreaTitle (+43 more)
+Cohesion: 0.05
+Nodes (40): jobRepositoryProvider, _buildFooterBar, _buildInfoRow, _buildMyQuoteSection, createState, dispose, _formatAreaTitle, _formatScheduleTitle (+32 more)
 
 ### Community 41 - "match_overlay.dart"
 Cohesion: 0.04
-Nodes (52): _auto, autoContinueAfter, _avatar, body, _box, build, _buttons, _Camera (+44 more)
+Nodes (54): _auto, autoContinueAfter, _avatar, body, _box, build, _buttons, _Camera (+46 more)
 
 ### Community 42 - "discovery_world.dart"
-Cohesion: 0.02
-Nodes (93): HttpReviewRepository, ReviewRepository, ReviewPage, main, main, completer, _DelayReviewRepository, failSecond (+85 more)
+Cohesion: 0.06
+Nodes (29): auth, availability, chat, contacts, discoveryPhotographers, discoveryPosts, discoveryServices, engagement (+21 more)
 
-### Community 43 - "spot_card.dart"
-Cohesion: 0.12
-Nodes (14): build, _buildHorizontal, _buildLarge, _buildPhoto, _buildTile, effectiveVariant, entry, onTap (+6 more)
+### Community 43 - "package:photobooking/core/l10n_ext.dart"
+Cohesion: 0.02
+Nodes (95): AwardChip, AwardDisc, awardResultShortLabel, awardResultTitle, awardStatusLabel, build, gold, _goldGradient (+87 more)
 
 ### Community 44 - "spot.dart"
 Cohesion: 0.02
-Nodes (84): access, archived, areaCode, assigneeId, bookings14d, c, cardUrl, city (+76 more)
+Nodes (89): access, archived, areaCode, assigneeId, bookings14d, c, cardUrl, city (+81 more)
 
 ### Community 46 - "my_viewpoints_controller.dart"
 Cohesion: 0.04
 Nodes (45): a, access, at, b, clientId, _day, days, editable (+37 more)
 
-### Community 47 - "TextEditingController"
-Cohesion: 0.03
-Nodes (62): VndInputFormatter, build, busy, ChatComposer, _ChatComposerState, controller, createState, disabledReason (+54 more)
+### Community 47 - "package:flutter/services.dart"
+Cohesion: 0.02
+Nodes (98): digits, formatEditUpdate, groupVnd, out, parse, parseVnd, s, toString (+90 more)
 
-### Community 48 - "clockProvider"
-Cohesion: 0.01
-Nodes (224): myAddonsProvider, authStateProvider, assigned, assignedAsync, assignedBookingsProvider, bookingContactProvider, bookingContactStreamProvider, bookingEventsProvider (+216 more)
+### Community 48 - "ConsumerWidget"
+Cohesion: 0.02
+Nodes (254): redirect, RouterNotifier, routerProvider, accountLockProvider, myAddonsProvider, authStateProvider, currentProfileProvider, staffRoleProvider (+246 more)
 
 ### Community 50 - "env.sh"
 Cohesion: 0.07
 Nodes (27): ANDROID_HOME, ANDROID_SDK_ROOT, Cloudflare Zero Trust TLS gateway, Rationale: Gradle daemon does not inherit GRADLE_OPTS, ~/.gradle/gradle.properties truststore registration, GRADLE_OPTS, Project-local JDK 17 (.jdk / Homebrew fallback), local.properties sdk.dir (+19 more)
 
 ### Community 51 - "review_step.dart"
-Cohesion: 0.03
-Nodes (71): activeAddonsProvider, BookingEntryInfo, bookingEntryInfoProvider, BookingFlowController, bookingFlowControllerProvider, build, entryInfo, BookingFlowState (+63 more)
+Cohesion: 0.02
+Nodes (108): activeAddonsProvider, bookingQueueConfigProvider, BackupCandidate, backupCandidatesProvider, BookingEntryInfo, bookingEntryInfoProvider, BookingFlowController, bookingFlowControllerProvider (+100 more)
 
 ### Community 52 - "StatelessWidget"
 Cohesion: 0.01
-Nodes (192): build, _done, icon, _Line, _Mark, _MismatchAlert, NameLookupCard, onRetry (+184 more)
+Nodes (228): build, _done, icon, _Line, _Mark, _MismatchAlert, NameLookupCard, onRetry (+220 more)
 
 ### Community 53 - "Three-layer design tokens"
 Cohesion: 0.14
 Nodes (15): Component layer, Component specs (button, chip, badge...), WCAG AA contrast, Token naming conventions, Legacy resource migration table, Primitive layer, Semantic layer, 4dp spacing grid (+7 more)
 
 ### Community 54 - "explore_catalog.dart"
-Cohesion: 0.09
-Nodes (19): coverUrl, empty, ExploreCatalog, ExploreCategoryStat, hashCode, operator, exploreCatalogRepositoryProvider, ExploreCatalogRepository (+11 more)
+Cohesion: 0.10
+Nodes (17): coverUrl, empty, ExploreCatalog, ExploreCategoryStat, hashCode, operator, exploreCatalogRepositoryProvider, ExploreCatalogRepository (+9 more)
 
 ### Community 56 - "@immutable"
 Cohesion: 0.02
-Nodes (126): a, accessNote, accuracyM, admin, architecture, archived, area, areaCode (+118 more)
+Nodes (132): MapPoint, borders, hashCode, name, operator, paths, point, spotId (+124 more)
 
 ### Community 57 - "spot_schedule_edit_screen.dart"
 Cohesion: 0.04
 Nodes (47): SpotScheduleMode, args, _calendar, conflicts, createState, _ctl, day, _DayChip (+39 more)
 
 ### Community 58 - "Đặt lịch, thanh toán, hội thoại, liên hệ"
-Cohesion: 0.11
-Nodes (19): Giá theo ngày ở luồng đặt lịch (#316), Quy tắc chung của luồng, S04.01 · Bước 1 · Chọn gói, S04.01–S04.03 · Đặt lịch (sheet 4 bước), S04.02 · Bước 2 · Ngày và giờ, S04.03 · Bước 4 · Xem lại và thanh toán, S04.04 · Chờ thanh toán (VietQR / ví), S04.05 · Thêm số điện thoại (+11 more)
+Cohesion: 0.15
+Nodes (13): Giá theo ngày ở luồng đặt lịch (#316), S04.04 · Chờ thanh toán (VietQR / ví), S04.05 · Thêm số điện thoại, S05.01 · Danh sách đặt lịch, S05.02 · Chi tiết booking, S05.03 · Huỷ booking, S05.04 · Liên hệ sau khi đã đặt (`ContactDial` đã bung), S05.06 · Xem bàn giao & duyệt ảnh (+5 more)
 
 ### Community 59 - "5. Công cụ không phải widget"
 Cohesion: 0.07
@@ -1207,17 +1237,17 @@ Nodes (28): 5. Công cụ không phải widget, AssigneeCard · Đã có, Collab
 Cohesion: 0.14
 Nodes (13): A1: Provider types (Photographer, Nhiếp ảnh gia, Studio) Implementation Plan, Contract with existing code, Decisions (where the spec is silent), File Structure, Global Constraints, Review Focus, Task 1: Domain — provider type, `setProviderType`, `setStudioAddress`, Task 2: Functions callables and rules (+5 more)
 
-### Community 61 - "notification_row.dart"
-Cohesion: 0.05
-Nodes (35): CtaSurface, body, build, groupAvatars, icon, id, item, NotificationRow (+27 more)
+### Community 61 - "verdict_pad.dart"
+Cohesion: 0.04
+Nodes (42): brickCount, build, tomatoCount, TomatoRatioBar, build, hits, kind, VerdictBadge (+34 more)
 
-### Community 62 - "../../support/content_fixtures.dart"
-Cohesion: 0.02
-Nodes (109): localRecommenderProvider, candidates, limits, main, ensureVisible, _key, _level, main (+101 more)
+### Community 62 - "package:photobooking/data/content/photographer_summary.dart"
+Cohesion: 0.01
+Nodes (156): ReviewPage, areaRatingMeta, day, freeThisWeekLabel, homePillFree, inWindow, key, review (+148 more)
 
 ### Community 63 - "http_event_repository.dart"
-Cohesion: 0.02
-Nodes (95): answerReschedule, api, channel, _imageUrlReuse, leaveGroup, markRead, mediaUploader, members (+87 more)
+Cohesion: 0.03
+Nodes (71): after, asObject, out, query, seen, announce, api, channel (+63 more)
 
 ### Community 64 - "create_post_screen.dart"
 Cohesion: 0.04
@@ -1225,11 +1255,11 @@ Nodes (55): build, myServicesProvider, accent, _AddTile, _applyInitialCaption, b
 
 ### Community 65 - "contact_dial.dart"
 Cohesion: 0.03
-Nodes (73): ContactChannel, access, _anim, animation, _below, build, _buildOverlay, busy (+65 more)
+Nodes (61): ContactChannel, access, _anim, animation, _below, build, _buildOverlay, busy (+53 more)
 
 ### Community 66 - "meet.dart"
 Cohesion: 0.05
-Nodes (35): accuracyM, areas, around, at, avatar, avatarUrl, blocks, both (+27 more)
+Nodes (36): accuracyM, areas, around, at, avatar, avatarUrl, blocks, both (+28 more)
 
 ### Community 67 - "Chủ sự kiện & vé vào cửa (S30)"
 Cohesion: 0.06
@@ -1239,37 +1269,37 @@ Nodes (36): 10. Màn hình và mock, 11. Test, 12. Chi phí Google (đơn giá `
 Cohesion: 0.12
 Nodes (15): actor, body, bookingStatusSentence, bubbleContentOf, groupEventText, memberNames, mine, nameOf (+7 more)
 
-### Community 69 - "studio_work_cards.dart"
-Cohesion: 0.03
-Nodes (62): AppChipKind, build, _dimmed, enabled, kind, label, leading, onChanged (+54 more)
+### Community 69 - "Color?"
+Cohesion: 0.02
+Nodes (83): AwardRow, bg, build, custom, on, onLongPress, onTap, status (+75 more)
 
 ### Community 70 - "tickets_tab_test.dart"
-Cohesion: 0.03
-Nodes (55): TicketState, main, code, main, placeName, quantity, state, _testTicket (+47 more)
+Cohesion: 0.02
+Nodes (92): TicketState, main, code, main, placeName, quantity, state, _testTicket (+84 more)
 
 ### Community 71 - "viewpoints_world.dart"
 Cohesion: 0.05
-Nodes (41): ViewpointSyncEngine, aeon, asCreator, auth, authOverrides, baNa, bare, borders (+33 more)
+Nodes (39): aeon, asCreator, auth, authOverrides, baNa, bare, borders, calls (+31 more)
 
-### Community 72 - "event_timeline.dart"
-Cohesion: 0.08
-Nodes (23): addedAt, approve, authorId, authorName, code, copyWith, cursor, fromCode (+15 more)
+### Community 72 - "staff_inbox_screen.dart"
+Cohesion: 0.02
+Nodes (86): BackOfficeRole, _api, dispute, disputes, HttpStaffDisputeRepository, openCount, StaffDisputeKey, staffDisputeProvider (+78 more)
 
 ### Community 73 - "organizer.dart"
 Cohesion: 0.02
 Nodes (92): amount, canSell, code, AccessFee, EntryDay, EntryEvent, EntryItem, EntryLine (+84 more)
 
-### Community 74 - "customer_cancel_sheet_test.dart"
-Cohesion: 0.05
-Nodes (34): build, _Host, main, pumpAndSettle, pumpWidget, results, _unlockButton, unlocks (+26 more)
+### Community 74 - "walk_collector_test.dart"
+Cohesion: 0.03
+Nodes (68): ConsentRepository, put, HttpConsentRepository, authStateChanges, consent, consents, currentUser, dir (+60 more)
 
 ### Community 75 - "add_phone_screen.dart"
 Cohesion: 0.10
 Nodes (17): AddPhoneContent, _AddPhoneContentState, AddPhoneScreen, build, createState, dispose, _e164, onSaved (+9 more)
 
-### Community 77 - "authRepositoryProvider"
-Cohesion: 0.05
-Nodes (61): addonRepositoryProvider, authRepositoryProvider, userRepositoryProvider, availabilityRepositoryProvider, photographerIntroRepositoryProvider, providerRepositoryProvider, recommendationRepositoryProvider, hiddenUsersProvider (+53 more)
+### Community 77 - "jobs/invite_sheet.dart"
+Cohesion: 0.13
+Nodes (16): RecommendationPage, recommendationRepositoryProvider, sendClick, alreadyInvitedIds, build, createState, InviteSheet, _InviteSheetState (+8 more)
 
 ### Community 78 - "provider_mark.dart"
 Cohesion: 0.04
@@ -1287,69 +1317,69 @@ Nodes (25): build, busy, cancelEvent, capacity, checkedIn, checkinClosesAt, chec
 Cohesion: 0.04
 Nodes (46): all, audiences, basic, copyWith, empty, evidencePostIds, expert, expertCount (+38 more)
 
-### Community 82 - "recruit_edit_test.dart"
-Cohesion: 0.03
-Nodes (67): main, repo, agree, b, _code, _enabled, ensureVisible, _key (+59 more)
+### Community 82 - "return"
+Cohesion: 0.01
+Nodes (247): extractHashtags, out, seen, _tag, collabCsv, d, _day, _field (+239 more)
 
-### Community 83 - "invite_member_sheet_test.dart"
+### Community 83 - "_"
 Cohesion: 0.03
-Nodes (57): AppAvatar, brightness, main, _pump, pumpWidget, textScale, width, brightness (+49 more)
+Nodes (65): failure, handleStaffFailure, StaffFailure, staffFailureOf, build, StaffEntryRow, staffEntryVisibleProvider, _ (+57 more)
 
-### Community 84 - "price_rule_sheet_test.dart"
+### Community 84 - "walk_collector.dart"
+Cohesion: 0.02
+Nodes (82): add, _begin, build, _busy, close, closed, _collector, _collectUidProvider (+74 more)
+
+### Community 85 - "presence_tracker.dart"
 Cohesion: 0.03
-Nodes (54): AppChip, main, _body, continued, haptics, main, _pump, pumpWidget (+46 more)
-
-### Community 85 - "Function `onPhotographerWrite`: độ khớp hồ sơ và minh chứng tính ở server"
-Cohesion: 0.25
-Nodes (7): 1. Mục tiêu và quyết định của người dùng, 2. Function, 3. App (Flutter), 4. CI và triển khai, 5. Test, 6. Tài liệu cần sửa khi làm, Function `onPhotographerWrite`: độ khớp hồ sơ và minh chứng tính ở server
+Nodes (75): _account, _anchor, _apply, _awaySince, _batteryPrompted, build, _building, _checkBattery (+67 more)
 
 ### Community 87 - "instant_models.dart"
 Cohesion: 0.02
-Nodes (89): amountVnd, code, InstantCancelQuote, InstantCandidate, InstantConfig, InstantMeetPoint, InstantOffer, InstantOfferRow (+81 more)
+Nodes (96): amountVnd, code, discountVnd, InstantCancelQuote, InstantCandidate, InstantConfig, InstantMeetPoint, InstantOffer (+88 more)
 
 ### Community 88 - "S09 · Hồ sơ cá nhân & cài đặt Implementation Plan"
 Cohesion: 0.13
 Nodes (14): Chi phí Google, Contract, Decisions, Deferred, Global Constraints, Needs the owner, Review Focus, S09 · Hồ sơ cá nhân & cài đặt Implementation Plan (+6 more)
 
 ### Community 89 - "location_controller.dart"
-Cohesion: 0.05
-Nodes (42): allow, area, areaKey, areaName, areaRepositoryProvider, build, cellPrefix, chooseArea (+34 more)
-
-### Community 90 - "booking_entry_test.dart"
 Cohesion: 0.04
-Nodes (48): brightness, main, _pump, pumpWidget, size, textScale, _withAddons, b (+40 more)
+Nodes (45): allow, area, areaKey, areaName, areaRepositoryProvider, cellPrefix, chooseArea, copyWith (+37 more)
 
-### Community 91 - "package:photobooking/data/events/event_summary.dart"
-Cohesion: 0.05
-Nodes (37): EventCard, eventCardDataOf, soldOut, RegistrationStatus, EventStatus, capacity, createdAgo, event (+29 more)
+### Community 90 - "walk_review_screen.dart"
+Cohesion: 0.03
+Nodes (63): _ask, WalkTrack, build, headM, _marginM, tailM, track, WalkMap (+55 more)
+
+### Community 91 - "walk_review_controller_test.dart"
+Cohesion: 0.03
+Nodes (53): delete, lookup, minePage, submit, watchMine, watchRewards, confirmDeleteWalk, confirmed (+45 more)
 
 ### Community 92 - "Upgrade 2017 to 2026"
 Cohesion: 0.20
 Nodes (10): envReal/envTest flavors, Legacy toolchain (Gradle 4.1/AGP 3.0.1), Things not to do, Phase 0 library upgrade (done), Modernization roadmap, AGP 8.5.2 / Gradle 8.9, AndroidX migration, Places SDK replaces Place Picker (+2 more)
 
-### Community 93 - "package:photobooking/data/events/event_repository.dart"
-Cohesion: 0.05
-Nodes (34): EventError, main, repo, withEvent, _byKey, _caption, _img, main (+26 more)
+### Community 93 - "instant_dispatch_battery_test.dart"
+Cohesion: 0.03
+Nodes (56): _farM, kHeartbeatMinGap, kTrackMinGap, maxSilence, _midM, mode, relaxed, _routeAt (+48 more)
 
 ### Community 94 - "badges_screen_test.dart"
-Cohesion: 0.07
-Nodes (23): brightness, init, main, _open, _phone, prefs, pumpAndSettle, pumpWidget (+15 more)
+Cohesion: 0.04
+Nodes (44): brightness, init, main, _open, _phone, prefs, pumpAndSettle, pumpWidget (+36 more)
 
 ### Community 95 - "availability_calendar.dart"
 Cohesion: 0.06
 Nodes (32): AvailabilityCalendar, _AvailabilityCalendarSkeleton, AvailabilityLegend, build, CalendarNote, cellHeight, _dark, DayState (+24 more)
 
-### Community 96 - "notification_settings_screen.dart"
-Cohesion: 0.05
-Nodes (42): notificationSettingsControllerProvider, build, category, _CategoryRow, _ChannelSwitch, _ChannelWrite, _content, createState (+34 more)
+### Community 96 - "profile_tab_test.dart"
+Cohesion: 0.03
+Nodes (58): BadgesSeenStore, _key, markSeen, _prefs, seenAt, FakePostRepository, _key, _prefs (+50 more)
 
 ### Community 97 - "service_package.dart"
 Cohesion: 0.05
 Nodes (43): HttpServicePackageRepository, active, add, _changes, _check, copyWith, days, deliveryDays (+35 more)
 
-### Community 98 - "photo_detail_screen.dart"
-Cohesion: 0.04
-Nodes (60): PhotographerSummary, PostSummary, engagementProvider, followProvider, more, photographer, post, PostDetail (+52 more)
+### Community 98 - "authRepositoryProvider"
+Cohesion: 0.02
+Nodes (167): addonRepositoryProvider, authRepositoryProvider, userRepositoryProvider, postRepositoryProvider, PhotographerSummary, PostSummary, Follower, availabilityRepositoryProvider (+159 more)
 
 ### Community 99 - "price_rules.dart"
 Cohesion: 0.02
@@ -1357,23 +1387,23 @@ Nodes (106): active, _addDays, after, amount, before, best, bestPrice, bestTier 
 
 ### Community 100 - "app_icons.dart"
 Cohesion: 0.01
-Nodes (147): add, addCircle, addLocationAlt, addPhoto, album, alternateEmail, AppIcons, AppIconSize (+139 more)
+Nodes (155): add, addCircle, addLocationAlt, addPhoto, album, alternateEmail, AppIcons, AppIconSize (+147 more)
 
 ### Community 101 - "job.dart"
-Cohesion: 0.03
-Nodes (75): area, areaId, avatarUrl, awardedQuoteId, AwardedTo, bookingId, budget, checkout (+67 more)
+Cohesion: 0.02
+Nodes (104): AllowedProviders, area, areaId, avatarUrl, awardedQuoteId, AwardedTo, bookingId, budget (+96 more)
 
-### Community 102 - "package:photobooking/data/instant/instant_models.dart"
-Cohesion: 0.03
-Nodes (59): LocationPermissionStatus, instantPartyMeta, instantReviewMeta, LiveShutterNoLocation, main, accuracyM, _button, _degPerM (+51 more)
+### Community 102 - "staff_payout_screen.dart"
+Cohesion: 0.04
+Nodes (46): StaffPayoutDetail, StaffPayoutTab, staffPayoutCountsProvider, staffRefundCountsProvider, staffVerificationCountsProvider, StaffRefundDetail, StaffRefundTab, StaffVerificationTab (+38 more)
 
-### Community 103 - "_"
-Cohesion: 0.05
-Nodes (38): _, BookingRules, canCustomerCancel, canPhotographerAccept, canPhotographerComplete, canPhotographerDecline, canReview, computeDeposit (+30 more)
+### Community 103 - "my_bookings_screen.dart"
+Cohesion: 0.03
+Nodes (60): _, BookingRules, BookingTab, canCustomerCancel, canPhotographerAccept, canPhotographerComplete, canPhotographerDecline, canReview (+52 more)
 
 ### Community 104 - "choose_view.dart"
 Cohesion: 0.03
-Nodes (67): InstantRequest, _InstantRequest, _allUnavailable, amountVnd, _bookNormally, build, candidate, _CandidateCard (+59 more)
+Nodes (76): code, fromCode, PayMethod, instantDiscountPreviewProvider, amountVnd, ChooseController, chooseControllerProvider, ChooseState (+68 more)
 
 ### Community 105 - "EventBus events"
 Cohesion: 0.43
@@ -1395,57 +1425,57 @@ Nodes (39): Final battery and performance pass, Former task 10: Battery and perf
 Cohesion: 0.40
 Nodes (5): Custom MVP framework (Contact/Presenter/Fragment), MainActivity drawer navigation, PresenterFactory, Phase 4 Navigation Compose, remove MVP base, PresenterFactory problems
 
-### Community 110 - "assign_sheet_test.dart"
-Cohesion: 0.04
-Nodes (43): collaborators, copyWithState, counters, extraOverrides, height, _Host, _key, main (+35 more)
+### Community 110 - "change_request_sheet_test.dart"
+Cohesion: 0.10
+Nodes (19): booking, height, _Host, _key, main, _minh, _open, pump (+11 more)
 
 ### Community 111 - "maplibre_map_engine.dart"
 Cohesion: 0.02
-Nodes (102): _addAreas, addFillLayer, addGeoJsonSource, addLineLayer, _addLines, _addPins, areas, _areasJson (+94 more)
+Nodes (103): _addAreas, _addBuildings, addFillLayer, addGeoJsonSource, _addGps, addLineLayer, _addLines, _addPins (+95 more)
 
 ### Community 112 - "File Structure"
-Cohesion: 0.08
-Nodes (23): File Structure, Global Constraints, Instant booking I6: real payments (MoMo, VNPay) and escrow release for Chụp ngay Implementation Plan, Key decisions, Signature reference (from the providers' documentation), Task 10: Disputes: customer endpoint, frozen release, ops resolution, Task 11: Ops CLI: manual refund queue, attention list, disputes, payout export, Task 12: Return page and App Link files on the dispatch host (+15 more)
+Cohesion: 0.05
+Nodes (34): File Structure, Global Constraints, Instant booking I6: real payments (MoMo, VNPay) and escrow release for Chụp ngay Implementation Plan, Key decisions, Signature reference (from the providers' documentation), Task 11: Ops CLI: manual refund queue, attention list, disputes, payout export, Task 12: Return page and App Link files on the dispatch host, Task 13: Sandbox cross-check before going live (+26 more)
 
 ### Community 113 - "capture_controller.dart"
 Cohesion: 0.02
-Nodes (95): viewpointQueueStoreProvider, accessNote, accuracyM, _add, addFromGallery, args, asReviewer, attempted (+87 more)
+Nodes (99): viewpointQueueStoreProvider, staffViewpointsRepositoryProvider, accessNote, accuracyM, _add, addFromGallery, args, asReviewer (+91 more)
 
 ### Community 114 - "UploadFileService"
 Cohesion: 0.33
 Nodes (6): UploadFileService, Hilt DI, Phase 1 Kotlin, Hilt, repositories, Proposed core/data/domain/feature architecture, Repository layer, WorkManager
 
 ### Community 115 - "map_preview.dart"
-Cohesion: 0.01
-Nodes (134): _DashedOutline, _SkeletonPainter, _RingPainter, DotRingPainter, build, child, GlassCard, highlight (+126 more)
+Cohesion: 0.02
+Nodes (84): avatar, borderRadius, build, child, ctaGradient, ctaGradientFor, ctaGradientLight, _lift (+76 more)
 
 ### Community 116 - "instant_flow_screen.dart"
-Cohesion: 0.04
-Nodes (42): _askPrimer, child, createState, didChangeAppLifecycleState, didChangeDependencies, dispose, _ended, _etaMinutes (+34 more)
+Cohesion: 0.02
+Nodes (77): MapPreview, ScreenCode, _askPrimer, child, createState, didChangeAppLifecycleState, didChangeDependencies, dispose (+69 more)
 
-### Community 117 - "booking_detail_screen_test.dart"
+### Community 117 - "payment_screen_test.dart"
 Cohesion: 0.04
-Nodes (41): StatusTimeline, _badge, _booking, _codeFinder, _endsAt, escrow, main, makeTestBooking (+33 more)
+Nodes (52): b, _badge, button, checkout, clock, confirmFakePayment, createBooking, _customerBooks (+44 more)
 
 ### Community 118 - "fake_booking_repository.dart"
 Cohesion: 0.03
-Nodes (65): addEvent, answerShootHappened, assign, _assigned, _assignedChanges, _assignedError, backupCandidates, backupCandidatesCalls (+57 more)
+Nodes (67): addEvent, answerShootHappened, assign, _assigned, _assignedChanges, _assignedError, backupCandidates, backupCandidatesCalls (+59 more)
 
 ### Community 119 - "work_screen.dart"
-Cohesion: 0.05
-Nodes (36): WorkDashboard, _accept, _acceptButton, _accepting, avatarUrl, booking, busy, createState (+28 more)
+Cohesion: 0.02
+Nodes (128): bookingContactProvider, ChatListItem, ChatMember, chatMembersProvider, chatMessagesProvider, chatRepositoryProvider, chatThreadProvider, blockIndexProvider (+120 more)
 
-### Community 120 - "job_post_sheets.dart"
-Cohesion: 0.03
-Nodes (63): AllowedProviders, allowedProviders, area, areaId, budget, copyWith, deadlineDays, description (+55 more)
+### Community 120 - "State"
+Cohesion: 0.02
+Nodes (136): AppCalendar, _AppCalendarState, _PickerSheet, _PickerSheetState, build, _computeLeft, CountdownRing, _CountdownRingState (+128 more)
 
 ### Community 121 - "unlock_more.dart"
 Cohesion: 0.11
 Nodes (19): ad, batchSize, build, _busy, createState, geohash5, initState, onUnlocked (+11 more)
 
-### Community 122 - "register_sheet.dart"
-Cohesion: 0.05
-Nodes (37): EventDetail, build, busy, event, EventJoinBar, EventJoinState, onJoin, onManage (+29 more)
+### Community 122 - "note_sheet.dart"
+Cohesion: 0.03
+Nodes (53): build, _busy, createState, dispose, _note, _NoteSheet, _problem, _send (+45 more)
 
 ### Community 123 - "Committed API keys issue"
 Cohesion: 0.67
@@ -1453,11 +1483,11 @@ Nodes (3): Security and ops issues, Required config keys, Committed API keys iss
 
 ### Community 124 - "capture_screen.dart"
 Cohesion: 0.02
-Nodes (102): CaptureArgs, captureControllerProvider, CapturePhoto, _access, args, build, CaptureForm, _CaptureFormState (+94 more)
+Nodes (114): compassProvider, SyncStatus, CaptureArgs, captureControllerProvider, CapturePhoto, CaptureState, _access, args (+106 more)
 
 ### Community 125 - "checkin_timeline_screen.dart"
 Cohesion: 0.02
-Nodes (88): accent, attribution, _border, build, bySpot, capped, checkinDate, CheckinItemRow (+80 more)
+Nodes (94): checkinRepositoryProvider, checkinTimelineAnalyticsProvider, CheckinTimelineEventLogger, accent, attribution, _border, build, bySpot (+86 more)
 
 ### Community 126 - "instant_simulator.dart"
 Cohesion: 0.02
@@ -1465,47 +1495,47 @@ Nodes (91): HttpPaymentsRepository, PaymentsRepository, _abandonAfter, _activeJo
 
 ### Community 127 - "selfhosted_contracts_test.dart"
 Cohesion: 0.02
-Nodes (108): AccountException, api, block, blocked, channel, dispose, HttpSafetyRepository, _mapError (+100 more)
+Nodes (73): AccountException, PassError, repo, main, main, AddonHarness, addonRepositoryContract, a (+65 more)
 
-### Community 128 - "screen_codes_applied_test.dart"
-Cohesion: 0.02
-Nodes (67): AuthUser, config, container, context, init, _land, main, matches (+59 more)
+### Community 128 - "photographer_setup_battery_test.dart"
+Cohesion: 0.04
+Nodes (46): AppOptionTile, config, container, context, init, _land, main, matches (+38 more)
 
 ### Community 129 - "studio_recruit_screen.dart"
-Cohesion: 0.01
-Nodes (176): ProviderFacts, RecruitCounters, RecruitFilter, RecruitFrequency, RecruitPost, myProviderFactsProvider, myRecruitCountersProvider, recruitRepositoryProvider (+168 more)
+Cohesion: 0.02
+Nodes (147): ProviderFacts, RecruitCounters, RecruitFilter, RecruitFrequency, RecruitPost, myProviderFactsProvider, myRecruitCountersProvider, recruitRepositoryProvider (+139 more)
 
 ### Community 130 - "instant_wire.dart"
-Cohesion: 0.05
-Nodes (38): age, at, bookingContactFromInstantJson, _bool, _candidate, _code, d, _date (+30 more)
+Cohesion: 0.04
+Nodes (50): age, at, bookingContactFromInstantJson, _bool, _candidate, _code, d, _date (+42 more)
 
 ### Community 131 - "suggest_field.dart"
-Cohesion: 0.02
-Nodes (101): AreaSuggestField, autofillHints, build, enabled, fieldKey, forceError, initial, initialText (+93 more)
+Cohesion: 0.03
+Nodes (75): AreaSuggestField, autofillHints, build, enabled, fieldKey, forceError, initial, initialText (+67 more)
 
-### Community 132 - "saved_screen.dart"
-Cohesion: 0.13
-Nodes (20): savedPhotographersControllerProvider, savedPostsControllerProvider, build, createState, dispose, initialTab, initState, _onPhotographersScroll (+12 more)
+### Community 132 - "staff_award_controller.dart"
+Cohesion: 0.03
+Nodes (58): applicantName, approvedCount, category, code, competition, files, fromCode, fromJson (+50 more)
 
-### Community 133 - "following_screen.dart"
-Cohesion: 0.04
-Nodes (52): Follower, EngagementView, followersControllerProvider, followingControllerProvider, pageSize, refresh, _uid, build (+44 more)
+### Community 133 - "saved_screen.dart"
+Cohesion: 0.03
+Nodes (69): myFollowerCountProvider, socialCountsProvider, supportMessagesProvider, supportThreadControllerProvider, build, createState, disabledReason, dispose (+61 more)
 
 ### Community 134 - "home_screen.dart"
-Cohesion: 0.06
-Nodes (39): RecommendedPost, hotSpotsProvider, spotRegionProvider, spotSignalSenderProvider, _leaveScreen, freeThisWeekProvider, homeFeedProvider, realShootsProvider (+31 more)
+Cohesion: 0.04
+Nodes (60): followingIdsProvider, RecommendedPost, hotSpotsProvider, spotRegionProvider, spotSignalSenderProvider, authors, build, category (+52 more)
 
 ### Community 135 - "verify_business_screen.dart"
-Cohesion: 0.02
-Nodes (114): contact, contactFuture, feeRequired, intro, introFuture, kind, now, repo (+106 more)
+Cohesion: 0.04
+Nodes (48): action, business, businessDocPath, _BusinessForm, _BusinessFormState, _canSend, child, children (+40 more)
 
 ### Community 136 - "app_calendar.dart"
 Cohesion: 0.03
-Nodes (74): AppCalendarDayStyle, AppCalendarSelection, build, _buildCell, _canNext, _canPick, _canPrev, cellHeight (+66 more)
+Nodes (76): AppCalendarDayStyle, AppCalendarSelection, build, _buildCell, _canNext, _canPick, _canPrev, cellHeight (+68 more)
 
-### Community 137 - "package:photobooking/data/spots/spot_providers.dart"
-Cohesion: 0.05
-Nodes (33): main, _p, _tile, _entry, main, continueButton, main, now (+25 more)
+### Community 137 - "package:photobooking/data/spots/spot.dart"
+Cohesion: 0.03
+Nodes (68): main, _p, _tile, main, build, _CountingSpotRepository, hot, hotCalls (+60 more)
 
 ### Community 138 - "recruit_post.dart"
 Cohesion: 0.02
@@ -1517,7 +1547,7 @@ Nodes (45): ApplicationStatus, RecruitPostStatus, active, app, applicantId, appl
 
 ### Community 141 - "instant_request_screen.dart"
 Cohesion: 0.03
-Nodes (64): instantDraftProvider, allowLocation, _ask, busy, clearError, config, copyWith, error (+56 more)
+Nodes (66): instantDraftProvider, allowLocation, _ask, busy, clearError, config, copyWith, error (+58 more)
 
 ### Community 143 - "Handover ledger — 10c (photo events S11.01–S11.06, S12.01–S12.03)"
 Cohesion: 0.18
@@ -1529,27 +1559,27 @@ Nodes (20): ChannelPrefs, channels, defaults, fromCache, fromMap, hashCode, _hhm
 
 ### Community 145 - "find_controller.dart"
 Cohesion: 0.05
-Nodes (41): RecommendationSort, algorithmVersion, budgetMax, build, clear, copyWith, cursor, date (+33 more)
+Nodes (37): RecommendationSort, algorithmVersion, budgetMax, clear, copyWith, cursor, date, _fetch (+29 more)
 
-### Community 146 - "my_packages_screen.dart"
+### Community 146 - "Notifier"
 Cohesion: 0.05
-Nodes (39): _arranging, _CardShell, child, count, createState, _DayPricingRow, dimmed, _done (+31 more)
+Nodes (52): postPublisherProvider, SavedQuotesController, sharedPreferencesProvider, _Answer, asSynced, at, build, consentRepositoryProvider (+44 more)
 
-### Community 147 - "studio_members_screen_test.dart"
-Cohesion: 0.02
-Nodes (71): build, offerBookingId, InviteMemberSheet, main, addPosts, brightness, enterText, _existing (+63 more)
+### Community 147 - "package:photobooking/data/spots/spot_rules.dart"
+Cohesion: 0.18
+Nodes (6): main, _cauDat, _hoGuom, _host, _hoTay, main
 
 ### Community 148 - "area_picker_sheet.dart"
 Cohesion: 0.07
-Nodes (27): AreaPickerSheet, _AreaPickerSheetState, _AreaRow, _AreaSkeletons, _confirm, createState, _debounce, _deviceFailed (+19 more)
+Nodes (26): AreaPickerSheet, _AreaRow, _AreaSkeletons, _confirm, createState, _debounce, _deviceFailed, _deviceId (+18 more)
 
 ### Community 149 - "Map"
 Cohesion: 0.02
-Nodes (73): _combiningMarks, _fold, foldVietnamese, _groups, ApiException, LiveShutterReason, booking, bookingId (+65 more)
+Nodes (81): _combiningMarks, _fold, foldVietnamese, _groups, addonInputOf, AddonsController, AddonToggleResult, build (+73 more)
 
 ### Community 150 - "show"
-Cohesion: 0.05
-Nodes (41): show(), 1. Read the project, 2. Claim it, 3. Branch from develop, 4. Implement, following the plan and the specs, 5. Finish: PR into develop, 6. Landing (continuous mode only), Continuous mode: keep going until the scope is done (+33 more)
+Cohesion: 0.09
+Nodes (24): show(), 1. Ranh giới triển khai (#204 vs #142), 2. Rulings & Quyết định kỹ thuật, 3. Extension Points cho Issue #142, Ledger: S18.03 Trợ giúp, FAQ và Chat Hỗ trợ (#204), Built, Decisions of the plan, Deferred (+16 more)
 
 ### Community 151 - "content_fixtures.dart"
 Cohesion: 0.04
@@ -1557,15 +1587,15 @@ Nodes (37): acceptingOrders, age, approvedAwards, areaLabel, brickCount, busines
 
 ### Community 152 - "job_post_screen_test.dart"
 Cohesion: 0.05
-Nodes (38): HttpJobRepository, JobRepository, authStateChanges, bookings, currentUser, main, makeContainer, _plain (+30 more)
+Nodes (35): authStateChanges, bookings, currentUser, main, makeContainer, _plain, prefs, reauthenticate (+27 more)
 
 ### Community 153 - "config/app_config.dart"
 Cohesion: 0.03
-Nodes (72): acceptDeadlineHours, accountChangeDelayHours, accountNumberMax, accountNumberMin, AppConfig, areas, banks, bin (+64 more)
+Nodes (76): acceptDeadlineHours, accountChangeDelayHours, accountNumberMax, accountNumberMin, android, AppConfig, areas, backgroundLocation (+68 more)
 
-### Community 154 - "Tasks"
+### Community 154 - "S15–S16 Đăng việc & báo giá (job posts and quotes) Implementation Plan"
 Cohesion: 0.07
-Nodes (28): #129 names used (it has merged before this plan), Callables (`asia-southeast1`), Chi phí Google, Contract, Contract with existing code, Dart (app), Decisions (where the spec is silent or specs conflict), Deferred (+20 more)
+Nodes (27): #129 names used (it has merged before this plan), Callables (`asia-southeast1`), Chi phí Google, Contract, Dart (app), Decisions (where the spec is silent or specs conflict), Deferred, Domain (TypeScript) — new modules (+19 more)
 
 ### Community 155 - "post_summary.dart"
 Cohesion: 0.06
@@ -1576,20 +1606,20 @@ Cohesion: 0.05
 Nodes (35): capacity, code, completed, coverUrl, createdAt, createdBy, endsAt, EventType (+27 more)
 
 ### Community 157 - "content_repositories.dart"
-Cohesion: 0.04
-Nodes (59): CachedPhotographerRepository, candidates, freeThisWeek, _inflight, inner, invalidate, membersOf, summaries (+51 more)
+Cohesion: 0.05
+Nodes (47): CachedPhotographerRepository, build, bump, cachedPhotographerRepositoryProvider, OwnPostsChanged, serviceRepositoryProvider, activeFor, byAlbum (+39 more)
 
 ### Community 158 - "core/geo.dart"
 Cohesion: 0.07
 Nodes (28): 2, a, b, _base32, bit, ch, cLat, cLng (+20 more)
 
-### Community 159 - "fake_booking_cluster_harness.dart"
-Cohesion: 0.05
-Nodes (42): a, answerShootHappened, assign, backupCandidates, base, cancelLateDelivery, checkPayment, confirmFakePayment (+34 more)
+### Community 159 - "staff_providers.dart"
+Cohesion: 0.04
+Nodes (54): _, _advance, build, error, fromJson, hasMore, idOf, items (+46 more)
 
 ### Community 160 - "package:photobooking/data/jobs/job.dart"
-Cohesion: 0.05
-Nodes (36): contact, destination, hold, startJobPost, jobId, openQuote, main, main (+28 more)
+Cohesion: 0.08
+Nodes (17): _sortJobs, l, main, makeJob, now, l, main, makeJob (+9 more)
 
 ### Community 161 - "fake_content_repositories.dart"
 Cohesion: 0.03
@@ -1597,7 +1627,7 @@ Nodes (65): activeFor, add, addFollow, addSavedPhotographer, addSavedPost, addSa
 
 ### Community 162 - "job_card.dart"
 Cohesion: 0.06
-Nodes (32): avatarUrls, budgetLabel, build, _buildAvatarStack, _buildFooter, _buildHeader, _buildLockRow, _buildStatusBadge (+24 more)
+Nodes (31): avatarUrls, budgetLabel, build, _buildAvatarStack, _buildFooter, _buildHeader, _buildLockRow, _buildStatusBadge (+23 more)
 
 ### Community 163 - "local_recommender.dart"
 Cohesion: 0.05
@@ -1605,15 +1635,15 @@ Nodes (43): AvailabilityLookup, DayAvailability, failWith, FakeAvailabilityLooku
 
 ### Community 164 - "spot_repository.dart"
 Cohesion: 0.04
-Nodes (47): assigneeId, bookingCounts, cancelSchedule, closeOffer, code, _codeToSpotError, conflicts, days (+39 more)
+Nodes (49): HttpSpotRepository, assigneeId, bookingCounts, cancelSchedule, closeOffer, code, _codeToSpotError, conflicts (+41 more)
 
 ### Community 165 - "async_view.dart"
 Cohesion: 0.03
-Nodes (71): AppButtonSize, build, _buildButton, child, _compact, danger, dimmed, _GradientFill (+63 more)
+Nodes (65): AsyncView, _AsyncViewState, build, _buildData, _buildLoading, createState, _delayShowTimer, didUpdateWidget (+57 more)
 
 ### Community 166 - "skills_controller.dart"
-Cohesion: 0.04
-Nodes (54): PhotographerSkills, skillsRepositoryProvider, completeness, CompletenessStepCode, evidenceRemovedAt, extras, fromCode, hashCode (+46 more)
+Cohesion: 0.06
+Nodes (30): _apply, _baseline, canSubmit, _catalog, copyWith, dirty, discardDraft, draft (+22 more)
 
 ### Community 167 - "fake_event_cluster_harness.dart"
 Cohesion: 0.03
@@ -1627,21 +1657,21 @@ Nodes (30): availabilityDayFromFirestore, AvailabilityRepository, booking, booki
 Cohesion: 0.07
 Nodes (29): build, cells, copyWith, distanceKm, event, events, filters, freeOnly (+21 more)
 
-### Community 170 - "skills_screen_test.dart"
-Cohesion: 0.05
-Nodes (39): at, brightness, descendant, ensureVisible, _level, main, meterPercent, portrait (+31 more)
+### Community 170 - "staff_dispute.dart"
+Cohesion: 0.04
+Nodes (54): DisputeReason, ageHours, alreadyRefunded, amount, awaitingStaff, awaitsSecondApproval, code, customerName (+46 more)
 
-### Community 171 - "queue_store.dart"
-Cohesion: 0.05
-Nodes (37): AppResumeSignal, close, engine, resumed, _resumes, signal, stream, syncStatusProvider (+29 more)
+### Community 171 - "staff_payout_screen_test.dart"
+Cohesion: 0.04
+Nodes (44): main, canConfirm, confirm, _detail, field, holdButton, holds, _list (+36 more)
 
-### Community 172 - "openapi_drift_test.dart"
-Cohesion: 0.05
-Nodes (34): api, _deg, density, _down, myCheckins, _page, serverBounds, setTimelinePublic (+26 more)
+### Community 172 - "staff_operations_test.dart"
+Cohesion: 0.06
+Nodes (24): main, _check, _nullable, OpenApiSchemaCheck, _schemas, validate, _conforms, contractWorld (+16 more)
 
-### Community 173 - "event_chat_controller.dart"
-Cohesion: 0.03
-Nodes (72): eventChatRepositoryProvider, groupChatProvider, groupImageUrlProvider, groupMembersProvider, groupMeProvider, groupMessagesProvider, groupPinProvider, uid (+64 more)
+### Community 173 - "event_chat_screen.dart"
+Cohesion: 0.05
+Nodes (53): eventChatRepositoryProvider, groupChatProvider, groupImageUrlProvider, groupMembersProvider, groupMeProvider, groupMessagesProvider, groupPinProvider, uid (+45 more)
 
 ### Community 174 - "post_composer.dart"
 Cohesion: 0.03
@@ -1649,11 +1679,11 @@ Nodes (59): albumId, build, _busy, canPublish, caption, ComposerImageStatus, con
 
 ### Community 175 - "http_collab_repository.dart"
 Cohesion: 0.04
-Nodes (41): _api, cancelInvite, channel, _collaborations, confirmPay, end, invite, _jobs (+33 more)
+Nodes (43): _api, cancelInvite, channel, _collaborations, confirmPay, end, invite, _jobs (+35 more)
 
-### Community 176 - "create_post_screen_test.dart"
-Cohesion: 0.02
-Nodes (101): HttpPostPublisher, FakePostPublisher, PostPublisher, ApproxLocation, api, downloadUrl, _container, delete (+93 more)
+### Community 176 - "../../support/screen_host.dart"
+Cohesion: 0.01
+Nodes (161): AssigneeSummary, ProviderName, area, caption, highlight, _role, specialty, style (+153 more)
 
 ### Community 177 - "contact_link_repository.dart"
 Cohesion: 0.07
@@ -1661,7 +1691,7 @@ Nodes (29): add, booking, callableData, ContactLinkError, ContactLinkRequest, Co
 
 ### Community 179 - "fake_instant_repository.dart"
 Cohesion: 0.03
-Nodes (71): _activeJob, activeRequestId, answeredRequestId, answerOffer, calls, callsOf, cancel, cancelQuote (+63 more)
+Nodes (72): _activeJob, activeRequestId, answeredRequestId, answerOffer, calls, callsOf, cancel, cancelQuote (+64 more)
 
 ### Community 180 - "auth_repository.dart"
 Cohesion: 0.03
@@ -1672,24 +1702,24 @@ Cohesion: 0.05
 Nodes (37): 10. Dynamic Map / JSON Lookup Casting, 1. Collection Equality Pitfall (`equals` vs `deepEquals`), 1. Dependency Setup, 1. Simple Custom Expectations (using `expect`), 1. Specific Error Matchers, 2. Identify and Plan Target Files, 2. Nested Property Extraction (using `nest` or `has`), 2. The `anything` Matcher (+29 more)
 
 ### Community 182 - "location_repository_test.dart"
-Cohesion: 0.08
-Nodes (25): accuracyM, afterRequest, asked, askError, checkPermission, hang, isPrecise, lastHighAccuracy (+17 more)
+Cohesion: 0.07
+Nodes (27): accuracyM, afterRequest, asked, askError, checkPermission, hang, isPrecise, lastHighAccuracy (+19 more)
 
 ### Community 183 - "review.dart"
 Cohesion: 0.05
 Nodes (41): assigneeId, assigneeName, blurHash, bookingDay, bookingId, brick, code, createdAt (+33 more)
 
-### Community 184 - "media_uploader.dart"
-Cohesion: 0.05
-Nodes (40): DeliveryException, HttpMediaUrlResolver, chatIds, delete, deleted, deleteFailure, done, doneHeight (+32 more)
+### Community 184 - "post_composer_test.dart"
+Cohesion: 0.02
+Nodes (94): chatIds, delete, deleted, deleteFailure, done, doneHeight, doneSizeBytes, doneWidth (+86 more)
 
 ### Community 185 - "user_profile.dart"
 Cohesion: 0.09
 Nodes (21): fromJson, UserProfile, _, fromJson, _UserProfile, _, needsRole, class (+13 more)
 
 ### Community 186 - "contact_setup_screen.dart"
-Cohesion: 0.05
-Nodes (39): _resolveArea, areaCatalogRepositoryProvider, contactSetupPrefillProvider, setupContactControllerProvider, _area, _back, build, _call (+31 more)
+Cohesion: 0.06
+Nodes (28): _area, _call, _channel, _cityPending, createState, dispose, draft, _errorText (+20 more)
 
 ### Community 187 - "create_event_screen.dart"
 Cohesion: 0.02
@@ -1709,7 +1739,7 @@ Nodes (34): acceptedAt, activeAt, agreedFee, bookingId, code, collaboratorAvatar
 
 ### Community 191 - "wire.dart"
 Cohesion: 0.00
-Nodes (509): acceptedAt, account, accountDeletion, accountRestore, addon, addonFromJson, _addonLineFromJson, _addonLineToJson (+501 more)
+Nodes (514): acceptedAt, account, accountDeletion, accountRestore, addon, addonFromJson, _addonLineFromJson, _addonLineToJson (+506 more)
 
 ### Community 192 - "edit_album_sheet.dart"
 Cohesion: 0.05
@@ -1729,19 +1759,19 @@ Nodes (36): changed(), cmd_land(), cmd_overlap(), gh_json(), git(), main(), over
 
 ### Community 196 - "VoidCallback?"
 Cohesion: 0.02
-Nodes (99): AwardRow, bg, build, custom, on, onLongPress, onTap, status (+91 more)
+Nodes (111): action, amount, amountLabel, badge, _Breakdown, build, EarningBreakdownLine, EarningRow (+103 more)
 
-### Community 197 - "delete_account_screen.dart"
-Cohesion: 0.15
-Nodes (13): deleteAccountControllerProvider, blocker, _BlockerTile, build, _busy, _ConsequenceItem, createState, DeleteAccountScreen (+5 more)
+### Community 197 - "live_map_controller.dart"
+Cohesion: 0.04
+Nodes (53): allow, arrived, asking, _awaitFix, _begin, blocked, _checked, clearTarget (+45 more)
 
-### Community 198 - "addons_screen.dart"
-Cohesion: 0.05
-Nodes (33): ServiceAddon, active, addon, _AddonList, _AddonRow, addons, _appliesText, appliesTo (+25 more)
+### Community 198 - "package:photobooking/data/addons/service_addon.dart"
+Cohesion: 0.04
+Nodes (39): addonKindIcon, addonKindLabel, addonLineLabel, addonPriceLabel, addonsSummary, addonUnitLabel, addonUnitNoun, parts (+31 more)
 
-### Community 199 - "profile_providers_test.dart"
-Cohesion: 0.05
-Nodes (33): LocalRecommender, RecommendationRepository, fallback, primary, recommendPhotographers, recommendPosts, ResilientRecommendationRepository, sendFeedback (+25 more)
+### Community 199 - "resilient_recommendation_repository_test.dart"
+Cohesion: 0.06
+Nodes (31): LocalRecommender, RecommendationRepository, localRecommenderProvider, fallback, primary, recommendPhotographers, recommendPosts, ResilientRecommendationRepository (+23 more)
 
 ### Community 200 - "fake_chat_repository.dart"
 Cohesion: 0.05
@@ -1757,7 +1787,7 @@ Nodes (21): App (Dart), Chi phí Google, Contract, Contract with existing code, 
 
 ### Community 203 - "_"
 Cohesion: 0.06
-Nodes (33): _, access, adminOnly, enabled, enrolTotp, forUser, fromCache, hashCode (+25 more)
+Nodes (34): _, access, adminOnly, enabled, enrolTotp, forUser, fromCache, hashCode (+26 more)
 
 ### Community 204 - "File Structure"
 Cohesion: 0.18
@@ -1767,17 +1797,17 @@ Nodes (10): File Structure, Global Constraints, Self-Review, Step 3b1: Feed Read
 Cohesion: 0.03
 Nodes (59): cancelSchedule, cancelScheduleCalls, cancelScheduleError, closeOffer, closeOfferCalls, closeOfferError, directory, directoryEntries (+51 more)
 
-### Community 206 - "package:photobooking/l10n/app_localizations.dart"
+### Community 206 - "ticket_card.dart"
 Cohesion: 0.02
-Nodes (90): AppTab, emphasized, icon, isPhotographer, label, labelKey, path, tab (+82 more)
+Nodes (75): build, _buildCompact, _buildFeatured, _buildRow, capacity, coverUrl, data, distanceLabel (+67 more)
 
 ### Community 207 - "album_detail_screen.dart"
 Cohesion: 0.06
 Nodes (36): albumPostsProvider, albumProvider, album, AlbumDetailScreen, _AlbumDetailScreenState, albumId, _ArrangeList, _arranging (+28 more)
 
 ### Community 208 - "spot_schedule_edit_controller_test.dart"
-Cohesion: 0.05
-Nodes (35): HttpSpotRepository, SpotRepository, LocationController, LocationState, SpotScheduleEditArgs, build, _CountingSpotRepository, hot (+27 more)
+Cohesion: 0.10
+Nodes (16): SpotScheduleEditArgs, spotScheduleContract, SpotScheduleHarness, args, availability, c, ctl, _d (+8 more)
 
 ### Community 209 - "app_notification.dart"
 Cohesion: 0.06
@@ -1787,57 +1817,57 @@ Nodes (29): actors, AppNotification, avatarUrl, body, category, count, createdAt
 Cohesion: 0.03
 Nodes (64): 1.1 Hai kiểu nút chính, 1.2 Mờ ảnh cho modal và trang giới thiệu, 1. Theme, 2.1 Hiển thị mã trong app (chế độ debug), 2. Mã màn hình, 3.1 Khái niệm, 3.2 Điểm vào, 3.3 Dữ liệu (Firestore) (+56 more)
 
-### Community 211 - "package:material_ui/material_ui.dart"
-Cohesion: 0.01
-Nodes (197): AuroraBackground, build, child, accent, AuroraHero, build, lead, tagline (+189 more)
+### Community 211 - "app_button.dart"
+Cohesion: 0.02
+Nodes (71): AppButtonSize, build, _buildButton, child, _compact, danger, dimmed, _GradientFill (+63 more)
 
-### Community 212 - "Text"
-Cohesion: 0.05
-Nodes (30): _cal, _cell, _d, _lunar, main, _oct, _said, _solar (+22 more)
+### Community 212 - "staff_report.dart"
+Cohesion: 0.04
+Nodes (53): after, ageDays, at, body, code, current, decidedAt, deleted (+45 more)
 
 ### Community 213 - "handoff.py"
-Cohesion: 0.10
-Nodes (31): agent_name(), cmd_begin(), f(), cmd_close(), cmd_done(), f(), cmd_list(), cmd_log() (+23 more)
+Cohesion: 0.14
+Nodes (26): agent_name(), cmd_begin(), f(), cmd_close(), cmd_done(), f(), cmd_list(), cmd_log() (+18 more)
 
 ### Community 214 - "photographer_intro.dart"
 Cohesion: 0.07
 Nodes (27): HttpPhotographerIntroRepository, accepting, acceptingOrders, bio, businessVerified, _changes, equipment, failSave (+19 more)
 
 ### Community 215 - "edit_award_sheet.dart"
-Cohesion: 0.05
-Nodes (44): AwardArgs, editAwardControllerProvider, ProofTile, _AddImageTile, _addLink, args, _AwardForm, _AwardFormState (+36 more)
+Cohesion: 0.04
+Nodes (48): AwardArgs, awardDraftProvider, build, editAwardControllerProvider, ProofTile, _AddImageTile, _addLink, args (+40 more)
 
-### Community 216 - "my_violations_screen.dart"
-Cohesion: 0.05
-Nodes (39): HttpViolationsRepository, AppealFailure, ContactViolation, MyViolations, myViolationsProvider, uploadSuspendedUntilProvider, v, violationsRepositoryProvider (+31 more)
+### Community 216 - "fake_viewpoints_repository.dart"
+Cohesion: 0.04
+Nodes (53): _begin, _byClient, calls, completeFile, _copy, create, createCount, createPhotoFile (+45 more)
 
 ### Community 217 - "File Structure"
-Cohesion: 0.11
-Nodes (17): Contract with plans 4a–4c, Decisions (where the spec is silent), File Structure, Global Constraints, Interfaces for plan 4e, Review Focus, Self-review notes, Step 4d: Conversations — inquiry and booking chat S07.01, chat list S07.02, reschedule Implementation Plan (+9 more)
+Cohesion: 0.12
+Nodes (16): Contract with plans 4a–4c, Decisions (where the spec is silent), File Structure, Global Constraints, Interfaces for plan 4e, Review Focus, Step 4d: Conversations — inquiry and booking chat S07.01, chat list S07.02, reschedule Implementation Plan, Task 1: Domain — chat model and the inquiry/send rules (+8 more)
 
 ### Community 218 - "location_repository.dart"
 Cohesion: 0.05
-Nodes (37): accuracyM, at, capturedAt, currentApproxLocation, currentFix, emit, emitError, ensurePreciseAccuracy (+29 more)
+Nodes (42): accuracyM, at, batteryPct, capturedAt, charging, currentApproxLocation, currentFix, emit (+34 more)
 
-### Community 219 - "payment_controller.dart"
+### Community 219 - "live_shutter_controller.dart"
 Cohesion: 0.03
-Nodes (90): BookingErrorCode, instantConfigProvider, instantCustomerContactProvider, instantEnabledProvider, instantMeetProvider, instantRepositoryProvider, instantRequestProvider, livePresenceProvider (+82 more)
+Nodes (66): build, instantActiveRequestIdProvider, instantConfigProvider, instantCustomerContactProvider, InstantDiscountPreview, instantRepositoryProvider, livePresenceProvider, myActiveInstantJobProvider (+58 more)
 
 ### Community 220 - "_jvm-env.sh"
 Cohesion: 0.09
 Nodes (16): adb-reverse.sh script, ANDROID_AVD_HOME, ANDROID_HOME, ANDROID_SDK_ROOT, ANDROID_USER_HOME, _dec(), FLUTTER_SUPPRESS_ANALYTICS, GRADLE_USER_HOME (+8 more)
 
 ### Community 221 - "contact_setup_screen_test.dart"
-Cohesion: 0.03
-Nodes (76): choice, code, fromCode, ProviderChoice, ProviderType, area, _areaOf, areaOption (+68 more)
+Cohesion: 0.04
+Nodes (42): ensureVisible, enterText, _fieldText, _genreSelected, _location, main, _name, _note (+34 more)
 
-### Community 222 - "tracking_view_test.dart"
-Cohesion: 0.03
-Nodes (64): CountdownPill, MapPreview, ScreenCode, InstantInvited, InstantInviteResult, InstantPaymentNeeded, InstantPriceChanged, advance (+56 more)
+### Community 222 - "meet_screen_test.dart"
+Cohesion: 0.04
+Nodes (45): LiveShutterNoLocation, _FakeAsyncClock, advance, _calls, clock, _CountingClock, _lifecycle, main (+37 more)
 
 ### Community 223 - "fake_checkin_repository.dart"
-Cohesion: 0.06
-Nodes (30): CheckinSource, archived, checkins, city, coverUrl, density, FakeCheckin, FakeCheckinSpot (+22 more)
+Cohesion: 0.04
+Nodes (42): CheckinError, CheckinRepository, CheckinSource, archived, checkins, city, coverUrl, density (+34 more)
 
 ### Community 225 - "recruit_card.dart"
 Cohesion: 0.06
@@ -1848,8 +1878,8 @@ Cohesion: 0.11
 Nodes (19): 10. Lỗi và tình huống biên, 11. Kiểm thử, 12. Kế hoạch triển khai (thứ tự), 13. Câu hỏi mở, 1. Mục tiêu và phạm vi, 2.1 Khách, 2.2 Nhiếp ảnh gia, 2. Luồng (+11 more)
 
 ### Community 227 - "quote.dart"
-Cohesion: 0.03
-Nodes (70): album, albumId, approvedAwardCount, autoWithdrawn, avatarUrl, basedOnServiceId, bookingId, code (+62 more)
+Cohesion: 0.02
+Nodes (82): album, albumId, approvedAwardCount, autoWithdrawn, avatarUrl, basedOnServiceId, bookingId, code (+74 more)
 
 ### Community 228 - "File Structure"
 Cohesion: 0.15
@@ -1859,21 +1889,21 @@ Nodes (12): B1: Awards and the Nhiếp ảnh gia (NAG) tier (S25, S03.01 awards)
 Cohesion: 0.02
 Nodes (84): args, awaitingVenue, build, busy, capacity, chooseArea, _contactFields, copyWith (+76 more)
 
-### Community 230 - "staff_access_test.dart"
-Cohesion: 0.06
-Nodes (30): _apply, build, child, createState, dispose, initState, _lifecycle, ViewpointSyncHost (+22 more)
+### Community 230 - "instant_offer_listener.dart"
+Cohesion: 0.04
+Nodes (80): hasLocalViewpointQueue, initState, _SpotWalkHostState, _apply, build, child, createState, dispose (+72 more)
 
-### Community 231 - "currentContactProvider"
-Cohesion: 0.06
-Nodes (31): bookingRepositoryProvider, currentContactProvider, repo, user, userContactRepositoryProvider, submit, _pay, _join (+23 more)
+### Community 231 - "spot_claim_screen.dart"
+Cohesion: 0.03
+Nodes (80): imagePickerProvider, mySpotClaimsProvider, currentContactProvider, pickImages, pickAndSendImage, pickImages, pick, _pay (+72 more)
 
-### Community 232 - "target"
-Cohesion: 0.05
-Nodes (40): target(), 10a: Notifications (S17.01–S17.03) and badges (S03.02) Implementation Plan, Contract with existing code, Controller rulings on the owner items (2026-10-06, single session; owner may revise), Decisions (where the spec is silent), File Structure, Global Constraints, Needs the owner (+32 more)
+### Community 232 - ".notify"
+Cohesion: 0.04
+Nodes (58): Built, Deferred, Handover ledger — unit 10a (S17 notifications, S03.02 badges), Rulings, Built, Decisions of the plan (summary), Deferred, Deploy notes (+50 more)
 
 ### Community 233 - "scan_world.dart"
-Cohesion: 0.04
-Nodes (42): main, contact, contactDelay, EntryWorld, events, location, now, organizers (+34 more)
+Cohesion: 0.03
+Nodes (57): c, main, pumpEventQueue, read, _state, exp, inst, main (+49 more)
 
 ### Community 234 - "File Structure"
 Cohesion: 0.15
@@ -1881,19 +1911,19 @@ Nodes (12): File Structure, Global Constraints, Self-Review, Step 3a2: Explore, 
 
 ### Community 235 - "edit_award_controller.dart"
 Cohesion: 0.03
-Nodes (67): addLink, anyBadLink, args, _attached, awardId, _busy, canSubmit, category (+59 more)
+Nodes (70): awardRepositoryProvider, addLink, anyBadLink, args, _attached, awardId, _busy, canSubmit (+62 more)
 
 ### Community 236 - "Review Focus"
 Cohesion: 0.18
 Nodes (10): Contract with existing code, Decisions (where the spec is silent), Global Constraints, Review Focus, S03.01 "Chưa nhận đơn": acceptingOrders, server block and profile variant Implementation Plan, Task 1: Domain rule, gate port and booking block, Task 2: Functions, seed and rules, Task 3: App data, booking error and Find filter (+2 more)
 
 ### Community 237 - "package_edit_screen_test.dart"
-Cohesion: 0.06
-Nodes (29): brightness, ensureVisible, enterText, _fillBasics, height, init, _key, main (+21 more)
+Cohesion: 0.04
+Nodes (43): _dragDown, g, ids, init, _key, main, moveBy, _open (+35 more)
 
 ### Community 238 - "package:photobooking/data/booking/booking.dart"
-Cohesion: 0.03
-Nodes (71): BookingCard, BookingException, main, _waiting, main, main, main, main (+63 more)
+Cohesion: 0.02
+Nodes (82): BookingCard, StatusTimeline, BookingException, BackupQuery, main, main, main, main (+74 more)
 
 ### Community 239 - "File Structure"
 Cohesion: 0.11
@@ -1904,16 +1934,16 @@ Cohesion: 0.03
 Nodes (65): AffectedConfig, analyze, basename, changed, ChangedFile, ChangeKind, _compile, config (+57 more)
 
 ### Community 241 - "viewpoint_map_screen.dart"
-Cohesion: 0.04
-Nodes (42): _allow, _body, createState, data, dispose, _filter, _fit, _fitFilter (+34 more)
+Cohesion: 0.03
+Nodes (65): liveMapControllerProvider, _aim, _askingWalk, bare, _body, createState, data, didChangeAppLifecycleState (+57 more)
 
 ### Community 242 - "skills_rules.dart"
 Cohesion: 0.07
 Nodes (29): accepted, checkItems, code, current, g, group, hashCode, ids (+21 more)
 
-### Community 243 - "photographer_world.dart"
+### Community 243 - "day_pricing_world.dart"
 Cohesion: 0.02
-Nodes (98): build, ctaAvatar, darkTheme, MyApp, router, showScreenCodes, theme, themeMode (+90 more)
+Nodes (116): build, ctaAvatar, darkTheme, MyApp, router, showScreenCodes, theme, themeMode (+108 more)
 
 ### Community 244 - "earnings.dart"
 Cohesion: 0.04
@@ -1932,32 +1962,32 @@ Cohesion: 0.07
 Nodes (27): 1. Per-Function Configuration, 2. Global Configuration (`setGlobalOptions`), 3. Migrating Environment Configurations (`functions.config()`), Advanced Interpolation & Logic, Built-ins, Common Property Translations, Deterministic Rules for Migration, Initialization & Scope (+19 more)
 
 ### Community 249 - "login_screen.dart"
-Cohesion: 0.05
-Nodes (32): _appleBlack, createState, dispose, _email, _facebookBlue, _form, _googleText, label (+24 more)
-
-### Community 250 - "4. Sheet, tiến độ, trạng thái"
 Cohesion: 0.11
-Nodes (18): 4. Sheet, tiến độ, trạng thái, AppBottomSheet · Mới, AppFooterBar · Mới, AppOptionTile · Mới, AppSkeleton và skeleton của từng component · Đã có (quyết định 2026-10-02), AsyncView · Đã có (quyết định 2026-10-02), BlurScrim và ImageBackdrop · Mới, DotRingLoader (vòng chấm bi) · Mới (quyết định 2026-10-04, người dùng) (+10 more)
+Nodes (15): _appleBlack, createState, dispose, _email, _facebookBlue, _form, _googleText, label (+7 more)
+
+### Community 250 - "organizer_world.dart"
+Cohesion: 0.04
+Nodes (51): adultType, amount, app, button, c, childType, contact, day (+43 more)
 
 ### Community 251 - "event_repository.dart"
 Cohesion: 0.03
-Nodes (70): _applyPayment, applyPaymentForTest, _awaitsMyAnswer, cancelEvent, cancelledEvents, _changes, checkedIn, code (+62 more)
+Nodes (75): _applyPayment, applyPaymentForTest, _awaitsMyAnswer, cancelEvent, cancelledEvents, _changes, checkedIn, code (+67 more)
 
 ### Community 252 - "ValueChanged"
 Cohesion: 0.03
-Nodes (64): build, color, icon, label, onChanged, onTap, PortfolioView, PortfolioViewToggle (+56 more)
+Nodes (70): build, enabled, label, onChanged, onTap, PayMethodPicker, _ProviderButton, selected (+62 more)
 
 ### Community 253 - "event_chat.dart"
-Cohesion: 0.06
-Nodes (39): avatarUrl, body, ChatModeration, DeleteMessage, eventId, GroupChatThread, GroupMember, GroupRole (+31 more)
+Cohesion: 0.04
+Nodes (54): avatarUrl, body, ChatModeration, DeleteMessage, eventId, GroupChatThread, GroupMember, GroupMemberState (+46 more)
 
 ### Community 254 - "payout_otp_sheet.dart"
 Cohesion: 0.09
 Nodes (23): build, _busy, _clearError, _code, createState, dispose, done, _error (+15 more)
 
-### Community 256 - "payment_screen_test.dart"
-Cohesion: 0.06
-Nodes (33): BookingStatus, bookingStatusFromCode, BookingStatusX, color, label, null, onColor, advance (+25 more)
+### Community 256 - "staff_world.dart"
+Cohesion: 0.04
+Nodes (48): acquire, channel, _holders, PlatformSecureScreen, release, SecureScreen, secureScreenProvider, _set (+40 more)
 
 ### Community 257 - "Test app Flutter trên điện thoại Samsung"
 Cohesion: 0.13
@@ -1973,15 +2003,15 @@ Nodes (14): Global Constraints, Mock parity 1: make the built screens match the 
 
 ### Community 260 - "review/review_controller.dart"
 Cohesion: 0.03
-Nodes (59): bookingId, canSubmitReviewOnly, canSubmitTwo, canSubmitTwoWithShare, canSubmitWithShare, contactLeakField, copyWith, _deletedPaths (+51 more)
+Nodes (65): mediaUploaderProvider, _deleteQuietly, bookingId, build, canSubmitReviewOnly, canSubmitTwo, canSubmitTwoWithShare, canSubmitWithShare (+57 more)
 
 ### Community 261 - "Mock parity audit: built Flutter screens vs `docs/design/ui-mock.html`"
 Cohesion: 0.14
 Nodes (13): Accepted, not defects, Mock parity audit: built Flutter screens vs `docs/design/ui-mock.html`, Prioritised fix list (each group could be one implementation task), S13 · Khám phá, no location yet (`features/explore/explore_screen.dart`), S30 · Hồ sơ tab (bonus: `features/shell/placeholder_tabs.dart`, seen while reading the shell), S31 · Cài đặt (`features/settings/settings_screen.dart`), S33 · Thêm số điện thoại (`features/contact/add_phone_screen.dart`, route `/profile/phone`), S34 · Thiết lập hồ sơ, bước 4/4 (`features/photographer_setup/contact_setup_screen.dart`, route `/setup/4`) (+5 more)
 
 ### Community 262 - "spot_screen_test.dart"
-Cohesion: 0.06
-Nodes (34): SpotCover, SpotStats, archived, areaCode, city, cover, days, description (+26 more)
+Cohesion: 0.05
+Nodes (38): SpotCover, SpotStats, archived, areaCode, city, cover, days, description (+30 more)
 
 ### Community 263 - "refund_account_sheet.dart"
 Cohesion: 0.07
@@ -2001,7 +2031,7 @@ Nodes (66): approved, authorOf, _booking, bookings, capacity, completed, Contact
 
 ### Community 268 - "booking_flow_state.dart"
 Cohesion: 0.03
-Nodes (60): addons, archived, area, availableStarts, backups, backupsAllowed, bookingId, BookingStep (+52 more)
+Nodes (61): addons, archived, area, availableStarts, backups, backupsAllowed, bookingId, BookingStep (+53 more)
 
 ### Community 269 - "2026-10-01-remaining-screens.md"
 Cohesion: 0.08
@@ -2016,24 +2046,24 @@ Cohesion: 0.10
 Nodes (20): File Structure, Global Constraints, Instant I4: "Chụp ngay" Photographer App (S13.08, S14) Implementation Plan, Packages (added with `flutter pub add`, each behind one adapter), Self-Review, Task 11: S13.08 cancel sheet, milestones and error texts (shared with plan I5), Task 12: S14.01 "Live Shutter", routes and the Công việc entry card, Task 13: S14.02 offer screen and offer navigation (+12 more)
 
 ### Community 272 - "studio_review_test.dart"
-Cohesion: 0.04
-Nodes (44): _OrderedBookingRepository, _ServerLikeRepository, b, _booking, bookings, copyWith, enterText, evaluate (+36 more)
+Cohesion: 0.02
+Nodes (84): CtaSurface, VerdictIcon, button, main, main, _plain, main, _ServerLikeRepository (+76 more)
 
-### Community 274 - "choose_controller.dart"
-Cohesion: 0.07
-Nodes (28): amountVnd, ChooseController, chooseControllerProvider, ChooseState, closeSummary, copyWith, done, error (+20 more)
+### Community 274 - "queue_runner.dart"
+Cohesion: 0.04
+Nodes (45): FolderQueueStore, _again, isPending, _label, _onTick, pending, poke, process (+37 more)
 
 ### Community 276 - "Contract"
 Cohesion: 0.07
 Nodes (27): App data (`lib/data`), Callable, Chi phí Google, Contract, Contract with existing code, Core widgets (`lib/core/widgets`, exported from `core.dart`), Data (Firestore), Decisions (+19 more)
 
-### Community 277 - "Duration"
-Cohesion: 0.04
-Nodes (42): build, remaining, DeviceRegistry, register, unregister, api, HttpDeviceRegistry, platform (+34 more)
+### Community 277 - "push_registration.dart"
+Cohesion: 0.08
+Nodes (22): DeviceRegistry, register, unregister, api, HttpDeviceRegistry, platform, _platformName, prefs (+14 more)
 
 ### Community 278 - "earnings_screen.dart"
-Cohesion: 0.04
-Nodes (56): EarningsSummary, earningItemsProvider, earningsSummaryProvider, uid, watch, earningsAnalyticsProvider, EarningsEventLogger, earningsLimitProvider (+48 more)
+Cohesion: 0.05
+Nodes (42): earningsAnalyticsProvider, account, _AccountCard, _accountRoute, accountUpdatedAt, _AddAccountCard, _badge, bg (+34 more)
 
 ### Community 279 - "UX audit và redesign — DartBooking"
 Cohesion: 0.07
@@ -2047,49 +2077,49 @@ Nodes (23): `cleanUrls` (Optional), Full Example, `headers` (Optional), Hosting 
 Cohesion: 0.18
 Nodes (10): 1. Read the project, 2. Claim it, 3. Branch from develop, 4. Implement, following the plan and the specs, 5. Finish: PR into develop, 6. Landing (continuous mode only), Continuous mode: keep going until the scope is done, Dart, Flutter and Firebase skills for implementers (+2 more)
 
-### Community 282 - "Đặc tả shared component"
-Cohesion: 0.15
-Nodes (13): 1. Nền tảng và khung, 6. Bảng tra: widget ↔ màn, 7. Thứ tự viết (đổi ngày 2026-10-02: component trước, màn sau), AppLogo · Đã có, AuroraBackground · Đã có, AuroraHero · Đã có, GlassCard · Đã có, Icons (Material Symbols Rounded) (+5 more)
+### Community 282 - "landmarks.py"
+Cohesion: 0.06
+Nodes (17): along(), anh_sao(), ba_son(), ben_thanh(), doc_lap(), duc_ba(), khue_van_cac(), long_bien() (+9 more)
 
 ### Community 283 - "Setup máy mới (app Flutter)"
 Cohesion: 0.17
 Nodes (11): 1. Công cụ nền, 2. Cài SDK vào repo, 3. Biến môi trường cho VS Code (`~/.zshrc`, tự động), 4. Android emulator (không bắt buộc), 5. Cấu hình bí mật (không có trong git), 6. Kiểm tra, 7. Chạy app từ VS Code, Setup máy mới (app Flutter) (+3 more)
 
 ### Community 284 - "notifications_controller.dart"
-Cohesion: 0.07
-Nodes (34): NotificationCursor, notificationPrefsProvider, notificationRepositoryProvider, build, _compose, copyWith, _flush, fromCache (+26 more)
+Cohesion: 0.02
+Nodes (112): instantEnabledProvider, NotificationCursor, notificationPrefsProvider, notificationPrefsRepositoryProvider, notificationRepositoryProvider, uid, unreadCountProvider, watch (+104 more)
 
 ### Community 285 - "File Structure"
 Cohesion: 0.18
 Nodes (10): File Structure, Global Constraints, Screen Codes (Build step 0) Implementation Plan, Self-Review, Task 1: `ScreenCodes` constants, kept in sync with the spec, Task 2: `ScreenCode` widget and `ScreenCodeScope`, Task 3: Persisted switch and wiring into `MyApp`, Task 4: Switch row in Settings (debug builds only) (+2 more)
 
-### Community 286 - "notification_settings_controller.dart"
-Cohesion: 0.09
-Nodes (26): NotificationPrefs, _changes, _current, failWith, fromCache, save, saved, watch (+18 more)
+### Community 286 - "notification_prefs_repository.dart"
+Cohesion: 0.17
+Nodes (10): HttpNotificationPrefsRepository, NotificationPrefs, _changes, _current, failWith, fromCache, NotificationPrefsRepository, save (+2 more)
 
 ### Community 287 - "ios/RunnerTests/RunnerTests.swift"
-Cohesion: 0.21
-Nodes (5): RunnerTests, RunnerTests, Cocoa, FlutterMacOS, XCTest
+Cohesion: 0.22
+Nodes (5): RunnerTests, RunnerTests, Flutter, UIKit, XCTest
 
 ### Community 288 - "events_list_controller.dart"
-Cohesion: 0.04
-Nodes (51): _done, build, build, copyWith, distances, events, EventsFilter, EventsFilterController (+43 more)
+Cohesion: 0.03
+Nodes (65): _done, build, build, copyWith, distances, events, EventsFilter, EventsFilterController (+57 more)
 
 ### Community 289 - "area.dart"
 Cohesion: 0.10
-Nodes (20): AreaRepository, BuiltInAreaRepository, _configAreas, fromJson, geohash5, hashCode, id, lat (+12 more)
+Nodes (21): AreaRepository, BuiltInAreaRepository, _configAreas, fromJson, geohash5, hashCode, id, lat (+13 more)
 
-### Community 290 - "manage_event_screen_test.dart"
-Cohesion: 0.06
-Nodes (31): HostConsent, _badge, end, ensureVisible, _eventDay, _host, _kpi, main (+23 more)
+### Community 290 - "package:photobooking/data/events/event_summary.dart"
+Cohesion: 0.04
+Nodes (36): eventCardDataOf, soldOut, HostConsent, EventSummary, event, limit, myEventPath, orderMyEvents (+28 more)
 
 ### Community 291 - "contact_filter.dart"
 Cohesion: 0.03
 Nodes (66): after, _asciiDigit, _atWord, _ccc, _compat, _compatMulti, _compatOf, _compatRuns (+58 more)
 
 ### Community 292 - "booking_flow_controller.dart"
-Cohesion: 0.04
-Nodes (53): Waiver, _addonsChanged, _addonsLoaded, applyAddons, applyPackages, _applyRules, applySpotContext, args (+45 more)
+Cohesion: 0.03
+Nodes (60): photographerPoolCacheProvider, Waiver, _addonsChanged, _addonsLoaded, after, applyAddons, applyPackages, _applyRules (+52 more)
 
 ### Community 293 - "payout_account_controller.dart"
 Cohesion: 0.05
@@ -2104,60 +2134,60 @@ Cohesion: 0.04
 Nodes (43): announce, announcementIds, announcements, _Cell, _changes, _chat, EventChatRepository, failOnce (+35 more)
 
 ### Community 296 - "Kiểm tra pin và hiệu năng"
-Cohesion: 0.13
-Nodes (14): Chụp ngay: khách (kế hoạch I5), Chụp ngay: thanh toán (kế hoạch I6), Chụp ngay: điều phối (kế hoạch I2, I3), Các màn khác của #79 (đợt 1, Phase 2), Kiểm tra pin và hiệu năng, Lớp dữ liệu nguồn cấp (kế hoạch 3b1), Màn Khám phá (kế hoạch 3a2), Mạng thời gian thực Phase 2 (booking-be) (+6 more)
+Cohesion: 0.14
+Nodes (13): Chụp ngay: khách (kế hoạch I5), Chụp ngay: thanh toán (kế hoạch I6), Các màn khác của #79 (đợt 1, Phase 2), Kiểm tra pin và hiệu năng, Lớp dữ liệu nguồn cấp (kế hoạch 3b1), Màn Khám phá (kế hoạch 3a2), Mạng thời gian thực Phase 2 (booking-be), Mẫu ghi kết quả (dán vào mô tả PR) (+5 more)
 
 ### Community 297 - "lunar.dart"
 Cohesion: 0.03
 Nodes (66): a, a11, arc, b, b11, c, c1, d (+58 more)
 
-### Community 299 - "State"
-Cohesion: 0.01
-Nodes (151): _, animation, AppSkeleton, AppSkeletonScope, _AppSkeletonScopeState, _AppSkeletonState, baseColor, box (+143 more)
+### Community 299 - "signature_loader.dart"
+Cohesion: 0.02
+Nodes (113): _DashedOutline, _, animation, AppSkeleton, AppSkeletonScope, _AppSkeletonScopeState, _AppSkeletonState, baseColor (+105 more)
 
 ### Community 300 - "event_draft_store.dart"
-Cohesion: 0.04
-Nodes (54): areaId, _at, capacity, clear, commitmentAt, completeFaq, copyWith, coverPath (+46 more)
+Cohesion: 0.03
+Nodes (61): walkPromptFits, mapBoundsOf, projectMapPin, debugReset, debugSetCover, areaId, _at, capacity (+53 more)
 
 ### Community 302 - "Mock"
-Cohesion: 0.11
-Nodes (23): _Auth, _Credential, _Fb, _Google, _User, _MockAuth, _MockCredential, _MockFacebook (+15 more)
+Cohesion: 0.07
+Nodes (31): AuthException, main, _Auth, _Credential, _Fb, _Google, main, _User (+23 more)
 
-### Community 303 - "chat_repository.dart"
-Cohesion: 0.10
-Nodes (19): answerReschedule, ChatErrorCode, code, leaveGroup, markRead, members, message, olderMessages (+11 more)
+### Community 303 - "fake_safety_repository.dart"
+Cohesion: 0.04
+Nodes (43): api, block, blocked, channel, dispose, HttpSafetyRepository, _mapError, report (+35 more)
 
-### Community 305 - "tickets_tab.dart"
-Cohesion: 0.03
-Nodes (88): staffRoleProvider, entryDayRegistrationsProvider, entryRegistrationsFromProvider, eventProvider, eventRepositoryProvider, hostInvitationsProvider, myEventRegistrationProvider, myTicketsProvider (+80 more)
+### Community 305 - "spot_screen.dart"
+Cohesion: 0.02
+Nodes (88): eventRepositoryProvider, spotWalksRepositoryProvider, binding, didChangeAppLifecycleState, directory, _FlushOnPause, geohash6, hot (+80 more)
 
-### Community 306 - "group_members_sheet.dart"
-Cohesion: 0.15
-Nodes (11): ChatMember, chatId, _confirmLeave, false, groupMemberTag, isMe, left, member (+3 more)
+### Community 306 - "fake_spot_walks_repository.dart"
+Cohesion: 0.04
+Nodes (43): _api, channel, delete, lookup, minePage, _page, _pageSize, submit (+35 more)
 
 ### Community 307 - "recommender-service"
 Cohesion: 0.22
 Nodes (8): Bộ xếp hạng cắm được, Có cần dịch vụ riêng ngay không?, Dự phòng, Kiến trúc, Quyết định 2026-10-07 (Quyết định 1, #132), recommender-service, Việc cần làm khi bắt đầu viết mã, Vì sao tách riêng
 
-### Community 308 - "waiting_view.dart"
-Cohesion: 0.06
-Nodes (28): badge, build, _busy, createState, instantHms, kInstantAutoComplete, request, s (+20 more)
+### Community 308 - "package:photobooking/data/instant/instant_models.dart"
+Cohesion: 0.03
+Nodes (68): InstantRequest, _InstantRequest, build, ClosedView, instantRefundToText, request, _texts, build (+60 more)
 
 ### Community 309 - "offer_screen.dart"
 Cohesion: 0.03
 Nodes (63): pendingOffersProvider, accepting, avatarUrl, build, busy, busyOfferId, decline, dropped (+55 more)
 
 ### Community 310 - "place_field.dart"
-Cohesion: 0.08
-Nodes (25): exploreCatalogProvider, areaId, build, createState, dispose, enabled, error, hasDevicePoint (+17 more)
+Cohesion: 0.09
+Nodes (23): sendLocation, areaId, build, createState, dispose, enabled, error, hasDevicePoint (+15 more)
 
 ### Community 312 - "event_registration.dart"
 Cohesion: 0.04
 Nodes (44): amount, bookingId, cancelledAt, checkedInAt, code, codeLast4, contactEligible, coverUrl (+36 more)
 
-### Community 313 - "app_flutter"
-Cohesion: 0.12
-Nodes (14): app_flutter, iOS, Layout, Local backend (booking-be `docker compose`), Rules, Setup (no admin rights), Tests, Chạy ở máy (+6 more)
+### Community 313 - "booking_detail_screen.dart"
+Cohesion: 0.04
+Nodes (42): _acceptButton, amount, _answerExtraRound, _askOffered, _askShot, _assigneeName, booking, bookingDetailRoutes (+34 more)
 
 ### Community 314 - "2. Recommended package:path Idioms vs. String Anti-Patterns"
 Cohesion: 0.08
@@ -2169,15 +2199,15 @@ Nodes (23): 1. Prefer `is` Type Promotion over `if-case` for Single Promotable V
 
 ### Community 318 - "viewpoint_wire.dart"
 Cohesion: 0.03
-Nodes (65): _bestMonths, _bestTimes, boolean, _color, createViewpointBody, dbl, elevationsFromJson, fields (+57 more)
+Nodes (61): _bestMonths, _bestTimes, boolean, _color, createViewpointBody, dbl, elevationsFromJson, _floor (+53 more)
 
 ### Community 320 - "2. Syntax Reference"
 Cohesion: 0.08
 Nodes (23): 1. Overview, 2.1 Basic Class Header Syntax, 2.2 Declaring, Initializing, and Plain Parameters, 2.3 Constant Primary Constructors, 2.4 Extension Types, 2.5 Empty Body Semicolon Shorthand (`;`), 2.6 The In-Body Part of a Primary Constructor (`this ...`), 2.7 Abbreviated Concise Constructor Syntax (+15 more)
 
-### Community 321 - "Setup Firebase cho app Flutter (Android)"
-Cohesion: 0.05
-Nodes (34): 1. Add dependencies to Gradle build files, 2. *Optional:* Install the NDK SDK to capture native crashes, 3. *Required:* Force a test crash, Add custom debugging information, Firebase Crashlytics - Android Setup Guide (Kotlin), Module (app-level) `build.gradle.kts` (`<project>/<app-module>/build.gradle.kts`), Optional additional steps, Prerequisites (+26 more)
+### Community 321 - "Firebase Crashlytics - Android Setup Guide (Kotlin)"
+Cohesion: 0.08
+Nodes (21): 1. Add dependencies to Gradle build files, 2. *Optional:* Install the NDK SDK to capture native crashes, 3. *Required:* Force a test crash, Add custom debugging information, Firebase Crashlytics - Android Setup Guide (Kotlin), Module (app-level) `build.gradle.kts` (`<project>/<app-module>/build.gradle.kts`), Optional additional steps, Prerequisites (+13 more)
 
 ### Community 322 - "Thay đổi ở màn đã có"
 Cohesion: 0.11
@@ -2192,8 +2222,8 @@ Cohesion: 0.20
 Nodes (9): Gate Status, Handover ledger — Shared Components A (2026-10-02-shared-components-a.md), Lane 1 Step 3 (8a2/3-L1): Feature Confirmation Sheets Migration, Lane 2 Step 2 (8a2/2-L2): Decision & Chat Widgets, Scope Completed, Scope Completed, Status, Verification (+1 more)
 
 ### Community 325 - "Security Reference"
-Cohesion: 0.10
-Nodes (19): Access Levels, Anti-Patterns, @auth Directive, Authorization Data Lookup, Authorization Patterns, @check, @check and @redact, Contents (+11 more)
+Cohesion: 0.07
+Nodes (26): Access Levels, Anti-Patterns, @auth Directive, auth.token Fields, Authorization Data Lookup, Authorization Patterns, Available Bindings, CEL Expressions (+18 more)
 
 ### Community 326 - "History (before 2026-10-06)"
 Cohesion: 0.29
@@ -2227,9 +2257,9 @@ Nodes (24): PrefsSnapshot, FakeNotificationPrefsRepository, answers, brightness,
 Cohesion: 0.50
 Nodes (3): Pre-flight scan, SDD ledger — plan: docs/superpowers/plans/2026-10-01-step3c-create-post.md, Tasks
 
-### Community 335 - "_"
-Cohesion: 0.06
-Nodes (29): _, customer, gate, lastWorld, main, myStaffRole, poke, _testRouter (+21 more)
+### Community 335 - "capture_screen_test.dart"
+Cohesion: 0.15
+Nodes (12): _addPhotos, _args, _frames, main, _notifier, _pump, pumpWidget, router (+4 more)
 
 ### Community 338 - "Nghiên cứu: xác minh danh tính bằng VNeID cho thợ ảnh và studio"
 Cohesion: 0.15
@@ -2240,24 +2270,24 @@ Cohesion: 0.05
 Nodes (32): App Hosting CLI Commands, Automated deployment via GitHub (CI/CD), Backend Management, Initialization, `npx -y firebase-tools@latest apphosting:backends:create`, `npx -y firebase-tools@latest apphosting:backends:delete <backend-id>`, `npx -y firebase-tools@latest apphosting:backends:get <backend-id>`, `npx -y firebase-tools@latest apphosting:backends:list` (+24 more)
 
 ### Community 352 - "instant_job_screen.dart"
-Cohesion: 0.03
-Nodes (56): _arrive, _arrived, _Badge, _BarTitle, _call, _cancel, _Card, _cardDecoration (+48 more)
+Cohesion: 0.04
+Nodes (54): _arrive, _arrived, _Badge, _BarTitle, _call, _cancel, _Card, _cardDecoration (+46 more)
 
 ### Community 353 - "Generating FFI Bindings using package:ffigen"
 Cohesion: 0.09
 Nodes (21): 1. `FfiGenerator`, 2. `Headers`, 3. `Functions`, 4. `Output`, AFTER: Generating via FFIgen (The Correct Pattern), BEFORE: Manual FFI Binding (The Anti-Pattern), Concrete Example: Binding a C Library, Constraints (+13 more)
 
-### Community 354 - "photographer_summary.dart"
-Cohesion: 0.05
-Nodes (38): acceptanceRatePct, acceptingOrders, approvedAwardCount, areaLabel, assignableMembers, avatarUrl, brickCount, businessVerified (+30 more)
+### Community 354 - "int?"
+Cohesion: 0.02
+Nodes (76): accountMasked, amount, attempt, bankAppsUrl, bankName, BookingCheckout, discountVnd, expiresAt (+68 more)
 
 ### Community 362 - "instant_work_world.dart"
-Cohesion: 0.02
-Nodes (108): _accept, apps, c, _cancel, _choose, clock, _code, customer (+100 more)
+Cohesion: 0.03
+Nodes (58): HttpInstantRepository, InstantRepository, _Tracking, _World, _SilentOffers, _Rig, _StaleRepository, _Request (+50 more)
 
 ### Community 363 - "ads_world.dart"
-Cohesion: 0.07
-Nodes (27): _full, main, _rewarded, _unit, adOverrides, adsOn, AdsWorld, app (+19 more)
+Cohesion: 0.08
+Nodes (23): adOverrides, adsOn, AdsWorld, app, banner, bannerUnits, body, failBanner (+15 more)
 
 ### Community 364 - "event_world.dart"
 Cohesion: 0.03
@@ -2265,15 +2295,15 @@ Nodes (52): capacity, chat, contact, contactLinks, contactRepo, createdBy, detai
 
 ### Community 366 - "studio_world.dart"
 Cohesion: 0.03
-Nodes (71): HttpPublicProfileRepository, PhotographerIntro, add, failWith, FakePublicProfileRepository, id, intro, load (+63 more)
+Nodes (54): app, assignDeadline, bookings, calls, cancelInvite, cancelJoinRequest, _changes, collabs (+46 more)
 
 ### Community 367 - "package:photobooking/data/media/image_picker_port.dart"
-Cohesion: 0.02
-Nodes (111): api, compressor, _defaultPollDelay, delete, HttpMediaUploader, _rejectionOf, timeout, until (+103 more)
+Cohesion: 0.03
+Nodes (64): api, compressor, _defaultPollDelay, delete, HttpMediaUploader, _rejectionOf, timeout, until (+56 more)
 
 ### Community 368 - "payment_history.dart"
 Cohesion: 0.03
-Nodes (60): amount, areaLabel, bookingId, BookingRefund, cancelled, code, confirmBy, createdAt (+52 more)
+Nodes (61): amount, areaLabel, bookingId, BookingRefund, cancelled, code, confirmBy, createdAt (+53 more)
 
 ### Community 369 - "Native SQL Examples"
 Cohesion: 0.10
@@ -2283,17 +2313,17 @@ Nodes (20): Advanced aggregation with RANK, Advanced CTE with upserts (atomic ge
 Cohesion: 0.10
 Nodes (20): @col, Contents, Core Directives, Customizing Tables, Data Types, @default, Defining Types, Enumerations (+12 more)
 
-### Community 371 - "realtime_channel.dart"
+### Community 371 - "staff_thread_screen.dart"
 Cohesion: 0.04
-Nodes (42): _activeClient, _activeTopics, apiClient, appCheck, _attempt, baseUrl, _buildRequest, channel (+34 more)
+Nodes (43): body, _Bubble, caption, _claim, _Context, _contextMinHeight, _controller, createState (+35 more)
 
 ### Community 372 - "multi_command_runner.dart"
 Cohesion: 0.11
 Nodes (12): description, main, name, ProcessCommand, run, runCommand, runner, ToolCommandRunner (+4 more)
 
 ### Community 373 - ".agents/skills/run-next-plan/scripts/project.py"
-Cohesion: 0.09
-Nodes (36): HTTP / Callables, auth(), blockers(), branch_name(), cmd_claim(), cmd_next(), cmd_release(), cmd_set() (+28 more)
+Cohesion: 0.06
+Nodes (56): HTTP / Callables, active_branches(), changed(), cmd_land(), cmd_overlap(), gh_json(), git(), main() (+48 more)
 
 ### Community 374 - "booking_repository.dart"
 Cohesion: 0.05
@@ -2309,15 +2339,15 @@ Nodes (24): _applyChip, booking, _controller, createState, dispose, extra, _gene
 
 ### Community 377 - "timeline_tab.dart"
 Cohesion: 0.05
-Nodes (42): timelineControllerProvider, build, createState, didChangeDependencies, dispose, done, event, hashtag (+34 more)
+Nodes (39): createState, didChangeDependencies, dispose, done, event, hashtag, icon, initialReview (+31 more)
 
-### Community 378 - "typedef"
-Cohesion: 0.08
-Nodes (20): dayPricingAnalyticsProvider, DayPricingEventLogger, CheckinDensityEventLogger, checkinZoomBucket, z, checkinTimelineAnalyticsProvider, CheckinTimelineEventLogger, _setPublic (+12 more)
+### Community 378 - "staff_scaffold_test.dart"
+Cohesion: 0.05
+Nodes (39): build, entityId, fileId, kind, name, onOpened, _open, StaffFileTile (+31 more)
 
-### Community 379 - "Operations Reference"
+### Community 379 - "Mutations"
 Cohesion: 0.11
-Nodes (18): Aliases, Basic Query, Contents, Embedded Queries, Expression Operators (Compare with Server Values), Filter Operators, Generated Fields, Key Scalars (+10 more)
+Nodes (18): Contents, Create, Create with Server Values, Delete, Embedded Queries, Filtered Updates/Deletes (User-Owned), Generated Fields, Key Scalars (+10 more)
 
 ### Community 380 - "1. Vector Similarity Search (Semantic)"
 Cohesion: 0.11
@@ -2332,8 +2362,8 @@ Cohesion: 0.12
 Nodes (16): Add a Document with Auto-ID (`addDoc`), Firestore Web SDK Usage Guide, Get a Single Document (`getDoc`), Get Multiple Documents (`getDocs`), Handle Changes (Added/Modified/Removed), Initialization, Listen to a Document/Query (`onSnapshot`), Order and Limit (+8 more)
 
 ### Community 383 - "photographer_contact.dart"
-Cohesion: 0.09
-Nodes (21): acceptInquiries, areaCode, call, city, ContactChannels, ContactNumbers, copyWith, external (+13 more)
+Cohesion: 0.10
+Nodes (19): acceptInquiries, areaCode, call, city, ContactNumbers, copyWith, external, fromMap (+11 more)
 
 ### Community 384 - "Implementing Dart and Flutter Test Coverage"
 Cohesion: 0.12
@@ -2343,9 +2373,9 @@ Nodes (15): 1. Add Dependencies, 1. Run Tests with VM Service, 2. Collect Covera
 Cohesion: 0.05
 Nodes (37): AffectedResult, Snapshot, all, b, base, baseRef, cmd, compared (+29 more)
 
-### Community 386 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.02
-Nodes (148): collabRepositoryProvider, CollabRepository, CollabJob, Collaboration, CollabPayMethod, HttpCollabRepository, booking, build (+140 more)
+### Community 386 - "package:photobooking/data/clock/clock.dart"
+Cohesion: 0.01
+Nodes (165): collabRepositoryProvider, CollabJob, Collaboration, CollabPayMethod, InviteCandidate, booking, build, StudioOfferLine (+157 more)
 
 ### Community 387 - "Dashboard web (Phase 1.5): kiến trúc, quyền và khung"
 Cohesion: 0.05
@@ -2371,9 +2401,9 @@ Nodes (15): 1. High Write Rates (Sequential Values), 2. Large String/Map/Array F
 Cohesion: 0.13
 Nodes (14): 1. The Anti-Ruby Mandate, 2. Modern Xcode Folder Synchronization, 3. Allowed Scripting Languages, 4. Toolchain Verification, 5. Mandatory Linker Flags for Static Frameworks (Firebase), **CRITICAL: Always Use Latest SDK Version**, ⛔️ CRITICAL RULES & ENVIRONMENT CHECKS, Empty Directory Workflow (+6 more)
 
-### Community 394 - "sponsor_card.dart"
-Cohesion: 0.10
-Nodes (19): api, HttpSponsoredAdRepository, pick, record, FakeSponsoredAdRepository, next, pick, picks (+11 more)
+### Community 394 - "ads_providers.dart"
+Cohesion: 0.06
+Nodes (28): AdsPolicy, adNetworkFor, adNetworkProvider, mobile, network, sponsoredAdRepositoryProvider, wanted, api (+20 more)
 
 ### Community 395 - "Step-by-Step Migration Execution"
 Cohesion: 0.14
@@ -2384,8 +2414,8 @@ Cohesion: 0.14
 Nodes (13): 1. Check if the Android project is connected to a Firebase Project, 2. Create a new Firebase project or use an existing one, 3. Register the Android project, 4. Obtain and save `google-services.json`, 5. Add the `google-services` plugin, Firebase Android Setup Guide, `google-services.json` file is NOT present, `google-services.json` file is present (+5 more)
 
 ### Community 397 - "Web SDK"
-Cohesion: 0.14
-Nodes (14): Best Practices for Agents, Calling Operations, Client-Side Caching, Data Type Mapping Reference, Initialization, Installation, Resilient Enum Handling, Subscriptions (Realtime) (+6 more)
+Cohesion: 0.15
+Nodes (13): Best Practices for Agents, Calling Operations, Client-Side Caching, Initialization, Installation, Resilient Enum Handling, Subscriptions (Realtime), TanStack Query Support (React) (+5 more)
 
 ### Community 398 - "Firebase SQL Connect"
 Cohesion: 0.14
@@ -2397,7 +2427,7 @@ Nodes (13): Add a Document with Auto-ID, Get a Single Document, Get Multiple Doc
 
 ### Community 400 - "swipe_deck.dart"
 Cohesion: 0.03
-Nodes (58): _anim, _animateTo, _behind, _BehindCard, belowCards, _bigButton, border, box (+50 more)
+Nodes (60): _anim, _animateTo, _behind, _BehindCard, belowCards, _bigButton, border, box (+52 more)
 
 ### Community 401 - "Cloud Functions Integration Reference"
 Cohesion: 0.15
@@ -2413,15 +2443,15 @@ Nodes (12): Basic CRUD Schema, Client Subscribe (Web), connector.yaml Template, 
 
 ### Community 404 - "package:go_router/go_router.dart"
 Cohesion: 0.01
-Nodes (146): FakeNearbyEventsRepository, instantActiveRequestIdProvider, activeId, build, _Card, InstantEntryCard, instantEntryVisible, _open (+138 more)
+Nodes (193): appLocalizationsDelegates, durationLabel, packageMeta, AuthUser, isOfferPath, offerPathPrefix, offerScreenInStack, offerScreenOnTop (+185 more)
 
 ### Community 405 - "Testing and Mocking Dart Applications"
 Cohesion: 0.17
 Nodes (11): Contents, Examples, Feedback Loop: Test Failures, Generating Mocks, High-Fidelity Mocking and Testing Example, Implementing Unit Tests, Managing Dependencies, Structuring Code for Testability (+3 more)
 
-### Community 406 - "FakeInstantRepository"
-Cohesion: 0.20
-Nodes (4): LocationFix, _World, _SilentOffers, FakeInstantRepository
+### Community 406 - "foreground_fix_source.dart"
+Cohesion: 0.02
+Nodes (102): body, done, fixes, FixMode, FixNotice, FixSource, FixStop, hashCode (+94 more)
 
 ### Community 407 - "Firebase Authentication - Android Setup Guide (Kotlin)"
 Cohesion: 0.17
@@ -2453,19 +2483,19 @@ Nodes (11): 1. Provision Firestore, 2. Add dependencies to Gradle build files, 3
 
 ### Community 414 - "location_controller_test.dart"
 Cohesion: 0.06
-Nodes (29): GeolocatorLocationRepository, FakeLocationRepository, LocationRepository, _Clock, container, ctrl, currentApproxLocation, _Env (+21 more)
+Nodes (30): GeolocatorLocationRepository, FakeLocationRepository, LocationRepository, _ThrowsOnce, _Clock, container, ctrl, currentApproxLocation (+22 more)
 
 ### Community 415 - "event_screen.dart"
 Cohesion: 0.06
 Nodes (34): _answerVenue, _autoJoinDone, backTooltip, body, build, _busy, _CancelledStrip, _consentShown (+26 more)
 
-### Community 416 - "http_dispute_repository.dart"
-Cohesion: 0.03
-Nodes (54): DisputeError, disputeRepositoryProvider, deleteEvidence, DisputeRepository, evidenceRef, evidenceUrl, mine, open (+46 more)
+### Community 416 - "city_buildings.dart"
+Cohesion: 0.04
+Nodes (41): bodyKey, etagKey, _fetch, _http, load, _prefs, refresh, timeout (+33 more)
 
 ### Community 417 - ".publish"
-Cohesion: 0.09
-Nodes (17): Contents, Examples, Executing Tests, Mocking with Mockito, Standard Unit Test Suite, Structuring Test Files, Task Progress, Test Implementation Workflow (+9 more)
+Cohesion: 0.08
+Nodes (19): Contents, Examples, Executing Tests, Mocking with Mockito, Standard Unit Test Suite, Structuring Test Files, Task Progress, Test Implementation Workflow (+11 more)
 
 ### Community 418 - "Managing Dart Dependencies"
 Cohesion: 0.18
@@ -2481,15 +2511,15 @@ Nodes (10): 1. Import and Initialize, 2. Type-Safe Data Models (Codable), 3. Wri
 
 ### Community 421 - "meet_controller.dart"
 Cohesion: 0.05
-Nodes (38): MeetPerson, _asking, _closed, coarse, _fixes, floor, _foreground, _halt (+30 more)
+Nodes (45): walkCollectAllowedProvider, _asking, build, _closed, _closeWalk, coarse, _fixes, floor (+37 more)
 
 ### Community 422 - "register_controller.dart"
-Cohesion: 0.06
-Nodes (34): args, build, check, copyWith, decrement, errorCode, eventId, expired (+26 more)
+Cohesion: 0.04
+Nodes (56): args, build, check, copyWith, decrement, errorCode, eventId, expired (+48 more)
 
 ### Community 423 - "sync_engine.dart"
-Cohesion: 0.03
-Nodes (57): _again, _api, _complete, _create, _defaultRandom, error, _fail, _failOrGone (+49 more)
+Cohesion: 0.02
+Nodes (101): QueueItem, AppResumeSignal, close, engine, resumed, _resumes, signal, stream (+93 more)
 
 ### Community 424 - "Analyzing and Fixing Dart Code"
 Cohesion: 0.20
@@ -2563,9 +2593,9 @@ Nodes (7): Authentication in Security Rules, Basic Checks, Check if user is sign
 Cohesion: 0.25
 Nodes (7): 1. Configure and Verify Firebase MCP Server, 1. Install and Verify Firebase Extension, 2. Restart and Verify Connection, 2. Restart and Verify Connection, Alternative: Manual MCP Configuration (Project Scope), Gemini CLI Setup, Recommended: Installing Extensions
 
-### Community 443 - "payout_account_screen_test.dart"
-Cohesion: 0.03
-Nodes (54): InstantFlowScreen, cancelled, messaging, receive, sub, waiting, main, config (+46 more)
+### Community 443 - "live_shutter_screen.dart"
+Cohesion: 0.05
+Nodes (41): liveShutterControllerProvider, _addPhone, body, build, child, _content, _controller, createState (+33 more)
 
 ### Community 444 - "Manual Initialization"
 Cohesion: 0.25
@@ -2603,9 +2633,9 @@ Nodes (7): 1. Instance Selection and Edition Detection, 2. Specialized Guides, A
 Cohesion: 0.29
 Nodes (6): Admin Bootstrapping & Privileges:, Assessment: Security Validator (Red Team Edition), Mandatory Audit Checklist:, Overview, Scoring Criteria, Scoring Criteria (1-5):
 
-### Community 453 - "File Structure"
-Cohesion: 0.11
-Nodes (17): File Structure, Flutter Foundation (Sub-project 1) Implementation Plan, Global Constraints, Review Focus, Self-review notes, Task 10: Role-aware empty-state tabs and profile sign-out, Task 11: Firestore security rules with emulator tests, Task 12: CI and developer docs (+9 more)
+### Community 453 - "staff_queue.dart"
+Cohesion: 0.05
+Nodes (38): StaffQueue, allowed, byAge, _byUrgency, _earlier, failed, fromJson, id (+30 more)
 
 ### Community 454 - "App Check Debug Tokens for Local Development & CI/CD"
 Cohesion: 0.33
@@ -2633,11 +2663,11 @@ Nodes (5): 1. Create a Firebase Project and App, 2. Installation, 3. Initializat
 
 ### Community 460 - "Tasks"
 Cohesion: 0.07
-Nodes (27): Callables (`asia-southeast1`, `CALLABLE_OPTIONS`), Chi phí Google, Contract, Contract with existing code, Dart (`app_flutter/lib`), Data model, Decisions, Deferred (+19 more)
+Nodes (26): Callables (`asia-southeast1`, `CALLABLE_OPTIONS`), Chi phí Google, Contract, Contract with existing code, Dart (`app_flutter/lib`), Data model, Deferred, Domain (`packages/domain/src`) (+18 more)
 
-### Community 461 - "http_event_repository_test.dart"
-Cohesion: 0.03
-Nodes (51): bodyOf, channel, _chat, contract, delete, main, make, _msg (+43 more)
+### Community 461 - "openapi_drift_test.dart"
+Cohesion: 0.01
+Nodes (130): DisputeError, deleteEvidence, DisputeRepository, evidenceRef, evidenceUrl, mine, open, uploadEvidence (+122 more)
 
 ### Community 463 - "Handover ledger — 8c/5-L1 (Booking detail, lists, work dashboard)"
 Cohesion: 0.33
@@ -2655,7 +2685,7 @@ Nodes (4): 1. Install and Verify Plugins, 2. Restart and Verify Connection, Clau
 Cohesion: 0.40
 Nodes (4): 1. Install and Verify Firebase Skills, 2. Configure and Verify Firebase MCP Server, 3. Restart and Verify Connection, Cursor Setup
 
-### Community 467 - "ad_network_test.dart"
+### Community 467 - "Future"
 Cohesion: 0.10
 Nodes (19): AdNetwork, banner, init, inner, LazyInitAdNetwork, NoAdNetwork, _ready, showRewarded (+11 more)
 
@@ -2671,13 +2701,13 @@ Nodes (3): Android Studio Setup, MCP Setup, Skills Installation
 Cohesion: 0.12
 Nodes (15): 0. Tóm tắt điều hành, 1.1 Cộng tác viên, hợp đồng lao động, hợp đồng dịch vụ, 1.2 Thuế TNCN đối với khoản trả cho cộng tác viên, 1.3 Nghĩa vụ của nền tảng khi trả hộ, 1. Pháp luật Việt Nam, 2. Cách các nền tảng khác xử lý studio ↔ freelancer, 3.1 Mô tả ngắn, 3.2 So sánh (+7 more)
 
-### Community 471 - "my_albums_screen.dart"
-Cohesion: 0.07
-Nodes (32): albumRepositoryProvider, myAlbumsProvider, _add, remove, _delete, _delete, _save, albumOrderProvider (+24 more)
+### Community 471 - "main"
+Cohesion: 0.14
+Nodes (4): build, main, main, main
 
 ### Community 472 - "pin_image.dart"
 Cohesion: 0.07
-Nodes (25): _cached, canvas, center, done, drawn, drawPinImage, _drawText, finish (+17 more)
+Nodes (28): _cached, canvas, center, done, drawHeadingBeam, drawn, drawPinImage, _drawText (+20 more)
 
 ### Community 473 - "fake_job_repository.dart"
 Cohesion: 0.03
@@ -2687,13 +2717,13 @@ Nodes (59): closeCalls, closeJob, createCalls, currentUid, declineQuote, deleteR
 Cohesion: 0.04
 Nodes (45): answer, areaId, canRegisterAt, capacitySet, chatId, code, commitmentAt, completedAt (+37 more)
 
-### Community 478 - "chat_controller.dart"
-Cohesion: 0.07
-Nodes (25): answerReschedule, build, chatId, ChatState, copyWith, _currentUserId, errorCode, errorSeq (+17 more)
+### Community 478 - "cli_test.dart"
+Cohesion: 0.05
+Nodes (30): main, _pkg, r, run, selected, snapshot, src, testSrc (+22 more)
 
-### Community 480 - "String get"
-Cohesion: 0.03
-Nodes (61): userMessage, audience, awardedAt, BadgeDefinition, badgeId, BadgeProgressEntry, BadgeSource, current (+53 more)
+### Community 480 - "DateTime"
+Cohesion: 0.02
+Nodes (84): userMessage, audience, awardedAt, BadgeDefinition, badgeId, BadgeProgressEntry, BadgeSource, current (+76 more)
 
 ### Community 481 - "earnings_repository.dart"
 Cohesion: 0.06
@@ -2711,9 +2741,9 @@ Nodes (45): EventVenue, areaId, capacity, cleared, closedDays, closedWeekdays, c
 Cohesion: 0.03
 Nodes (57): accessFeesMax, accessNoteMax, addDays, base, cap, capacity, capacityOf, claimProofsMax (+49 more)
 
-### Community 485 - "package:photobooking/data/content/post_summary.dart"
-Cohesion: 0.06
-Nodes (31): FakeSavedFollowRepository, HttpSavedFollowRepository, counts, followerCount, followers, following, followingIds, isPhotographerSaved (+23 more)
+### Community 485 - "saved_follow_repository.dart"
+Cohesion: 0.12
+Nodes (15): FakeSavedFollowRepository, HttpSavedFollowRepository, counts, followerCount, followers, following, followingIds, isPhotographerSaved (+7 more)
 
 ### Community 486 - "directives.dart"
 Cohesion: 0.06
@@ -2721,55 +2751,55 @@ Nodes (30): Directive, DirectiveKind, directives, _diskCall, DiskRead, _eof, _ex
 
 ### Community 487 - "cancel_sheet.dart"
 Cohesion: 0.03
-Nodes (69): NoopScreenBrightness, PluginScreenBrightness, raise, restore, ScreenBrightness, screenBrightnessProvider, Booking, booking (+61 more)
+Nodes (69): BookingPaid, Booking, bookingMilestonesProvider, BookingRole, booking, _CancelContent, cancelReasonMaxLength, counterpartName (+61 more)
 
 ### Community 488 - "Spec — Loại nhà cung cấp, portfolio album, giải thưởng & hạng NAG, hợp đồng và Đăng việc"
 Cohesion: 0.05
 Nodes (38): 0. Phạm vi và cách chia, 10. Kiểm thử, 11. Câu hỏi mở, 1.1 Ba loại, 1.2 Chọn và đổi, 1.3 Ảnh hưởng khác, 1. Loại nhà cung cấp (phần A), 2.1 Giải thưởng là danh sách trên hồ sơ (+30 more)
 
-### Community 489 - "package:flutter_test/flutter_test.dart"
-Cohesion: 0.01
-Nodes (155): compoundExt, computeWebAssetKey, contains, ext, insertContentHash, isCanvasKitWasmAsset, main, nativeSamplePath (+147 more)
+### Community 489 - "dart:io"
+Cohesion: 0.02
+Nodes (57): _expectAll, _leak, main, rows, main, main, main, layers (+49 more)
 
 ### Community 490 - "post_publisher.dart"
-Cohesion: 0.10
-Nodes (19): albumId, caption, code, failWith, field, id, images, inPortfolio (+11 more)
+Cohesion: 0.09
+Nodes (22): HttpPostPublisher, albumId, caption, code, failWith, FakePostPublisher, field, id (+14 more)
 
-### Community 491 - "reason_picker.dart"
-Cohesion: 0.06
-Nodes (27): build, _controller, createState, dispose, initState, _isOther, _isOtherSelected, onOtherText (+19 more)
+### Community 491 - "String"
+Cohesion: 0.03
+Nodes (77): privacyPolicyUrl, _privacyPolicyUrlRaw, supportEmail, _supportEmailRaw, supportEmailUri, build, first, m (+69 more)
 
-### Community 492 - "workspace.dart"
-Cohesion: 0.07
-Nodes (25): baseSha, block, changedFiles, ChangeSet, compared, diff, dir, entry (+17 more)
+### Community 492 - "Exception"
+Cohesion: 0.02
+Nodes (80): activeFor, AddonError, AddonErrorCode, addonErrorOf, AddonException, code, delete, field (+72 more)
 
 ### Community 493 - "notification_primer_test.dart"
-Cohesion: 0.04
-Nodes (45): NotificationPermissionPort, NotificationPermissionStatus, openSettings, request, status, PermissionHandlerNotificationPermission, deviceRegistryProvider, pushMessagingProvider (+37 more)
+Cohesion: 0.06
+Nodes (32): NotificationPermissionPort, NotificationPermissionStatus, openSettings, request, status, PermissionHandlerNotificationPermission, _CountingPermission, answer (+24 more)
 
 ### Community 494 - "internal_map_layer.dart"
-Cohesion: 0.10
-Nodes (21): hasLocalViewpointQueue, queueItemsProvider, build, count, createState, _dock, _fabBottom, initState (+13 more)
+Cohesion: 0.11
+Nodes (17): count, createState, _dock, _fabBottom, initState, internalMapDock, InternalMapLayer, internalPendingRows (+9 more)
 
-### Community 495 - "home_controller.dart"
-Cohesion: 0.09
-Nodes (23): followingIdsProvider, authors, build, category, copyWith, cursor, FeedPost, _generation (+15 more)
+### Community 495 - "permission_primer.dart"
+Cohesion: 0.05
+Nodes (37): build, createState, _current, dispose, expertDisabled, _focus, _label, level (+29 more)
 
 ### Community 496 - "day_pricing_screen.dart"
-Cohesion: 0.04
-Nodes (48): ServicePackage, DayPricingData, _add, _Body, createState, DayPricingScreen, _DayPricingScreenState, _inTap (+40 more)
-
-### Community 497 - "AppButton"
 Cohesion: 0.03
-Nodes (71): AppButton, AppOptionTile, GateStaffStatus, _benefits, main, _wrap, OrganizerHarness, organizerRepositoryContract (+63 more)
+Nodes (56): ServicePackage, DayPricingData, _add, _Body, createState, _inTap, _Legend, _month (+48 more)
+
+### Community 497 - "package:photobooking/data/organizer/organizer.dart"
+Cohesion: 0.02
+Nodes (104): GateStaffStatus, OrganizerHarness, organizerRepositoryContract, main, b, bookings, brightness, ensureVisible (+96 more)
 
 ### Community 499 - "dispute_detail_screen.dart"
-Cohesion: 0.07
-Nodes (30): disputeProvider, evidenceUrlProvider, build, _controller, createState, dispose, dispute, _DisputeDetails (+22 more)
+Cohesion: 0.09
+Nodes (20): _controller, createState, dispose, dispute, _DisputeDetails, disputeId, _EvidenceGrid, _EvidenceViewer (+12 more)
 
-### Community 500 - "badges_world.dart"
-Cohesion: 0.06
-Nodes (30): UserRole, roleControllerProvider, body, build, createState, icon, onTap, _RoleCard (+22 more)
+### Community 500 - "staff_support_repository.dart"
+Cohesion: 0.05
+Nodes (35): addNote, _api, assign, close, counts, HttpStaffSupportRepository, reply, StaffSupportRepository (+27 more)
 
 ### Community 501 - "verification.dart"
 Cohesion: 0.03
@@ -2777,7 +2807,7 @@ Nodes (57): address, attempts, attemptsToday, b, bReject, business, BusinessVeri
 
 ### Community 502 - "price_rule_sheet.dart"
 Cohesion: 0.03
-Nodes (54): _applyAll, createState, _cycle, day, _DayField, _delete, dispose, _DropdownField (+46 more)
+Nodes (56): _applyAll, createState, _cycle, day, _DayField, _delete, dispose, _DropdownField (+48 more)
 
 ### Community 503 - "qr_login.dart"
 Cohesion: 0.09
@@ -2788,8 +2818,8 @@ Cohesion: 0.07
 Nodes (28): acceptInquiries, area, areaCode, call, channels, city, ContactSetupError, ContactSetupField (+20 more)
 
 ### Community 505 - "http_spot_repository.dart"
-Cohesion: 0.05
-Nodes (37): _api, _landed, publish, _api, byAlbum, byAuthor, byId, byIds (+29 more)
+Cohesion: 0.03
+Nodes (69): _api, _landed, publish, _api, byAlbum, byAuthor, byId, byIds (+61 more)
 
 ### Community 506 - "File Structure"
 Cohesion: 0.12
@@ -2799,73 +2829,73 @@ Nodes (15): Contract with merged code (read before Task 1), Decisions, File Stru
 Cohesion: 0.08
 Nodes (25): 10. Chi phí Google (đơn giá `2026-10-07-google-cloud-costs.md`, Firestore cận trên $0,06/100K đọc), 11. Phase 2 (issue riêng), 12. Câu hỏi còn mở (đã có mặc định), 1. Mục tiêu, 2. Quyết định đã chốt, 3.1 `spots/{spotId}` (ULID; chỉ server ghi), 3.2 Xếp hạng (job `rankSpots`, mỗi ngày 03:00 giờ Việt Nam), 3.3 Staff (CLI, Phase 1) (+17 more)
 
-### Community 508 - "viewpoint_route_screen.dart"
-Cohesion: 0.09
-Nodes (30): refreshStaffAccess, staffAccessProvider, spotViewpointsProvider, staffViewpointsRepositoryProvider, viewpointsEnabledProvider, _findRow, _loadSpot, _saveAsReviewer (+22 more)
+### Community 508 - "staff_queue_view.dart"
+Cohesion: 0.05
+Nodes (36): _authenticate, build, _busy, createState, enrolOnWeb, StaffLockScreen, _StaffLockScreenState, amount (+28 more)
 
 ### Community 509 - "phone.dart"
-Cohesion: 0.11
-Nodes (18): b, _compact, d, digits, formatNational, _international, internationalInput, nationalDigits (+10 more)
-
-### Community 510 - "http_area_catalog_repository.dart"
 Cohesion: 0.04
-Nodes (46): AreaOption, AreaCatalogRepository, byCode, children, resolve, suggest, aliases, area (+38 more)
+Nodes (43): b, _compact, d, digits, formatNational, _international, internationalInput, nationalDigits (+35 more)
+
+### Community 510 - "package:photobooking/data/location/area.dart"
+Cohesion: 0.06
+Nodes (29): AreaOption, AreaCatalogRepository, byCode, children, resolve, suggest, aliases, area (+21 more)
 
 ### Community 511 - "notification_primer.dart"
-Cohesion: 0.10
-Nodes (22): primerPolicyProvider, build, context, _contextName, CustomerBookingPrimer, CustomerInstantPrimer, CustomerTicketPrimer, enabling (+14 more)
+Cohesion: 0.11
+Nodes (20): build, context, _contextName, CustomerBookingPrimer, CustomerInstantPrimer, CustomerTicketPrimer, enabling, eventTitle (+12 more)
 
 ### Community 512 - "setup_draft_store.dart"
-Cohesion: 0.02
-Nodes (93): BadgesSeenStore, _key, markSeen, _prefs, seenAt, _key, _prefs, snooze (+85 more)
-
-### Community 513 - "photographer_profile_screen_test.dart"
-Cohesion: 0.06
-Nodes (28): ProviderName, _app, _feed, init, _left, _phone, _pump, pumpAndSettle (+20 more)
-
-### Community 514 - "profile_world.dart"
 Cohesion: 0.03
-Nodes (55): candidates, freeThisWeek, main, membersOf, summaries, wireAlbum, wirePost, app (+47 more)
+Nodes (60): approvedCount, artistSince, Award, AwardDraft, awardId, AwardResult, category, code (+52 more)
+
+### Community 513 - "instant_two_party_test.dart"
+Cohesion: 0.05
+Nodes (38): _accept, apps, c, _cancel, _choose, clock, _code, customer (+30 more)
+
+### Community 514 - "notifications_world.dart"
+Cohesion: 0.04
+Nodes (49): UserRole, roleControllerProvider, body, build, createState, icon, onTap, _RoleCard (+41 more)
 
 ### Community 515 - "jpeg_fixtures.dart"
 Cohesion: 0.06
 Nodes (30): app0, app13, comment, containsAscii, dms, e, exif, exifBetweenScans (+22 more)
 
 ### Community 516 - "swipe_deck_test.dart"
-Cohesion: 0.07
-Nodes (26): box, _dot, _dotColor, _lanAnh, main, _me, _pump, _card (+18 more)
+Cohesion: 0.10
+Nodes (19): _card, emptied, initialIndex, initialUndoDepth, items, _like, liked, _Log (+11 more)
 
-### Community 518 - "package:photobooking/data/location/area.dart"
-Cohesion: 0.08
-Nodes (19): areas, build, catalog, clear, ExploreSearchQueryNotifier, photographers, query, searchExplore (+11 more)
+### Community 518 - "explore_search_controller.dart"
+Cohesion: 0.12
+Nodes (13): areas, build, catalog, clear, ExploreSearchQueryNotifier, photographers, query, searchExplore (+5 more)
 
-### Community 519 - "job_wire.dart"
+### Community 519 - "http_job_repository_test.dart"
 Cohesion: 0.05
-Nodes (32): acceptQuoteBody, acceptQuoteResultFromJson, createdAt, jobBody, jobFromJson, jobInviteFromJson, m, _malformed (+24 more)
+Nodes (37): openPayment, path, replace, artist, hnId, hnQuotePrice, hueId, _j (+29 more)
 
 ### Community 520 - "Spec — DartBooking v1 (Flutter)"
 Cohesion: 0.05
-Nodes (40): App (Dart), Chi phí Google, Contract, Contract with existing code, Data model (Firestore; server-only fields, clients cannot write them), Decisions, Deferred, Domain (`packages/domain/src`) (+32 more)
+Nodes (39): App (Dart), Chi phí Google, Contract, Contract with existing code, Data model (Firestore; server-only fields, clients cannot write them), Decisions, Deferred, Domain (`packages/domain/src`) (+31 more)
 
-### Community 521 - "open_jobs_tab.dart"
-Cohesion: 0.07
-Nodes (20): OpenJobsMode, _budgetOnly, createState, _mode, OpenJobsTab, _specialtyId, _verifyPrompt, jobErrorText (+12 more)
+### Community 521 - "package:photobooking/data/jobs/job_providers.dart"
+Cohesion: 0.05
+Nodes (28): myQuotesProvider, OpenJobsMode, build, _buildQuoteCard, _buildSectionHeader, MyQuotesTab, _budgetOnly, createState (+20 more)
 
 ### Community 522 - "Studio và thành viên (S26)"
 Cohesion: 0.09
 Nodes (22): 10. Kiểm thử, 11. Chia việc (chạy sau plan cà chua/gạch và plan bàn giao), 1. Mục tiêu, 2. Quyết định đã chốt, 3.1 Dữ liệu, 3.2 Vòng đời, 3.3 Luật (`packages/domain/src/studio_membership.ts`), 3. Thành viên (+14 more)
 
 ### Community 523 - "viewpoint_map_screen_test.dart"
-Cohesion: 0.07
-Nodes (25): _a, _b, _c, main, aeon, baNa, main, _shape (+17 more)
+Cohesion: 0.05
+Nodes (36): _a, _b, _c, main, _host, _initial, main, aeon (+28 more)
 
-### Community 524 - "notifications_screen.dart"
-Cohesion: 0.13
-Nodes (19): notificationsAnalyticsProvider, NotificationsEventLogger, notificationsControllerProvider, _BellDisc, createState, dispose, _empty, initState (+11 more)
+### Community 524 - "spots_controller.dart"
+Cohesion: 0.06
+Nodes (38): checkinsAvailableProvider, area, build, copyWith, directoryAsync, filter, filteredSpotsProvider, hashCode (+30 more)
 
 ### Community 525 - "payout_account_controller_test.dart"
-Cohesion: 0.06
-Nodes (23): main, enterText, main, _open, pumpAndSettle, pumpWidget, _results, _search (+15 more)
+Cohesion: 0.07
+Nodes (18): _bank, main, main, main, account, c, _ctl, _expectNoNumber (+10 more)
 
 ### Community 526 - "Chi phí Google Cloud / Firebase cho app đặt thợ ảnh (nghiên cứu ngày 2026-10-07)"
 Cohesion: 0.10
@@ -2875,49 +2905,49 @@ Nodes (20): 0. Hình dạng sử dụng của repo (đọc từ code), 10. Dịc
 Cohesion: 0.09
 Nodes (23): 10. Phase 2 (issue riêng), 11. Câu hỏi còn mở (đã có mặc định), 1. Mục tiêu, 2. Quyết định đã chốt, 3.1 `ServiceAddon`, 3.2 Booking, 3.3 Mô hình quan hệ (`relational-schema.md`), 3. Dữ liệu (+15 more)
 
-### Community 528 - "S23 · Khiếu nại & hộp thư hỗ trợ (#165)"
-Cohesion: 0.11
-Nodes (17): 0. Quyết định, 1. Màn và mã, 2.1 Hàng đợi `/staff/disputes`, 2.2 Chi tiết `/staff/disputes/:id`, 2.3 Cờ "Giao trễ hạn", 2.4 Trạng thái, chấp nhận, 2. S23.01 · Khiếu nại, 3.1 Bố cục `/staff/inbox` (+9 more)
+### Community 528 - ".release"
+Cohesion: 0.04
+Nodes (42): Other commands, Chưa có, Phát hành app, 1. Tại sao, 2. Máy cá nhân, 3. CI (GitHub Actions), 4. Play App Signing, 5. Việc owner làm một lần (+34 more)
 
 ### Community 529 - "viewpoint_sheet.dart"
 Cohesion: 0.04
-Nodes (52): l10n, L10nX, background, body, brightness, _build, buildDarkTheme, buildLightTheme (+44 more)
+Nodes (45): build, data, mapHeight, _navigate, path, _RouteBody, spotId, viewpoint (+37 more)
 
 ### Community 530 - "own_posts_controller.dart"
-Cohesion: 0.05
-Nodes (43): _ask, build, _createPost, createState, didUpdateWidget, EvidenceSheet, _EvidenceSheetState, _GridSkeleton (+35 more)
+Cohesion: 0.09
+Nodes (21): build, capped, _Chunk, cursor, error, failed, hasMore, loadingMore (+13 more)
 
 ### Community 531 - "user_repository.dart"
 Cohesion: 0.11
 Nodes (19): HttpUserRepository, avatarPaths, _c, _controllers, deleteProfile, ensureProfile, failEnsure, failSetAvatar (+11 more)
 
-### Community 532 - "package:photobooking/data/album/album.dart"
-Cohesion: 0.06
-Nodes (29): ref, uid, add, album, AlbumRepository, _albums, calls, _changes (+21 more)
+### Community 532 - "album_repository.dart"
+Cohesion: 0.10
+Nodes (20): add, album, AlbumRepository, _albums, calls, _changes, _check, create (+12 more)
 
 ### Community 533 - "Component của spec 10-05 (loại nhà cung cấp, album, giải thưởng, Đăng việc) · Mới"
 Cohesion: 0.14
 Nodes (14): AlbumTile · Mới, AwardChip và AwardRow · Mới, Component của spec 10-05 (loại nhà cung cấp, album, giải thưởng, Đăng việc) · Mới, EarningRow · Mới, JobCard · Mới, MilestoneTable · Mới, MonthHeader và groupByVnMonth · Đã có (#141), OrdersClosedTag · Mới (+6 more)
 
-### Community 534 - "instant_request_screen_test.dart"
-Cohesion: 0.03
-Nodes (51): InstantStatus, _assigned, _backgroundAndBack, lateIn, _minhTri, pumpInstantFlow, _pumpTracking, status (+43 more)
+### Community 534 - "Duration"
+Cohesion: 0.02
+Nodes (71): build, CountdownPill, remaining, InstantStatus, dispose, _disposed, _fire, hasTimer (+63 more)
 
 ### Community 535 - "spot_schedule_edit_controller.dart"
 Cohesion: 0.04
 Nodes (54): allPackages, args, assigneeId, availability, bookingCounts, conflictsOf, copyWith, days (+46 more)
 
 ### Community 536 - "File Structure"
-Cohesion: 0.10
-Nodes (19): File Structure, Global Constraints, Instant I5: "Chụp ngay" Customer App (S13) Implementation Plan, Self-Review, Task 10: S13.07 "Không tìm được người" and the closed states, Task 11: Customer notifications ("đã có người nhận") and navigation, Task 12: Entry points on S02.01 Home and S02.06 Find, Task 13: Two-party integration test against one fake dispatch service (+11 more)
+Cohesion: 0.11
+Nodes (18): File Structure, Global Constraints, Instant I5: "Chụp ngay" Customer App (S13) Implementation Plan, Self-Review, Task 10: S13.07 "Không tìm được người" and the closed states, Task 11: Customer notifications ("đã có người nhận") and navigation, Task 12: Entry points on S02.01 Home and S02.06 Find, Task 13: Two-party integration test against one fake dispatch service (+10 more)
 
 ### Community 537 - "S23 · Duyệt xác minh & giải thưởng (#164)"
 Cohesion: 0.12
 Nodes (15): 0. Quyết định, 1. Màn và mã, 2.1 Tab Danh tính, 2.2 Tab Doanh nghiệp, 2.3 Tab Đã duyệt: thu hồi, 2.4 Tab Đã thu hồi: khôi phục, 2.5 Dữ liệu, quá hạn, trạng thái, 2. S23.04 · Duyệt xác minh (+7 more)
 
-### Community 538 - "Component rút ra từ mock (phân tích UI 2026-10-02)"
-Cohesion: 0.11
-Nodes (18): ChatBubble, ChatComposer, ConversationRow · Đã có, Component rút ra từ mock (phân tích UI 2026-10-02), ConfirmSheet · Đã có, CountdownPill · Đã có, CountdownRing và CountdownText · Đã có, EscrowNotice · Đã có, InlineToast · Đã có (#142), InstantIconDisc và InstantBoldPart · Đã có (riêng Chụp ngay) (+10 more)
+### Community 538 - "spot_walk.dart"
+Cohesion: 0.05
+Nodes (38): active, available, byBorder, clientId, code, createdAt, enabled, existingSpotId (+30 more)
 
 ### Community 539 - "capture_world.dart"
 Cohesion: 0.05
@@ -2927,33 +2957,33 @@ Nodes (35): ViewpointStatus, at, baNaSpot, capturePoint, CaptureWorld, compass, 
 Cohesion: 0.07
 Nodes (26): App (Dart), Callables and triggers (Functions, `asia-southeast1`), Chi phí Google, Contract, Data model, Decisions, Deferred, Domain (packages/domain/src) (+18 more)
 
-### Community 541 - "return"
-Cohesion: 0.03
-Nodes (69): dir, fs, listSubdirectoryNames, main, pathContext, projectDir, subdirs, extractHashtags (+61 more)
+### Community 541 - "vn_time.dart"
+Cohesion: 0.08
+Nodes (23): a, add, b, d, date, dayKeyOf, daysToMonday, endOfVnWeek (+15 more)
 
 ### Community 542 - "S10 · Đăng bài & ảnh tải lên (shared image compressor) Implementation Plan"
-Cohesion: 0.12
-Nodes (15): Chi phí Google, Contract, Decisions, Deferred, Global Constraints, Needs the owner, Review Focus, S10 · Đăng bài & ảnh tải lên (shared image compressor) Implementation Plan (+7 more)
+Cohesion: 0.06
+Nodes (32): Task 2: Functions — adapters, triggers, rollover schedule, CLI, seed, rules, indexes, Chi phí Google, Contract, Decisions, Deferred, Global Constraints, Needs the owner, Review Focus (+24 more)
 
 ### Community 543 - "my_albums_controller.dart"
-Cohesion: 0.08
-Nodes (27): postRepositoryProvider, AlbumOrderController, AlbumOrderState, build, countLabel, cursor, _echoed, filter (+19 more)
+Cohesion: 0.09
+Nodes (23): AlbumOrderController, AlbumOrderState, build, countLabel, cursor, _echoed, filter, hasMore (+15 more)
 
 ### Community 544 - "Handover ledger — plan S10 post upload: photo upload pipeline (issue #147)"
 Cohesion: 0.14
 Nodes (13): Built, Cost (Google), Decisions of the plan, Deferred, Deploy order and what was run, Hand-off for other units, Handover ledger — plan S10 post upload: photo upload pipeline (issue #147), Needs the owner (+5 more)
 
 ### Community 545 - "busy"
-Cohesion: 0.08
-Nodes (25): Task 9: Matcher core: filter, score and order candidates, Task 11: Matcher: rounds, radius, offer locks, no-match refund, Task 10: `InstantJobController` (accept, route tracking, arrive / start / finish / cancel), File Structure, Global Constraints, How step 2 is split, Out of scope: the server side (a separate, later plan), Self-Review (+17 more)
+Cohesion: 0.06
+Nodes (35): Task 9: Matcher core: filter, score and order candidates, Task 11: Matcher: rounds, radius, offer locks, no-match refund, Task 10: `InstantJobController` (accept, route tracking, arrive / start / finish / cancel), File Structure, Global Constraints, How step 2 is split, Out of scope: the server side (a separate, later plan), Self-Review (+27 more)
 
-### Community 546 - "resident_sheet.dart"
+### Community 546 - "walk_sync_engine.dart"
 Cohesion: 0.05
-Nodes (45): amount, build, _close, _closing, createState, _day, EntryDaysTab, _EntryDaysTabState (+37 more)
+Nodes (37): HttpQueueFileApi, QueueFileApi, _api, _bodyOf, completeFile, createPhotoFile, _defaultRandom, _failed (+29 more)
 
 ### Community 547 - "S23 · Kiểm duyệt (#166)"
-Cohesion: 0.06
-Nodes (31): 1. Vì sao, 2. Mục tiêu, không làm, phản mục tiêu, 3. Các cách đã cân nhắc, 4.1 Ảnh nào được quét, 4.2 Quét trong `media.process`, 4.3 `findContactLeak` mở rộng, 4.4 Thang phạt (chủ dự án chốt), 4.5 Khiếu nại và staff (+23 more)
+Cohesion: 0.12
+Nodes (15): 0. Quyết định, 10. S23.24 · Ảnh bị chặn và khiếu nại (be#84), 1. Màn và mã, 2.1 Gộp theo nội dung, 2.2 Bố cục, 2.3 Chấp nhận, 2. S23.05 · Kiểm duyệt báo cáo, 3. S23.16 · Tài khoản bị khoá (+7 more)
 
 ### Community 548 - "S28 · Studio trên web: kinh doanh (#169)"
 Cohesion: 0.12
@@ -2984,8 +3014,8 @@ Cohesion: 0.15
 Nodes (12): Chi phí Google, Contract, Decisions, Deferred, Global Constraints, Needs the owner, Review Focus, S01 · Vào app & tài khoản (mock parity) Implementation Plan (+4 more)
 
 ### Community 555 - "explore_search_screen.dart"
-Cohesion: 0.10
-Nodes (24): exploreSearchProvider, exploreSearchQueryProvider, build, _controller, createState, _debounceTimer, dispose, ExploreSearchScreen (+16 more)
+Cohesion: 0.08
+Nodes (25): exploreSearchProvider, exploreSearchQueryProvider, build, _controller, createState, _debounceTimer, dispose, ExploreSearchScreen (+17 more)
 
 ### Community 556 - "Nhiếp ảnh gia: công việc, lịch, đăng bài, thiết lập, kỹ năng"
 Cohesion: 0.10
@@ -2995,25 +3025,25 @@ Nodes (20): Nhiếp ảnh gia: công việc, lịch, đăng bài, thiết lập,
 Cohesion: 0.14
 Nodes (14): Portfolio album, giải thưởng và loại nhà cung cấp, S02.06 · Tìm thợ ảnh: dấu và nhãn loại, S03.01 · Hồ sơ: biến thể NAG và tab Portfolio, S08.01 · Thiết lập hồ sơ bước 1: "Hình thức", S09.01 · Hồ sơ cá nhân: dòng Thông báo, S10.01 · Đăng bài: ô Album, S24.01 · Chi tiết album, S24.02 · Album của tôi (+6 more)
 
-### Community 558 - "fake_viewpoints_repository.dart"
-Cohesion: 0.01
-Nodes (148): api, completeFile, create, createPhotoFile, deleteFile, elevation, ensureProfile, layout (+140 more)
+### Community 558 - "package:photobooking/data/map/geo.dart"
+Cohesion: 0.02
+Nodes (102): api, completeFile, create, createPhotoFile, deleteFile, elevation, ensureProfile, _files (+94 more)
 
-### Community 559 - "job_providers.dart"
-Cohesion: 0.05
-Nodes (53): build, defaultRetry, filtered, jobDraftControllerProvider, jobId, jobProvider, jobQuotesProvider, _key (+45 more)
+### Community 559 - "quote_checkout_screen.dart"
+Cohesion: 0.08
+Nodes (29): jobProvider, jobQuotesProvider, quotesSortProvider, savedQuotesProvider, sortedQuotesProvider, quoteCheckoutControllerProvider, _addressController, _args (+21 more)
 
-### Community 560 - "privacy_screen.dart"
-Cohesion: 0.09
-Nodes (25): accountRepositoryProvider, build, DeleteAccountController, reload, requestDeletion, build, downloadUrl, PrivacyController (+17 more)
+### Community 560 - "package:photobooking/data/contact/contact_providers.dart"
+Cohesion: 0.03
+Nodes (84): ContactDialStyle, accountRepositoryProvider, dataExportProvider, photographerRepositoryProvider, localWalksProvider, spotWalksEnabledProvider, walkConsentProvider, Spot (+76 more)
 
 ### Community 561 - "package:flutter/foundation.dart"
-Cohesion: 0.02
-Nodes (79): approvedCount, artistSince, Award, AwardDraft, awardId, AwardResult, category, code (+71 more)
+Cohesion: 0.03
+Nodes (70): authPort, EmulatorConfig, emulatorConfigFromEnvironment, host, override, resolveEmulatorConfig, BookingMilestones, deliveryAmount (+62 more)
 
 ### Community 562 - "package_edit_controller.dart"
-Cohesion: 0.03
-Nodes (60): servicePackageRepositoryProvider, active, args, asOpened, build, copyWith, deliveryDays, dirty (+52 more)
+Cohesion: 0.04
+Nodes (49): servicePackageRepositoryProvider, active, args, asOpened, build, copyWith, deliveryDays, dirty (+41 more)
 
 ### Community 563 - "File Structure"
 Cohesion: 0.14
@@ -3023,9 +3053,9 @@ Nodes (13): C1–C3: Portfolio albums (S24, S03.01 Portfolio tab, S10.01 album f
 Cohesion: 0.12
 Nodes (15): 0. Quyết định, 10. Kiểm thử, 11. Phụ thuộc và việc chưa có chủ, 12. Câu hỏi mở (có mặc định), 1. Màn và mã, 2. Duyệt hai người, 3. S23.02 · Chi trả, 4. S23.12 · Chuyển khoản chưa khớp (+7 more)
 
-### Community 566 - "Handover ledger — plan S08 provider setup: mock parity of the four setup steps (issue #146)"
-Cohesion: 0.20
-Nodes (9): Built, Decisions of the plan, Deferred, Handover ledger — plan S08 provider setup: mock parity of the four setup steps (issue #146), Needs the owner, Not run, Note for #148 (S09.02 rebuild), Review notes (+1 more)
+### Community 566 - "walk_review_controller.dart"
+Cohesion: 0.05
+Nodes (39): areaSuggested, canSend, clientId, copyWith, _deleteTemp, descriptionLeaks, _dirty, _edit (+31 more)
 
 ### Community 567 - "Review Focus"
 Cohesion: 0.20
@@ -3044,12 +3074,12 @@ Cohesion: 0.11
 Nodes (16): addPartnerLine, becomePartner, cancelPartnerLine, code, end, field, getMyProfile, invite (+8 more)
 
 ### Community 571 - "engagement_controller.dart"
-Cohesion: 0.06
-Nodes (30): MarkerPage, counts, followerCount, followingIds, isSpotSavedProvider, profile, profileAsync, repo (+22 more)
+Cohesion: 0.09
+Nodes (18): postEngagementRepositoryProvider, build, _busy, copyWith, EngagementController, FollowController, likeCount, liked (+10 more)
 
-### Community 572 - "invite_member_sheet.dart"
+### Community 572 - "my_studio_screen.dart"
 Cohesion: 0.02
-Nodes (110): photographerBookingsStreamProvider, myIntroProvider, myStudioRelationsProvider, studioMembersProvider, studioQuotaProvider, studioRepositoryProvider, InviteCandidate, StudioQuota (+102 more)
+Nodes (105): photographerBookingsStreamProvider, latestNotificationProvider, myIntroProvider, myMemberRelationsProvider, myStudioRelationsProvider, studioQuotaProvider, studioRepositoryProvider, StudioQuota (+97 more)
 
 ### Community 573 - "checkin_density_layer.dart"
 Cohesion: 0.04
@@ -3059,29 +3089,29 @@ Nodes (61): spotShapeTileProvider, checkinDensityAnalyticsProvider, accent, _bor
 Cohesion: 0.18
 Nodes (10): Core Display Widgets (Build step 1, part A) Implementation Plan, File Structure, Global Constraints, Self-Review, Task 1: Test harness and `VerifiedMark` / `VerifiedName`, Task 2: `FreeTag` and `FreeBanner`, Task 3: `StatTile` and `StatTileRow`, Task 4: `CapacityBar` (+2 more)
 
-### Community 575 - "sync_engine_test.dart"
-Cohesion: 0.07
-Nodes (30): _SlowStaff, allowed, api, create, _createCall, createGate, engine, enqueue (+22 more)
+### Community 575 - "internal/review_controller.dart"
+Cohesion: 0.02
+Nodes (73): myStaffRoleProvider, ViewpointSpotRef, _advance, approve, blocked, copyWith, current, _decide (+65 more)
 
 ### Community 576 - "image_picker_port.dart"
-Cohesion: 0.07
-Nodes (28): MapPoint, calls, cameraAnswers, cameraCalls, exifGps, FakeImagePicker, galleryAnswers, ImagePickerPort (+20 more)
+Cohesion: 0.09
+Nodes (21): calls, cameraAnswers, cameraCalls, exifGps, FakeImagePicker, galleryAnswers, ImagePickerPort, name (+13 more)
 
 ### Community 577 - "SDD ledger — plan: docs/superpowers/plans/2026-10-01-step3b3-recommendations.md"
 Cohesion: 0.33
 Nodes (5): Final review (opus) on 4d84ae9..805f687: With fixes, Pre-flight scan, SDD ledger — plan: docs/superpowers/plans/2026-10-01-step3b3-recommendations.md, SUMMARY, Tasks
 
 ### Community 578 - "Ghi chú cho Điều khoản sử dụng và Trợ giúp"
-Cohesion: 0.25
-Nodes (7): Dữ liệu cá nhân, Ghi chú cho Điều khoản sử dụng và Trợ giúp, Liên hệ, Studio, Thanh toán và tiền giữ, Xác minh để nhận đơn, Đánh giá
+Cohesion: 0.22
+Nodes (8): Dữ liệu cá nhân, Ghi chú cho Điều khoản sử dụng và Trợ giúp, Khai báo cửa hàng: vị trí, Liên hệ, Studio, Thanh toán và tiền giữ, Xác minh để nhận đơn, Đánh giá
 
 ### Community 579 - "SDD ledger — plan: docs/superpowers/plans/2026-10-07-s01-entry.md"
 Cohesion: 0.29
 Nodes (6): Decisions, Deferred, Mock edits, Review follow-ups (deferred minors), Scope, SDD ledger — plan: docs/superpowers/plans/2026-10-07-s01-entry.md
 
-### Community 580 - "notification_providers.dart"
+### Community 580 - "http_notification_repository.dart"
 Cohesion: 0.09
-Nodes (20): api, channel, HttpNotificationPrefsRepository, save, watch, NotificationPrefsRepository, uid, watch (+12 more)
+Nodes (19): api, channel, _cursors, _fetch, latest, markAllRead, _markBatch, markRead (+11 more)
 
 ### Community 581 - "Handover ledger — plan S19 saved and following: S19.01, S19.02, S19.03 (issue #143)"
 Cohesion: 0.29
@@ -3089,19 +3119,19 @@ Nodes (6): Built, Decisions of the Plan, Deploy Order, Handover ledger — plan 
 
 ### Community 582 - "internal/review_screen.dart"
 Cohesion: 0.04
-Nodes (45): _approve, _at, _Bar, _BlockedFooter, _busy, _c, _Checks, _controller (+37 more)
+Nodes (46): _approve, _at, _Bar, _BlockedFooter, build, _busy, _c, _Checks (+38 more)
 
-### Community 583 - "S20 · Báo cáo & chặn (S20.01–S20.02) Implementation Plan"
-Cohesion: 0.08
-Nodes (23): App (Dart), Callables (`asia-southeast1`, `CALLABLE_OPTIONS`), Chi phí Google, Contract, Contract with existing code, Data (Firestore, server-written), Decisions (where the spec is silent), Deferred (+15 more)
+### Community 583 - "4. Sheet, tiến độ, trạng thái"
+Cohesion: 0.03
+Nodes (60): App (Dart), Callables (`asia-southeast1`, `CALLABLE_OPTIONS`), Chi phí Google, Contract, Contract with existing code, Data (Firestore, server-written), Decisions (where the spec is silent), Deferred (+52 more)
 
 ### Community 584 - "File Structure"
 Cohesion: 0.17
 Nodes (11): File Structure, Global Constraints, Step 3c: Create Post (S21), Image Upload and the Post Write Path Implementation Plan, Task 1: Ids, hashtags, the image picker port and the platform configuration, Task 2: `MediaUploader`, the Storage adapter and Storage rules, Task 3: `PostDraft`, `PostPublisher`, the Firestore write path, Task 4: Firestore rules for creating a post, Task 5: `PostComposerController` (+3 more)
 
-### Community 585 - "2. Bảng"
-Cohesion: 0.13
-Nodes (15): 1. Quy ước DDL, 2.10 Xác minh nhận đơn (S21, #135, 2026-10-08), 2.1 Tài khoản, tệp, 2.2 Danh mục (taxonomy) và nhiếp ảnh gia, 2.3 Nội dung, 2.4 Đặt lịch, thanh toán, tiền treo, 2.5 Trò chuyện, thông báo, 2.6 Sự kiện (+7 more)
+### Community 585 - "staff_thread_controller.dart"
+Cohesion: 0.05
+Nodes (38): addNote, body, build, busy, canReply, canWrite, _change, claim (+30 more)
 
 ### Community 586 - "studio_relation.dart"
 Cohesion: 0.04
@@ -3112,16 +3142,16 @@ Cohesion: 0.04
 Nodes (48): applyToAll, base, cycle, end, endYear, f, field, from (+40 more)
 
 ### Community 588 - "contact_dial_test.dart"
-Cohesion: 0.04
-Nodes (40): NotificationTone, box, _decoration, main, radioRing, access, _all, brightness (+32 more)
+Cohesion: 0.03
+Nodes (59): AppIcon, NotificationTone, main, mutedForegroundTests, box, _decoration, main, radioRing (+51 more)
 
 ### Community 589 - "Handover ledger — plan A1 (provider types), unit 9a/2-L1"
 Cohesion: 0.33
 Nodes (5): Built, Deferred, Final review (whole branch), Handover ledger — plan A1 (provider types), unit 9a/2-L1, Rulings
 
 ### Community 590 - "app_calendar_test.dart"
-Cohesion: 0.04
-Nodes (44): build, _cal, _cell, changed, completed, createState, _Ctl, _d (+36 more)
+Cohesion: 0.08
+Nodes (23): build, _cal, _cell, changed, completed, createState, _Ctl, _d (+15 more)
 
 ### Community 591 - "Handover ledger — plan S04 full payment, VietQR checkout and payment webhook (issue #129)"
 Cohesion: 0.10
@@ -3156,24 +3186,24 @@ Cohesion: 0.18
 Nodes (10): 1. Task 1: `DateBlock`, 2. Task 2: `EventCard` & Data Mapper, 3. Task 3: `TicketCard` with QR, 4. Task 4: `BadgeChip`, `BadgeRow`, `BadgeTile`, 5. Task 5: `NotificationRow` and `NotificationBell`, 6. Task 6: `PermissionPrimer`, Snooze Policy & Explore Migration, 7. Task 7: Gallery and Spec Alignment, Handover ledger — b1/7-L2 (Shared Components B1) (+2 more)
 
 ### Community 599 - "queue_item.dart"
-Cohesion: 0.04
-Nodes (49): a, attempts, capturedAt, clientId, code, completed, copyWith, createdAt (+41 more)
+Cohesion: 0.06
+Nodes (34): a, attempts, clientId, copyWith, createdAt, _deepEquals, fields, fromJson (+26 more)
 
 ### Community 601 - "viewpoint_rules.dart"
-Cohesion: 0.03
-Nodes (74): access, accessNoteMax, best, center, chooseFix, description, descriptionMax, DraftIssue (+66 more)
+Cohesion: 0.04
+Nodes (49): access, accessNoteMax, best, center, chooseFix, description, descriptionMax, DraftIssue (+41 more)
 
 ### Community 602 - "File structure (booking-be)"
-Cohesion: 0.11
-Nodes (17): File structure (booking-be), Global Constraints, Phase 1.5 · Dashboard foundation (#162) Implementation Plan, Review Focus, Task 0: Two checks on the emulators (no product code), Task 10: Read layer, `callCallable` and the S23.09–S23.11, S23.15 screens, Task 11: Run locally against the emulators, Task 13: Docs in the app repository (separate PR, same branch name) (+9 more)
+Cohesion: 0.04
+Nodes (49): Side, File Structure, Global Constraints, Instant booking I2: `packages/dispatch-core` (pure dispatch domain) Implementation Plan, Key decisions, Task 10: Round and radius policy (30 s offers, 3 → 6 → 10 km, round 2, 10 minutes), Task 11: Arrival check, typical match time, location rate limit, Task 12: Performance check (moved) (+41 more)
 
 ### Community 609 - "Handover ledger — plan S09 profile and settings: S09.01 own-posts grid, S09.02 rebuilt (issue #148)"
 Cohesion: 0.20
 Nodes (9): Built, Decisions of the plan, Deferred, Handover ledger — plan S09 profile and settings: S09.01 own-posts grid, S09.02 rebuilt (issue #148), Needs the owner, Not run, Ready flags (all in `lib/features/settings/settings_links.dart`, default `false`), Review notes (+1 more)
 
-### Community 610 - "bank_picker_sheet.dart"
-Cohesion: 0.18
-Nodes (11): VnBank, bankMatches, _BankPicker, _BankPickerState, build, createState, foldVietnamese, q (+3 more)
+### Community 610 - "vn_banks.dart"
+Cohesion: 0.09
+Nodes (21): bankByCode, bin, code, fromConfig, hashCode, name, null, operator (+13 more)
 
 ### Community 611 - "notification_repository.dart"
 Cohesion: 0.09
@@ -3184,8 +3214,8 @@ Cohesion: 0.17
 Nodes (11): File Structure, Global Constraints, Self-Review, Step 3b2: Feed Cards (NetworkPhoto, AppAvatar, ReasonChips, PhotoCard, PhotographerCard) Implementation Plan, Task 1: `NetworkPhoto`, `PhotoImageScope` and the test scope, Task 2: `AppAvatar`, Task 3: Day and rating formatters, Task 4: `ReasonChips` (+3 more)
 
 ### Community 613 - "test_project.py"
-Cohesion: 0.05
-Nodes (9): Show, Refs, Blockers, Branches, Claims, item(), LandTitles, Ordering (+1 more)
+Cohesion: 0.04
+Nodes (10): Show, Refs, RoundTrip, Blockers, Branches, Claims, item(), LandTitles (+2 more)
 
 ### Community 614 - "S23 · Cấu hình & nội dung (#168)"
 Cohesion: 0.11
@@ -3207,13 +3237,17 @@ Nodes (28): App (`lib/data`, `lib/features`), Callables (region `asia-southeast1
 Cohesion: 0.22
 Nodes (9): Khám phá và hồ sơ nhiếp ảnh gia, S02.01 · Trang chủ, S02.02 · Chi tiết ảnh, S02.03 · Khám phá (chưa hỏi vị trí), S02.04 · Khám phá, đã bật vị trí, S02.05 · Chọn khu vực thủ công, S02.06 · Tìm thợ ảnh, S02.07 · Tìm kiếm (+1 more)
 
+### Community 619 - ".awakeFromNib"
+Cohesion: 0.24
+Nodes (4): RegisterGeneratedPlugins(), MainFlutterWindow, Cocoa, FlutterMacOS
+
 ### Community 620 - "notification_visuals.dart"
 Cohesion: 0.15
 Nodes (12): a, b, days, elapsed, NotificationSection, notificationTimeLabel, notificationVisualOf, _outcomeTone (+4 more)
 
 ### Community 621 - "earnings_screen_test.dart"
-Cohesion: 0.06
-Nodes (21): PayoutAccountError, build, EarningsLimit, earningsPageSize, more, main, main, now (+13 more)
+Cohesion: 0.12
+Nodes (13): _expand, init, _key, main, _open, pumpAndSettle, pumpWidget, _settle (+5 more)
 
 ### Community 622 - "Handover ledger — plan S05 tomato/brick reviews: verdicts, % cà chua stats, S05.05, profile reviews tab, Find filter (issue #130)"
 Cohesion: 0.10
@@ -3225,7 +3259,7 @@ Nodes (11): #130 · Đánh giá cà chua/gạch (S05.05), #134 · Chi trả và 
 
 ### Community 624 - "File Structure"
 Cohesion: 0.07
-Nodes (28): App (Dart), Callables (`asia-southeast1`, `CALLABLE_OPTIONS`, thin: auth → domain → `toHttpsError`), Chi phí Google, Contract, Contract with existing code, Decisions (where the spec is silent or specs conflict), Deferred, Domain (`packages/domain/src`) (+20 more)
+Nodes (27): App (Dart), Callables (`asia-southeast1`, `CALLABLE_OPTIONS`, thin: auth → domain → `toHttpsError`), Chi phí Google, Contract, Contract with existing code, Deferred, Domain (`packages/domain/src`), File Structure (+19 more)
 
 ### Community 625 - "Cloud Firestore in Flutter"
 Cohesion: 0.29
@@ -3233,27 +3267,27 @@ Nodes (6): 1. Setup, 2. Best Practices: Type-Safe Models, 3. The Service Layer, 
 
 ### Community 626 - "2. Quy chuẩn kiểu dữ liệu và đặt tên"
 Cohesion: 0.10
-Nodes (21): 1. Nguyên tắc, 2.10 Xoá và lưu giữ, 2.11 Hằng số dùng chung với backend (`GET /v1/config`, be#65), 2.1 Định danh, 2.2 Thời gian, 2.3 Tiền tệ, 2.4 Enum, 2.5 Địa lý (+13 more)
+Nodes (20): 1. Nguyên tắc, 2.10 Xoá và lưu giữ, 2.11 Hằng số dùng chung với backend (`GET /v1/config`, be#65), 2.1 Định danh, 2.2 Thời gian, 2.3 Tiền tệ, 2.4 Enum, 2.5 Địa lý (+12 more)
 
 ### Community 627 - "Handover ledger — 8a2/3-L2 (Booking Contract Mirror, expectedPrice, Component Gallery)"
 Cohesion: 0.29
 Nodes (6): 1. 4b Task 1: Booking Contract & Data Layer, 2. A Task 10: Gallery Builder and Spec Synchronization, Gate Status, Handover ledger — 8a2/3-L2 (Booking Contract Mirror, expectedPrice, Component Gallery), Scope Completed, Verification
 
-### Community 628 - "Kế hoạch theo use case, 2026-10-07"
-Cohesion: 0.25
-Nodes (7): Chi phí Google cộng thêm (USD/tháng), Câu hỏi còn mở (đã có mặc định, không chặn việc), Kế hoạch theo use case, 2026-10-07, Luật chung (chủ dự án, 2026-10-07), Quyết định của chủ dự án (2026-10-07), Thứ tự thực hiện (chia lại 2026-10-08), Việc chủ dự án làm tay (khi tới lượt)
+### Community 628 - "http_booking_repository.dart"
+Cohesion: 0.05
+Nodes (35): answerShootHappened, _api, assign, _backupCandidate, backupCandidates, cancelLateDelivery, channel, checkPayment (+27 more)
 
 ### Community 629 - "open_dispute_controller.dart"
 Cohesion: 0.04
-Nodes (46): args, _attached, canSubmit, copyWith, _deletedPaths, _deleteQuietly, description, descriptionLength (+38 more)
+Nodes (48): disputeRepositoryProvider, args, _attached, build, canSubmit, copyWith, _deletedPaths, _deleteQuietly (+40 more)
 
 ### Community 630 - "fake_delivery_repository.dart"
 Cohesion: 0.05
-Nodes (42): answerExtraRound, approve, code, _codeToDeliveryError, DeliveryErrorCode, deliveryErrorOf, DeliveryRepository, discardSample (+34 more)
+Nodes (39): answerExtraRound, approve, code, _codeToDeliveryError, DeliveryErrorCode, deliveryErrorOf, discardSample, errType (+31 more)
 
 ### Community 631 - "Tasks"
-Cohesion: 0.07
-Nodes (29): App (Dart), Callables and triggers (`asia-southeast1`), Chi phí Google, Contract, Contract with existing code, Data (Firestore), Decisions (where the spec is silent), Deferred (+21 more)
+Cohesion: 0.14
+Nodes (14): Task 10 (#142): App data — disputes (dispute half of the old Task 5), Task 11 (#142): S18.01 open-dispute sheet and its entries (S05.02, S11.04) (was Task 6), Task 12 (#142): S18.02 dispute detail and the disputes section of S18.03 (dispute half of the old Task 7 + the S18.03 disputes rows of the old Task 8), Task 13 (#142): Docs, data model, ledger and status (dispute half of the old Task 9), Task 1 (#204): Mock check, screen codes and screen spec (was Task 1), Task 2 (#204): Domain — support threads (support half of the old Task 2), Task 3 (#204): Functions — support adapter, callable, trigger, staff CLI, rules (support halves of the old Tasks 3 and 4), Task 4 (#204): App data — support email and support threads (support half of the old Task 5) (+6 more)
 
 ### Community 632 - "V2 Refund to the payer account, refund re-send and refund webhook Implementation Plan"
 Cohesion: 0.10
@@ -3261,19 +3295,19 @@ Nodes (19): App (`app_flutter/lib`), Chi phí Google, Contract, Contract with ex
 
 ### Community 633 - "Điểm chụp đang hot (S29)"
 Cohesion: 0.12
-Nodes (17): Check-in: dòng thời gian và bản đồ mật độ (S29.12–S29.13, be#64), Chỗ đứng chụp (S29.07–S29.11, #362), Người dùng ghi đường đi (S29.14–S29.16, #425), S02.01 · Trang chủ: khu "Điểm chụp đang hot", S02.03 · Khám phá: tab "Địa điểm", S04 · Đặt lịch có ngữ cảnh điểm (S04.02-spot), S06.01 · Công việc: lối vào "Lịch tại điểm", S10.01 · Đăng bài: chip gắn điểm (S10.01-spot) (+9 more)
+Nodes (17): Check-in: dòng thời gian và bản đồ mật độ (S29.12–S29.13, be#64), Chỗ đứng chụp (S29.07–S29.11, #362), Dẫn đường trong app và góp đường đi (S29.07, S29.15–S29.16, be#194), S02.01 · Trang chủ: khu "Điểm chụp đang hot", S02.03 · Khám phá: tab "Địa điểm", S04 · Đặt lịch có ngữ cảnh điểm (S04.02-spot), S06.01 · Công việc: lối vào "Lịch tại điểm", S10.01 · Đăng bài: chip gắn điểm (S10.01-spot) (+9 more)
 
-### Community 634 - "profile_tab_test.dart"
-Cohesion: 0.02
-Nodes (106): AwardTier, myAwardsProvider, myTierProvider, uid, watch, add, AwardRepository, _awards (+98 more)
+### Community 634 - "awards_world.dart"
+Cohesion: 0.03
+Nodes (56): AwardTier, myAwardsProvider, myTierProvider, AwardRepository, FakeAwardRepository, HttpAwardRepository, _add, awards (+48 more)
 
 ### Community 635 - "verification_repository.dart"
 Cohesion: 0.04
 Nodes (46): BusinessStatus, acceptRules, active, address, businessResult, calls, _changes, checkFee (+38 more)
 
 ### Community 636 - "viewpoint_map_scene.dart"
-Cohesion: 0.08
-Nodes (23): allFloors, best, bestCount, bestHeight, buildCustomerScene, code, defaultFloor, floor (+15 more)
+Cohesion: 0.03
+Nodes (55): architectureBlocks, b, borderAreas, boundsOfPoints, kUnknownBlockHeightM, pathLines, _pointFrameM, shapeBounds (+47 more)
 
 ### Community 637 - "File Structure"
 Cohesion: 0.12
@@ -3281,15 +3315,15 @@ Nodes (15): Contract with plans 4a and 4b, Decisions (where the spec is silent),
 
 ### Community 638 - "booking_view_rules_test.dart"
 Cohesion: 0.04
-Nodes (43): EscrowStatus, _b, day, dayBefore, deposit, end, endsAt, escrow (+35 more)
+Nodes (50): EscrowStatus, BookingStatus, bookingStatusFromCode, BookingStatusX, color, label, null, onColor (+42 more)
 
 ### Community 639 - "Handover ledger — 8b/4-L1 (Booking sheet S04.01–S04.04)"
 Cohesion: 0.33
 Nodes (5): Cross-lane requests, Deferred / for later plans, Handover ledger — 8b/4-L1 (Booking sheet S04.01–S04.04), Rulings, Scope completed
 
-### Community 640 - "package:photobooking/data/http/api_providers.dart"
-Cohesion: 0.03
-Nodes (53): redirect, RouterNotifier, accountLockProvider, dataExportProvider, repo, user, ensureProfile, repo (+45 more)
+### Community 640 - "badges_screen.dart"
+Cohesion: 0.09
+Nodes (23): badgeCatalogProvider, badgeRepositoryProvider, badgesSeenStoreProvider, earnedBadgesProvider, myBadgeProgressProvider, badgesAnalyticsProvider, _afterData, BadgesScreen (+15 more)
 
 ### Community 642 - "Handover ledger — plan S03 orders-closed (issue #133)"
 Cohesion: 0.22
@@ -3305,7 +3339,7 @@ Nodes (28): budgetOnly, closeJob, declineQuote, deleteReference, extendJob, getJ
 
 ### Community 645 - "booking.dart"
 Cohesion: 0.03
-Nodes (95): BookingEntryRequest, BookingAddonLine, BookingBackup, BookingCancel, BookingContactSnapshot, BookingEntry, BookingEventRecord, BookingPartyShare (+87 more)
+Nodes (97): BookingEntryRequest, BookingAddonLine, BookingBackup, BookingCancel, BookingContactSnapshot, BookingEntry, BookingEventRecord, BookingPartyShare (+89 more)
 
 ### Community 646 - "S04/S08 Add-on services at booking Implementation Plan"
 Cohesion: 0.08
@@ -3315,21 +3349,21 @@ Nodes (23): App (`app_flutter/lib`), Callables (Functions, `asia-southeast1`, `C
 Cohesion: 0.33
 Nodes (5): Deferred (minor), For the screen units (C1–C3), Handover ledger — 9b/1-L2 (plan C portfolio albums: domain, Functions, rules, data, core widgets), Rulings, What landed
 
-### Community 648 - "my_viewpoints_screen.dart"
-Cohesion: 0.06
-Nodes (38): SyncStatus, after, loadReviewQueue, ownBlocked, reviewable, ReviewQueue, seen, MyViewpointRow (+30 more)
+### Community 648 - "walk_detect.dart"
+Cohesion: 0.05
+Nodes (38): _addRuns, before, best, bestM, borders, box, center, close (+30 more)
 
 ### Community 649 - "dart:convert"
 Cohesion: 0.01
-Nodes (146): AlbumError, SecondFactorRequired, AwardError, ChatException, CheckinError, InstantError, contactInfo, kind (+138 more)
+Nodes (149): ContactLinkException, ApiException, _api, approve, reject, scan, SpotError, _api (+141 more)
 
-### Community 651 - "Flutter app (`app_flutter/`)"
-Cohesion: 0.22
-Nodes (7): Commands (run from `app_flutter/`), Design and specs (read before building or changing a screen), Flutter app (`app_flutter/`), Parallel work across machines, Product, Rules to follow, Shared agent files
+### Community 651 - "staff_desks.dart"
+Cohesion: 0.05
+Nodes (31): awardId, awards, customer, disputeId, disputes, disputeThread, helpThread, internalNote (+23 more)
 
 ### Community 652 - "contact_action_test.dart"
-Cohesion: 0.09
-Nodes (21): access, _all, _button, _channelList, channels, completer, events, external (+13 more)
+Cohesion: 0.06
+Nodes (27): photographerContactRepositoryProvider, _area, _channels, _numbers, photographerContactRepositoryContract, main, access, _all (+19 more)
 
 ### Community 654 - "Handover ledger — 8e/6-L2 (Review Domain, Functions, Rules, Indexes & Data Layer)"
 Cohesion: 0.25
@@ -3339,9 +3373,9 @@ Nodes (7): 1. Task 1: Review Domain Model, Ports & `submitReview` (`packages/dom
 Cohesion: 0.07
 Nodes (27): code, createdAt, decidedAt, error, expired, expiresAt, freeOrdersLeft, freeOrdersTotal (+19 more)
 
-### Community 656 - "N1 · Cổng nhận đơn (orderBlocker, BlockGate) Implementation Plan"
-Cohesion: 0.12
-Nodes (16): App (Dart), Chi phí Google, Contract, Contract with existing code, Decisions, Deferred, Domain (`packages/domain/src`), File structure (+8 more)
+### Community 656 - "blocks"
+Cohesion: 0.06
+Nodes (36): Contract differences found in each task's Step 1, Deferred (from the plan), For consumers (#144 S20, #139, #140, #136, #151 and the other order plans), Ledger — N1 order gate (issue #198), Notes and rulings, What shipped, Deferred Items, Deployment Order (+28 more)
 
 ### Community 657 - "collab_controller.dart"
 Cohesion: 0.05
@@ -3351,41 +3385,41 @@ Nodes (43): build, collabDayText, collabErrorText, collabLeftHoursMinutes, colla
 Cohesion: 0.07
 Nodes (29): SpotWindow, _cancel, counts, _DayPill, _list, MySpotSchedulesView, null, offer (+21 more)
 
-### Community 659 - "ConsumerState"
+### Community 659 - "ConsumerStatefulWidget"
 Cohesion: 0.02
-Nodes (115): fakePaymentsAllowed, kFakePaymentsAllowed, realPaymentsProvider, checkinRepositoryProvider, FakeTransferKind, AvailabilityMonth, availabilityMonthProvider, compassProvider (+107 more)
+Nodes (129): screenBrightnessProvider, profileAlbumsProvider, availabilityMonthProvider, calendarTodayProvider, AvailabilityDay, providerPriceRulesProvider, servicePriceRulesProvider, args (+121 more)
 
 ### Community 660 - "instant_job_controller.dart"
-Cohesion: 0.05
-Nodes (44): InstantJobAction, ArrivalNeedsForce, ArrivalNoFix, ArrivalOutcome, ArrivalTooFar, ArriveButton, arriveButtonOf, Arrived (+36 more)
+Cohesion: 0.04
+Nodes (52): InstantJobAction, _addToWalk, ArrivalNeedsForce, ArrivalNoFix, ArrivalOutcome, ArrivalTooFar, ArriveButton, arriveButtonOf (+44 more)
 
 ### Community 661 - "plan_issue.py"
-Cohesion: 0.15
-Nodes (20): api(), assemble(), build_parts(), cmd_check(), cmd_fetch(), cmd_publish(), comment_body(), cut() (+12 more)
+Cohesion: 0.10
+Nodes (27): Commands (run from `app_flutter/`), Design and specs (read before building or changing a screen), Flutter app (`app_flutter/`), Parallel work across machines, Product, Rules to follow, Shared agent files, api() (+19 more)
 
-### Community 662 - "dispute.dart"
-Cohesion: 0.04
-Nodes (43): amountHeld, code, createdAt, customerId, decidedAt, description, disputeCode, DisputeDraft (+35 more)
+### Community 662 - "bool get"
+Cohesion: 0.03
+Nodes (59): code, fromCode, isExternal, amountHeld, code, createdAt, customerId, decidedAt (+51 more)
 
-### Community 663 - "support_thread_view.dart"
-Cohesion: 0.12
-Nodes (17): supportMessagesProvider, supportThreadControllerProvider, build, createState, disabledReason, dispose, emptyPlaceholder, enabled (+9 more)
+### Community 663 - "payment_history_screen_test.dart"
+Cohesion: 0.06
+Nodes (35): _Totals, ensureVisible, _FailingPages, gate, _Harness, _inRow, _instant, _key (+27 more)
 
 ### Community 664 - "firebase_push_messaging.dart"
-Cohesion: 0.07
-Nodes (25): deleteToken, FirebasePushMessaging, _fm, id, initialOpen, null, _open, opened (+17 more)
+Cohesion: 0.06
+Nodes (24): deleteToken, _fm, id, initialOpen, null, _open, opened, _override (+16 more)
 
-### Community 665 - "Timer"
-Cohesion: 0.07
-Nodes (25): dispose, _disposed, _fire, hasTimer, InstantTickScheduler, onResume, _request, _schedule (+17 more)
+### Community 665 - "walk_world.dart"
+Cohesion: 0.05
+Nodes (35): auth, compressor, contacts, create, _editable, enabled, enqueue, farArea (+27 more)
 
 ### Community 666 - "phone_verifier.dart"
 Cohesion: 0.07
 Nodes (28): _auth, confirmCode, FirebasePhoneVerifier, _link, _override, phoneVerifyErrorOf, sendCode, autoVerified (+20 more)
 
-### Community 667 - "fake_addon_repository.dart"
-Cohesion: 0.06
-Nodes (33): activeFor, AddonError, AddonErrorCode, addonErrorOf, AddonException, AddonRepository, code, delete (+25 more)
+### Community 667 - "walk_item.dart"
+Cohesion: 0.05
+Nodes (35): areaCode, areaName, attempts, clientId, copyWith, createdAt, description, fromJson (+27 more)
 
 ### Community 668 - "tracking_view.dart"
 Cohesion: 0.05
@@ -3403,13 +3437,13 @@ Nodes (19): bio, choice, cleanEquipment, displayName, equipment, errors, IntroEr
 Cohesion: 0.05
 Nodes (43): createdAt, _dbl, end, entryEventDraftToWire, entryEventUpdateToWire, _entryRulesFromJson, ev, eventDetailFromJson (+35 more)
 
-### Community 672 - "web_login_sheet.dart"
-Cohesion: 0.08
-Nodes (18): QrLoginError, QrLoginPayload, _Exit, _failed, l, messenger, payload, _ready (+10 more)
+### Community 672 - "package:photobooking/data/qr_login/qr_login.dart"
+Cohesion: 0.13
+Nodes (9): QrLoginError, err, main, payload, id, main, token, main (+1 more)
 
 ### Community 673 - "support_thread_controller.dart"
 Cohesion: 0.04
-Nodes (44): HttpSupportRepository, supportRepositoryProvider, supportThreadProvider, code, helpThreadIdFor, send, SupportError, SupportRepository (+36 more)
+Nodes (48): HttpSupportRepository, supportThreadProvider, code, helpThreadIdFor, send, SupportError, SupportRepository, toString (+40 more)
 
 ### Community 674 - "profile_posts_controller.dart"
 Cohesion: 0.11
@@ -3423,41 +3457,41 @@ Nodes (36): _age, _back, climb, _controller, createState, didChangeAppLifecycleS
 Cohesion: 0.03
 Nodes (65): passRepositoryProvider, at, b, booking, bookingId, cacheKey, code, customerName (+57 more)
 
-### Community 677 - "live_shutter_heartbeat.dart"
-Cohesion: 0.07
-Nodes (29): _active, build, child, createState, didChangeAppLifecycleState, didUpdateWidget, dispose, enabled (+21 more)
+### Community 677 - "my_spot_walks_controller.dart"
+Cohesion: 0.06
+Nodes (36): mySpotWalksProvider, SpotWalk, build, _compose, days, _deleted, _emit, failed (+28 more)
 
 ### Community 678 - "service_addon.dart"
 Cohesion: 0.05
 Nodes (40): active, addonDescriptionMax, addonId, AddonInput, AddonInputError, addonMaxQtyLimit, addonNameMax, addonNameMin (+32 more)
 
 ### Community 679 - "verify_start_screen.dart"
-Cohesion: 0.05
-Nodes (38): verificationRepositoryProvider, check, _resumeFee, _agreed, _busy, createState, _send, VerifyRulesScreen (+30 more)
+Cohesion: 0.02
+Nodes (90): myEventRegistrationProvider, myTicketsProvider, contact, contactFuture, feeRequired, intro, introFuture, kind (+82 more)
 
 ### Community 680 - "event_timeline_repository.dart"
-Cohesion: 0.05
-Nodes (35): authorId, authorName, _changes, cleanedUp, EventTimelineRepository, failOnce, failWith, FakeEventTimelineRepository (+27 more)
+Cohesion: 0.11
+Nodes (18): authorId, authorName, _changes, cleanedUp, EventTimelineRepository, failOnce, failWith, FakeEventTimelineRepository (+10 more)
 
 ### Community 681 - "create_event_controller_test.dart"
-Cohesion: 0.07
-Nodes (25): EventRepository, FakeEventRepository, HttpEventRepository, _EventViewer, c, code, _complete, cover (+17 more)
+Cohesion: 0.06
+Nodes (29): _contract, _detail, json, main, _open, _paid, _registration, _summaryOf (+21 more)
 
-### Community 682 - ".save"
-Cohesion: 0.05
-Nodes (36): Task 5: `SkillsRepository` port, fake, Firestore adapter and providers, File Structure, Global Constraints, Step 3b4: Home, Photo Detail and Find Photographer (S01, S02, S04) Implementation Plan, Task 1: Engagement, booking entry, shared helpers and the test world, Task 2: S01 Home, Task 3: S02 Photo detail, Task 4: S04 Find photographer (+28 more)
+### Community 682 - "V1 Thanh toán dùng chung mọi chủ thể: subject-independent payments, settlement dispatch and one S04.04 Implementation Plan"
+Cohesion: 0.09
+Nodes (22): App (`app_flutter/lib`), Callables and HTTP (Functions, `asia-southeast1`), Chi phí Google, Contract (others consume these; exact signatures), Contract with existing code, Deferred, Domain (`packages/domain/src`, all exported from `index.ts`), File structure (+14 more)
 
 ### Community 683 - "refund_account_controller.dart"
 Cohesion: 0.06
 Nodes (40): accountLast4, bank, bankCode, build, canConfirm, canLookup, code, confirm (+32 more)
 
-### Community 684 - "http_saved_follow_repository.dart"
-Cohesion: 0.03
-Nodes (61): _api, candidates, freeThisWeek, id, int_, kCandidatesMax, _list, m (+53 more)
+### Community 684 - "http_photographer_repository.dart"
+Cohesion: 0.05
+Nodes (35): _api, candidates, freeThisWeek, id, int_, kCandidatesMax, _list, m (+27 more)
 
-### Community 685 - "area_picker_sheet_test.dart"
-Cohesion: 0.04
-Nodes (48): main, _couple, edit, ensureVisible, enterText, _fill, init, _key (+40 more)
+### Community 685 - "package:photobooking/data/location/location_repository.dart"
+Cohesion: 0.03
+Nodes (66): ApproxLocation, LocationPermissionStatus, _chip, ctl, device, _Env, main, open (+58 more)
 
 ### Community 686 - "fake_partner_repository.dart"
 Cohesion: 0.08
@@ -3476,32 +3510,32 @@ Cohesion: 0.06
 Nodes (37): amountOf, _changes, code, PaymentGroup, PaymentGroupLine, _, FakePaymentGroupRepository, _PaymentGroup (+29 more)
 
 ### Community 690 - "recommendation_models.dart"
-Cohesion: 0.03
-Nodes (53): _double, _longSide, _picker, pickImages, _prepass, _quality, takePhoto, algorithm (+45 more)
+Cohesion: 0.05
+Nodes (39): algorithm, algorithmVersion, at, budgetMax, copyWith, cursor, date, distanceKm (+31 more)
 
 ### Community 691 - "violation.dart"
-Cohesion: 0.08
-Nodes (23): activeCount, appealDeadline, AppealException, canAppealAt, createdAt, evidence, failure, id (+15 more)
+Cohesion: 0.04
+Nodes (47): HttpViolationsRepository, activeCount, appealDeadline, AppealException, AppealFailure, AppealStatus, canAppealAt, createdAt (+39 more)
 
 ### Community 692 - "addon_edit_sheet.dart"
-Cohesion: 0.05
-Nodes (37): AddonKind, AddonUnit, addonEditControllerProvider, addon, AddonEditSheet, _AddonEditSheetState, build, _choosePackages (+29 more)
+Cohesion: 0.06
+Nodes (33): AddonKind, AddonUnit, addon, _choosePackages, _clear, createState, _delete, _description (+25 more)
 
-### Community 693 - "find_screen.dart"
-Cohesion: 0.08
-Nodes (26): FindResults, findResultsProvider, _applied, _buildCard, _chipRow, createState, data, didUpdateWidget (+18 more)
+### Community 693 - "staff_award_world.dart"
+Cohesion: 0.06
+Nodes (33): _api, code, expiresAt, HttpStaffFileRepository, open, StaffFileKind, StaffFileRepository, staffFileRepositoryProvider (+25 more)
 
 ### Community 694 - "safety/upload_rejected.dart"
 Cohesion: 0.07
 Nodes (30): body, child, error, icon, kContactRulesPath, kMyViolationsPath, l, linkLabel (+22 more)
 
-### Community 695 - "verify_phone_screen_test.dart"
-Cohesion: 0.10
-Nodes (17): _codeInput, _confirm, _enabled, enterText, _fromStart, init, location, main (+9 more)
+### Community 695 - "my_spot_walks_screen.dart"
+Cohesion: 0.06
+Nodes (33): canDelete, _checkEnd, _controller, createState, _delete, dispose, initState, _kind (+25 more)
 
 ### Community 696 - "package_edit_screen.dart"
 Cohesion: 0.06
-Nodes (34): packageEditControllerProvider, _args, _askDiscard, _c, _confirmHide, controller, createState, _delivery (+26 more)
+Nodes (31): _args, _askDiscard, _c, _confirmHide, controller, createState, _delivery, didUpdateWidget (+23 more)
 
 ### Community 697 - "recruit_edit_controller.dart"
 Cohesion: 0.05
@@ -3511,9 +3545,9 @@ Nodes (38): amount, areas, canPickArea, canPickSpecialty, _changed, dispose, dra
 Cohesion: 0.06
 Nodes (32): scanControllerProvider, bookingId, _bookingLine, _CameraOff, _close, _codes, createState, dispose (+24 more)
 
-### Community 699 - ".agents/skills/run-next-plan/scripts/land.py"
-Cohesion: 0.13
-Nodes (17): Phase-3: Devil's Advocate Attack, active_branches(), changed(), cmd_land(), cmd_overlap(), gh_json(), git(), main() (+9 more)
+### Community 699 - "staff_award_review_screen.dart"
+Cohesion: 0.06
+Nodes (30): _approve, _askNote, award, _Claim, _controller, count, createState, _decide (+22 more)
 
 ### Community 700 - "venue_field.dart"
 Cohesion: 0.05
@@ -3525,51 +3559,51 @@ Nodes (38): answerOffer, api, cancel, channel, checkPayment, config, confirmComp
 
 ### Community 702 - "map_scene.dart"
 Cohesion: 0.05
-Nodes (42): areas, at, baseM, blocks, center, changedFrom, circles, clusterPins (+34 more)
+Nodes (45): areas, at, baseM, blocks, center, changedFrom, circles, clusterPins (+37 more)
 
-### Community 703 - "money_providers.dart"
-Cohesion: 0.12
-Nodes (11): HttpNormalisationRepository, Monetization, monetizationProvider, NormalisationException, confirm, NormalisationRepository, reject, watchProposals (+3 more)
+### Community 703 - "normalisation_repository.dart"
+Cohesion: 0.25
+Nodes (7): HttpNormalisationRepository, confirm, NormalisationRepository, reject, watchProposals, watchStatus, FakeNormalisationRepository
 
 ### Community 704 - "payment_instructions.dart"
-Cohesion: 0.05
-Nodes (38): code, fromCode, PayMethod, accountMasked, amount, attempt, bankAppsUrl, bankName (+30 more)
+Cohesion: 0.10
+Nodes (20): accountMasked, amount, attempt, bankAppsUrl, bankName, discount, discountVnd, expiresAt (+12 more)
 
-### Community 705 - "payment_history_screen_test.dart"
+### Community 705 - "dispute_detail_screen_test.dart"
 Cohesion: 0.02
-Nodes (91): _Totals, build, more, PaymentsLimit, paymentsPageSize, refundSubjectOf, main, ensureVisible (+83 more)
+Nodes (83): realPaymentsProvider, FakeTransferKind, build, createState, FakeTransferButton, FakeTransferSheet, _FakeTransferSheetState, paymentId (+75 more)
 
 ### Community 706 - "File Structure"
 Cohesion: 0.12
 Nodes (16): Backend Phase 2: Self-hosted API + PostgreSQL (first vertical slice) Implementation Plan, File Structure, Global Constraints, Key decisions, Later plans (not in this slice), Task 10: Data migration for the slice: Firestore → NDJSON → PostgreSQL, Task 11: Performance check (moved), Task 1: Scaffold `services/api`, health endpoint, Compose and CI (+8 more)
 
 ### Community 707 - "geolocator_location_repository.dart"
-Cohesion: 0.08
-Nodes (24): askedKey, checkPermission, currentApproxLocation, currentFix, ensurePreciseAccuracy, _gateway, GeolocatorGateway, isPrecise (+16 more)
+Cohesion: 0.09
+Nodes (20): askedKey, checkPermission, currentApproxLocation, currentFix, ensurePreciseAccuracy, _gateway, isPrecise, _map (+12 more)
 
 ### Community 708 - "day_pricing_controller.dart"
-Cohesion: 0.08
-Nodes (21): PriceRuleError, DayPricingActions, dayPricingDataProvider, deleteRule, error, failed, _log, ok (+13 more)
+Cohesion: 0.10
+Nodes (17): PriceRuleError, DayPricingActions, deleteRule, error, failed, _log, ok, packagesByChipOrder (+9 more)
 
-### Community 709 - "chat_bubble.dart"
-Cohesion: 0.08
-Nodes (28): actions, BubbleSendState, build, ChatBubble, ChatBubbleContent, _ChatBubbleSkeleton, content, ImageContent (+20 more)
+### Community 709 - "nav_guide.dart"
+Cohesion: 0.06
+Nodes (34): ahead, _along, approach, arrived, at, bearingDeg, _between, borders (+26 more)
 
 ### Community 710 - "verify_phone_controller.dart"
 Cohesion: 0.07
 Nodes (31): phoneVerifierProvider, busy, changeNumber, clearIssue, confirm, copyWith, _fail, _finish (+23 more)
 
 ### Community 711 - "studio_booking_detail_test.dart"
-Cohesion: 0.07
-Nodes (25): _afterDeadline, _afterStart, _booking, _button, _cancelFull, _change, _chatOn, _deadline (+17 more)
+Cohesion: 0.03
+Nodes (59): _afterDeadline, _afterStart, _booking, _button, _cancelFull, _change, _chatOn, _deadline (+51 more)
 
 ### Community 712 - "event_info_tab.dart"
-Cohesion: 0.09
-Nodes (21): EventRegistration, entry, event, eventEntryFeeLine, eventVenueFeeLine, fee, _feeRow, icon (+13 more)
+Cohesion: 0.04
+Nodes (43): EventDetail, EventRegistration, RegistrationStatus, entry, event, eventEntryFeeLine, eventVenueFeeLine, fee (+35 more)
 
 ### Community 713 - "review/review_screen.dart"
-Cohesion: 0.08
-Nodes (20): bookingId, ChatContextCard, _CollabContextCard, photographerId, serviceId, thread, bookingId, _buildFormView (+12 more)
+Cohesion: 0.07
+Nodes (24): booking, _brightness, code, createState, dispose, initState, now, passCardLead (+16 more)
 
 ### Community 714 - "normalisation_screen.dart"
 Cohesion: 0.12
@@ -3577,67 +3611,67 @@ Nodes (14): NormalisationItem, _Header, item, _itemAction, _ItemRow, _itemTitle,
 
 ### Community 715 - "safety.dart"
 Cohesion: 0.04
-Nodes (50): avatarUrl, block, blocked, blockedAt, blockedByIds, blockedByMe, blockedIds, blockedMe (+42 more)
+Nodes (51): avatarUrl, block, blocked, blockedAt, blockedByIds, blockedByMe, blockedIds, blockedMe (+43 more)
 
-### Community 716 - "support_thread.dart"
-Cohesion: 0.08
-Nodes (24): MessageSendState, awaitingStaff, body, copyWith, createdAt, disputeId, fromJson, id (+16 more)
+### Community 716 - "staff_support.dart"
+Cohesion: 0.03
+Nodes (61): MessageSendState, assigneeId, assigneeName, authorName, awaiting, awaitingStaff, body, _copy (+53 more)
 
 ### Community 717 - "open_dispute_sheet.dart"
 Cohesion: 0.06
 Nodes (34): EvidenceSlot, OpenDisputeArgs, openDisputeControllerProvider, _AddTile, args, _asking, build, _close (+26 more)
 
 ### Community 718 - "customer_cancel_sheet.dart"
-Cohesion: 0.06
-Nodes (35): _Amounts, _boundary, _boundarySlack, _close, _Closed, _closing, _confirm, createState (+27 more)
+Cohesion: 0.05
+Nodes (46): instantRequestProvider, build, _Amounts, _boundary, _boundarySlack, build, _close, _Closed (+38 more)
 
-### Community 719 - "live_shutter_controller.dart"
-Cohesion: 0.08
-Nodes (25): acceptPriceList, _begin, blocking, busy, canSwitch, config, copyWith, _location (+17 more)
+### Community 719 - "saved_follow_providers.dart"
+Cohesion: 0.06
+Nodes (27): MarkerPage, counts, followerCount, followingIds, isSpotSavedProvider, profile, profileAsync, repo (+19 more)
 
 ### Community 720 - "fake_map_engine.dart"
-Cohesion: 0.04
-Nodes (44): MapEngine, store, tilePackStoreProvider, MapLibreMapEngine, MaplibreTilePacks, TilePackStore, main, areas (+36 more)
+Cohesion: 0.05
+Nodes (41): MaplibreTilePacks, TilePackStore, areas, bounds, builds, controllerCalls, dragScene, ensured (+33 more)
 
 ### Community 721 - "venue_field_test.dart"
 Cohesion: 0.08
 Nodes (19): brightness, c, _Calls, commitments, committed, consentNote, fees, _host (+11 more)
 
-### Community 722 - "edit_award_sheet_test.dart"
-Cohesion: 0.03
-Nodes (77): FakeMediaUploader, MediaUploader, UploadEvent, reviewRepositoryProvider, code, field, forPhotographer, message (+69 more)
+### Community 722 - "review/review_screen_test.dart"
+Cohesion: 0.04
+Nodes (54): HttpReviewRepository, reviewRepositoryProvider, code, field, forPhotographer, message, ReviewErrorCode, ReviewException (+46 more)
 
 ### Community 723 - "content_world_contract.dart"
 Cohesion: 0.06
 Nodes (34): active, albumContract, albumId, albumPostIds, albumTitle, allContentContracts, approvedAwardId, archivedSpotId (+26 more)
 
 ### Community 724 - "album_picker_sheet.dart"
-Cohesion: 0.06
-Nodes (26): AlbumSummary, album, albumId, AlbumPick, _AlbumPickerBody, allowNone, build, _Cover (+18 more)
+Cohesion: 0.09
+Nodes (20): myAlbumsProvider, build, _openUnsorted, album, albumId, AlbumPick, _AlbumPickerBody, allowNone (+12 more)
 
 ### Community 725 - "fake_price_rule_repository.dart"
 Cohesion: 0.06
 Nodes (34): _bad, _changes, _countOf, _covers, deleteRule, deletes, exceptions, failWatch (+26 more)
 
-### Community 726 - "api_client.dart"
-Cohesion: 0.01
-Nodes (136): activate, activateAppCheck, appCheck, setTokenAutoRefreshEnabled, appCheckTokenSourceProvider, appCheck, AppCheckTokenSource, FirebaseAppCheckTokenSource (+128 more)
+### Community 726 - "realtime_channel.dart"
+Cohesion: 0.02
+Nodes (127): appCheckTokenSourceProvider, appCheck, AppCheckTokenSource, FirebaseAppCheckTokenSource, NoAppCheckTokenSource, StaticAppCheckTokenSource, token, value (+119 more)
 
-### Community 727 - "Notifier"
-Cohesion: 0.03
-Nodes (76): ownPostsChangedProvider, postPublisherProvider, SavedQuotesController, sharedPreferencesProvider, AwardNudgeDismissed, CollabTaxNoticeSeen, ComposerState, PostComposerController (+68 more)
+### Community 727 - "event_share_composer.dart"
+Cohesion: 0.05
+Nodes (40): ownPostsChangedProvider, _AddTile, build, _caption, captionEdited, _close, copyWith, createState (+32 more)
 
 ### Community 728 - "dispute_entry.dart"
 Cohesion: 0.06
 Nodes (30): args, badge, booking, bookingDisputeClosesAt, bookingDisputeOrigin, BookingDisputeSubject, bookingId, build (+22 more)
 
-### Community 729 - "Người dùng ghi đường đi để thêm điểm chụp mới, thưởng giảm giá"
+### Community 729 - "Góp đường đi khi dùng bản đồ để thêm và bổ sung điểm chụp, thưởng giảm giá"
 Cohesion: 0.06
 Nodes (34): 10. Quyền riêng tư, 11. Test, 12. Thứ tự làm, 13. Câu hỏi còn mở (đã có mặc định), 1. Vì sao, 2. Quyết định, 3. Mục tiêu, không làm, phản mục tiêu, 4. Các cách đã cân nhắc (+26 more)
 
 ### Community 730 - "fake_pass_scanner.dart"
-Cohesion: 0.08
-Nodes (24): MobilePassScanner, codes, dispose, openSettings, PassScanner, passScannerFactoryProvider, PassScannerFailure, preview (+16 more)
+Cohesion: 0.06
+Nodes (30): NoopScreenBrightness, PluginScreenBrightness, raise, restore, ScreenBrightness, MobilePassScanner, codes, dispose (+22 more)
 
 ### Community 731 - "sponsored_ad.dart"
 Cohesion: 0.09
@@ -3645,19 +3679,19 @@ Nodes (22): body, ctaLabel, hashCode, id, imageUrl, kind, null, operator (+14 mo
 
 ### Community 732 - "second_factor_test.dart"
 Cohesion: 0.08
-Nodes (21): _FakeCredential, _Assertion, auth, credential, failWith, Fake, _FakeAuthCredential, hints (+13 more)
+Nodes (22): SecondFactorRequired, _FakeCredential, _Assertion, auth, credential, failWith, Fake, _FakeAuthCredential (+14 more)
 
-### Community 733 - "DateTime"
-Cohesion: 0.03
-Nodes (68): code, fromCode, isExternal, fromCode, isWeekend, kMaxPriceVnd, sun, Weekday (+60 more)
+### Community 733 - "badges_view.dart"
+Cohesion: 0.08
+Nodes (24): audiences, awardedAt, badge, BadgeTileVm, buildBadgesView, description, earned, earnedIn (+16 more)
 
-### Community 734 - "package:photobooking/data/content/photographer_summary.dart"
-Cohesion: 0.03
-Nodes (54): budgetNote, budgetOver, budgetStr, customerJobCardOf, daysLeft, deliverables, diff, district (+46 more)
+### Community 734 - "job_card_data_of.dart"
+Cohesion: 0.06
+Nodes (32): budgetNote, budgetOver, budgetStr, customerJobCardOf, daysLeft, deliverables, diff, district (+24 more)
 
-### Community 735 - "Object?"
+### Community 735 - "nearby_events_repository.dart"
 Cohesion: 0.13
-Nodes (14): HttpNearbyEventsRepository, add, cellQueries, countCreatedSince, EmptyNearbyEventsRepository, _events, failWith, inCells (+6 more)
+Nodes (16): HttpNearbyEventsRepository, add, cellQueries, countCreatedSince, EmptyNearbyEventsRepository, _events, failWith, FakeNearbyEventsRepository (+8 more)
 
 ### Community 736 - "jpeg_tools.dart"
 Cohesion: 0.06
@@ -3671,33 +3705,33 @@ Nodes (18): build, createState, dispose, existing, _hidden, _name, _nameError, _
 Cohesion: 0.06
 Nodes (33): PriceRule, dayPricingActionsProvider, beaten, BeatenRule, build, _clear, createState, day (+25 more)
 
-### Community 739 - "addon_pick_block_test.dart"
-Cohesion: 0.12
-Nodes (14): addons, all, brightness, build, createState, _enabled, _Host, _HostState (+6 more)
-
-### Community 740 - "booking_contract_world.dart"
+### Community 739 - "job_providers.dart"
 Cohesion: 0.06
-Nodes (31): addon, addons, addonsBooking, addonsOf, applicant, _b, BookingContractWorld, collaborationFee (+23 more)
+Nodes (31): HttpJobRepository, build, defaultRetry, filtered, jobDraftControllerProvider, jobId, _key, list (+23 more)
 
-### Community 741 - "package:photobooking/data/auth/auth_providers.dart"
-Cohesion: 0.02
-Nodes (69): auth, owner, sub, _buildFaqRow, createState, dispute, _DisputeRow, _expandedQuestions (+61 more)
-
-### Community 742 - "qr_checkout_view.dart"
+### Community 740 - "typedef"
 Cohesion: 0.05
-Nodes (42): PaymentInstructions, paymentControllerProvider, PayWho, _backToVerification, build, _check, _checking, _created (+34 more)
+Nodes (37): BadgesEventLogger, dayPricingAnalyticsProvider, DayPricingEventLogger, CheckinDensityEventLogger, checkinZoomBucket, z, addon, addons (+29 more)
+
+### Community 741 - "earnings_world.dart"
+Cohesion: 0.11
+Nodes (15): account, app, auth, earningsNow, EarningsWorld, events, init, item (+7 more)
+
+### Community 742 - "payment_controller.dart"
+Cohesion: 0.03
+Nodes (73): BookingErrorCode, PaymentInstructions, actionPath, build, _buildBooking, canRenew, code, _creating (+65 more)
 
 ### Community 743 - "spot_field.dart"
 Cohesion: 0.09
 Nodes (23): build, createState, decided, _describe, dispose, enabled, error, focusNode (+15 more)
 
-### Community 744 - "my_violations_screen_test.dart"
-Cohesion: 0.12
-Nodes (14): AppealStatus, ViolationSource, ViolationStatus, appeal, at, evidence, _host, kind (+6 more)
+### Community 744 - "photo_upload.dart"
+Cohesion: 0.06
+Nodes (30): _complete, error, failed, keep, p, _presignFresh, QueueFix, queueRetry (+22 more)
 
 ### Community 745 - "map_engine.dart"
-Cohesion: 0.04
-Nodes (46): around, center, contains, distanceM, east, GeoBounds, _grow, hashCode (+38 more)
+Cohesion: 0.07
+Nodes (29): alphaStops, attach, attachScene, bounds, center, child, color, fit (+21 more)
 
 ### Community 746 - "DateTime? get"
 Cohesion: 0.12
@@ -3708,20 +3742,20 @@ Cohesion: 0.07
 Nodes (28): albumId, applyPackage, basedOnServiceId, build, clearPackage, copyWith, deliveryDays, editedCount (+20 more)
 
 ### Community 748 - "fake_organizer_repository.dart"
-Cohesion: 0.04
-Nodes (52): HttpOrganizerRepository, becomeOrganizer, claimSpot, code, field, inviteGateStaff, organizerErrorCodeOf, OrganizerRepository (+44 more)
+Cohesion: 0.03
+Nodes (56): _api, becomeOrganizer, channel, claimSpot, HttpOrganizerRepository, inviteGateStaff, _object, removeGateStaff (+48 more)
 
 ### Community 749 - "my_albums_screen_test.dart"
-Cohesion: 0.05
-Nodes (37): _enabled, main, _stepper, albums, brightness, _drag, g, gate (+29 more)
+Cohesion: 0.02
+Nodes (92): ref, uid, main, albumPosts, brightness, ensureVisible, failFrom, _FlakyAlbums (+84 more)
 
 ### Community 750 - "events"
 Cohesion: 0.03
-Nodes (66): events(), Contract snapshot of the self-hosted backend, Built, Decisions of the plan (summary), Deferred, Deploy notes, Docs changed in Task 6, Final review (deferred) (+58 more)
+Nodes (75): events(), Contract snapshot of the self-hosted backend, 10. Needs the owner, 12. Cross-unit requests, 1. What shipped, 2. Step 1 findings (contract checks, real names), 3. Decisions 1–20 as taken, 4. Copy and layout differing from `organizer.md` or the mock (+67 more)
 
 ### Community 751 - "collab_repository.dart"
 Cohesion: 0.06
-Nodes (32): calls, cancelInvite, _changes, collaborations, collabPartyPayload, _collabs, confirmPay, end (+24 more)
+Nodes (35): calls, cancelInvite, _changes, collaborations, collabPartyPayload, _collabs, confirmPay, end (+27 more)
 
 ### Community 752 - "open_dispute_sheet_test.dart"
 Cohesion: 0.06
@@ -3729,27 +3763,27 @@ Nodes (30): DisputeOrigin, _addPhotos, answer, build, _chipLabels, closesAt, _de
 
 ### Community 753 - "tile_packs.dart"
 Cohesion: 0.07
-Nodes (26): budget, candidates, complete, ensurePack, estBytes, estimatePackBytes, init, kAmbientCacheBytes (+18 more)
+Nodes (27): budget, candidates, complete, ensurePack, estBytes, estimatePackBytes, init, kAmbientCacheBytes (+19 more)
 
 ### Community 754 - "booking_day_price.dart"
-Cohesion: 0.04
-Nodes (46): b, before, continueLabel, date, dayBefore, dayPriceNotes, _kNoteChars, last (+38 more)
+Cohesion: 0.06
+Nodes (30): b, before, continueLabel, date, dayBefore, dayPriceNotes, _kNoteChars, last (+22 more)
 
 ### Community 755 - "Part A · app (`plan/316-day-pricing-series`)"
-Cohesion: 0.07
-Nodes (28): auth.token Fields, Available Bindings, CEL Expressions, Expression Examples, Using eq_expr in Filters, File map, Global Constraints, Part A · app (`plan/316-day-pricing-series`) (+20 more)
+Cohesion: 0.09
+Nodes (21): File map, Global Constraints, Part A · app (`plan/316-day-pricing-series`), Part B · booking-be (`plan/316-day-pricing-series` from booking-be `origin/develop`), Review Focus, S08 · Price series with lunar calendar (S08.08–S08.10, #316 redo) Implementation Plan, Task A1: Dart lunar calendar and price rules, Task A2: Price rule repository and model changes (add first) (+13 more)
 
 ### Community 756 - "web_login_controller.dart"
 Cohesion: 0.12
 Nodes (19): qrLoginRepositoryProvider, build, canConfirm, _codeOf, confirm, copyWith, error, notMe (+11 more)
 
-### Community 757 - "reauthenticate_test.dart"
-Cohesion: 0.09
-Nodes (14): AuthError, AuthException, error, mapAuthException, toString, main, _MockAppCheck, main (+6 more)
+### Community 757 - "app_check_token_source_test.dart"
+Cohesion: 0.20
+Nodes (6): activate, activateAppCheck, appCheck, setTokenAutoRefreshEnabled, main, _MockAppCheck
 
 ### Community 758 - "domain-model.md"
-Cohesion: 0.13
-Nodes (10): #202 — bước trả tiền (Task 8 của plan khách), Bỏ qua theo quy tắc chung, Câu hỏi cho chủ dự án, Hoãn, Phán quyết khi làm, Quyết định (Decisions 1–14 của plan khách, mỗi dòng một ý), Rà soát cuối, Sổ bàn giao — Chụp ngay: app khách S13.01–S13.08 (#140, PR 2) (+2 more)
+Cohesion: 0.08
+Nodes (20): #202 — bước trả tiền (Task 8 của plan khách), Bỏ qua theo quy tắc chung, Câu hỏi cho chủ dự án, Hoãn, Phán quyết khi làm, Quyết định (Decisions 1–14 của plan khách, mỗi dòng một ý), Rà soát cuối, Sổ bàn giao — Chụp ngay: app khách S13.01–S13.08 (#140, PR 2) (+12 more)
 
 ### Community 759 - "ads_policy.dart"
 Cohesion: 0.07
@@ -3757,19 +3791,19 @@ Nodes (29): admob, admobFallback, AdsAdmobUnits, AdsUnlockPolicy, AdsWaitingPoli
 
 ### Community 760 - "instant_repository.dart"
 Cohesion: 0.07
-Nodes (29): HttpInstantRepository, answerOffer, cancel, checkPayment, config, confirmComplete, createRequest, heartbeat (+21 more)
+Nodes (27): answerOffer, cancel, checkPayment, config, confirmComplete, createRequest, heartbeat, InstantCreated (+19 more)
 
-### Community 761 - "studio_recruit_test.dart"
-Cohesion: 0.08
-Nodes (22): applications, b, _code, _enabled, ensureVisible, _inKey, _key, location (+14 more)
+### Community 761 - "staff_paths.dart"
+Cohesion: 0.06
+Nodes (33): award, awardCounts, awardReview, awards, dispute, disputeCounts, disputes, fileUrls (+25 more)
 
-### Community 762 - "package:photobooking/data/booking/booking_providers.dart"
+### Community 762 - "walk_track_file.dart"
+Cohesion: 0.06
+Nodes (25): append, begin, _break, close, _decode, _file, flush, _flushedAt (+17 more)
+
+### Community 763 - "viewpoints_block.dart"
 Cohesion: 0.05
-Nodes (36): bookingQueueConfigProvider, BackupCandidate, BookingRole, backupCandidatesProvider, BackupQuery, toggleBackup, args, _BackupRow (+28 more)
-
-### Community 763 - "internal_entry_test.dart"
-Cohesion: 0.08
-Nodes (17): _Host, main, pump, _Screen, _settle, _spot, spotId, _text (+9 more)
+Nodes (35): addAction, cardWidth, data, fallback, _line, mapHeight, _MiniMap, onOpen (+27 more)
 
 ### Community 764 - "verify_identity_controller.dart"
 Cohesion: 0.07
@@ -3787,41 +3821,41 @@ Nodes (11): button, _confirm, _confirmEnabled, _frames, haptics, _Host, main, _p
 Cohesion: 0.12
 Nodes (14): PayoutOtpTicket, answers, _confirm, _Host, main, now, open, resendAnswer (+6 more)
 
-### Community 768 - "package:flutter/widgets.dart"
-Cohesion: 0.08
-Nodes (16): _codes, _controller, dispose, openSettings, preview, reportsEveryRead, toggleTorch, _contract (+8 more)
+### Community 768 - "mobile_pass_scanner.dart"
+Cohesion: 0.18
+Nodes (7): _codes, _controller, dispose, openSettings, preview, reportsEveryRead, toggleTorch
 
 ### Community 769 - "payout_account_rules.dart"
 Cohesion: 0.12
 Nodes (15): accountNumberMax, accountNumberMin, b, _digits, holderNameMax, holderNameMin, l, lastSpace (+7 more)
 
-### Community 770 - "Tasks"
-Cohesion: 0.08
-Nodes (23): App (`app_flutter/lib`), Callables (`asia-southeast1`, `CALLABLE_OPTIONS`), Chi phí Google, Contract, Contract with existing code, Deferred, Domain (`packages/domain/src`), Firestore (+15 more)
+### Community 770 - "staff_home_screen.dart"
+Cohesion: 0.07
+Nodes (31): access, _active, _arm, createState, didChangeDependencies, dispose, _foreground, _HomeList (+23 more)
 
 ### Community 771 - "app_map.dart"
-Cohesion: 0.09
-Nodes (22): MapEngineController, mapEngineProvider, MapScene, _mapBody, AppMap, attributionBottom, build, controller (+14 more)
+Cohesion: 0.05
+Nodes (36): MapEngineController, buildings, config, fromConfig, mapConfigProvider, mapEngineProvider, store, tilePackStoreProvider (+28 more)
 
 ### Community 772 - "booking_topics.dart"
 Cohesion: 0.07
 Nodes (28): addons, assigned, availability, booking, bookings, BookingTopics, collabJobs, collaborations (+20 more)
 
 ### Community 773 - "chat_wire.dart"
-Cohesion: 0.07
-Nodes (28): chatErrorCodeOf, chatListItemFromJson, chatMemberFromJson, chatMessageFromJson, chatThreadFromJson, createdAt, customerId, displayName (+20 more)
-
-### Community 774 - "evidence_sheet_test.dart"
 Cohesion: 0.05
-Nodes (33): brightness, count, height, _host, hostWidget, initial, main, photos (+25 more)
+Nodes (40): chatErrorCodeOf, chatListItemFromJson, chatMemberFromJson, chatMessageFromJson, chatThreadFromJson, createdAt, customerId, displayName (+32 more)
 
-### Community 775 - "partner_links_screen.dart"
-Cohesion: 0.15
-Nodes (11): PartnerLink, partnerRepositoryProvider, build, _endLink, link, onEnd, _openInviteSheet, _PartnerLinkCard (+3 more)
+### Community 774 - "fake_walk_collector.dart"
+Cohesion: 0.07
+Nodes (25): WalkSource, stopWalks, build, WalkCollectChip, walkCollectorProvider, add, allowed, close (+17 more)
 
-### Community 776 - "viewpoint_sheet_test.dart"
-Cohesion: 0.09
-Nodes (21): build, child, createState, d, _fivePhotos, _Host, initState, launcher (+13 more)
+### Community 775 - "staff_payout.dart"
+Cohesion: 0.06
+Nodes (30): accountLast4, amount, awaitingSecond, bankCode, canHold, code, createdAt, discount (+22 more)
+
+### Community 776 - "staff_reports_test.dart"
+Cohesion: 0.07
+Nodes (25): act, action, calls, context, decisions, dismiss, enabled, error (+17 more)
 
 ### Community 777 - "entry_rules.dart"
 Cohesion: 0.07
@@ -3836,48 +3870,48 @@ Cohesion: 0.09
 Nodes (25): jobDraftStateProvider, args, _budgetMaxCtl, _budgetMinCtl, build, _buildFooter, _buildReferencesGrid, _buildStep1 (+17 more)
 
 ### Community 780 - "payment_history_screen.dart"
-Cohesion: 0.05
-Nodes (44): PaymentTotals, chooseRefundAccount, code, confirmFake, instructions, paid, PaymentCheck, paymentHistoryProvider (+36 more)
+Cohesion: 0.04
+Nodes (50): PaymentTotals, chooseRefundAccount, code, confirmFake, instructions, paid, PaymentCheck, paymentHistoryProvider (+42 more)
 
 ### Community 781 - "viewpoint_format.dart"
 Cohesion: 0.05
-Nodes (37): BlockedUser, blocked, blockedUsersProvider, BlockedUsersScreen, _BlockedUserTile, build, dateFormatted, onUnblock (+29 more)
+Nodes (41): BlockedUser, blocked, blockedUsersProvider, BlockedUsersScreen, _BlockedUserTile, build, dateFormatted, onUnblock (+33 more)
 
-### Community 782 - "dart:async"
-Cohesion: 0.02
-Nodes (89): baseUrl, configRepositoryProvider, bootstrapConfig, code, config, ConfigLoadException, ConfigRepository, invalidBody (+81 more)
+### Community 782 - "_"
+Cohesion: 0.10
+Nodes (13): _, _activateAppCheck, backend, configRepo, _connectEmulators, debugToken, emulators, _loadConfig (+5 more)
 
 ### Community 783 - "Tasks"
 Cohesion: 0.07
-Nodes (28): App (`app_flutter/lib`), Callables (`asia-southeast1`), Chi phí Google, Contract, Contract with existing code, Decisions, Deferred, Domain (`packages/domain/src`) (+20 more)
+Nodes (27): App (`app_flutter/lib`), Callables (`asia-southeast1`), Chi phí Google, Contract, Decisions, Deferred, Domain (`packages/domain/src`), Firestore (+19 more)
 
-### Community 784 - "dart:math"
-Cohesion: 0.05
-Nodes (36): estimateEtaMinutes, g5, instantGeohashes, id, installIdFrom, _installKey, r, saved (+28 more)
+### Community 784 - "live_map_controller_test.dart"
+Cohesion: 0.03
+Nodes (50): main, _down, field, _g, main, _north, p, pitch (+42 more)
 
 ### Community 785 - "account_repository.dart"
 Cohesion: 0.07
-Nodes (26): AccountLock, amount, BlockerKind, code, count, createdAt, deletionBlockers, expiresAt (+18 more)
+Nodes (26): amount, BlockerKind, code, count, createdAt, DataExport, deletionBlockers, expiresAt (+18 more)
 
 ### Community 786 - "fake_account_repository.dart"
 Cohesion: 0.07
-Nodes (27): DataExport, blockers, calls, conflictOnDeletion, _currentExport, _currentLock, deadlinePassedOnRestore, deletionBlockers (+19 more)
+Nodes (27): AccountLock, blockers, calls, conflictOnDeletion, _currentExport, _currentLock, deadlinePassedOnRestore, deletionBlockers (+19 more)
 
 ### Community 787 - "package:photobooking/data/contact/contact_link_repository.dart"
-Cohesion: 0.08
-Nodes (23): canOpen, ContactLauncher, ContactOpenResult, launcher, links, open, _probes, ContactLinkRepository (+15 more)
+Cohesion: 0.06
+Nodes (28): BackendConfig, baseUrl, fromEnvironment, parse, canOpen, ContactLauncher, ContactOpenResult, launcher (+20 more)
 
 ### Community 788 - "partner_profile_screen.dart"
-Cohesion: 0.08
-Nodes (26): PartnerKind, PartnerProfile, _ActivePhotographerCard, build, busy, _busyLinkId, createState, dispose (+18 more)
+Cohesion: 0.05
+Nodes (41): PartnerKind, PartnerLink, PartnerProfile, partnerRepositoryProvider, build, _endLink, link, onEnd (+33 more)
 
 ### Community 789 - "cancel_sheet_test.dart"
-Cohesion: 0.09
-Nodes (20): _activeRow, _booking, _checkout, ensureVisible, handles, _inSheet, main, open (+12 more)
+Cohesion: 0.08
+Nodes (22): at, main, _activeRow, _booking, _checkout, ensureVisible, handles, _inSheet (+14 more)
 
-### Community 790 - "notifications_controller_test.dart"
-Cohesion: 0.13
-Nodes (10): MuteUnavailable, main, c, _ids, init, main, read, _ready (+2 more)
+### Community 790 - "ephemeral_image_test.dart"
+Cohesion: 0.07
+Nodes (23): app, asked, close, compressionState, contentLength, downloads, error, expectNothingKept (+15 more)
 
 ### Community 791 - "rule_text.dart"
 Cohesion: 0.07
@@ -3888,32 +3922,32 @@ Cohesion: 0.07
 Nodes (27): b, bookingLine, build, _close, createState, d, _day, dispose (+19 more)
 
 ### Community 793 - "Firebase backend → booking-be (#299) Implementation Plan"
-Cohesion: 0.07
-Nodes (27): Decisions taken in this plan, File map, Firebase backend → booking-be (#299) Implementation Plan, Global Constraints, Order, Owner steps (non-code), Part A · booking-be PR, Part B · booking PR (+19 more)
+Cohesion: 0.04
+Nodes (43): app_flutter, iOS, Layout, Local backend (booking-be `docker compose`), Rules, Setup (no admin rights), Tests, Decisions taken in this plan (+35 more)
 
 ### Community 794 - "package:photobooking/data/http/api_client.dart"
 Cohesion: 0.01
-Nodes (336): byMonth, order, api, channel, deletionBlockers, dispose, exportDownloadUrl, _mapError (+328 more)
+Nodes (284): byMonth, order, api, channel, deletionBlockers, dispose, exportDownloadUrl, _mapError (+276 more)
 
-### Community 795 - "_"
-Cohesion: 0.08
-Nodes (17): _field, main, _place, _, brightness, defaultRetry, disableAnimations, overrides (+9 more)
+### Community 795 - "staff_support_world.dart"
+Cohesion: 0.07
+Nodes (29): add, answer, awaiting, bodyOf, DeskThread, _detail, disputeId, holder (+21 more)
 
 ### Community 796 - "skill_taxonomy.dart"
-Cohesion: 0.10
-Nodes (18): active, _builtInSkillCatalog, code, fromCode, _fromOptions, group, id, ids (+10 more)
+Cohesion: 0.11
+Nodes (17): active, _builtInSkillCatalog, code, fromCode, _fromOptions, group, id, ids (+9 more)
 
-### Community 797 - "package:photobooking/features/explore/location_controller.dart"
-Cohesion: 0.02
-Nodes (75): _backgroundAndBack, init, main, _savedArea, _screen, screenApp, _tallPhone, _burstFetchBudget (+67 more)
+### Community 797 - "explore_screen_test.dart"
+Cohesion: 0.06
+Nodes (30): _backgroundAndBack, init, main, _savedArea, _screen, screenApp, _tallPhone, init (+22 more)
 
 ### Community 798 - "phone_verifier_test.dart"
 Cohesion: 0.12
 Nodes (8): auth, _codes, _FakePhoneCredential, main, onVerify, user, verifier, _verifyError
 
-### Community 799 - "verify_fee_screen_test.dart"
-Cohesion: 0.04
-Nodes (44): init, _key, main, pumpWidget, _settle, tester, _verification, w (+36 more)
+### Community 799 - "verify_start_screen_test.dart"
+Cohesion: 0.03
+Nodes (60): init, _key, main, pumpWidget, _settle, tester, _verification, w (+52 more)
 
 ### Community 800 - "spot_booking_fixtures.dart"
 Cohesion: 0.07
@@ -3927,65 +3961,65 @@ Nodes (26): 10. Câu hỏi mở và việc làm sau, 11. Chia việc, 1. Vì sao
 Cohesion: 0.09
 Nodes (25): ContactAccess, ContactSubject, contactLauncherProvider, photographerChannelsProvider, access, _blocked, build, _busy (+17 more)
 
-### Community 803 - "choose_view_test.dart"
-Cohesion: 0.11
-Nodes (18): _code, _done, _emptyTitle, _enabled, ensureVisible, _invite, _like, main (+10 more)
+### Community 803 - "instant_customer_world.dart"
+Cohesion: 0.03
+Nodes (53): _code, _done, _emptyTitle, _enabled, ensureVisible, _invite, _like, main (+45 more)
 
 ### Community 804 - "job_rules.dart"
 Cohesion: 0.07
 Nodes (26): assembleOpenJobs, BudgetFit, cityKeyOf, cityOf, code, deadlineLeft, delivery, field (+18 more)
 
-### Community 805 - "pass_providers.dart"
-Cohesion: 0.03
-Nodes (63): out, run, seq, sub, controller, currentEvent, data, dataBuffer (+55 more)
+### Community 805 - "dart:async"
+Cohesion: 0.02
+Nodes (76): out, run, seq, sub, controller, currentEvent, data, dataBuffer (+68 more)
 
-### Community 806 - "create_event_spot_test.dart"
-Cohesion: 0.09
-Nodes (20): _args, _cover, _ctl, ensureVisible, enterText, main, _open, _pickSpot (+12 more)
+### Community 806 - "spot_walk_host.dart"
+Cohesion: 0.07
+Nodes (28): _asking, build, busy, child, _collector, createState, dispose, _drop (+20 more)
 
 ### Community 807 - "spot_format.dart"
-Cohesion: 0.08
-Nodes (25): copySpotLink, copyViewpointLink, date, dates, days, dayStr, end, formatSeasonRange (+17 more)
+Cohesion: 0.07
+Nodes (26): copySpotLink, copyViewpointLink, date, dates, days, dayStr, end, formatSeasonRange (+18 more)
 
-### Community 808 - "gen_app_icon.py"
-Cohesion: 0.16
-Nodes (8): centred(), main(), mono_glyph(), square(), c(), main(), mix(), recolour()
+### Community 808 - "build.py"
+Cohesion: 0.03
+Nodes (55): Data Type Mapping Reference, Phase-3: Devil's Advocate Attack, centred(), main(), mono_glyph(), square(), Chữ tiếng Việt mới (`apps/dashboard/src/messages/vi.ts`; chủ sản phẩm xem lại), Còn mở (hoãn đến review cuối hoặc ticket sau) (+47 more)
 
 ### Community 809 - "S28 · Studio trên web: vận hành (#167)"
 Cohesion: 0.13
 Nodes (14): 0. Quyết định, 10. Phụ thuộc, 11. Câu hỏi mở (có mặc định), 1. Màn và mã (use case mới S28), 2. S28.01 · Tổng quan studio, 3. S28.02 · Lịch, 4. S28.03 · Booking, 6. S28.05 · Thành viên (+6 more)
 
 ### Community 810 - "my_spot_schedules_screen_test.dart"
-Cohesion: 0.09
-Nodes (20): _booking, _bookings, brightness, _inSheet, intro, main, _now, _offer (+12 more)
+Cohesion: 0.03
+Nodes (57): brightness, count, height, _host, hostWidget, initial, main, photos (+49 more)
 
 ### Community 811 - "verify_identity_screen_test.dart"
 Cohesion: 0.08
 Nodes (24): _at, _callNames, _doc, ensureVisible, _failed, fee, height, init (+16 more)
 
-### Community 812 - "6. Hợp đồng chung (mọi plan phải theo)"
+### Community 812 - "staff_payout_repository.dart"
 Cohesion: 0.08
-Nodes (25): 10. Tài liệu cần cập nhật (trong PR của spec này), 11. Để lại cho người viết plan, 12. Quyết định, 1. Vì sao, 2. Mục tiêu, không làm, phản mục tiêu, 3. Hiện trạng (kiểm kê 2026-11-15), 4. Các cách đã cân nhắc, 5. Kiến trúc đích (+17 more)
+Nodes (23): _api, HttpStaffOverviewRepository, queues, StaffOverviewRepository, _api, counts, hold, HttpStaffPayoutRepository (+15 more)
 
-### Community 813 - "ConsumerWidget"
+### Community 813 - "settings_screen.dart"
 Cohesion: 0.03
-Nodes (112): routerProvider, badgeChipsProvider, externalLauncherProvider, myPassProvider, passCacheGuardProvider, photographerProfileProvider, pushRegistrationProvider, studioOpenRecruitCountProvider (+104 more)
+Nodes (66): passCacheGuardProvider, photographerSkillsSnapshotProvider, hasUnsentWalksProvider, ContactViolation, myViolationsProvider, v, violationsRepositoryProvider, awardNudgeDismissedProvider (+58 more)
 
 ### Community 814 - "checkin_timeline_screen_test.dart"
-Cohesion: 0.04
-Nodes (44): CheckinRepository, DensityPage, FakeCheckinRepository, HttpCheckinRepository, build, CheckinTimelineSection, publicCheckinPreviewProvider, uid (+36 more)
+Cohesion: 0.07
+Nodes (25): FakeCheckinRepository, build, CheckinTimelineSection, publicCheckinPreviewProvider, uid, _addMany, _Broken, _CountingCheckins (+17 more)
 
 ### Community 815 - "entry_buy_controller.dart"
 Cohesion: 0.09
 Nodes (24): RegisterOutcome, RegisterRefusal, amountFor, build, copyWith, countOf, counts, day (+16 more)
 
-### Community 816 - "booking_card.dart"
-Cohesion: 0.03
-Nodes (63): actions, BookingCardData, BookingCardSize, _BookingCardSkeleton, BookingSummary, border, build, color (+55 more)
+### Community 816 - "studio_review_view.dart"
+Cohesion: 0.05
+Nodes (37): Review, SharedPhotoTile, build, canReviewOnly, canShare, missing, notifier, photographerName (+29 more)
 
-### Community 817 - "viewpoints_repository.dart"
-Cohesion: 0.10
-Nodes (20): HttpStaffViewpointsRepository, completeFile, create, createPhotoFile, deleteFile, elevation, ensureProfile, layout (+12 more)
+### Community 817 - "staff_refund.dart"
+Cohesion: 0.07
+Nodes (27): accountLast4, amount, attempts, awaitingAccount, bankName, code, createdAt, customerName (+19 more)
 
 ### Community 818 - "Handover ledger — plan S21 provider verification: S21.01, S21.02, S21.03, S21.04 (issue #135)"
 Cohesion: 0.08
@@ -3996,8 +4030,8 @@ Cohesion: 0.08
 Nodes (24): Decisions this plan makes, File structure (booking-be), Global Constraints, Part A · Money foundation and S23.02 (#163), Part B · S23.12 transfers, S23.03 refunds, §5.1 long holds, Part C · S23.13 tax report, Phase 1.5 · Staff money tools (#163) Implementation Plan, Review Focus (+16 more)
 
 ### Community 820 - "fallback_areas.dart"
-Cohesion: 0.08
-Nodes (20): calls, fakeSeedPlaces, _p, places, suggest, touched, touchRecent, aliases (+12 more)
+Cohesion: 0.15
+Nodes (12): aliases, fallbackAreaAliases, fallbackAreas, indexed, limit, matchAreas, normalizeAreaQuery, _prefixes (+4 more)
 
 ### Community 821 - "provider_cancel_sheet.dart"
 Cohesion: 0.19
@@ -4005,35 +4039,35 @@ Nodes (12): build, _confirm, createState, done, _error, false, _ProviderCancelBo
 
 ### Community 822 - "compass.dart"
 Cohesion: 0.09
-Nodes (21): _alpha, azimuth, CompassPort, cross, deg, e, east, emit (+13 more)
+Nodes (22): _alpha, azimuth, CompassPort, cross, deg, e, east, emit (+14 more)
 
-### Community 823 - "decline_sheet.dart"
-Cohesion: 0.11
-Nodes (18): booking, build, createState, customerName, _DeclineContent, _DeclineContentState, declineReasonMaxLength, declineReasonMinLength (+10 more)
+### Community 823 - "recruit_apply_sheet.dart"
+Cohesion: 0.07
+Nodes (27): myPostsProvider, _Body, _WorkPicker, _agreed, _ApplySheet, _ApplySheetState, build, _collaborator (+19 more)
 
-### Community 824 - "location_foundations_battery_test.dart"
-Cohesion: 0.05
-Nodes (32): ApertureMark, _feed, main, checkPermission, isPrecise, lastTimeout, main, openAppSettings (+24 more)
+### Community 824 - "ephemeral_image.dart"
+Cohesion: 0.07
+Nodes (28): build, createState, didUpdateWidget, dispose, _drop, entityId, EphemeralImage, _EphemeralImageState (+20 more)
 
 ### Community 825 - "Chi phí Google"
 Cohesion: 0.08
 Nodes (23): App (Dart) — names later tasks cite exactly, Callables and HTTP (Functions, `asia-southeast1`), Chi phí Google, Contract, Data model (Firestore, server-only unless stated), Decisions, Deferred, Domain (packages/domain/src) — names later tasks cite exactly (+15 more)
 
-### Community 826 - "Giá theo ngày, làm lại: chuỗi giá lặp lại như Google Calendar và lịch âm dùng chung (S08.08–S08.10)"
-Cohesion: 0.08
-Nodes (24): 1. Vì sao làm lại, 2. Ý tưởng chính, 3. Quyết định, 4.1 Chuỗi giá · `photographers/{uid}/price_rules/{id}` (server ghi qua callable, người đăng nhập đọc), 4.2 Gói · `photographers/{uid}/services/{id}`, 4.3 Mẫu (`PRICE_RULE_TEMPLATES`, hằng số TS và Dart), 4.4 Domain (`packages/domain/src/day_pricing.ts` và `lunar.ts`; Dart `core/lunar.dart`, `data/pricing/price_rules.dart`; `day_pricing.dart` chỉ còn `Weekday`, `weekdayOf`, `kMaxPriceVnd`), 4.5 Đặt lịch và tóm tắt công khai (+16 more)
+### Community 826 - ".start"
+Cohesion: 0.04
+Nodes (49): Assumptions, Global Constraints, Review Focus, Step 4a: Booking Domain and Backend (fake payments, lifecycle, escrow, rules, app repository) Implementation Plan, Contract with plan 4a (merged code, 2026-10-02), Decisions (where the spec is silent), Global Constraints, Interfaces for plans 4c–4e (+41 more)
 
-### Community 827 - "Danh bạ studio thu thập từ web (điểm chưa xác thực trên bản đồ)"
-Cohesion: 0.08
-Nodes (23): 10. Câu hỏi mở (chủ dự án quyết), 1. Mục tiêu, 2. Quyết định, 3. Không làm, và những điều phải tránh, 4.1 `listing_source_records` (bản ghi thô, mỗi nguồn một dòng cho mỗi studio), 4.2 `studio_listings` (điểm đã gộp, thứ app nhìn thấy), 4.3 `studio_listing_claims`, 4.4 `studio_listing_reports` (+15 more)
+### Community 827 - "lat"
+Cohesion: 0.03
+Nodes (73): Built, Decisions of the plan, Deferred, Handover ledger — plan S08 provider setup: mock parity of the four setup steps (issue #146), Needs the owner, Not run, Note for #148 (S09.02 rebuild), Review notes (+65 more)
 
-### Community 828 - "package:photobooking/data/map/map_scene.dart"
-Cohesion: 0.10
-Nodes (14): architectureBlocks, b, borderAreas, boundsOfPoints, kUnknownBlockHeightM, pathLines, _pointFrameM, shapeBounds (+6 more)
+### Community 828 - "find_controller_test.dart"
+Cohesion: 0.07
+Nodes (22): c, extra, _ids, init, main, queries, recommendPhotographers, sendFeedback (+14 more)
 
-### Community 829 - "add_posts_sheet_test.dart"
-Cohesion: 0.10
-Nodes (20): albumPosts, brightness, ensureVisible, failFrom, init, _key, main, movePosts (+12 more)
+### Community 829 - "folder_queue_store.dart"
+Cohesion: 0.07
+Nodes (22): dir, fs, listSubdirectoryNames, main, pathContext, projectDir, subdirs, _changes (+14 more)
 
 ### Community 830 - "builtin_taxonomy.dart"
 Cohesion: 0.09
@@ -4044,16 +4078,16 @@ Cohesion: 0.09
 Nodes (22): App (`app_flutter/lib`), Callables (`asia-southeast1`), Chi phí Google, Contract, Contract with existing code, Decisions, Deferred, Domain (`packages/domain/src`) (+14 more)
 
 ### Community 832 - "5. Máy trạng thái"
-Cohesion: 0.09
-Nodes (23): 1. Đối tượng giá trị (value objects), 3. Quan hệ (ERD), 4. Danh mục enum, 5. Máy trạng thái, 6. Bất biến miền (kiểm trong use case và test), Booking, Booking theo hợp đồng (đề xuất, spec 10-05 mục 4.3), Chat hỏi trước (+15 more)
+Cohesion: 0.03
+Nodes (61): File Structure, Flutter Foundation (Sub-project 1) Implementation Plan, Global Constraints, Review Focus, Self-review notes, Task 10: Role-aware empty-state tabs and profile sign-out, Task 11: Firestore security rules with emulator tests, Task 12: CI and developer docs (+53 more)
 
 ### Community 833 - "studio_errors.dart"
 Cohesion: 0.09
 Nodes (20): UserFacingError, BookingActionError, bookingErrorText, message, toString, userMessage, withBookingErrorText, CollabFailure (+12 more)
 
-### Community 834 - "booking_flow_e2e_test.dart"
-Cohesion: 0.02
-Nodes (106): PayMethodSelector, PhotographerProfile, build, clearOff, freeDaysBetween, markOff, monthWindow, start (+98 more)
+### Community 834 - "AppButton"
+Cohesion: 0.01
+Nodes (150): AppButton, PayMethodSelector, AddonRepository, HttpAddonRepository, build, delete, _run, save (+142 more)
 
 ### Community 835 - "quote_checkout_controller.dart"
 Cohesion: 0.10
@@ -4061,15 +4095,15 @@ Nodes (21): JobError, args, build, copyWith, error, fieldError, hashCode, isVali
 
 ### Community 836 - "add_posts_sheet.dart"
 Cohesion: 0.10
-Nodes (16): _Added, album, _busy, count, createState, _error, _GridSkeleton, null (+8 more)
+Nodes (17): _Added, _AddPostsBody, _AddPostsBodyState, album, _busy, count, createState, _error (+9 more)
 
-### Community 837 - "calendarTodayProvider"
-Cohesion: 0.08
-Nodes (30): calendarTodayProvider, providerPriceRulesProvider, servicePriceRulesProvider, build, initState, ServiceStep, _ServiceStepState, build (+22 more)
+### Community 837 - "network_photo.dart"
+Cohesion: 0.07
+Nodes (25): 1080, _attempt, build, builder, _CachedPhoto, cachedPhotoBuilder, _CachedPhotoState, cacheWidth (+17 more)
 
 ### Community 838 - "manage_event_screen.dart"
-Cohesion: 0.03
-Nodes (60): eventRegistrationsProvider, timelinePendingCountProvider, manageEventControllerProvider, _announce, _back, build, _cancel, _CancelledStrip (+52 more)
+Cohesion: 0.04
+Nodes (43): EventStatus, _announce, _back, _cancel, _CancelledStrip, createState, event, eventId (+35 more)
 
 ### Community 839 - "proposal_confirm_sheet.dart"
 Cohesion: 0.12
@@ -4079,37 +4113,37 @@ Nodes (17): normalisationRepositoryProvider, NormalisationProposal, build, _busy
 Cohesion: 0.09
 Nodes (22): Chụp ngay (S13–S14), Nền: heartbeat, bộ nghe lời mời, mở từ push, Quy ước riêng của Chụp ngay (phía thợ), Quy ước riêng (phía khách), S02.01 · Thẻ Chụp ngay ở Trang chủ (biến thể `#S02.01-instant`), S02.06 · Nút Chụp ngay ở Tìm thợ ảnh (biến thể `#S02.06-instant`), S06.01 · Thẻ Live Shutter ở Công việc (biến thể `#S06.01-instant`), S13.01 · Chụp ngay: gói, kiểu chụp, điểm hẹn (+14 more)
 
-### Community 841 - "timeline_controller.dart"
-Cohesion: 0.10
-Nodes (19): eventTimelineRepositoryProvider, build, copyWith, cursor, failed, isEmpty, items, key (+11 more)
+### Community 841 - "manage_event_screen_test.dart"
+Cohesion: 0.04
+Nodes (45): eventTimelineRepositoryProvider, build, copyWith, cursor, failed, isEmpty, items, key (+37 more)
 
 ### Community 842 - "badge_repository.dart"
 Cohesion: 0.17
 Nodes (12): BadgeRepository, _catalog, catalogReads, _changes, earn, _earned, FakeBadgeRepository, _progress (+4 more)
 
-### Community 843 - "studio_profile_test.dart"
-Cohesion: 0.03
-Nodes (66): HttpStudioRepository, cancelInvite, cancelJoinRequest, code, invite, leave, remove, requestToJoin (+58 more)
+### Community 843 - "studio_repository.dart"
+Cohesion: 0.10
+Nodes (18): HttpStudioRepository, cancelInvite, cancelJoinRequest, code, invite, leave, remove, requestToJoin (+10 more)
 
 ### Community 844 - "package:photobooking/data/config/app_config.dart"
-Cohesion: 0.24
-Nodes (4): main, main, testExecutable, testMain
+Cohesion: 0.15
+Nodes (8): main, main, config, json, previous, snapshotConfig, snapshotConfigJson, useEditedConfig
 
 ### Community 845 - "format.dart"
 Cohesion: 0.10
-Nodes (19): compact, formatDay, formatDayMonth, formatDistance, formatDuration, formatHm, formatMoney, formatTomatoPct (+11 more)
+Nodes (20): compact, formatDay, formatDayMonth, formatDistance, formatDuration, formatHm, formatMoney, formatMoneyOff (+12 more)
 
-### Community 846 - "Advanced Validation for Business Logic"
-Cohesion: 0.12
-Nodes (15): 1. Enforce Enum Values, 2. Validate State Transitions, 3. Strict Path and Relationship Scoping, 4. Secure Counter Updates, 5. **CRITICAL** Ensure Application Validity, Advanced Validation for Business Logic, Critical Constraints, Critical Directives for Secure Generation (+7 more)
+### Community 846 - ".update"
+Cohesion: 0.08
+Nodes (23): 1. Enforce Enum Values, 2. Validate State Transitions, 3. Strict Path and Relationship Scoping, 4. Secure Counter Updates, 5. **CRITICAL** Ensure Application Validity, Advanced Validation for Business Logic, Critical Constraints, Critical Directives for Secure Generation (+15 more)
 
-### Community 847 - "photographer_profile_screen.dart"
-Cohesion: 0.11
-Nodes (18): savedPhotographerProvider, body, createState, dispose, _edit, _EditSheet, initialSection, initState (+10 more)
+### Community 847 - "queue_entry.dart"
+Cohesion: 0.07
+Nodes (27): attempts, capturedAt, clientId, code, completed, copyWith, createdAt, field (+19 more)
 
-### Community 848 - "service_summary.dart"
-Cohesion: 0.15
-Nodes (12): active, coverUrl, deliveryDays, durationMinutes, editedCount, id, name, photoCount (+4 more)
+### Community 848 - "walk_track.dart"
+Cohesion: 0.07
+Nodes (27): acc, at, breaks, cum, cumulativeM, fromJson, hashCode, lat (+19 more)
 
 ### Community 849 - "Điểm đứng chụp trên bản đồ, thu thập trong app và MCP chung"
 Cohesion: 0.10
@@ -4127,17 +4161,17 @@ Nodes (16): _ad, _AdMobBanner, _AdMobBannerState, banner, build, createState, di
 Cohesion: 0.10
 Nodes (19): amount, bank, d, earningItemFrom, earningsSummaryFrom, fromCache, holder, id (+11 more)
 
-### Community 853 - "delivery_review_screen_test.dart"
-Cohesion: 0.04
-Nodes (48): booking, _buildErrorBanner, _buildSamplesGrid, _countCtrl, createState, _CustomerRevisionNotesBanner, darkOr, dispose (+40 more)
+### Community 853 - "fake_delivery_cluster_harness.dart"
+Cohesion: 0.02
+Nodes (99): DeliveryException, DeliveryRepository, HttpDeliveryRepository, UploadedMedia, booking, _buildErrorBanner, _buildSamplesGrid, _countCtrl (+91 more)
 
-### Community 854 - "reauth_sheet.dart"
-Cohesion: 0.10
-Nodes (18): build, _busy, createState, dispose, done, _error, false, _go (+10 more)
+### Community 854 - "staff_inbox_controller.dart"
+Cohesion: 0.08
+Nodes (27): staffSupportRepositoryProvider, StaffInboxFilter, StaffSupportCounts, build, counts, _current, error, _fail (+19 more)
 
-### Community 855 - "package:flutter/services.dart"
-Cohesion: 0.03
-Nodes (50): digits, formatEditUpdate, groupVnd, out, parse, parseVnd, s, toString (+42 more)
+### Community 855 - "package:flutter/widgets.dart"
+Cohesion: 0.07
+Nodes (22): bookingPath, contact, hold, path, query, startBooking, _, action (+14 more)
 
 ### Community 856 - "reject_sheet.dart"
 Cohesion: 0.11
@@ -4168,12 +4202,12 @@ Cohesion: 0.11
 Nodes (18): InstantGenre, build, copyWith, defaultInstantPackage, genre, InstantDraft, InstantDraftNotifier, kInstantMeetPointMax (+10 more)
 
 ### Community 863 - "package:photobooking/data/pricing/price_rules.dart"
-Cohesion: 0.06
-Nodes (30): HttpPriceRuleRepository, PriceRuleException, PriceRuleRepository, priceRuleRepositoryProvider, inquiryPath, ProfileSection, profileSectionFromQuery, responseLabel (+22 more)
+Cohesion: 0.07
+Nodes (26): HttpPriceRuleRepository, PriceRuleException, PriceRuleRepository, priceRuleRepositoryProvider, PriceRuleHarness, priceRuleRepositoryContract, main, _malformed (+18 more)
 
-### Community 864 - "confirm_sheet.dart"
-Cohesion: 0.11
-Nodes (15): body, build, _ConfirmBody, _ConfirmBodyState, confirmEnabled, confirmLabel, content, createState (+7 more)
+### Community 864 - "presence_tracker_test.dart"
+Cohesion: 0.07
+Nodes (25): _Account, _at, _background, build, container, _degPerM, fix, _front (+17 more)
 
 ### Community 865 - "Cloudflare phía trước VPS, R2 cho ảnh công khai (Phase 2)"
 Cohesion: 0.12
@@ -4188,24 +4222,24 @@ Cohesion: 0.11
 Nodes (17): checkinDensityFromJson, checkinItemFromJson, checkinPageFromJson, checkinSettingsBody, checkinSettingsFromJson, densityCellFromJson, densitySpotFromJson, _int (+9 more)
 
 ### Community 868 - "Set"
-Cohesion: 0.12
-Nodes (16): _allowedExternalSchemes, canOpen, canOpenCalls, ExternalLauncher, failOpen, FakeExternalLauncher, false, isAllowedExternalUri (+8 more)
-
-### Community 869 - "File Structure"
-Cohesion: 0.12
-Nodes (16): Contract with plan 4a (merged code, 2026-10-02), Decisions (where the spec is silent), File Structure, Global Constraints, Interfaces for plans 4c–4e, Review Focus, Self-review notes, Step 4b: Booking sheet S04.01–S04.03 and payment wait S04.04 Implementation Plan (+8 more)
-
-### Community 870 - "chat_screen_test.dart"
 Cohesion: 0.11
-Nodes (18): ChatRepository, HttpChatRepository, _booking, day, end, fakeChat, fakeLocation, fakePicker (+10 more)
+Nodes (17): _allowedExternalSchemes, allowHttp, canOpen, canOpenCalls, ExternalLauncher, failOpen, FakeExternalLauncher, false (+9 more)
 
-### Community 871 - "Step 4e: Review and share S05.05, reviews on S03.01 Implementation Plan"
-Cohesion: 0.15
-Nodes (12): Contract with plans 3c and 4a–4d, Decisions (where the spec is silent), File Structure, Global Constraints, Review Focus, Self-review notes, Step 4e: Review and share S05.05, reviews on S03.01 Implementation Plan, Task 1: Domain — review rules and `submitReview` (+4 more)
+### Community 869 - "capture_controller_test.dart"
+Cohesion: 0.08
+Nodes (23): addFromCamera, admin, _args, c, enqueue, fail, _fillAndAddPhoto, _galleryAnswer (+15 more)
 
-### Community 872 - "event_chat_screen_test.dart"
-Cohesion: 0.11
-Nodes (15): GroupMemberState, _byKey, _fieldEnabled, _hint, main, me, _msg, noChat (+7 more)
+### Community 870 - "http_area_catalog_repository.dart"
+Cohesion: 0.08
+Nodes (23): _api, area, byCode, _catalog, _catalogAt, _catalogue, children, _fresh (+15 more)
+
+### Community 871 - "walk_sync_engine_test.dart"
+Cohesion: 0.08
+Nodes (22): HttpSpotWalksRepository, SpotWalksRepository, createPhotoFile, engine, file, main, _network, postToStore (+14 more)
+
+### Community 872 - "venue_consent_sheet.dart"
+Cohesion: 0.08
+Nodes (23): _accept, answer, assignLeftHours, _busy, createState, _decline, dispose, _error (+15 more)
 
 ### Community 873 - "File Structure"
 Cohesion: 0.12
@@ -4215,25 +4249,25 @@ Nodes (16): File Structure, Global Constraints, Interfaces for other plans, Step
 Cohesion: 0.11
 Nodes (17): Decisions this plan makes, File structure (booking-be), Global Constraints, Part A · Staff actions, V1 and S23.07 (#164), Part B · S23.04 Xác minh, Review Focus, S23 · Staff verification and award review (#164) Implementation Plan, Task A1: Actions, the V1 tier rule, award review with a staff caller, business-day lateness (domain) (+9 more)
 
-### Community 875 - "auth_controller.dart"
-Cohesion: 0.13
-Nodes (15): apple, authControllerProvider, authErrorMessage, build, facebook, google, pendingSecondFactorProvider, register (+7 more)
+### Community 875 - "package:flutter_riverpod/flutter_riverpod.dart"
+Cohesion: 0.02
+Nodes (118): repo, user, uid, watch, ensureProfile, repo, user, watch (+110 more)
 
 ### Community 876 - "access_editor.dart"
-Cohesion: 0.11
-Nodes (17): AccessEditor, AccessFeeRow, add, amount, build, canAdd, controller, dispose (+9 more)
+Cohesion: 0.09
+Nodes (21): AccessEditor, AccessEditorController, AccessFeeRow, add, amount, build, canAdd, controller (+13 more)
 
 ### Community 877 - "ask_shot_sheet.dart"
 Cohesion: 0.15
 Nodes (13): AskShotSheet, _AskShotSheetState, asksShootHappened, booking, build, createState, _error, _happened (+5 more)
 
-### Community 878 - "package:photobooking/data/media/media_providers.dart"
-Cohesion: 0.02
-Nodes (92): deliveryLinkProvider, deliveryRepositoryProvider, deliveryRoundsProvider, stagedSamplesProvider, imagePickerProvider, pickImages, pickAndSendImage, pickImages (+84 more)
+### Community 878 - "submit_delivery_controller.dart"
+Cohesion: 0.04
+Nodes (57): deliveryLinkProvider, deliveryRepositoryProvider, deliveryRoundsProvider, stagedSamplesProvider, _approve, bookingId, build, _buildFooter (+49 more)
 
-### Community 879 - "2. Nút, chip, điều khiển"
-Cohesion: 0.17
-Nodes (12): 2. Nút, chip, điều khiển, AppButton · Đã có, AppChip (FilterChip) · Mới, CtaSurface và CtaAvatarScope · Đã có, EvidencePicker · Mới, LevelSelector · Mới, LocationPromptCard · Mới, OtpCodeField · Đã có (#134) (+4 more)
+### Community 879 - "http_chat_repository.dart"
+Cohesion: 0.08
+Nodes (24): answerReschedule, api, channel, _imageUrlReuse, leaveGroup, markRead, mediaUploader, members (+16 more)
 
 ### Community 880 - "200 {"result":{"url":"https://zalo.me/84912000002"}}"
 Cohesion: 0.09
@@ -4247,37 +4281,37 @@ Nodes (16): Built per task, Carry, Deferred, Deploy order, Final review and fina
 Cohesion: 0.12
 Nodes (17): S03.01 · Hồ sơ studio, S05.02 · Chi tiết booking, S06.01 · Công việc, S07.01, S07.02 · Chat, S09.02 · Cài đặt, S26.02-collab · Mời cộng tác viên (sheet), S26.04-collab · Giao thợ (sheet), S27.01 · Tin tuyển (danh sách, lọc) (+9 more)
 
-### Community 883 - "my_viewpoints_screen_test.dart"
-Cohesion: 0.11
-Nodes (15): _Host, _item, main, _now, _photo, pump, remove, removed (+7 more)
+### Community 883 - "package:photobooking/data/earnings/earnings.dart"
+Cohesion: 0.10
+Nodes (17): EarningsSummary, PayoutAccountError, earningItemsProvider, earningsSummaryProvider, uid, watch, build, EarningsLimit (+9 more)
 
 ### Community 884 - "Check-in tại điểm chụp: bản đồ mật độ và dòng thời gian (be#64)"
 Cohesion: 0.14
 Nodes (14): 1. Mục tiêu, 2. Quyết định (R1–R7), 3. Quyền riêng tư, 4.1 Bảng (khớp migration của backend; DDL ở `data-model/relational-schema.md` §2.3), 4.2 Điểm cuối (hợp đồng đã xây), 4.3 Phía app, 4. Dữ liệu và API, 5. Màn hình (+6 more)
 
 ### Community 885 - "place_repository.dart"
-Cohesion: 0.11
-Nodes (18): FakePlaceRepository, HttpPlaceRepository, areaCode, areaName, coverUrl, fromWire, id, kind (+10 more)
+Cohesion: 0.12
+Nodes (15): areaCode, areaName, coverUrl, fromWire, id, kind, lat, lng (+7 more)
 
 ### Community 886 - "notification_wire.dart"
 Cohesion: 0.12
 Nodes (15): appNotificationFromJson, appNotificationToJson, category, count, createdAt, id, m, _malformed (+7 more)
 
-### Community 887 - "badge_chip_test.dart"
-Cohesion: 0.12
-Nodes (14): AppIcon, main, mutedForegroundTests, _b1, _b2, _b3, _b4, main (+6 more)
+### Community 887 - "contact_setup_controller.dart"
+Cohesion: 0.09
+Nodes (23): ContactChannels, ServiceArea, _resolveArea, areaCatalogRepositoryProvider, area, _areaOf, areaOption, build (+15 more)
 
-### Community 888 - "package:photobooking/data/photographer/photographer_contact.dart"
-Cohesion: 0.13
-Nodes (11): ContactDialStyle, photographerContactRepositoryProvider, build, copy, copyChannels, style, _area, _channels (+3 more)
+### Community 888 - "http_area_catalog_repository_test.dart"
+Cohesion: 0.09
+Nodes (17): _api, _parse, suggest, touchRecent, api, _area, client, clock (+9 more)
 
-### Community 889 - "contact_link_repository_test.dart"
-Cohesion: 0.12
-Nodes (12): BackendConfig, baseUrl, fromEnvironment, parse, ContactLinkException, main, own, vn (+4 more)
+### Community 889 - "app_theme.dart"
+Cohesion: 0.08
+Nodes (20): l10n, L10nX, background, body, brightness, _build, buildDarkTheme, buildLightTheme (+12 more)
 
 ### Community 890 - "File Structure"
-Cohesion: 0.12
-Nodes (15): Assumptions, File Structure, Global Constraints, Review Focus, Step 4a: Booking Domain and Backend (fake payments, lifecycle, escrow, rules, app repository) Implementation Plan, Task 10: Flutter app domain types, rules mirror, repository port, firestore adapter, providers, and test support, Task 1: Error codes, policy, time & slot math, types and shared fixtures, Task 2: Booking state machine & transitions (+7 more)
+Cohesion: 0.18
+Nodes (11): File Structure, Task 10: Flutter app domain types, rules mirror, repository port, firestore adapter, providers, and test support, Task 1: Error codes, policy, time & slot math, types and shared fixtures, Task 2: Booking state machine & transitions, Task 3: Escrow & ledger maths, Task 4: Booking ports, memory store, fake gateway and createBooking / createDeposit / confirmFakePayment, Task 5: Transition use cases, disputes & scheduled sweeps, Task 6: Cloud Functions Firestore store, readers & live wiring (+3 more)
 
 ### Community 891 - "Cross-plan review: 23 plans of 2026-10-07"
 Cohesion: 0.12
@@ -4285,31 +4319,27 @@ Nodes (15): Blocking, Blocking, Checks on the controller's reconciliations, Cost
 
 ### Community 892 - "spot_provider_card.dart"
 Cohesion: 0.12
-Nodes (13): build, day, entryLine, onBook, onProfile, residentTag, schedule, skeleton (+5 more)
+Nodes (14): SpotSchedule, build, day, entryLine, onBook, onProfile, residentTag, schedule (+6 more)
 
-### Community 893 - "payment_screen_ticket_test.dart"
-Cohesion: 0.12
-Nodes (14): brightness, _freshQr, _freshWallet, main, _openTicketPay, _primaryButtons, pump, realPayments (+6 more)
+### Community 893 - "checkin_density_layer_test.dart"
+Cohesion: 0.08
+Nodes (19): DensityPage, MapEngine, MapLibreMapEngine, main, _quan1, _Call, calls, _cells (+11 more)
 
-### Community 894 - "File Structure"
-Cohesion: 0.12
-Nodes (15): File Structure, Global Constraints, Instant booking I2: `packages/dispatch-core` (pure dispatch domain) Implementation Plan, Key decisions, Task 10: Round and radius policy (30 s offers, 3 → 6 → 10 km, round 2, 10 minutes), Task 11: Arrival check, typical match time, location rate limit, Task 12: Performance check (moved), Task 1: Scaffold, contract codes, errors, clock and the purity test (+7 more)
+### Community 894 - "http_saved_follow_repository.dart"
+Cohesion: 0.08
+Nodes (23): _api, counts, followerCount, followers, following, followingIds, isPhotographerSaved, isSpotSaved (+15 more)
 
 ### Community 895 - "totp_sheet.dart"
-Cohesion: 0.14
-Nodes (14): build, _busy, challenge, _code, createState, dispose, done, _error (+6 more)
-
-### Community 896 - "build_ui_components.py"
-Cohesion: 0.12
-Nodes (3): dring(), icon_rows(), to_ms()
+Cohesion: 0.11
+Nodes (18): AuthError, error, mapAuthException, toString, build, _busy, challenge, _code (+10 more)
 
 ### Community 897 - "Ledger: S18 · Khiếu nại (#142)"
-Cohesion: 0.13
-Nodes (14): 10. Điểm mở rộng để lại, 11. Seed, 12. Hoãn theo plan, 13. Final review, 1. Đã làm theo task, 2. Quyết định khi làm (rulings), 3. Khác biệt với Contract của plan (đã chấp nhận), 4. Sửa lời plan (+6 more)
+Cohesion: 0.14
+Nodes (13): 10. Điểm mở rộng để lại, 11. Seed, 12. Hoãn theo plan, 13. Final review, 1. Đã làm theo task, 2. Quyết định khi làm (rulings), 3. Khác biệt với Contract của plan (đã chấp nhận), 4. Sửa lời plan (+5 more)
 
-### Community 898 - "Sổ bàn giao — S27 Studio tuyển thợ và cộng tác viên (#151)"
-Cohesion: 0.13
-Nodes (15): Bỏ qua theo quy tắc chung, Chữ chưa có trong mock, Câu hỏi cho chủ dự án (đang theo mặc định), Ghi chú cho unit khác, Ghi chú chuyển giữa các task (đã xử lý), Hoãn (plan), Kết quả review cuối (controller điền), Minor hoãn (chưa sửa) (+7 more)
+### Community 898 - "walk_queue_store.dart"
+Cohesion: 0.09
+Nodes (16): body, enqueue, _file, photoFile, saveDraft, setCover, track, main (+8 more)
 
 ### Community 899 - "Handover ledger — V2 refund destination, refund events and re-send wiring (issue #201)"
 Cohesion: 0.13
@@ -4327,33 +4357,33 @@ Nodes (14): Contract with existing code, Decisions (where the spec is silent or 
 Cohesion: 0.13
 Nodes (14): App (`app_flutter/lib`), Bảng đối chiếu, Câu hỏi cho chủ dự án, Domain (`packages/domain/src`), Functions (`app_flutter/firebase/functions/src`), Plan đã sửa theo bảng này, Quy ước chung giữ lại từ plan cũ, V1. Thanh toán dùng chung cho mọi chủ thể (vé, Chụp ngay, phí xác minh) và S04.04 dùng chung (+6 more)
 
-### Community 903 - "mediaUploaderProvider"
-Cohesion: 0.20
-Nodes (11): awardRepositoryProvider, mediaUploaderProvider, awardDraftProvider, build, EditAwardController, EditAwardState, build, _EditAwardSheet (+3 more)
+### Community 903 - "map/geo.dart"
+Cohesion: 0.09
+Nodes (21): around, center, circleRing, contains, cos, distanceM, dLat, east (+13 more)
 
 ### Community 904 - "Studio tuyển thợ và cộng tác viên (S27)"
 Cohesion: 0.13
 Nodes (15): 10. Ngoài phạm vi (phase sau), 11. Câu hỏi còn mở (pháp lý, không chặn làm), 1. Mục tiêu, 2. Quyết định đã chốt, 3.1 Dữ liệu, 3.2 Ai thấy, 3.3 Ứng tuyển, 3. Tin tuyển (+7 more)
 
-### Community 905 - "ulid.dart"
-Cohesion: 0.20
-Nodes (9): _alphabet, fromMillisecondsSinceEpoch, join, ms, newUlid, out, rng, time (+1 more)
+### Community 905 - "dart:math"
+Cohesion: 0.07
+Nodes (22): _alphabet, fromMillisecondsSinceEpoch, join, ms, newUlid, out, rng, time (+14 more)
 
 ### Community 906 - "Xác minh để nhận đơn (S21)"
-Cohesion: 0.14
-Nodes (13): 10. Kiểm thử, 11. Câu hỏi mở, 12. Chia việc, 1. Mục tiêu, 2. Quyết định đã chốt, 3. Trạng thái, 4. Luồng, 5. Xác minh doanh nghiệp cho studio (S21.04) (+5 more)
+Cohesion: 0.09
+Nodes (19): Log, Deferred, Ledger · be#84 image contact scan and the violation ladder, Rulings, What was already on develop, 10. Kiểm thử, 11. Câu hỏi mở, 12. Chia việc (+11 more)
 
-### Community 907 - "chat_list_screen.dart"
-Cohesion: 0.13
-Nodes (14): ChatListItem, currentUserId, diff, formatChatTime, formatDayMonth, _groupRow, item, _KindTag (+6 more)
+### Community 907 - "encode_for_purpose_test.dart"
+Cohesion: 0.10
+Nodes (17): ImageCompressException, base, _Call, calls, _Encoder, exif, height, main (+9 more)
 
 ### Community 908 - "gen_tokens.dart"
 Cohesion: 0.13
 Nodes (14): b, camel, color, dark, dim, h, main, parts (+6 more)
 
-### Community 909 - "ads_providers.dart"
-Cohesion: 0.15
-Nodes (9): AdsPolicy, adNetworkFor, adNetworkProvider, mobile, network, sponsoredAdRepositoryProvider, wanted, main (+1 more)
+### Community 909 - "push_providers.dart"
+Cohesion: 0.10
+Nodes (15): FirebasePushMessaging, PushMessaging, deviceRegistryProvider, pushMessagingProvider, reg, uid, PushRegistration, devices (+7 more)
 
 ### Community 910 - "Handover Ledger: S26 Studio và thành viên (#136)"
 Cohesion: 0.14
@@ -4372,16 +4402,16 @@ Cohesion: 0.15
 Nodes (12): Contents, Core Concepts & Guidelines, Error Handling, Example: Fixing Dynamic List Assignments, Example: Fixing Method Overrides (Contravariance), Example: Fixing Null Safety with `late`, Examples, Null Safety (+4 more)
 
 ### Community 914 - "album_detail_controller.dart"
-Cohesion: 0.15
-Nodes (13): albumId, AlbumPostsController, AlbumPostsState, build, copyWith, cursor, hasMore, loadAll (+5 more)
+Cohesion: 0.09
+Nodes (24): albumRepositoryProvider, _add, albumId, AlbumPostsController, AlbumPostsState, build, copyWith, cursor (+16 more)
 
 ### Community 915 - "spot_picker_step.dart"
 Cohesion: 0.18
 Nodes (13): build, captureSpotSearchProvider, createState, dispose, _field, near, onPick, _pause (+5 more)
 
-### Community 916 - "album_picker_sheet_test.dart"
-Cohesion: 0.14
-Nodes (11): albums, build, _Host, init, main, pumpAndSettle, pumpWidget, results (+3 more)
+### Community 916 - "evidence_sheet.dart"
+Cohesion: 0.10
+Nodes (21): _ask, build, _createPost, createState, didUpdateWidget, EvidenceSheet, _EvidenceSheetState, _GridSkeleton (+13 more)
 
 ### Community 917 - "Handover ledger — plan S06 work and earnings: S06.01 assigned bookings, S06.02 closed variant, S06.05 tax breakdown, S06.06 name lookup, OTP and 72 hours, daily payouts (issue #134)"
 Cohesion: 0.15
@@ -4391,17 +4421,17 @@ Nodes (12): As built, where it differs from the plan's Contract, Built, Decision
 Cohesion: 0.17
 Nodes (11): 1. Provision Firestore, 2. Add dependencies to Gradle build files, 3. Initialize Firestore, 4. Work with data, Add data, Cloud Firestore (Standard edition) - Android Setup Guide (Kotlin), Delete data, Jetpack Compose (Modern) (+3 more)
 
-### Community 919 - "dispute_outcome_card.dart"
-Cohesion: 0.22
-Nodes (7): Dispute, DisputeOutcome, build, dispute, DisputeOutcomeCard, outcome, viewerIsCustomer
+### Community 919 - "package:photobooking/data/disputes/dispute.dart"
+Cohesion: 0.10
+Nodes (14): DisputeOutcome, build, dispute, DisputeOutcomeCard, outcome, viewerIsCustomer, _buildFaqRow, createState (+6 more)
 
-### Community 920 - "package:photobooking/data/addons/service_addon.dart"
-Cohesion: 0.05
-Nodes (35): build, delete, _run, save, addonKindIcon, addonKindLabel, addonLineLabel, addonPriceLabel (+27 more)
+### Community 920 - "booking_contract.dart"
+Cohesion: 0.12
+Nodes (14): acceptedStudioBooking, bookableDay, BookingHarness, bookingRepositoryContract, checkout, confirmFakePayment, customer, d (+6 more)
 
-### Community 921 - "instant_offer_listener_test.dart"
-Cohesion: 0.14
-Nodes (11): dispose, enabled, _end, main, _mount, pumpWidget, router, settleInstant (+3 more)
+### Community 921 - "nav_panel.dart"
+Cohesion: 0.10
+Nodes (21): build, _Buttons, createState, detail, didChangeDependencies, didUpdateWidget, distance, icon (+13 more)
 
 ### Community 922 - "File map"
 Cohesion: 0.14
@@ -4411,9 +4441,9 @@ Nodes (13): File map, Global Constraints, Review Focus, S08 · Bảng giá theo 
 Cohesion: 0.22
 Nodes (6): Verdict, kind, reviewReasonLabel, studioReviewReasonLabel, verdict, VerdictKindOf
 
-### Community 924 - "quote_draft.dart"
-Cohesion: 0.15
-Nodes (12): albumId, basedOnServiceId, deliveryDays, editedCount, jobId, message, price, proposal (+4 more)
+### Community 924 - "instant_contract.dart"
+Cohesion: 0.10
+Nodes (17): LiveShutterReason, instantPayMethodOf, instantRequestPath, inviteInstantAgain, kInstantPaidQuery, openInstantPayment, openPayment, cancelled (+9 more)
 
 ### Community 925 - "spot_shape_tiles.dart"
 Cohesion: 0.15
@@ -4423,9 +4453,9 @@ Nodes (12): bottomRight, centre, lat, _maxLat, n, ShapeTile, shapeTiles, spotSha
 Cohesion: 0.17
 Nodes (11): File Structure, Global Constraints, Step 2d2: Public Photographer Profile (S03) and Profile Hooks (S30 rows, S42 avatar) Implementation Plan, Task 1: `ImageBackdrop`, Task 2: Public profile read model, repository and provider, Task 3: S03 helpers and providers (sections, price, portfolio pages, similar), Task 4: S03 "Hồ sơ nhiếp ảnh gia" screen and `/u/:uid`, Task 5: Avatar storage: `UserRepository.setAvatar`, Firestore and Storage rules (+3 more)
 
-### Community 927 - "inquiry_entry.dart"
-Cohesion: 0.17
-Nodes (11): _back, build, createState, _error, initState, InquiryEntry, _InquiryEntryState, _notEligible (+3 more)
+### Community 927 - "skills_server_info.dart"
+Cohesion: 0.10
+Nodes (18): PhotographerSkills, completeness, CompletenessStepCode, evidenceRemovedAt, extras, fromCode, hashCode, next (+10 more)
 
 ### Community 928 - "price_rules_test.dart"
 Cohesion: 0.15
@@ -4443,9 +4473,9 @@ Nodes (12): 1. Hạng mục đã hoàn thành theo từng Task, 2. Các quyết 
 Cohesion: 0.17
 Nodes (11): addMonths, calendarDay, daysBetween, end, first, lastDayOfMonth, lead, monthGrid (+3 more)
 
-### Community 932 - "notifications_screen_test.dart"
-Cohesion: 0.11
-Nodes (14): brightness, _dots, init, location, main, _open, pumpAndSettle, pumpWidget (+6 more)
+### Community 932 - "staff_report_repository.dart"
+Cohesion: 0.12
+Nodes (19): _api, build, context, decide, detail, HttpStaffReportRepository, items, key (+11 more)
 
 ### Community 933 - "Handover ledger: booking add-ons (#190, S04/S08)"
 Cohesion: 0.18
@@ -4455,29 +4485,29 @@ Nodes (10): Copy not in the mock (Vietnamese verbatim) and the real l10n keys, D
 Cohesion: 0.18
 Nodes (10): 1. What shipped, 2. Step 1 findings (Tasks 1–5), 3. Decisions 1–19 as taken, 4. Copy that differs from the mock, 5. Skipped suites, 6. Deploy order, 7. QA, 8. Rulings during execution (+2 more)
 
-### Community 935 - "Handover ledger — S22 Account Deletion & Privacy (issue #205)"
-Cohesion: 0.18
-Nodes (10): Built per Task, Carry / Deferred, Decisions & Rulings Taken, Deploy Order, Handover ledger — S22 Account Deletion & Privacy (issue #205), Skipped Emulator Suites, Task 1: Mock check, screen specs, and S22 code table, Task 2: Domain + Functions (+2 more)
+### Community 935 - "user_contact_repository.dart"
+Cohesion: 0.10
+Nodes (19): HttpUserContactRepository, allowWhatsApp, allowZalo, _c, _contacts, _controllers, copyWith, failSave (+11 more)
 
 ### Community 936 - "Scope Completed"
 Cohesion: 0.18
 Nodes (10): 1. Task 1: Chat Domain Model & Rules (`packages/domain/src/`), 2. Task 2: Domain `openInquiry` & `sendMessage` (`packages/domain/src/`), 3. Task 3: Domain Reschedule Proposal & Answer (`packages/domain/src/`), 4. Task 4: Booking <-> Chat Sync Trigger Logic (`packages/domain/src/`), 5. Task 5: Functions, Rules & Indexes, 6. Task 6: App Data Layer (`app_flutter/lib/data/chat/`), Gate Status, Handover ledger — 8d/5-L2 (Chat Domain, Functions, Rules, Indexes & Data Layer) (+2 more)
 
-### Community 937 - "Mutations"
-Cohesion: 0.25
-Nodes (8): Create, Create with Server Values, Delete, Filtered Updates/Deletes (User-Owned), Mutations, Update, Update Operators, Upsert
+### Community 937 - "http_config_repository_test.dart"
+Cohesion: 0.12
+Nodes (14): baseUrl, configRepositoryProvider, ConfigRepository, HttpConfigRepository, _base, _body, json, jsonEncode (+6 more)
 
-### Community 938 - "Handover ledger — 8c/4-L2 (Booking Events Read Rule, Features & Ticker)"
-Cohesion: 0.33
-Nodes (5): 1. Task 1: Contract check, events read rule, flags and ticker, Gate Status, Handover ledger — 8c/4-L2 (Booking Events Read Rule, Features & Ticker), Scope Completed, Verification
+### Community 938 - "organizer_repository.dart"
+Cohesion: 0.11
+Nodes (18): becomeOrganizer, claimSpot, code, field, inviteGateStaff, organizerErrorCodeOf, removeGateStaff, removeResident (+10 more)
 
 ### Community 939 - "organizer_routes.dart"
 Cohesion: 0.20
 Nodes (9): entryEditPath, entryNewPath, gateStaffPath, managedSpotPath, organizerApplyPath, organizerPayoutPath, scanPath, spotClaimPath (+1 more)
 
-### Community 940 - "The fixture set (used by Tasks 5–7)"
-Cohesion: 0.17
-Nodes (11): File structure, Global Constraints, Review Focus, Studio listings U1 (schema, normalisation, dedupe, import tool) Implementation Plan, Task 1: Tables, Task 2: Text and contact rules (domain), Task 3: Classification, area and `normalizeListing` (domain), Task 4: Matching, merging and the quality score (domain) (+3 more)
+### Community 940 - "announce_sheet.dart"
+Cohesion: 0.11
+Nodes (17): announceMaxLength, AnnounceSheet, _AnnounceSheetState, build, _busy, _clientId, _close, _contactLeak (+9 more)
 
 ### Community 942 - "Handover ledger — #162 nền tảng dashboard web (S23.08–S23.11, S23.15)"
 Cohesion: 0.20
@@ -4499,33 +4529,37 @@ Nodes (10): SlotOffer, build, dayFormatted, freeSlotsCount, offer, onPickSlot, p
 Cohesion: 0.20
 Nodes (9): build, _controller, createState, dispose, ManualCodeSheet, _ManualCodeSheetState, showManualCodeSheet, _submit (+1 more)
 
-### Community 948 - "price_table_sheet_test.dart"
-Cohesion: 0.18
-Nodes (8): main, pumpAndSettle, pumpWidget, repo, rules, serviceId, _show, today
+### Community 948 - "hold_payout_sheet.dart"
+Cohesion: 0.11
+Nodes (18): build, _busy, createState, dispose, _failure, _fill, _hold, HoldPayoutOutcome (+10 more)
 
 ### Community 949 - "qr_login_providers.dart"
 Cohesion: 0.20
 Nodes (6): HttpQrLoginRepository, approve, QrLoginRepository, reject, scan, FakeQrLoginRepository
 
 ### Community 950 - "tile_pack_budget_test.dart"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (9): box, main, _mb, n, _pack, r, _tile, x (+1 more)
 
-### Community 951 - "packages_actions.dart"
-Cohesion: 0.29
-Nodes (6): PackagesActions, _ref, reorder, _run, setActive, _uid
+### Community 951 - "staff_thread_screen_test.dart"
+Cohesion: 0.11
+Nodes (18): answer, button, canSend, claim, desk, field, main, menu (+10 more)
 
 ### Community 952 - "delivery_topics.dart"
 Cohesion: 0.25
 Nodes (7): delivery, deliverySamples, DeliveryTopics, dispute, review, support, userDisputes
 
-### Community 953 - "Sổ bàn giao — Chụp ngay: điều phối trên Functions và app thợ ảnh (#140, PR 1)"
-Cohesion: 0.20
-Nodes (10): #202 — tiền (Task 11 của plan này), Bỏ qua theo quy tắc chung, Câu hỏi cho chủ dự án, Hoãn, Phán quyết khi làm, Quyết định (Decisions 1–31 của plan, mỗi dòng một ý), Sổ bàn giao — Chụp ngay: điều phối trên Functions và app thợ ảnh (#140, PR 1), Thứ tự deploy (+2 more)
+### Community 953 - "job_wire.dart"
+Cohesion: 0.11
+Nodes (17): acceptQuoteBody, acceptQuoteResultFromJson, createdAt, jobBody, jobFromJson, jobInviteFromJson, m, _malformed (+9 more)
 
 ### Community 954 - "day_price_packages.dart"
 Cohesion: 0.22
 Nodes (7): anSeries, coupleSeason, dayPriceClass, dayPriceCouple, dayPricePortrait, dayPriceRules, unnamedRule
+
+### Community 955 - "fake_pass_repository.dart"
+Cohesion: 0.11
+Nodes (17): HttpPassRepository, PassRepository, answerScan, _bookingPasses, _changes, failWith, FakePassRepository, _registrationPasses (+9 more)
 
 ### Community 956 - "Handover Ledger: N2 Booking Nháp Dùng Chung (#199)"
 Cohesion: 0.25
@@ -4535,49 +4569,45 @@ Nodes (7): Consumer Instructions, Decisions & Rulings (Decisions 1–8), Handove
 Cohesion: 0.25
 Nodes (7): Built, Decisions (1–16) Taken, Deferred, Deploy Order, Deviations from Plan, Handover ledger — V1 subject payments and shared S04.04 (issue #200), Removed Strings / Arb keys
 
-### Community 959 - "partner_providers.dart"
-Cohesion: 0.18
-Nodes (7): FakePartnerRepository, HttpPartnerRepository, PartnerRepository, PartnerHarness, partnerId, partnerRepositoryContract, photographerId
+### Community 959 - "http_verification_repository.dart"
+Cohesion: 0.11
+Nodes (17): acceptRules, _api, channel, checkFee, completeIdentity, confirmPhoneVerified, _docOf, lookupTaxCode (+9 more)
 
 ### Community 960 - "job_topics.dart"
 Cohesion: 0.29
 Nodes (6): job, JobTopics, quotes, userJobInvites, userJobs, userQuotes
 
-### Community 961 - "package:photobooking/data/money/money_providers.dart"
-Cohesion: 0.32
-Nodes (6): myNormalisationProposalsProvider, myNormalisationProvider, build, FreeOrdersBadge, build, NormalisationScreen
+### Community 961 - "money_providers.dart"
+Cohesion: 0.24
+Nodes (7): Monetization, monetizationProvider, myNormalisationProposalsProvider, myNormalisationProvider, build, build, NormalisationScreen
 
-### Community 962 - "instant_entry_test.dart"
+### Community 962 - "Route /action"
 Cohesion: 0.25
-Nodes (5): _button, _card, _location, main, _pump
+Nodes (5): _empty, _buildEmptyState, main, main, main
 
 ### Community 963 - "viewpoint_fixtures.dart"
 Cohesion: 0.29
 Nodes (6): latLng, pathJson, publicViewpointJson, spotViewpointsJson, staffPhotoJson, staffViewpointJson
 
-### Community 964 - "Ký bản release Android (Upload Key)"
-Cohesion: 0.18
-Nodes (9): Chưa có, Phát hành app, 1. Tại sao, 2. Máy cá nhân, 3. CI (GitHub Actions), 4. Play App Signing, 5. Việc owner làm một lần, Ký bản release Android (Upload Key) (+1 more)
+### Community 964 - "PresenceLocationPlugin"
+Cohesion: 0.21
+Nodes (3): PresenceLocationPlugin, priorityOf(), Chụp ngay: điều phối (kế hoạch I2, I3)
 
 ### Community 965 - "Handover ledger — #342 phần B: chuyển khoản chưa khớp (S23.12) và Hoàn tiền (S23.03)"
 Cohesion: 0.29
 Nodes (6): Chữ tiếng Việt mới không có chữ trong mock (chủ sản phẩm xem lại), Còn mở (hoãn đến review cuối hoặc ticket sau), Handover ledger — #342 phần B: chuyển khoản chưa khớp (S23.12) và Hoàn tiền (S23.03), Hiện có gì, Phần C cần biết, Rulings (mỗi dòng một quyết định)
 
-### Community 966 - "Handover ledger — #343 phần C: báo cáo thuế (S23.13)"
-Cohesion: 0.29
-Nodes (6): Chữ tiếng Việt mới (`apps/dashboard/src/messages/vi.ts`; chủ sản phẩm xem lại), Còn mở (hoãn đến review cuối hoặc ticket sau), Handover ledger — #343 phần C: báo cáo thuế (S23.13), Hiện có gì, Rulings, Đã làm gì
+### Community 966 - ".save"
+Cohesion: 0.12
+Nodes (14): Task 5: `SkillsRepository` port, fake, Firestore adapter and providers, File Structure, Global Constraints, Step 3b4: Home, Photo Detail and Find Photographer (S01, S02, S04) Implementation Plan, Task 1: Engagement, booking entry, shared helpers and the test world, Task 2: S01 Home, Task 3: S02 Photo detail, Task 4: S04 Find photographer (+6 more)
 
-### Community 967 - "Ledger — N1 order gate (issue #198)"
-Cohesion: 0.29
-Nodes (6): Contract differences found in each task's Step 1, Deferred (from the plan), For consumers (#144 S20, #139, #140, #136, #151 and the other order plans), Ledger — N1 order gate (issue #198), Notes and rulings, What shipped
+### Community 967 - "awards_strip.dart"
+Cohesion: 0.13
+Nodes (15): approvedAwardsProvider, awards, _AwardsSheet, AwardsStrip, awardsStripVisible, build, category, _newestFirst (+7 more)
 
-### Community 968 - "Handover ledger — S20 report & block (#144)"
-Cohesion: 0.29
-Nodes (6): Deferred Items, Deployment Order, Emulator Suites Written (Run in CI), Handover ledger — S20 report & block (#144), Rulings & Key Architectural Decisions, What shipped
-
-### Community 969 - "ios/Runner/AppDelegate.swift"
-Cohesion: 0.40
-Nodes (3): SceneDelegate, Flutter, UIKit
+### Community 968 - "waiting_ad_slot_test.dart"
+Cohesion: 0.12
+Nodes (11): _full, main, _rewarded, _unit, build, _Host, main, _pump (+3 more)
 
 ### Community 971 - "instant_topics.dart"
 Cohesion: 0.33
@@ -4623,9 +4653,9 @@ Nodes (4): Deferred, Rulings, SDD ledger — plan: docs/superpowers/plans/2026-1
 Cohesion: 0.40
 Nodes (4): Deferred, Ledger: S08 day pricing (#316), Rulings, What exists now
 
-### Community 983 - "Handover ledger — unit 10a (S17 notifications, S03.02 badges)"
-Cohesion: 0.40
-Nodes (4): Built, Deferred, Handover ledger — unit 10a (S17 notifications, S03.02 badges), Rulings
+### Community 983 - "event_card_test.dart"
+Cohesion: 0.13
+Nodes (13): PhotoPill, hostName, hostVerified, id, main, placeName, priceVnd, _sampleEvent (+5 more)
 
 ### Community 984 - "Handover ledger — plan 4e (review and share), unit 8e/7-L1"
 Cohesion: 0.40
@@ -4643,13 +4673,13 @@ Nodes (7): (A) Tóm tắt khuyến nghị, (B) Bảng so sánh nhà cung cấp, 
 Cohesion: 0.70
 Nodes (4): bad(), ok(), ios-doctor.sh script, warn()
 
-### Community 989 - "calendar_finders.dart"
-Cohesion: 0.29
-Nodes (6): bySemanticsLabel, calendarCell, calendarLunar, dayByLabel, m, note
+### Community 989 - "my_albums_world.dart"
+Cohesion: 0.13
+Nodes (11): AlbumSummary, addPosts, addTo, album, app, build, edit, results (+3 more)
 
-### Community 990 - "my_quotes_tab.dart"
-Cohesion: 0.40
-Nodes (5): myQuotesProvider, build, _buildQuoteCard, _buildSectionHeader, MyQuotesTab
+### Community 990 - "skills_repository.dart"
+Cohesion: 0.14
+Nodes (14): HttpSkillsRepository, failLoadWith, failSaveWith, FakeSkillsRepository, holdSave, load, loadCalls, save (+6 more)
 
 ### Community 991 - "Ledger · #339 Flutter 3.50.1 and material_ui"
 Cohesion: 0.50
@@ -4659,25 +4689,153 @@ Nodes (3): Deferred, Ledger · #339 Flutter 3.50.1 and material_ui, Rulings
 Cohesion: 0.50
 Nodes (3): Preflight, Preflight (resume, Tasks 7–13), SDD ledger — plan: docs/superpowers/plans/2026-10-01-step2c-skills.md
 
+### Community 994 - "verify_timeline.dart"
+Cohesion: 0.13
+Nodes (14): build, day, instant, now, state, time, _two, v (+6 more)
+
+### Community 1034 - "PresenceLocationService.kt"
+Cohesion: 0.07
+Nodes (6): FixWakeLock, PresenceConfig, PresenceLocationService, sameNotice(), sameRequest(), Task 3: Address search with Goong (`PlaceSearch`)
+
+### Community 1098 - "walk_path.dart"
+Cohesion: 0.13
+Nodes (14): _at, breaks, build, every, loop, metres, origin, PathBuilder (+6 more)
+
+### Community 1099 - "cross_platform_paths.dart"
+Cohesion: 0.14
+Nodes (12): compoundExt, computeWebAssetKey, contains, ext, insertContentHash, isCanvasKitWasmAsset, main, nativeSamplePath (+4 more)
+
+### Community 1111 - "fake_place_repository.dart"
+Cohesion: 0.14
+Nodes (11): calls, FakePlaceRepository, fakeSeedPlaces, _p, places, suggest, touched, touchRecent (+3 more)
+
+### Community 1112 - "slot_pick_sheet.dart"
+Cohesion: 0.16
+Nodes (13): spotDayProvider, build, createState, day, offer, picked, providerName, schedule (+5 more)
+
+### Community 1113 - "instant_copy.dart"
+Cohesion: 0.15
+Nodes (12): instantClock, instantDistanceText, instantDurationText, instantErrorText, instantGenreText, instantKmNumber, instantPackageText, instantShortMoney (+4 more)
+
+### Community 1115 - "change_request_sheet.dart"
+Cohesion: 0.17
+Nodes (12): booking, build, ChangeRequestSheet, _ChangeRequestSheetState, _controller, createState, dispose, _InfoBox (+4 more)
+
+### Community 1118 - "Tasks"
+Cohesion: 0.15
+Nodes (13): Task 11 (#203): Functions — fee callables, settlement registration, seed, Task 12 (#203): App — fee step, S04.04 subject, flags on, Task 13 (#203): Specs, data model, ledger, Task 1 (#135): Mock frames, screen codes and spec rows, Task 2 (#135): Domain — verification state, phone, rules, staff decisions, order gate re-checks, Task 3 (#135): Domain — identity (VNeID / chip) and business verification, Task 4 (#135): Functions, staff CLI, rules, storage, indexes, seed, Task 5 (#135): App data — verification repository, phone verifier, marks (+5 more)
+
+### Community 1120 - "web_login_sheet.dart"
+Cohesion: 0.17
+Nodes (10): QrLoginPayload, build, _Exit, _failed, l, messenger, payload, _ready (+2 more)
+
+### Community 1135 - "SkillsController"
+Cohesion: 0.20
+Nodes (10): skillsRepositoryProvider, skillsAnalyticsProvider, SkillsEventLogger, build, SkillsController, SkillsEditorState, submit, skillsDraftStoreProvider (+2 more)
+
+### Community 1143 - "decline_quote_sheet.dart"
+Cohesion: 0.18
+Nodes (11): build, confirmed, _controller, createState, _DeclineReasonField, _DeclineReasonFieldState, dispose, initState (+3 more)
+
+### Community 1597 - "Setup Firebase cho app Flutter (Android)"
+Cohesion: 0.10
+Nodes (12): MainActivity, 1. Chọn project, 2. Thêm (hoặc kiểm tra) app Android, 3. Thêm SHA‑1 và SHA‑256, 4. Bật đăng nhập, 5. Cấu hình Facebook (Meta for Developers), 7. Tải cấu hình về máy, 8. Chạy và kiểm tra (+4 more)
+
+### Community 1601 - "setup_packages_screen.dart"
+Cohesion: 0.13
+Nodes (12): _back, build, createState, _going, initState, onTap, package, _PackageCard (+4 more)
+
+### Community 1602 - "Run the next unit (GitHub Project, many machines)"
+Cohesion: 0.18
+Nodes (10): 1. Read the project, 2. Claim it, 3. Branch from develop, 4. Implement, following the plan and the specs, 5. Finish: PR into develop, 6. Landing (continuous mode only), Continuous mode: keep going until the scope is done, Dart, Flutter and Firebase skills for implementers (+2 more)
+
+### Community 1603 - "tabs.dart"
+Cohesion: 0.18
+Nodes (10): AppTab, emphasized, icon, isPhotographer, label, labelKey, path, tab (+2 more)
+
+### Community 1605 - "config_repository.dart"
+Cohesion: 0.18
+Nodes (10): bootstrapConfig, code, config, ConfigLoadException, invalidBody, load, network, refresh (+2 more)
+
+### Community 1606 - "http_normalisation_repository_test.dart"
+Cohesion: 0.20
+Nodes (6): NormalisationException, normalisationRepositoryContract, channel, main, proposal, _wire
+
+### Community 1607 - "notification_targets.dart"
+Cohesion: 0.18
+Nodes (10): _id, null, plain, query, safeTarget, segments, targetNeedsExistenceCheck, uri (+2 more)
+
+### Community 1608 - "walk_prompt_gate.dart"
+Cohesion: 0.18
+Nodes (10): allows, asked, _now, _ref, skip, _skips, walkPromptedKey, WalkPromptGate (+2 more)
+
+### Community 1609 - "skills_draft_store.dart"
+Cohesion: 0.20
+Nodes (9): clear, evidenceRemovedSeen, evidenceSeenKeyFor, keyFor, markEvidenceRemovedSeen, _prefs, read, SkillsDraftStore (+1 more)
+
+### Community 1610 - "walk_send.dart"
+Cohesion: 0.20
+Nodes (9): _contactWait, engine, _hasPhone, hold, l, messenger, say, sendWithPhone (+1 more)
+
+### Community 1611 - "cached_photographer_repository.dart"
+Cohesion: 0.22
+Nodes (8): candidates, freeThisWeek, _inflight, inner, invalidate, membersOf, summaries, ttl
+
+### Community 1613 - "Queries"
+Cohesion: 0.25
+Nodes (8): Aliases, Basic Query, Expression Operators (Compare with Server Values), Filter Operators, List with Filtering, Logical Operators, Queries, Relational Queries
+
+### Community 1614 - "ios_config_test.dart"
+Cohesion: 0.25
+Nodes (7): arrayAfter, entitlements, example, gitignore, main, plist, stringAfter
+
+### Community 1615 - "staff_money_fixtures.dart"
+Cohesion: 0.25
+Nodes (7): pageJson, payoutDetailJson, payoutRowJson, refundDetailJson, refundRowJson, staffSecret, verificationRowJson
+
+### Community 1616 - "my_awards_controller.dart"
+Cohesion: 0.29
+Nodes (6): awardDate, awardDayMonth, d, deleteMyAward, kAwardTierThreshold, two
+
+### Community 1617 - "Handover ledger — #163 phần A: nền tảng tiền và màn Chi trả (S23.02)"
+Cohesion: 0.29
+Nodes (6): Chữ tiếng Việt mới không có chữ trong mock (chủ sản phẩm xem lại), Còn mở (hoãn đến review cuối hoặc ticket sau), Handover ledger — #163 phần A: nền tảng tiền và màn Chi trả (S23.02), Hiện có gì, Phần B và C cần biết, Rulings (mỗi dòng một quyết định)
+
+### Community 1618 - "emulator_config_test.dart"
+Cohesion: 0.33
+Nodes (3): main, _resolve, main
+
+### Community 1619 - "staff_reports.dart"
+Cohesion: 0.40
+Nodes (4): reportDecisionJson, reportDetailJson, reportOwnerJson, reportRowJson
+
+### Community 1620 - "LocationGateway"
+Cohesion: 0.50
+Nodes (4): GeolocatorGateway, LocationGateway, _CountingGateway, _Gateway
+
+### Community 1621 - "_AddonEditSheetState"
+Cohesion: 0.50
+Nodes (4): addonEditControllerProvider, AddonEditSheet, _AddonEditSheetState, build
+
 ## Knowledge Gaps
-- **34732 isolated node(s):** `runner`, `name`, `description`, `main`, `runCommand` (+34727 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 36311 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **693 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **38298 isolated node(s):** `runner`, `name`, `description`, `main`, `runCommand` (+38293 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 40025 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **681 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `String` connect `String` to `booking_view_rules.dart`, `open_jobs_tab.dart`, `static const`, `work_empty_test.dart`, `quote_card.dart`, `own_posts_controller.dart`, `List`, `spot_schedule_edit_controller.dart`, `explore_screen.dart`, `skills_screen.dart`, `chat.dart`, `../../support/screen_host.dart`, `managed_spot_screen.dart`, `verification_world.dart`, `my_albums_controller.dart`, `package:photobooking/data/spots/spot.dart`, `package:photobooking/data/events/event_detail.dart`, `resident_sheet.dart`, `core.dart`, `match_overlay.dart`, `checkin_repository.dart`, `spot.dart`, `my_viewpoints_controller.dart`, `TextEditingController`, `clockProvider`, `package:flutter/foundation.dart`, `package_edit_controller.dart`, `review_step.dart`, `StatelessWidget`, `fake_viewpoints_repository.dart`, `explore_catalog.dart`, `@immutable`, `spot_schedule_edit_screen.dart`, `partner_repository.dart`, `invite_member_sheet.dart`, `notification_row.dart`, `checkin_density_layer.dart`, `http_event_repository.dart`, `create_post_screen.dart`, `contact_dial.dart`, `meet.dart`, `studio_work_cards.dart`, `internal/review_screen.dart`, `tickets_tab_test.dart`, `event_timeline.dart`, `studio_relation.dart`, `add_phone_screen.dart`, `rule_draft.dart`, `authRepositoryProvider`, `provider_mark.dart`, `album.dart`, `partner.dart`, `queue_item.dart`, `location_controller.dart`, `viewpoint_rules.dart`, `bank_picker_sheet.dart`, `price_rules.dart`, `app_icons.dart`, `job.dart`, `choose_view.dart`, `capture_controller.dart`, `map_preview.dart`, `open_dispute_controller.dart`, `fake_booking_repository.dart`, `work_screen.dart`, `job_post_sheets.dart`, `unlock_more.dart`, `profile_tab_test.dart`, `verification_repository.dart`, `viewpoint_map_scene.dart`, `checkin_timeline_screen.dart`, `booking_view_rules_test.dart`, `studio_recruit_screen.dart`, `suggest_field.dart`, `job_repository.dart`, `following_screen.dart`, `home_screen.dart`, `verify_business_screen.dart`, `app_calendar.dart`, `my_viewpoints_screen.dart`, `recruit_post.dart`, `dart:convert`, `instant_request_screen.dart`, `normalisation.dart`, `collab_controller.dart`, `find_controller.dart`, `studio_members_screen_test.dart`, `area_picker_sheet.dart`, `my_packages_screen.dart`, `dispute.dart`, `support_thread_view.dart`, `firebase_push_messaging.dart`, `config/app_config.dart`, `my_spot_schedules_screen.dart`, `fake_addon_repository.dart`, `post_summary.dart`, `event_summary.dart`, `price_rule_repository.dart`, `tracking_view.dart`, `Timer`, `support_thread_controller.dart`, `job_card.dart`, `profile_posts_controller.dart`, `pass_repository.dart`, `async_view.dart`, `service_addon.dart`, `spot_repository.dart`, `availability_repository.dart`, `verify_start_screen.dart`, `event_timeline_repository.dart`, `refund_account_controller.dart`, `create_event_controller_test.dart`, `event_chat_controller.dart`, `post_composer.dart`, `http_collab_repository.dart`, `verify_phone_screen.dart`, `create_post_screen_test.dart`, `recommendation_models.dart`, `fake_instant_repository.dart`, `auth_repository.dart`, `addon_edit_sheet.dart`, `find_screen.dart`, `review.dart`, `media_uploader.dart`, `package_edit_screen.dart`, `recruit_edit_controller.dart`, `create_event_screen.dart`, `venue_field.dart`, `http_instant_repository.dart`, `collaboration.dart`, `map_scene.dart`, `payment_instructions.dart`, `spot_rules.dart`, `edit_album_sheet.dart`, `scan_screen.dart`, `VoidCallback?`, `chat_bubble.dart`, `addons_screen.dart`, `verify_phone_controller.dart`, `event_info_tab.dart`, `review/review_screen.dart`, `safety.dart`, `support_thread.dart`, `_`, `package:photobooking/l10n/app_localizations.dart`, `customer_cancel_sheet.dart`, `app_notification.dart`, `edit_award_sheet_test.dart`, `package:material_ui/material_ui.dart`, `album_picker_sheet.dart`, `fake_price_rule_repository.dart`, `api_client.dart`, `photographer_intro.dart`, `edit_award_sheet.dart`, `dispute_entry.dart`, `Notifier`, `sponsored_ad.dart`, `my_violations_screen.dart`, `contact_setup_screen_test.dart`, `package:photobooking/data/content/photographer_summary.dart`, `fake_checkin_repository.dart`, `quote.dart`, `create_event_controller.dart`, `spot_field.dart`, `edit_award_controller.dart`, `fake_organizer_repository.dart`, `quote_sheet_controller.dart`, `Map`, `viewpoint_map_screen.dart`, `skills_rules.dart`, `earnings.dart`, `web_login_controller.dart`, `ads_policy.dart`, `content_fixtures.dart`, `package:photobooking/data/booking/booking_providers.dart`, `event_repository.dart`, `ValueChanged`, `event_chat.dart`, `payout_otp_sheet.dart`, `studio_common.dart`, `verify_identity_controller.dart`, `app_map.dart`, `review/review_controller.dart`, `evidence_sheet_test.dart`, `job_post_screen.dart`, `booking_flow_state.dart`, `fake_push.dart`, `partner_profile_screen.dart`, `Duration`, `earnings_screen.dart`, `scan_result_sheet.dart`, `package:photobooking/data/http/api_client.dart`, `events_list_controller.dart`, `manage_event_screen_test.dart`, `job_rules.dart`, `pass_providers.dart`, `payout_account_controller.dart`, `State`, `event_draft_store.dart`, `ConsumerWidget`, `chat_repository.dart`, `booking_card.dart`, `entry_buy_controller.dart`, `tickets_tab.dart`, `waiting_view.dart`, `offer_screen.dart`, `place_field.dart`, `provider_cancel_sheet.dart`, `event_registration.dart`, `http_job_repository.dart`, `add_posts_sheet.dart`, `quote_checkout_controller.dart`, `manage_event_screen.dart`, `calendarTodayProvider`, `timeline_controller.dart`, `service_summary.dart`, `waiting_ad_slot.dart`, `delivery_review_screen_test.dart`, `reauth_sheet.dart`, `instant_draft.dart`, `confirm_sheet.dart`, `photographer_summary.dart`, `ads_world.dart`, `event_world.dart`, `ask_shot_sheet.dart`, `studio_world.dart`, `package:photobooking/data/media/image_picker_port.dart`, `payment_history.dart`, `package:photobooking/data/media/media_providers.dart`, `place_repository.dart`, `booking_repository.dart`, `spot_provider_card.dart`, `slot_offer_sheet.dart`, `photographer_contact.dart`, `cli.dart`, `package:flutter_riverpod/flutter_riverpod.dart`, `chat_list_screen.dart`, `album_detail_controller.dart`, `package:go_router/go_router.dart`, `album_picker_sheet_test.dart`, `quote_draft.dart`, `inquiry_entry.dart`, `http_dispute_repository.dart`, `event_screen.dart`, `safety/upload_rejected.dart`, `register_controller.dart`, `sync_engine.dart`, `spot_offer_card.dart`, `job_draft_controller.dart`, `http_event_repository_test.dart`, `provider_repository.dart`, `my_albums_screen.dart`, `event_detail.dart`, `chat_controller.dart`, `String get`, `earnings_repository.dart`, `event_draft.dart`, `package:flutter_test/flutter_test.dart`, `post_publisher.dart`, `reason_picker.dart`, `workspace.dart`, `notification_primer_test.dart`, `home_controller.dart`, `day_pricing_screen.dart`, `verification.dart`, `price_rule_sheet.dart`, `qr_login.dart`, `contact_setup_logic.dart`, `http_area_catalog_repository.dart`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
-- **Why does `events()` connect `events` to `Ledger: S18 · Khiếu nại (#142)`, `Tasks`, `Handover Ledger: S26 Studio và thành viên (#136)`, `Handover ledger — 10c (photo events S11.01–S11.06, S12.01–S12.03)`, `Handover ledger — plan S06 work and earnings: S06.01 assigned bookings, S06.02 closed variant, S06.05 tax breakdown, S06.06 name lookup, OTP and 72 hours, daily payouts (issue #134)`, `Tasks`, `Chi phí Google`, `Handover ledger: S30 organizers, entry tickets, passes and "Đang chụp"`, `Handover ledger — S22 Account Deletion & Privacy (issue #205)`, `Handover ledger — 8c/4-L2 (Booking Events Read Rule, Features & Ticker)`, `6. Hợp đồng chung (mọi plan phải theo)`, `5. Máy trạng thái`, `File Structure`, `2. Bảng`, `Tasks`, `Spec — Các màn hình còn lại, Sự kiện, liên hệ, vị trí và huy hiệu (Flutter)`, `Tài khoản, hồ sơ cá nhân, đánh giá, huy hiệu`, `Handover ledger: S29 Điểm chụp đang hot (#194)`, `target`, `Contract`, `2. Quy chuẩn kiểu dữ liệu và đặt tên`, `.agents/skills/run-next-plan/scripts/project.py`, `Điểm chụp đang hot (S29)`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
-- **Why does `target()` connect `target` to `S23 · Cấu hình & nội dung (#168)`, `Xác minh để nhận đơn (S21)`, `events`, `Dịch vụ đi kèm từ đối tác độc lập (be#61 · S04, S05, S06, S08, S15–S16)`, `Tài khoản, hồ sơ cá nhân, đánh giá, huy hiệu`, `.agents/skills/run-next-plan/scripts/project.py`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `String` connect `String` to `setup_draft_store.dart`, `event_chat_controller.dart`, `List`, `http_job_repository_test.dart`, `booking_view_rules.dart`, `package:photobooking/data/jobs/job_providers.dart`, `spots_controller.dart`, `static const`, `work_empty_test.dart`, `package:photobooking/core/theme/tokens.g.dart`, `own_posts_controller.dart`, `chat_bubble.dart`, `profile_sections.dart`, `package:material_ui/material_ui.dart`, `Duration`, `explore_screen.dart`, `spot_schedule_edit_controller.dart`, `skills_screen.dart`, `chat.dart`, `spot_walk.dart`, `managed_spot_screen.dart`, `verification_world.dart`, `my_albums_controller.dart`, `event_contract.dart`, `core.dart`, `match_overlay.dart`, `checkin_repository.dart`, `package:photobooking/core/l10n_ext.dart`, `spot.dart`, `package:photobooking/data/map/geo.dart`, `package:flutter/services.dart`, `ConsumerWidget`, `package:flutter/foundation.dart`, `my_viewpoints_controller.dart`, `review_step.dart`, `StatelessWidget`, `explore_catalog.dart`, `@immutable`, `spot_schedule_edit_screen.dart`, `partner_repository.dart`, `my_studio_screen.dart`, `verdict_pad.dart`, `checkin_density_layer.dart`, `http_event_repository.dart`, `create_post_screen.dart`, `setup_packages_screen.dart`, `meet.dart`, `internal/review_controller.dart`, `Color?`, `internal/review_screen.dart`, `tickets_tab_test.dart`, `studio_relation.dart`, `add_phone_screen.dart`, `rule_draft.dart`, `provider_mark.dart`, `album.dart`, `return`, `walk_collector.dart`, `partner.dart`, `presence_tracker.dart`, `queue_item.dart`, `slot_pick_sheet.dart`, `location_controller.dart`, `walk_review_screen.dart`, `authRepositoryProvider`, `price_rules.dart`, `app_icons.dart`, `job.dart`, `vn_banks.dart`, `my_bookings_screen.dart`, `capture_controller.dart`, `open_dispute_controller.dart`, `fake_booking_repository.dart`, `work_screen.dart`, `unlock_more.dart`, `note_sheet.dart`, `verification_repository.dart`, `viewpoint_map_scene.dart`, `checkin_timeline_screen.dart`, `awards_world.dart`, `booking_view_rules_test.dart`, `studio_recruit_screen.dart`, `suggest_field.dart`, `job_repository.dart`, `staff_award_controller.dart`, `saved_screen.dart`, `home_screen.dart`, `app_calendar.dart`, `verify_business_screen.dart`, `recruit_post.dart`, `instant_request_screen.dart`, `normalisation.dart`, `collab_controller.dart`, `find_controller.dart`, `ConsumerStatefulWidget`, `area_picker_sheet.dart`, `my_spot_schedules_screen.dart`, `bool get`, `content_fixtures.dart`, `firebase_push_messaging.dart`, `config/app_config.dart`, `Map`, `post_summary.dart`, `event_summary.dart`, `price_rule_repository.dart`, `walk_item.dart`, `staff_providers.dart`, `tracking_view.dart`, `support_thread_controller.dart`, `job_card.dart`, `profile_posts_controller.dart`, `pass_repository.dart`, `async_view.dart`, `service_addon.dart`, `spot_repository.dart`, `availability_repository.dart`, `my_spot_walks_controller.dart`, `staff_dispute.dart`, `refund_account_controller.dart`, `verify_start_screen.dart`, `event_chat_screen.dart`, `post_composer.dart`, `http_collab_repository.dart`, `../../support/screen_host.dart`, `verify_phone_screen.dart`, `recommendation_models.dart`, `fake_instant_repository.dart`, `auth_repository.dart`, `addon_edit_sheet.dart`, `safety/upload_rejected.dart`, `review.dart`, `post_composer_test.dart`, `package_edit_screen.dart`, `recruit_edit_controller.dart`, `create_event_screen.dart`, `venue_field.dart`, `http_instant_repository.dart`, `collaboration.dart`, `map_scene.dart`, `payment_instructions.dart`, `spot_rules.dart`, `edit_album_sheet.dart`, `scan_screen.dart`, `VoidCallback?`, `package:photobooking/data/addons/service_addon.dart`, `verify_phone_controller.dart`, `event_info_tab.dart`, `safety.dart`, `staff_support.dart`, `_`, `ticket_card.dart`, `customer_cancel_sheet.dart`, `saved_follow_providers.dart`, `app_notification.dart`, `review/review_screen_test.dart`, `app_button.dart`, `staff_report.dart`, `album_picker_sheet.dart`, `realtime_channel.dart`, `photographer_intro.dart`, `edit_award_sheet.dart`, `dispute_entry.dart`, `event_share_composer.dart`, `sponsored_ad.dart`, `live_shutter_controller.dart`, `fake_price_rule_repository.dart`, `job_card_data_of.dart`, `fake_checkin_repository.dart`, `fake_viewpoints_repository.dart`, `quote.dart`, `create_event_controller.dart`, `spot_field.dart`, `spot_claim_screen.dart`, `edit_award_controller.dart`, `fake_organizer_repository.dart`, `quote_sheet_controller.dart`, `tile_packs.dart`, `skills_rules.dart`, `viewpoint_map_screen.dart`, `earnings.dart`, `web_login_controller.dart`, `ads_policy.dart`, `event_repository.dart`, `ValueChanged`, `event_chat.dart`, `payout_otp_sheet.dart`, `studio_common.dart`, `staff_world.dart`, `verify_identity_controller.dart`, `app_map.dart`, `review/review_controller.dart`, `staff_payout.dart`, `job_post_screen.dart`, `booking_flow_state.dart`, `fake_push.dart`, `queue_runner.dart`, `partner_profile_screen.dart`, `push_registration.dart`, `earnings_screen.dart`, `scan_result_sheet.dart`, `package:photobooking/data/http/api_client.dart`, `staff_support_world.dart`, `events_list_controller.dart`, `package:photobooking/data/events/event_summary.dart`, `instant_customer_world.dart`, `job_rules.dart`, `dart:async`, `spot_walk_host.dart`, `payout_account_controller.dart`, `signature_loader.dart`, `event_draft_store.dart`, `settings_screen.dart`, `entry_buy_controller.dart`, `studio_review_view.dart`, `staff_refund.dart`, `spot_screen.dart`, `package:photobooking/data/instant/instant_models.dart`, `offer_screen.dart`, `place_field.dart`, `provider_cancel_sheet.dart`, `event_registration.dart`, `booking_detail_screen.dart`, `recruit_apply_sheet.dart`, `ephemeral_image.dart`, `http_job_repository.dart`, `add_posts_sheet.dart`, `network_photo.dart`, `manage_event_screen.dart`, `quote_checkout_controller.dart`, `manage_event_screen_test.dart`, `queue_entry.dart`, `waiting_ad_slot.dart`, `fake_delivery_cluster_harness.dart`, `staff_inbox_controller.dart`, `instant_draft.dart`, `presence_tracker_test.dart`, `int?`, `create_event_controller_test.dart`, `http_area_catalog_repository.dart`, `venue_consent_sheet.dart`, `ads_world.dart`, `event_world.dart`, `ask_shot_sheet.dart`, `submit_delivery_controller.dart`, `http_chat_repository.dart`, `payment_history.dart`, `package:photobooking/data/media/image_picker_port.dart`, `studio_world.dart`, `staff_thread_screen.dart`, `place_repository.dart`, `booking_repository.dart`, `contact_setup_controller.dart`, `staff_scaffold_test.dart`, `spot_provider_card.dart`, `slot_offer_sheet.dart`, `photographer_contact.dart`, `cli.dart`, `package:photobooking/data/clock/clock.dart`, `push_providers.dart`, `album_detail_controller.dart`, `nav_panel.dart`, `event_screen.dart`, `staff_report_repository.dart`, `register_controller.dart`, `my_spot_walks_screen.dart`, `organizer_repository.dart`, `spot_offer_card.dart`, `hold_payout_sheet.dart`, `live_shutter_screen.dart`, `job_draft_controller.dart`, `staff_queue.dart`, `openapi_drift_test.dart`, `provider_repository.dart`, `event_detail.dart`, `cli_test.dart`, `DateTime`, `earnings_repository.dart`, `event_draft.dart`, `cancel_sheet.dart`, `post_publisher.dart`, `Exception`, `permission_primer.dart`, `day_pricing_screen.dart`, `verification.dart`, `price_rule_sheet.dart`, `qr_login.dart`, `contact_setup_logic.dart`, `package:photobooking/data/location/area.dart`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `events()` connect `events` to `Ledger: S18 · Khiếu nại (#142)`, `Handover Ledger: S26 Studio và thành viên (#136)`, `Handover ledger — 10c (photo events S11.01–S11.06, S12.01–S12.03)`, `Handover ledger — plan S06 work and earnings: S06.01 assigned bookings, S06.02 closed variant, S06.05 tax breakdown, S06.06 name lookup, OTP and 72 hours, daily payouts (issue #134)`, `S15–S16 Đăng việc & báo giá (job posts and quotes) Implementation Plan`, `Chi phí Google`, `build.py`, `.start`, `lat`, `5. Máy trạng thái`, `File Structure`, `Tasks`, `Spec — Các màn hình còn lại, Sự kiện, liên hệ, vị trí và huy hiệu (Flutter)`, `Tài khoản, hồ sơ cá nhân, đánh giá, huy hiệu`, `Handover ledger: S29 Điểm chụp đang hot (#194)`, `.notify`, `Contract`, `2. Quy chuẩn kiểu dữ liệu và đặt tên`, `.agents/skills/run-next-plan/scripts/project.py`, `Điểm chụp đang hot (S29)`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `target()` connect `.agents/skills/run-next-plan/scripts/project.py` to `5. Máy trạng thái`, `S23 · Cấu hình & nội dung (#168)`, `.notify`, `Xác minh để nhận đơn (S21)`, `events`, `Dịch vụ đi kèm từ đối tác độc lập (be#61 · S04, S05, S06, S08, S15–S16)`, `Tài khoản, hồ sơ cá nhân, đánh giá, huy hiệu`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **What connects `runner`, `name`, `description` to the rest of the system?**
-  _34732 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `package:photobooking/data/chat/chat.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.06116642958748222 - nodes in this community are weakly interconnected._
+  _38298 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `event_chat_controller.dart` be split into smaller, more focused modules?**
+  _Cohesion score 0.01348469212246302 - nodes in this community are weakly interconnected._
 - **Should `app_localizations.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.0004544421722335833 - nodes in this community are weakly interconnected._
-- **Should `my_calendar_screen.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.09956709956709957 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.00040741495212874313 - nodes in this community are weakly interconnected._
+- **Should `List` be split into smaller, more focused modules?**
+  _Cohesion score 0.018658310781939896 - nodes in this community are weakly interconnected._
