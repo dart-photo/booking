@@ -9244,6 +9244,8 @@
   "@mapCreditTerrain": {"description": "Scene map attribution line when hillshade (elevation tiles) is drawn."},
   "mapCreditFull": "Bản đồ © OpenStreetMap contributors, nền OpenFreeMap",
   "@mapCreditFull": {"description": "Full map credits shown in the sheet that opens from the attribution line."},
+  "mapCreditBuildings": "Nhà và cây 3D: OpenStreetMap contributors, Overture Maps Foundation, Google Open Buildings 2.5D Temporal (CC BY 4.0)",
+  "@mapCreditBuildings": {"description": "Line in the full map credits when the build draws its own 3D buildings (MAP_3D_URL)."},
   "s2902_vpTitle": "Chỗ đứng chụp đẹp",
   "@s2902_vpTitle": {"description": "S29.02 (#362) title of the viewpoints block."},
   "s2902_shapeTitle": "Bản đồ địa điểm",

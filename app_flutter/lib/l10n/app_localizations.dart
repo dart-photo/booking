@@ -24465,6 +24465,12 @@ abstract class AppLocalizations {
   /// **'Bản đồ © OpenStreetMap contributors, nền OpenFreeMap'**
   String get mapCreditFull;
 
+  /// Line in the full map credits when the build draws its own 3D buildings (MAP_3D_URL).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà và cây 3D: OpenStreetMap contributors, Overture Maps Foundation, Google Open Buildings 2.5D Temporal (CC BY 4.0)'**
+  String get mapCreditBuildings;
+
   /// S29.02 (#362) title of the viewpoints block.
   ///
   /// In vi, this message translates to:
